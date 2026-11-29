@@ -102,18 +102,21 @@ following the course, meaning approximately 9 hours of work. Each session corres
 consists of multiple modules that each cover a specific topic. Every module is one of three kinds, and the kind is shown
 by an admonition at the top of the module page:
 
-* **Core modules (M)** are required learning. Go through them to be able to pass the course. They are marked by
+* **Core modules (M)** are required learning modules. They form the foundation of the course and it is therefore
+    necessary that you understand the content of all of them. They are marked by
 
     !!! info "Core Module"
 
-* **Optional modules (O)** are not required learning, but you are highly recommended to still do them. Some of them are
-    also part of the project checklist. They are marked by
+* **Optional modules (O)**, as the name suggests, contain optional content in the course. The expectation for optional
+    modules is not that you go through all of them, but maybe a few throughout the course, because many of them still
+    contain important MLOps concepts. They are marked by
 
     !!! info "Optional Module"
 
-* **Agentic modules (A)** teach you how to make an AI agent do specific MLOps work for you, either interactively or
-    unattended. Agentic modules are optional and ungraded, so you can skip them without affecting your grade. They are
-    marked by
+* **Agentic modules (A)** are a new experimental set of learning modules that are meant to teach you how to make an
+    AI agent do specific MLOps work for you, either interactively or unattended. Agentic modules are fully optional, but
+    we highly recommend doing them, as being a master of AI agents is probably an important skill in the future. They
+    are marked by
 
     !!! info "Agentic Module"
 
@@ -121,12 +124,6 @@ Each module has a module label: the kind prefix plus a global number, for exampl
 its own series (`M1, M2, ...`, `O1, O2, ...` and `A1, A2, ...`) that runs across the whole course in the order the
 modules appear in the navigation. The labels are shown in the navigation and on the session pages, and they are
 renumbered when modules are added or moved.
-
-The two agentic modules **Set up a coding agent** and **Agent safety** are the prerequisites for every other agentic
-module. Do these two first; after that, every other agentic module stands alone and can be done in any order.
-
-Using agents is never required in this course, neither in the modules nor in the project. If your project group decides
-to use agents for the project, the agent use rule on the [project page](projects.md) applies.
 
 Additionally, be aware of the following icons throughout the course material:
 
