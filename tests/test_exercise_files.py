@@ -52,31 +52,29 @@ SKIP_IMPORT: dict[str, str] = {
     "s2_organisation_and_version_control/exercise_files/visualize_solution.py": (
         "imports the cookiecutter package my_project_name, which students create in the exercise"
     ),
-    "s4_debugging_and_logging/exercise_files/weights_and_bias_solution.py": (
+    "s3_reproducibility/exercise_files/weights_and_bias_solution.py": (
         "imports the cookiecutter package my_project, which students create in the exercise"
     ),
-    "s4_debugging_and_logging/exercise_files/weights_and_bias_solution2.py": (
+    "s3_reproducibility/exercise_files/weights_and_bias_solution2.py": (
         "imports the cookiecutter package my_project, which students create in the exercise"
     ),
-    "s4_debugging_and_logging/exercise_files/weights_and_bias_solution3.py": (
+    "s3_reproducibility/exercise_files/weights_and_bias_solution3.py": (
         "imports the cookiecutter package my_project, which students create in the exercise"
-    ),
-    "s5_continuous_integration/exercise_files/dataset_statistics.py": (
-        "imports mnist_dataset.py/utils.py, which students create in the exercise"
     ),
     # Trains, downloads or writes files at module level.
     "s3_reproducibility/exercise_files/vae_mnist.py": (
         "trains a VAE for 20 epochs on MNIST (downloaded) at import time and writes checkpoints/figures"
     ),
-    "s4_debugging_and_logging/exercise_files/vae_mnist_working.py": (
+    "s9_scalable_applications/exercise_files/vae_mnist_working.py": (
         "trains a VAE on MNIST (downloaded) at import time and writes reconstruction figures"
     ),
-    "s4_debugging_and_logging/exercise_files/vae_mnist_pytorch_profiler_solution.py": (
+    "s10_extra/exercise_files/vae_mnist_working.py": (
+        "trains a VAE on MNIST (downloaded) at import time and writes reconstruction figures"
+    ),
+    "s9_scalable_applications/exercise_files/vae_mnist_pytorch_profiler_solution.py": (
         "trains a VAE on MNIST and writes a pytorch profiler trace at import time"
     ),
-    "s4_debugging_and_logging/exercise_files/vae_mnist_bugs.py": (
-        "intentional bugs: trains at import time and downloads MNIST"
-    ),
+    "s10_extra/exercise_files/vae_mnist_bugs.py": ("intentional bugs: trains at import time and downloads MNIST"),
     "s7_deployment/exercise_files/sklearn_cloud_functions.py": (
         "fits a KNN model on iris and pickles it to model.pkl at import time"
     ),
@@ -94,8 +92,10 @@ SKIP_IMPORT: dict[str, str] = {
     "s8_monitoring/exercise_files/sentiment_monitoring.py": "calls nltk.download at import time",
     "s8_monitoring/exercise_files/sentiment_monitoring_starter.py": "calls nltk.download at import time",
     # Packages that are not part of the exercises dependency group.
-    "s4_debugging_and_logging/exercise_files/my_logger.py": "needs loguru, which the exercise tells students to add",
-    "s4_debugging_and_logging/exercise_files/my_logger_hydra.py": (
+    "s2_organisation_and_version_control/exercise_files/my_logger.py": (
+        "needs loguru, which the exercise tells students to add"
+    ),
+    "s2_organisation_and_version_control/exercise_files/my_logger_hydra.py": (
         "needs loguru and a hydra config, which the exercise tells students to add"
     ),
     "s7_deployment/exercise_files/bentoml_client.py": "needs bentoml, which is not in the exercises group",

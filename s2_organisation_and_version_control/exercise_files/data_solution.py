@@ -1,78 +1,87 @@
+import csv
 from pathlib import Path
 
 import torch
 import typer
+from PIL import Image, ImageOps
 from torch.utils.data import Dataset
+from torchvision.transforms import v2
+from torchvision.transforms.functional import pil_to_tensor
+
+CLASSES = ["paper", "rock", "scissors"]
+IMAGE_SIZE = 64
 
 
-class MyDataset(Dataset):
-    """Custom dataset for corrupt MNIST."""
+class RockPaperScissors(Dataset):
+    """Custom dataset for Rock-Paper-Scissors, loaded from the processed tensors."""
 
     def __init__(self, data_dir: str | Path, train: bool = True) -> None:
         super().__init__()
+        split = "train" if train else "test"
         self.data_dir = Path(data_dir)
-        if train:
-            imgs, targets = [], []
-            for i in range(6):
-                imgs.append(torch.load(self.data_dir / f"train_images_{i}.pt"))
-                targets.append(torch.load(self.data_dir / f"train_target_{i}.pt"))
-            self.images = torch.cat(imgs).unsqueeze(1).float()
-            self.targets = torch.cat(targets).long()
-        else:
-            self.images = torch.load(self.data_dir / "test_images.pt").unsqueeze(1).float()
-            self.targets = torch.load(self.data_dir / "test_target.pt").long()
-        self.images = (self.images - self.images.mean()) / self.images.std()
+        self.images = torch.load(self.data_dir / f"{split}_images.pt")
+        self.targets = torch.load(self.data_dir / f"{split}_target.pt")
+        self.transform = (
+            v2.Compose(
+                [
+                    v2.RandomHorizontalFlip(),
+                    v2.RandomRotation(20),
+                    v2.ColorJitter(brightness=0.2, contrast=0.2, saturation=0.2),
+                ]
+            )
+            if train
+            else None
+        )
 
     def __len__(self) -> int:
         """Return the length of the dataset."""
         return len(self.images)
 
-    def __getitem__(self, idx: int):
+    def __getitem__(self, idx: int) -> tuple[torch.Tensor, torch.Tensor]:
         """Return a given sample from the dataset."""
-        return self.images[idx], self.targets[idx]
+        image = self.images[idx]
+        if self.transform is not None:
+            image = self.transform(image)
+        return image.float() / 255, self.targets[idx]
 
 
-def normalize(images: torch.Tensor) -> torch.Tensor:
-    """Normalize images."""
-    return (images - images.mean()) / images.std()
+def load_image(path: Path) -> torch.Tensor:
+    """Load an image as a uint8 tensor of shape [3, IMAGE_SIZE, IMAGE_SIZE]."""
+    with Image.open(path) as img:
+        img = ImageOps.exif_transpose(img).convert("RGB")
+        img = ImageOps.fit(img, (IMAGE_SIZE, IMAGE_SIZE))
+    return pil_to_tensor(img)
 
 
 def preprocess_data(raw_dir: str, processed_dir: str) -> None:
     """Process raw data and save it to processed directory."""
-    train_images, train_target = [], []
-    for i in range(6):
-        train_images.append(torch.load(f"{raw_dir}/train_images_{i}.pt"))
-        train_target.append(torch.load(f"{raw_dir}/train_target_{i}.pt"))
-    train_images = torch.cat(train_images)
-    train_target = torch.cat(train_target)
+    raw, processed = Path(raw_dir), Path(processed_dir)
+    processed.mkdir(parents=True, exist_ok=True)
 
-    test_images: torch.Tensor = torch.load(f"{raw_dir}/test_images.pt")
-    test_target: torch.Tensor = torch.load(f"{raw_dir}/test_target.pt")
+    with open(raw / "labels" / "batch-000" / "labels.csv") as f:
+        rows = list(csv.DictReader(f))
+    train_paths = [raw / "images" / "batch-000" / Path(row["image"]).name for row in rows]
+    train_target = torch.tensor([CLASSES.index(row["label"]) for row in rows])
 
-    train_images = train_images.unsqueeze(1).float()
-    test_images = test_images.unsqueeze(1).float()
-    train_target = train_target.long()
-    test_target = test_target.long()
+    test_paths, test_target = [], []
+    for label, name in enumerate(CLASSES):
+        files = sorted((raw / "test" / name).glob("*.png"))
+        test_paths += files
+        test_target += [label] * len(files)
+    test_target = torch.tensor(test_target)
 
-    train_images = normalize(train_images)
-    test_images = normalize(test_images)
+    train_images = torch.stack([load_image(p) for p in train_paths])
+    test_images = torch.stack([load_image(p) for p in test_paths])
 
-    torch.save(train_images, f"{processed_dir}/train_images.pt")
-    torch.save(train_target, f"{processed_dir}/train_target.pt")
-    torch.save(test_images, f"{processed_dir}/test_images.pt")
-    torch.save(test_target, f"{processed_dir}/test_target.pt")
+    torch.save(train_images, processed / "train_images.pt")
+    torch.save(train_target, processed / "train_target.pt")
+    torch.save(test_images, processed / "test_images.pt")
+    torch.save(test_target, processed / "test_target.pt")
 
 
-def corrupt_mnist() -> tuple[torch.utils.data.Dataset, torch.utils.data.Dataset]:
-    """Return train and test datasets for corrupt MNIST."""
-    train_images = torch.load("data/processed/train_images.pt")
-    train_target = torch.load("data/processed/train_target.pt")
-    test_images = torch.load("data/processed/test_images.pt")
-    test_target = torch.load("data/processed/test_target.pt")
-
-    train_set = torch.utils.data.TensorDataset(train_images, train_target)
-    test_set = torch.utils.data.TensorDataset(test_images, test_target)
-    return train_set, test_set
+def rock_paper_scissors() -> tuple[RockPaperScissors, RockPaperScissors]:
+    """Return train and test datasets for Rock-Paper-Scissors."""
+    return RockPaperScissors("data/processed", train=True), RockPaperScissors("data/processed", train=False)
 
 
 if __name__ == "__main__":

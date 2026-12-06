@@ -306,8 +306,8 @@ We are going to follow the instructions from this
     uv add dvc-gs
     ```
 
-4. Now in your corrupt MNIST repository where you have already configured `dvc`, we are going to change the storage
-    from our Google Drive to our newly created Google Cloud storage.
+4. Now in your Rock-Paper-Scissors repository where you have already configured `dvc`, we are going to change the
+    storage from our Google Drive to our newly created Google Cloud storage.
 
     ```bash
     uv run dvc remote add -d remote_storage gs://<bucket-name>

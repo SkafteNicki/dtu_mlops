@@ -84,7 +84,7 @@ to change.
     def test_read_root():
         response = client.get("/")
         assert response.status_code == 200
-        assert response.json() == {"message": "Welcome to the MNIST model inference API!"}
+        assert response.json() == {"message": "Welcome to the Rock-Paper-Scissors model inference API!"}
     ```
 
     Make sure to always `#!python assert` that the status code is what you expect and that the response is what you
@@ -102,7 +102,7 @@ to change.
             with TestClient(app) as client:
                 response = client.get("/")
                 assert response.status_code == 200
-                assert response.json() == {"message": "Welcome to the MNIST model inference API!"}
+                assert response.json() == {"message": "Welcome to the Rock-Paper-Scissors model inference API!"}
         ```
 
 4. To run the tests, you can use the following command:
