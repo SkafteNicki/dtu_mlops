@@ -236,12 +236,12 @@ look online for your answers before looking at the solution. Remember: it's not 
 
 ### Final exercise
 
-Make your MNIST code reproducible! Apply what you have just done to the simple script to your MNIST code. The only
-requirement is that you this time use multiple configuration files, meaning that you should have at least one
-`model_conf.yaml` file and a `training_conf.yaml` file that separates out the hyperparameters that have to do with
-the model definition and those that have to do with the training. You can also choose to work with even more complex
-config setups: in the image below the configuration has two layers such that we individually can specify
-hyperparameters belonging to a specific model architecture and hyperparameters for each individual optimizer
+Make your Rock-Paper-Scissors code reproducible! Apply what you have just done to the simple script to your
+Rock-Paper-Scissors code. The only requirement is that you this time use multiple configuration files, meaning that you
+should have at least one `model_conf.yaml` file and a `training_conf.yaml` file that separates out the hyperparameters
+that have to do with the model definition and those that have to do with the training. You can also choose to work with
+even more complex config setups: in the image below the configuration has two layers such that we individually can
+specify hyperparameters belonging to a specific model architecture and hyperparameters for each individual optimizer
 that we may try.
 
 <!-- markdownlint-disable -->

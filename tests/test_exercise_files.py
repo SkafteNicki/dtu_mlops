@@ -61,9 +61,6 @@ SKIP_IMPORT: dict[str, str] = {
     "s3_reproducibility/exercise_files/weights_and_bias_solution3.py": (
         "imports the cookiecutter package my_project, which students create in the exercise"
     ),
-    "s5_continuous_integration/exercise_files/dataset_statistics.py": (
-        "imports mnist_dataset.py/utils.py, which students create in the exercise"
-    ),
     # Trains, downloads or writes files at module level.
     "s3_reproducibility/exercise_files/vae_mnist.py": (
         "trains a VAE for 20 epochs on MNIST (downloaded) at import time and writes checkpoints/figures"

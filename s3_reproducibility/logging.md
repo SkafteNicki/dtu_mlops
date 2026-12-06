@@ -115,7 +115,7 @@ metrics. This allows for better iteration of models and training procedure.
     even when you close the terminal, such that you do not have to log in each time. If using `wandb` in a notebook
     you need to manually close the connection using `wandb.finish()`.
 
-4. We are now ready to incorporate `wandb` into our code. We are going to continue development on our corrupt MNIST
+4. We are now ready to incorporate `wandb` into our code. We are going to continue development on our Rock-Paper-Scissors
     codebase from the previous sessions. For help, we recommend looking at this
     [quickstart](https://docs.wandb.ai/quickstart) and this [guide](https://docs.wandb.ai/models/integrations/pytorch)
     for PyTorch applications. Your first job is to alter your training script to include `wandb` logging which at
@@ -339,7 +339,7 @@ metrics. This allows for better iteration of models and training procedure.
     2. Next let's create a registry. Go to the [registry app](https://wandb.ai/registry)
         (left pane, visible from your homepage) and then click the `Create registry` button. Fill out the form:
 
-        * Give the registry a name, e.g. `corrupt_mnist_models`.
+        * Give the registry a name, e.g. `rock_paper_scissors_models`.
         * Choose the registry visibility, e.g. `Organization`.
         * Choose the accepted artifact types of the registry, e.g. `model`.
         * (Optional) Provide a description of the registry.

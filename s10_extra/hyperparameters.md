@@ -195,5 +195,5 @@ rest to a "recommended value".
     6. Finally, make sure that you can access the results
 
 That's all on how to do hyperparameter optimization in a scalable way. If you feel like it you can try to apply these
-techniques on the ongoing corrupted MNIST example, where you are free to choose what hyperparameters that you want
+techniques on the ongoing Rock-Paper-Scissors example, where you are free to choose what hyperparameters that you want
 to use.
