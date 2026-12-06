@@ -218,23 +218,41 @@ explicit = true
 ### ❔ Final exercise
 
 As the final exercise, we will develop a simple baseline model that we will continue to develop during the course.
-For this exercise, we provide a corrupted subset of the [MNIST](https://en.wikipedia.org/wiki/MNIST_database) dataset
-which can be downloaded from this
-[Google Drive folder](https://drive.google.com/drive/folders/1ddWeCcsfmelqxF8sOGBihY9IU98S9JRP?usp=sharing) or using
-these two commands:
+For this exercise, we use the [Rock-Paper-Scissors](https://laurencemoroney.com/datasets.html) dataset by Laurence
+Moroney, licensed under [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). It consists of computer-generated
+images of hands showing rock, paper or scissors, and the task is to classify which of the three a hand is showing. We
+have chosen it because later in the course you will take photos of your own hands and see how a model trained on
+computer-generated hands copes with the real world. The course keeps a copy of the dataset on the
+[Hugging Face Hub](https://huggingface.co/datasets/skaftenicki/rock-paper-scissors), which you can download with this
+command:
 
 ```bash
-uvx gdown --folder 'https://drive.google.com/drive/folders/1ddWeCcsfmelqxF8sOGBihY9IU98S9JRP?usp=sharing'
+uvx --from huggingface_hub hf download skaftenicki/rock-paper-scissors --repo-type dataset --revision v1 \
+    --local-dir data/rps --include "images/batch-000/*" --include "labels/batch-000/*" --include "test/*"
 ```
 
-The data should be placed in a subfolder called `data/corruptmnist` in the root of the project. Your overall
-task is the following:
+The download consists of a few thousand small files and can take around 5 minutes. The command places the data in a
+subfolder called `data/rps` in the root of the project, laid out as follows:
 
-> **Implement an MNIST neural network that achieves at least 85% accuracy on the test set.**
+```txt
+data/rps
+├── images/batch-000/     # 2,370 training images, e.g. paper01-000.png
+├── labels/batch-000/
+│   └── labels.csv        # the label of each training image
+└── test/                 # 372 test images, one folder per class
+    ├── paper/
+    ├── rock/
+    └── scissors/
+```
 
-Before any training can start, you should identify the corruption that we have applied to the MNIST dataset to
-create the corrupted version. This can help you identify what kind of neural network to use to get good performance, but
-any network should be able to achieve this.
+Your overall task is the following:
+
+> **Implement a Rock-Paper-Scissors neural network that achieves at least 80% accuracy on the test set.**
+
+Before any training can start, you should look at the data. The images are 300x300 pixels, but a small network trained
+on 64x64 images is good enough for this task and much faster to train. The test images show other hands than the
+training images, so your model needs to generalize. Randomly flipping, rotating and changing the colors of the training
+images (called *data augmentation*) helps a lot with this.
 
 One key point of this course is trying to stay organized. Spending time now organizing your code will save time in the
 future as you start to add more and more features. As subgoals, please complete the following exercises:
@@ -250,15 +268,17 @@ future as you start to add more and more features. As subgoals, please complete 
     ??? success "Solution"
 
         The provided solution implements a convolutional neural network with 3 convolutional layers and a single
-        fully connected layer. Because the MNIST dataset consists of images, we want an architecture that can take
-        advantage of the spatial information in the images.
+        fully connected layer. Because the Rock-Paper-Scissors dataset consists of images, we want an architecture that
+        can take advantage of the spatial information in the images. Before the fully connected layer, each feature map
+        is averaged into a single value (global average pooling), which keeps the number of parameters small.
 
         ```python linenums="1" title="model.py"
         --8<-- "s1_development_environment/exercise_files/final_exercise/model_solution.py"
         ```
 
-2. Implement your data setup in a script called `data.py`. The data was saved using `torch.save`, so to load it you
-    should use `torch.load`.
+2. Implement your data setup in a script called `data.py`. The images are stored as PNG files, which you can open with
+    the `PIL` library that comes with `torchvision`. The labels of the training images are in `labels.csv`, and the
+    labels of the test images are given by the folder they are in.
 
     !!! warning "Saving the model"
 
@@ -276,21 +296,18 @@ future as you start to add more and more features. As subgoals, please complete 
 
     ??? success "Solution"
 
-        Data is stored in `.pt` files which can be loaded using `torch.load` (1). We iterate over the files, load them
-        and concatenate them into a single tensor. In particular, we have highlighted the use of the `.unsqueeze`
-        function. Convolutional neural networks (which we propose as a solution) need the data to be in the shape
-        `[N, C, H, W]` where `N` is the number of samples, `C` is the number of channels, `H` is the height of the image
-        and `W` is the width of the image. The dataset is stored in the shape `[N, H, W]` and therefore we need to add a
-        channel.
-        { .annotate }
+        Each image is loaded with `PIL`, converted to RGB (the PNG files also have a transparency channel), cropped to
+        a centre square and resized to 64x64 pixels (highlighted lines). The rotation fix with `exif_transpose` does
+        nothing for these images, but photos taken with a phone store their rotation separately from the pixels, which
+        becomes important later in the course. Because the dataset is small, we load all images into memory once as a
+        single tensor of shape `[N, C, H, W]`, where `N` is the number of samples, `C` is the number of channels, `H` is
+        the height of the image and `W` is the width of the image. This is the shape convolutional neural networks
+        (which we propose as a solution) expect.
 
-        1. :man_raising_hand: The `.pt` files are nothing more than a `.pickle` file in disguise. The
-            `torch.save/torch.load` function is essentially a wrapper around the `pickle` module in Python, which
-            produces serialized files. However, it is convention to use `.pt` to indicate that the file contains PyTorch
-            tensors.
-
-        Additionally, we have added functionality in the solution for plotting the images together with the labels for
-        inspection. Remember: all good machine learning starts with a good understanding of the data.
+        The custom `Dataset` class applies the data augmentation to each training image when it is requested and scales
+        the pixel values from integers in `[0, 255]` to floats in `[0, 1]`. Additionally, we have added functionality in
+        the solution for plotting the images together with the labels for inspection. Remember: all good machine
+        learning starts with a good understanding of the data.
 
         ```python linenums="1" hl_lines="22 23" title="data.py"
         --8<-- "s1_development_environment/exercise_files/final_exercise/data_solution.py"
