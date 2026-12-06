@@ -252,7 +252,7 @@ repository.
 
 2. For the second set of exercises, we are going to look at how to automatically run further testing of our models
     whenever we add them to our model registry. For that reason, do not continue with this set of exercises before you
-    have completed the exercises on the model registry in [this module](../s4_debugging_and_logging/logging.md).
+    have completed the exercises on the model registry in [this module](../s3_reproducibility/logging.md).
 
     <figure markdown>
     ![Image](../figures/model_registry.png){ width="600" }
