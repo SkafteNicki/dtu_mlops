@@ -66,10 +66,10 @@ The whole point of using Docker is that sharing applications becomes much easier
 
 ## ❔ Exercises
 
-In the following exercises, we guide you on how to build a dockerfile for your MNIST repository that will make the
-training and prediction a self-contained application. Please make sure that you somewhat understand each step and do
-not just copy the exercise. Also, note that on Linux you either need to run the `docker` commands with `sudo` or add
-your user to the `docker` group, see [this page](https://docs.docker.com/engine/install/linux-postinstall/).
+In the following exercises, we guide you on how to build a dockerfile for your Rock-Paper-Scissors repository that will
+make the training and prediction a self-contained application. Please make sure that you somewhat understand each step
+and do not just copy the exercise. Also, note that on Linux you either need to run the `docker` commands with `sudo` or
+add your user to the `docker` group, see [this page](https://docs.docker.com/engine/install/linux-postinstall/).
 
 The exercises today are only an introduction to docker and some of the steps are going to be unoptimized from a
 production setting view. For example, we often want to keep the size of the docker image as small as possible, which we
@@ -173,9 +173,9 @@ beneficial for you to download.
 
     which will automatically remove the container after it has finished running.
 
-9. Let's now move on to trying to construct a Dockerfile ourselves for our MNIST project. Create a file called
-    `train.dockerfile`. The intention is that we want to develop one Dockerfile for running our training script and
-    one for making predictions.
+9. Let's now move on to trying to construct a Dockerfile ourselves for our Rock-Paper-Scissors project. Create a file
+    called `train.dockerfile`. The intention is that we want to develop one Dockerfile for running our training script
+    and one for making predictions.
 
 10. Instead of starting from scratch, we nearly always want to start from some base image. For this exercise, we will
     use a `uv`-based image for faster dependency installation:
@@ -381,8 +381,8 @@ beneficial for you to download.
     ```bash
     docker run --name evaluate --rm \
         -v %cd%/trained_model.pt:/models/trained_model.pt \
-        -v %cd%/data/test_images.pt:/test_images.pt \
-        -v %cd%/data/test_targets.pt:/test_targets.pt \
+        -v %cd%/data/processed/test_images.pt:/test_images.pt \
+        -v %cd%/data/processed/test_target.pt:/test_target.pt \
         evaluate:latest \
         ../../models/trained_model.pt  # argument to script, path relative to script location in container
     ```

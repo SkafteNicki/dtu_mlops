@@ -455,7 +455,7 @@ requires two more methods implemented:
 
 * `configure_optimizers`: should return the optimizer that you want to use
 
-Below these two methods are shown added to the standard MNIST classifier
+Below these two methods are shown added to a standard image classifier
 
 <figure markdown>
 ![Image](../figures/lightning.png){width="700" }
@@ -553,10 +553,11 @@ trainer = Trainer(callbacks=[checkpoint_callback, early_stopping_callback])
 
 ### ❔ Exercises
 
-Please note that in the following exercise we will basically ask you to reformat all your MNIST code to follow the
-lightning standard, such that we can take advantage of all the tricks the framework has to offer. The reason we did not
-implement our model in `lightning` to begin with is that to truly understand why it is beneficial to use a high-level
-framework to do some of the heavy lifting you need to have gone through some implementation troubles yourself.
+Please note that in the following exercise we will basically ask you to reformat all your Rock-Paper-Scissors code to
+follow the lightning standard, such that we can take advantage of all the tricks the framework has to offer. The reason
+we did not implement our model in `lightning` to begin with is that to truly understand why it is beneficial to use a
+high-level framework to do some of the heavy lifting you need to have gone through some implementation troubles
+yourself.
 
 1. Install pytorch lightning:
 
@@ -564,9 +565,9 @@ framework to do some of the heavy lifting you need to have gone through some imp
     uv add pytorch-lightning
     ```
 
-2. Convert your corrupted MNIST model into a `LightningModule`. You can either choose to completely overwrite your old
-    model or implement it in a new file. The bare minimum that you need to add while converting to get it working with
-    the rest of lightning:
+2. Convert your Rock-Paper-Scissors model into a `LightningModule`. You can either choose to completely overwrite your
+    old model or implement it in a new file. The bare minimum that you need to add while converting to get it working
+    with the rest of lightning:
 
     * The `training_step` method. This function should contain essentially what goes into a single
         training step and should return the loss at the end
