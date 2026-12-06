@@ -1,6 +1,7 @@
 import matplotlib.pyplot as plt
 import torch
 import typer
+from data import CLASSES, rock_paper_scissors
 from model import MyAwesomeModel
 from sklearn.decomposition import PCA
 from sklearn.manifold import TSNE
@@ -15,15 +16,13 @@ def visualize(model_checkpoint: str, figure_name: str = "embeddings.png") -> Non
     model.eval()
     model.fc1 = torch.nn.Identity()
 
-    test_images = torch.load("data/processed/test_images.pt")
-    test_target = torch.load("data/processed/test_target.pt")
-    test_dataset = torch.utils.data.TensorDataset(test_images, test_target)
+    _, test_dataset = rock_paper_scissors()
 
     embeddings, targets = [], []
     with torch.inference_mode():
         for batch in torch.utils.data.DataLoader(test_dataset, batch_size=32):
             images, target = batch
-            predictions = model(images)
+            predictions = model(images.to(DEVICE)).cpu()
             embeddings.append(predictions)
             targets.append(target)
         embeddings = torch.cat(embeddings).numpy()
@@ -36,9 +35,9 @@ def visualize(model_checkpoint: str, figure_name: str = "embeddings.png") -> Non
     embeddings = tsne.fit_transform(embeddings)
 
     plt.figure(figsize=(10, 10))
-    for i in range(10):
+    for i, name in enumerate(CLASSES):
         mask = targets == i
-        plt.scatter(embeddings[mask, 0], embeddings[mask, 1], label=str(i))
+        plt.scatter(embeddings[mask, 0], embeddings[mask, 1], label=name)
     plt.legend()
     plt.savefig(f"reports/figures/{figure_name}")
 
