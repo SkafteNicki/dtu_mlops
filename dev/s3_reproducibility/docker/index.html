@@ -2334,10 +2334,10 @@ your own container.</p>
 <figcaption> <a href="https://deep-learning-blogs.vercel.app/blog/mlops-docker"> Image credit </a> </figcaption>
 </figure>
 <h2 id="exercises">❔ Exercises</h2>
-<p>In the following exercises, we guide you on how to build a dockerfile for your MNIST repository that will make the
-training and prediction a self-contained application. Please make sure that you somewhat understand each step and do
-not just copy the exercise. Also, note that on Linux you either need to run the <code>docker</code> commands with <code>sudo</code> or add
-your user to the <code>docker</code> group, see <a href="https://docs.docker.com/engine/install/linux-postinstall/">this page</a>.</p>
+<p>In the following exercises, we guide you on how to build a dockerfile for your Rock-Paper-Scissors repository that will
+make the training and prediction a self-contained application. Please make sure that you somewhat understand each step
+and do not just copy the exercise. Also, note that on Linux you either need to run the <code>docker</code> commands with <code>sudo</code> or
+add your user to the <code>docker</code> group, see <a href="https://docs.docker.com/engine/install/linux-postinstall/">this page</a>.</p>
 <p>The exercises today are only an introduction to docker and some of the steps are going to be unoptimized from a
 production setting view. For example, we often want to keep the size of the docker image as small as possible, which we
 are not focusing on for these exercises.</p>
@@ -2419,9 +2419,9 @@ kill it afterward.</p>
 <p>which will automatically remove the container after it has finished running.</p>
 </li>
 <li>
-<p>Let's now move on to trying to construct a Dockerfile ourselves for our MNIST project. Create a file called
-    <code>train.dockerfile</code>. The intention is that we want to develop one Dockerfile for running our training script and
-    one for making predictions.</p>
+<p>Let's now move on to trying to construct a Dockerfile ourselves for our Rock-Paper-Scissors project. Create a file
+    called <code>train.dockerfile</code>. The intention is that we want to develop one Dockerfile for running our training script
+    and one for making predictions.</p>
 </li>
 <li>
 <p>Instead of starting from scratch, we nearly always want to start from some base image. For this exercise, we will
@@ -2600,8 +2600,8 @@ for help.</p>
     needs to look something like</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-25-1"><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>docker<span class="w"> </span>run<span class="w"> </span>--name<span class="w"> </span>evaluate<span class="w"> </span>--rm<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-25-2"><a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a><span class="w">    </span>-v<span class="w"> </span>%cd%/trained_model.pt:/models/trained_model.pt<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-25-3"><a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a><span class="w">    </span>-v<span class="w"> </span>%cd%/data/test_images.pt:/test_images.pt<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-25-4"><a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a><span class="w">    </span>-v<span class="w"> </span>%cd%/data/test_targets.pt:/test_targets.pt<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-25-3"><a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a><span class="w">    </span>-v<span class="w"> </span>%cd%/data/processed/test_images.pt:/test_images.pt<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-25-4"><a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a><span class="w">    </span>-v<span class="w"> </span>%cd%/data/processed/test_target.pt:/test_target.pt<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-25-5"><a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a><span class="w">    </span>evaluate:latest<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-25-6"><a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a><span class="w">    </span>../../models/trained_model.pt<span class="w">  </span><span class="c1"># argument to script, path relative to script location in container</span>
 </span></code></pre></div>
@@ -3085,7 +3085,7 @@ Desktop that lets you explore your Docker images in depth.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 27, 2026 20:46:11">November 27, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 6, 2026 21:25:56">December 6, 2026</span>
   </span>
 
     
