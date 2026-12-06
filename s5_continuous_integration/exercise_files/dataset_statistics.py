@@ -25,7 +25,8 @@ def dataset_statistics(datadir: str = "data/processed") -> None:
     print(f"Number of images: {len(test_dataset)}")
     print(f"Image shape: {test_dataset[0][0].shape}")
 
-    idx = torch.randperm(len(train_dataset))[:25]  # random sample, the training labels are sorted by class
+    # fixed random sample (the training labels are sorted by class), so the report figure is the same on every run
+    idx = torch.randperm(len(train_dataset), generator=torch.Generator().manual_seed(0))[:25]
     show_image_and_target(train_dataset.images[idx], train_dataset.target[idx])
     plt.savefig("rps_images.png")
     plt.close()

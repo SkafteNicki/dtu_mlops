@@ -47,12 +47,12 @@ class RockPaperScissors(Dataset):
 
     def __getitem__(self, idx: int) -> tuple[Tensor, Tensor]:
         """Return image (float in [0, 1]) and target tensor."""
-        img, target = self.images[idx], self.target[idx]
+        img, target = self.images[idx].float() / 255, self.target[idx]
         if self.img_transform:
             img = self.img_transform(img)
         if self.target_transform:
             target = self.target_transform(target)
-        return img.float() / 255, target
+        return img, target
 
     def __len__(self) -> int:
         """Return the number of images in the dataset."""
