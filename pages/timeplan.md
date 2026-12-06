@@ -33,7 +33,7 @@ Date    | Day       | Presentation topic                                        
 4/1/27  | Monday    | [Deep learning software📝](../slides/DeepLearningSoftware.pdf)       | Terminal, uv, IDE, PyTorch           | [Exercises](../s1_development_environment/README.md)
 5/1/27  | Tuesday   | [MLOps: what is it?📝](../slides/day2_introduction_to_mlops.pdf)     | Git, CookieCutter, Pep8, DVC         | [Exercises](../s2_organisation_and_version_control/README.md)
 6/1/27  | Wednesday | [Reproducibility📝](../slides/day3_reproducibility_and_software.pdf) | Docker, Hydra                        | [Exercises](../s3_reproducibility/README.md)
-7/1/27  | Thursday  | [Debugging📝](../slides/day4_debugging_ML_code.pdf)                  | Debugger, Profiler, Wandb, Lightning | [Exercises](../s4_debugging_and_logging/README.md)
+7/1/27  | Thursday  | [Debugging📝](../slides/day4_debugging_ML_code.pdf)                  | Debugger, Profiler, Wandb, Lightning | [Exercises](../s4_data_foundations/README.md)
 8/1/27  | Friday    | [Project work📝](../slides/day5_project.pdf)                         | -                                    | [Projects](projects.md)
 
 ## Week 2
