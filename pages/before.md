@@ -127,7 +127,7 @@ Additionally, be aware of the following icons throughout the course material:
 
     1. :man_raising_hand: I am a hint or note
 
-# 🏗️ Recommended folder structure { #recommended-folder-structure }
+# 🏗️ Recommended folder structure
 
 The course involves working on several exercises and projects. To keep your work organized and avoid dependency
 conflicts, it is advisable to maintain a clear folder structure with separate virtual environments for each part of the
