@@ -36,12 +36,12 @@ repos:
         args: ["-c", ".github/markdownlint.json"]
 
   - repo: https://github.com/crate-ci/typos
-    rev: v1.52.2
+    rev: v1.53.0
     hooks:
       - id: typos
 
   - repo: https://github.com/tox-dev/pyproject-fmt
-    rev: v2.31.2
+    rev: v2.31.4
     hooks:
       - id: pyproject-fmt
         additional_dependencies: [tox]
