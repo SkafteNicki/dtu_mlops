@@ -1,9 +1,9 @@
 import torch
 
 
-def corrupt_mnist():
-    """Return train and test datasets for corrupt MNIST."""
-    # exchange with the corrupted mnist dataset
-    train = torch.randn(50000, 784)
-    test = torch.randn(10000, 784)
+def rock_paper_scissors():
+    """Return train and test datasets for Rock-Paper-Scissors."""
+    # exchange with the Rock-Paper-Scissors dataset
+    train = torch.randn(2370, 3, 64, 64)
+    test = torch.randn(372, 3, 64, 64)
     return train, test
