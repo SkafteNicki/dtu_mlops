@@ -6,7 +6,7 @@
 
 ---
 
-!!! info "Optional Module"
+!!! info "Core Module"
 
 In this module we are going to look into more classical monitoring of applications. The key concept we are often working
 with here is called *telemetry*. Telemetry in general refers to any automatic measurement and wireless transmission of
@@ -64,8 +64,8 @@ be queried to get the current state of the metrics. The metrics are exposed in a
             response sizes). While it also provides a total count of observations and a sum of all observed values, it
             calculates configurable quantiles over a sliding time window.
 
-3. Assuming you have done the [previous module on data drifting](data_drifting.md) you should be familiar with the
-    following API that uses a Bert model to classify the sentiment of a given review. The purpose of this exercise is
+3. We provide the following API that uses a Bert model to classify the sentiment of a given review (it is also used
+    in the [module on data drifting](data_drifting.md)). The purpose of this exercise is
     to add some meaningful metrics to that API.
 
     ??? example "Sentiment API"

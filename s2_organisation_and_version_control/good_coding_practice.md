@@ -281,6 +281,157 @@ help us at all. Therefore, use `Any` only when necessary.
     If you have solved exercise 1 correctly then you should get no errors. If not `mypy` should tell you where your
     types are incompatible.
 
+## Application logging
+
+[Logging](https://en.wikipedia.org/wiki/Logging_(computing)) in general refers to the practice of recording events
+over time. Good logging makes it easier to debug your code, to monitor how your application behaves once it is
+running, and to analyse its behavior afterwards. In this course we distinguish between *application logging*, which is
+important regardless of the kind of application you are developing, and *experiment logging*, which is important in
+machine learning projects where we run experiments. Here we look at application logging, and experiment logging is
+covered in the [logging module](../s3_reproducibility/logging.md).
+
+The most basic form of logging in Python applications is the good old `print` statement:
+
+```python
+for batch_idx, batch in enumerate(dataloader):
+    print(f"Processing batch {batch_idx} out of {len(dataloader)}")
+    ...
+```
+
+This will keep a "record" of the events happening in our script, in this case how far we have progressed. We could even
+change the print to include something like `batch.shape` to also have information about the current data being
+processed. Using `print` statements is fine for small applications, but to have proper logging we need a bit more
+functionality than what `print` can offer. Python actually comes with a great
+[logging](https://docs.python.org/3/library/logging.html) module that defines functions for flexible logging. However,
+it does require a bit more setup than just using `print`:
+
+```python
+import logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+logger.info("This is an info message")
+```
+
+For this reason we are instead going to look at the [loguru](https://github.com/Delgan/loguru) package which makes Python
+logging (stupidly) easy. Logging with loguru is essentially as easy as using `print`:
+
+```python
+from loguru import logger
+logger.info("This is an info message")
+```
+
+The only core difference is that we need to understand what log levels are and how to use them. Levels essentially allow
+us to get rid of statements like this:
+
+```python
+if debug:
+    print(x.shape)
+```
+
+where the logging is conditional on the variable `debug` which we can set at runtime. Thus, it is something we can
+disable for users of our application (`debug=False`) but have enabled when we develop the application (`debug=True`).
+And it makes sense that not all things logged should be available to all stakeholders of a codebase. We as developers
+probably always want the highest level of logging, whereas users of our code need less info, and we may want to
+differentiate this based on users.
+
+<figure markdown>
+![Image](../figures/logging_level.drawio.png){ width="800" }
+</figure>
+
+It is also important to understand the difference between logging and error handling. Error handling in
+Python is done using `raise` statements and `try/except` like:
+
+```python
+def f(x: int):
+    if not isinstance(x, int):
+        raise ValueError("Expected an integer")
+    return 2 * x
+
+try:
+    f(5)
+except ValueError:
+    print("I failed to do a thing, but continuing.")
+```
+
+Why would we ever need to log `warning`, `error`, `critical` levels of information, if we are just going to handle it?
+The reason is that raising an exception is meant to change the *program flow at runtime* e.g. things we do not want the
+user to do, but we can deal with in some way. Logging is always for *after* a program has run, to inspect what went
+wrong. Sometimes you need one, sometimes the other, sometimes both.
+
+### ❔ Exercises
+
+If in doubt, always refer to the [documentation](https://loguru.readthedocs.io/en/stable/) for help.
+
+1. Start by installing `loguru`:
+
+    ```bash
+    uv add loguru
+    ```
+
+2. Create a script called `my_logger.py` and try logging a few messages using `loguru`. Make sure to log at least one
+    message of each level: `debug`, `info`, `warning`, `error` and `critical`.
+
+    ??? success "Solution"
+
+        ```python linenums="1" title="my_logger.py"
+        --8<-- "s2_organisation_and_version_control/exercise_files/my_logger.py"
+        ```
+
+3. Configure the logging level such that only messages of level `warning` and higher are shown. Confirm by rerunning
+    the script.
+
+    ??? success "Solution"
+
+        ```python
+        import sys
+        from loguru import logger
+        logger.remove()  # Remove the default logger
+        logger.add(sys.stdout, level="WARNING")  # Add a new logger with WARNING level
+        ```
+
+        As an alternative you can set the `LOGURU_LEVEL` environment variable to `WARNING` before running the script.
+
+4. Instead of sending logs to the terminal, let's instead log to a file. This can be beneficial, such that only
+    `warning` level logs and higher are available to the user, but `debug` and `info` are still saved when the
+    application is running. Change the code such that logs are saved to a file called `my_log.log`.
+
+    ??? success "Solution"
+
+        ```python
+        import sys
+        from loguru import logger
+        logger.remove()  # Remove the default logger
+        logger.add(sys.stdout, level="WARNING")  # Only warning and higher are shown to the user
+        logger.add("my_log.log", level="DEBUG")  # All logs are saved to a file
+        ```
+
+    1. A common problem with logging to a file is that the file can grow very large over time. Luckily, loguru has
+        a built-in feature for rotating logs. Add this feature to the logger, such that the log file is rotated when
+        it reaches 100 MB.
+
+        ??? success "Solution"
+
+            ```python
+            from loguru import logger
+            logger.add("my_log.log", level="DEBUG", rotation="100 MB")
+            ```
+
+5. (Optional) Play around with some of the other features that loguru provides such as: `logger.catch` for catching
+    errors and sending them to the logger, the `format` argument for changing the format (and color) of the logs and the
+    `opt` method for lazy evaluation of logs.
+
+6. (Optional, return to this after the [module on config files](../s3_reproducibility/config_files.md)) The config
+    framework `hydra` that we use later in the course also does logging. Officially, `loguru` and `hydra` do not really
+    integrate because `hydra` uses the standard Python logging module. However, you can still use `loguru` with `hydra`
+    by configuring `loguru` to save a log file to the same location as hydra is saving its logs. Try implementing this
+    in your hydra project.
+
+    ??? success "Solution"
+
+        ```python linenums="1" title="my_logger_hydra.py"
+        --8<-- "s2_organisation_and_version_control/exercise_files/my_logger_hydra.py"
+        ```
+
 ## 🧠 Knowledge check
 
 1. According to PEP8 what is wrong with the following code?
