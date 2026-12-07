@@ -193,10 +193,10 @@ build-backend = "uv_build"
 ## ❔ Exercises
 
 After having installed cookiecutter and created your first template project (exercise 1 and 2 below), the remaining
-exercises are intended to be used on the simple CNN MNIST classifier from yesterday's exercise, with the goal of forcing
-it into this structure. You are not required to fill out every folder and file in the project structure, but try to at
-least follow the steps in the exercises. Whenever you need to run a file I recommend always doing so from the root
-directory e.g.
+exercises are intended to be used on the simple CNN Rock-Paper-Scissors classifier from yesterday's exercise, with the
+goal of forcing it into this structure. You are not required to fill out every folder and file in the project
+structure, but try to at least follow the steps in the exercises. Whenever you need to run a file I recommend always
+doing so from the root directory e.g.
 
 ```bash
 uv run src/<project_name>/data.py data/raw data/processed
@@ -251,12 +251,16 @@ your head around where files are located.
     ```
 
 4. Start by filling out the `src/<project_name>/data.py` file. When this file runs, it should take the raw data, e.g. the
-    corrupted MNIST files from yesterday (`../data/corruptmnist`), which now should be located in a `data/raw` folder and
-    process them into a single tensor, normalize the tensor and save this intermediate representation to the
-    `data/processed` folder. By normalization here we refer to making sure the images have mean 0 and standard
-    deviation 1.
+    Rock-Paper-Scissors images from yesterday (`data/rps`), which now should be located in a `data/raw` folder and
+    process them into a single tensor per split (resized to 64x64) and save this intermediate representation to the
+    `data/processed` folder. Opening and resizing thousands of PNG files is the slow part of loading the data, so doing
+    it once and saving the result saves time every time you train.
 
     ??? success "Solution"
+
+        The processed tensors are stored as integers in `[0, 255]`, because the data augmentation of the training images
+        has to happen when an image is loaded, and it works best on the original pixel values. The `RockPaperScissors`
+        dataset scales the pixel values to `[0, 1]` after augmenting.
 
         ```python linenums="1" title="data.py"
         --8<-- "s2_organisation_and_version_control/exercise_files/data_solution.py"

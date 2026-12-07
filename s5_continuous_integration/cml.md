@@ -100,8 +100,9 @@ repository.
     </figcaption>
     </figure>
 
-    1. If you have not already created a dataset class for the corrupted MNIST data, start by doing that. Essentially,
-        it is a class that should inherit from `torch.utils.data.Dataset` and should have `__getitem__` and `__len__`.
+    1. If you have not already created a dataset class for the Rock-Paper-Scissors data, start by doing that.
+        Essentially, it is a class that should inherit from `torch.utils.data.Dataset` and should have `__getitem__` and
+        `__len__`.
 
         ??? success "Solution"
 
@@ -221,7 +222,7 @@ repository.
                 - name: Check data statistics & generate report
                   run: |
                     uv run python dataset_statistics.py > data_statistics.md
-                    echo '![](./mnist_images.png "MNIST images")' >> data_statistics.md
+                    echo '![](./rps_images.png "Rock-Paper-Scissors images")' >> data_statistics.md
                     echo '![](./train_label_distribution.png "Train label distribution")' >> data_statistics.md
                     echo '![](./test_label_distribution.png "Test label distribution")' >> data_statistics.md
 
@@ -252,7 +253,7 @@ repository.
 
 2. For the second set of exercises, we are going to look at how to automatically run further testing of our models
     whenever we add them to our model registry. For that reason, do not continue with this set of exercises before you
-    have completed the exercises on the model registry in [this module](../s4_debugging_and_logging/logging.md).
+    have completed the exercises on the model registry in [this module](../s3_reproducibility/logging.md).
 
     <figure markdown>
     ![Image](../figures/model_registry.png){ width="600" }
