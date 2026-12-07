@@ -433,9 +433,21 @@ ourselves, which is also a great way to understand what the tools do under the h
         affect user behavior, we need to actually show the candidate to users, which is where canary deployments and
         A/B tests come in.
 
-8. (Optional) Deploy the two model versions and your shadow proxy to Cloud Run as three separate services, set the
-    `PRIMARY_URL` and `SHADOW_URL` environment variables of the proxy to the URLs of the two model services, and send
-    traffic to the proxy. Afterwards, export the comparison logs from Cloud Logging and analyze them with your script:
+8. (Optional) Deploy the two model versions and your shadow proxy to Cloud Run as three separate services. Push the
+    image from `deployment.dockerfile` and one built from `proxy.dockerfile` (it holds both the router and the shadow
+    proxy, and `APP` picks which one runs) to your Artifact Registry, then
+
+    ```bash
+    gcloud run deploy model-v1 --image <registry>/classifier-api-versions:latest --region <region> \
+        --set-env-vars MODEL_CHECKPOINT=models/v1.pth --memory=1Gi --allow-unauthenticated
+    gcloud run deploy model-v2 --image <registry>/classifier-api-versions:latest --region <region> \
+        --set-env-vars MODEL_CHECKPOINT=models/v2.pth --memory=1Gi --allow-unauthenticated
+    gcloud run deploy shadow-proxy --image <registry>/traffic-proxy:latest --region <region> --allow-unauthenticated \
+        --set-env-vars APP=shadow_proxy,PRIMARY_URL=<url of model-v1>,SHADOW_URL=<url of model-v2>
+    ```
+
+    Send traffic to the proxy with `user_traffic.py --url <url of shadow-proxy> --concurrency 4`. Afterwards, export the
+    comparison logs from Cloud Logging (they take up to a minute to show up) and analyze them with your script:
 
     ```bash
     gcloud logging read \
@@ -443,6 +455,12 @@ ourselves, which is also a great way to understand what the tools do under the h
         --limit 5000 --format json > shadow_results.json
     uv run python shadow_analysis.py shadow_results.json
     ```
+
+    ??? example "The image for the router and the shadow proxy"
+
+        ```dockerfile linenums="1" title="proxy.dockerfile"
+        --8<-- "s8_monitoring/exercise_files/monitoring_stack/proxy.dockerfile"
+        ```
 
 ---
 
@@ -995,10 +1013,27 @@ p < 0.001 is commonly used.
         ![Image](../figures/ab_peeking.png){ width="800" }
         </figure>
 
-8. (Optional) Run an A/B test on Cloud Run. Deploy the router as its own Cloud Run service, with the `BACKEND_A` and
-    `BACKEND_B` environment variables pointing to the URLs of the two model versions (for example the tag URLs from
-    the canary exercise). Send traffic through it, and export the assignment logs from Cloud Logging by filtering on
-    `jsonPayload.message="ab_assignment"`.
+8. (Optional) Run an A/B test on Cloud Run. Deploy the router as its own Cloud Run service, from the same image as the
+    shadow proxy, with the `BACKEND_A` and `BACKEND_B` environment variables pointing to the URLs of the two model
+    versions (for example the two services from the shadow exercise):
+
+    ```bash
+    gcloud run deploy ab-router --image <registry>/traffic-proxy:latest --region <region> --allow-unauthenticated \
+        --max-instances=1 --set-env-vars APP=router,BACKEND_A=<url of model-v1>,BACKEND_B=<url of model-v2>
+    ```
+
+    Send traffic through it with `user_traffic.py`, analyze the log with `ab_analysis.py`, and export the assignment
+    logs from Cloud Logging by filtering on `jsonPayload.message="ab_assignment"`. Check in the export that no user
+    was routed to both variants. Why is the router deployed with `--max-instances=1`, and would the assignment still
+    be sticky without it?
+
+    ??? success "Solution"
+
+        The weights live in the memory of the router process. If Cloud Run scales the router to several instances, a
+        `PUT /admin/weights` reaches only one of them, and the instances split the traffic differently. The assignment
+        itself would still be sticky: it is a hash of the user id and the experiment name, so every instance assigns a
+        user to the same variant without sharing any state. A production router would keep the weights in a shared
+        place, such as a config service or an environment variable that is changed with a new revision.
 
 When you are done, stop everything with `docker compose -f compose.deployment.yaml down`, and delete any Cloud Run
 services you created for this module.
