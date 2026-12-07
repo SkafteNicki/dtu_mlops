@@ -6,4 +6,4 @@ class MyAwesomeModel(nn.Module):
 
     def __init__(self) -> None:
         super().__init__()
-        self.fc1 = nn.Linear(784, 128)
+        self.conv1 = nn.Conv2d(3, 32, 3, 1)
