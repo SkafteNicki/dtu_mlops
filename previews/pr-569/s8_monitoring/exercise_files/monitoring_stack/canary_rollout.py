@@ -2,8 +2,10 @@
 
     uv run python canary_rollout.py                                        # local: router.py + compose.deployment.yaml
     uv run python canary_rollout.py --plot canary_rollout.png
-    uv run python canary_rollout.py --backend cloudrun --service classifier-api --region europe-west1 --scrape-wait 35
+    uv run python canary_rollout.py --backend cloudrun --service classifier-api --scrape-wait 35 --concurrency 4
 
+Each step (5%, 25%, 50% by default) is measured while both versions serve traffic, so the canary is always compared
+with the stable version under the same conditions. Only when every step passed is the canary promoted to 100%.
 The guardrails are read from Prometheus, which scrapes the stable and the canary version separately and labels their
 series with variant="stable" or variant="canary" (see prometheus.deployment.yml and prometheus.canary.cloud.yml).
 
@@ -34,9 +36,9 @@ VARIANTS = ("stable", "canary")
 
 
 # --- probe traffic ------------------------------------------------------------------------------------------------
-async def send_probes(url: str, images: list[bytes], n: int) -> None:
-    """Send n random images to url/predict, each from a new user, at most 20 at a time."""
-    semaphore = asyncio.Semaphore(20)
+async def send_probes(url: str, images: list[bytes], n: int, concurrency: int) -> None:
+    """Send n random images to url/predict, each from a new user, at most `concurrency` at a time."""
+    semaphore = asyncio.Semaphore(concurrency)
 
     async def one(client: httpx.AsyncClient, i: int) -> None:
         async with semaphore:
@@ -135,11 +137,23 @@ class CloudRun:
         return subprocess.run(cmd, check=True, capture_output=True, text=True).stdout.strip()
 
     def set_canary_percent(self, percent: int) -> None:
-        """Give `percent` of the traffic to the revision tagged "canary"; the rest stays on the stable revision."""
-        self.gcloud("update-traffic", self.service, f"--to-tags=canary={percent}")
+        """Split the traffic between the revisions tagged "stable" and "canary".
+
+        Both tags are always given: Cloud Run rejects an update that leaves traffic unassigned, for example taking a
+        canary that serves 100% down to 0% without saying where the traffic goes.
+        """
+        self.gcloud("update-traffic", self.service, f"--to-tags=stable={100 - percent},canary={percent}")
 
 
 # --- the controller ----------------------------------------------------------------------------------------------
+def missing_data(m: dict) -> str | None:
+    """Return why the step cannot be judged, or None. No data must never count as a healthy canary."""
+    missing = [v for v in VARIANTS if m[v]["requests"] == 0]
+    if missing:
+        return f"no requests from {' and '.join(missing)} in Prometheus: is it scraping both versions?"
+    return None
+
+
 def check_guardrails(
     canary: dict, baseline: dict, max_error_increase: float, max_latency_ratio: float, latency_slack_ms: float
 ) -> str | None:
@@ -157,7 +171,7 @@ def check_guardrails(
 def plot_history(history: list[dict], rolled_back: bool, path: str) -> None:
     """Canary traffic share, error rate and p95 latency per step. The rollback is marked in red."""
     steps = list(range(1, len(history) + 1))
-    percents = [h["percent"] for h in history] + ([0] if rolled_back else [])
+    percents = [h["percent"] for h in history] + [0 if rolled_back else 100]
     fig, axes = plt.subplots(1, 3, figsize=(13, 3.8))
     axes[0].step(range(1, len(percents) + 1), percents, where="post", color="#0072B2", lw=2)
     axes[0].set_ylabel("Traffic to canary (%)")
@@ -170,8 +184,7 @@ def plot_history(history: list[dict], rolled_back: bool, path: str) -> None:
         ax.set_title(title)
         ax.legend()
     labels = [f"{p}%" for p in percents]
-    if rolled_back:
-        labels[-1] = "rolled\nback"
+    labels[-1] = "rolled\nback" if rolled_back else "promoted\n(100%)"
     for ax in axes:
         ax.set_xlabel("Rollout step (canary traffic share)")
         ax.set_xticks(range(1, len(percents) + 1), labels)
@@ -192,8 +205,9 @@ def main(
     region: str = "europe-west1",
     prometheus: str = "http://localhost:9090",
     probe_images: Path = Path("data/rps/test"),
-    steps: Annotated[list[int], typer.Option()] = (5, 25, 50, 100),
+    steps: Annotated[list[int], typer.Option()] = (5, 25, 50),
     requests_per_step: int = 400,
+    concurrency: int = typer.Option(20, help="probe requests in flight at the same time"),
     scrape_wait: float = typer.Option(12, help="seconds to wait for Prometheus to scrape, about 2 scrape intervals"),
     max_error_rate_increase: float = 0.01,
     max_latency_ratio: float = 1.5,
@@ -207,23 +221,20 @@ def main(
         msg = f"no probe images in {probe_images}"
         raise typer.BadParameter(msg)
 
-    history, baseline, failure = [], None, None
+    history, failure = [], None
     for percent in steps:
         platform.set_canary_percent(percent)
         before = snapshot(prometheus)
-        asyncio.run(send_probes(platform.url, images, requests_per_step))
+        asyncio.run(send_probes(platform.url, images, requests_per_step, concurrency))
         time.sleep(scrape_wait)  # Prometheus pulls: the last requests only show up after the next scrape
         m = step_metrics(before, snapshot(prometheus))
         history.append({"percent": percent, **m})
-        # At 100% the stable version gets (almost) no traffic, so keep comparing to the last good baseline.
-        if m["stable"]["requests"] >= 30:
-            baseline = m["stable"]
         for name in VARIANTS:
             r = m[name]
             line = f"{percent:>3}% | {name:<6} n={r['requests']:<4} errors={r['error_rate']:.3f}"
             print(f"{line} p95={r['p95_latency_ms']:.0f} ms")
-        failure = check_guardrails(
-            m["canary"], baseline or m["stable"], max_error_rate_increase, max_latency_ratio, latency_slack_ms
+        failure = missing_data(m) or check_guardrails(
+            m["canary"], m["stable"], max_error_rate_increase, max_latency_ratio, latency_slack_ms
         )
         if failure:
             break
@@ -231,7 +242,8 @@ def main(
         platform.set_canary_percent(0)
         print(f"ROLLBACK at {percent}%: {failure}")
     else:
-        print("PROMOTED: the canary passed all guardrails")
+        platform.set_canary_percent(100)
+        print("PROMOTED: the canary passed all guardrails and now serves 100% of the traffic")
     if plot:
         plot_history(history, failure is not None, plot)
     raise typer.Exit(code=1 if failure else 0)

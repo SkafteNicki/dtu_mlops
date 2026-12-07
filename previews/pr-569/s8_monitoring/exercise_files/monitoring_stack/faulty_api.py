@@ -22,6 +22,7 @@ import time
 from contextlib import asynccontextmanager
 
 import torch
+from dataset import CHANNELS, IMAGE_SIZE
 from fastapi import FastAPI, HTTPException
 
 FAILURE_RATE = float(os.environ.get("FAILURE_RATE", "0"))
@@ -58,6 +59,10 @@ _original_lifespan = app.router.lifespan_context
 async def lifespan(app: FastAPI):
     """Start the API as usual, then wrap the loaded model."""
     async with _original_lifespan(app):
+        # Warm up: the first forward pass is much slower than the rest. Paying for it before the first request keeps
+        # a freshly started canary from failing its latency guardrail on a handful of requests.
+        with torch.no_grad():
+            api.state["model"](torch.zeros(1, CHANNELS, IMAGE_SIZE, IMAGE_SIZE))
         api.state["model"] = FaultyModel(api.state["model"])
         if FAILURE_RATE or EXTRA_LATENCY_MS:
             print(f"injecting faults: FAILURE_RATE={FAILURE_RATE} EXTRA_LATENCY_MS={EXTRA_LATENCY_MS}", flush=True)
