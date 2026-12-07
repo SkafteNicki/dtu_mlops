@@ -1,5 +1,5 @@
 # Configuration for the lychee link checker: https://lychee.cli.rs
-# Used by .github/workflows/linkcheck.yaml and `uv run invoke linkcheck`.
+# Used by .github/workflows/linkcheck.yaml and `just linkcheck`.
 
 no_progress = true
 

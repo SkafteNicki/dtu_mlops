@@ -37,8 +37,8 @@ root of the repository. This means that:
         - If the dependency is is only needed for development, use `uv add --dev package`
         - If the dependency is only needed for optional features, use `uv add --group extra package`
     - instead of `command ...` use `uv run command ...`
-- Additionally the project uses `invoke` for task management, so you can run tasks defined in `tasks.py` using
-    `uv run invoke <task_name>`. Run `uv run invoke --list` to see all available tasks.
+- Additionally the project uses [`just`](https://github.com/casey/just) for task management, so you can run recipes
+    defined in the `justfile` using `just <recipe>`. Run `just --list` to see all available recipes.
 - Project uses `pre-commit` for git hooks. Make sure to run the pre-commit hooks after making changes to the codebase:
     `uv run pre-commit`
 
