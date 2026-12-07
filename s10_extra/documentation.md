@@ -19,8 +19,8 @@ Technical documentation or code documentation can be many things:
 
 and many more. We are in this module going to focus on setting up a very basic documentation system that will
 automatically help you document the API of your code. For this reason we recommend that before continuing with this
-module that you have completed
-[module M7 on good coding practices](../s2_organisation_and_version_control/good_coding_practice.md)
+module that you have completed the
+[Good coding practice](../s2_organisation_and_version_control/good_coding_practice.md) module
 or have similar experience with writing docstrings for Python functions and classes.
 
 There are different systems for writing documentation. In fact there is a lot to choose from:
@@ -103,8 +103,8 @@ documentation in mkdocs I recommend looking at [this page](https://www.mkdocs.or
 
 ## Exercises
 
-In this set of exercises we assume that you have completed
-[module M6 on code structure](../s2_organisation_and_version_control/code_structure.md) and therefore have a repository
+In this set of exercises we assume that you have completed the
+[Code structure](../s2_organisation_and_version_control/code_structure.md) module and therefore have a repository
 that at least contains the following:
 
 ```txt
@@ -260,8 +260,8 @@ you built in the last exercise. There are many places to host your documentation
 and are already hosting your code through GitHub, then a good option is [GitHub Pages](https://pages.github.com/).
 GitHub Pages is free to use for your public projects.
 
-Before getting started with this set of exercises you should have completed
-[module M16 on GitHub actions](../s5_continuous_integration/github_actions.md) so you already know about workflow files.
+Before getting started with this set of exercises you should have completed the
+[GitHub Actions](../s5_continuous_integration/github_actions.md) module so you already know about workflow files.
 
 ### Exercises
 
