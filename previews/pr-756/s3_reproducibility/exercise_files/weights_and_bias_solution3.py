@@ -2,26 +2,26 @@ import matplotlib.pyplot as plt
 import torch
 import typer
 import wandb
-from my_project.data import corrupt_mnist
+from my_project.data import rock_paper_scissors
 from my_project.model import MyAwesomeModel
 from sklearn.metrics import RocCurveDisplay, accuracy_score, f1_score, precision_score, recall_score
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu")
 
 
-def train(lr: float = 0.001, batch_size: int = 32, epochs: int = 5) -> None:
-    """Train a model on MNIST."""
+def train(lr: float = 0.001, batch_size: int = 32, epochs: int = 10) -> None:
+    """Train a model on Rock-Paper-Scissors."""
     print("Training day and night")
     print(f"{lr=}, {batch_size=}, {epochs=}")
     run = wandb.init(
-        project="corrupt_mnist",
+        project="rock_paper_scissors",
         config={"lr": lr, "batch_size": batch_size, "epochs": epochs},
     )
 
     model = MyAwesomeModel().to(DEVICE)
-    train_set, _ = corrupt_mnist()
+    train_set, _ = rock_paper_scissors()
 
-    train_dataloader = torch.utils.data.DataLoader(train_set, batch_size=batch_size)
+    train_dataloader = torch.utils.data.DataLoader(train_set, batch_size=batch_size, shuffle=True)
 
     loss_fn = torch.nn.CrossEntropyLoss()
     optimizer = torch.optim.Adam(model.parameters(), lr=lr)
@@ -43,22 +43,22 @@ def train(lr: float = 0.001, batch_size: int = 32, epochs: int = 5) -> None:
             preds.append(y_pred.detach().cpu())
             targets.append(target.detach().cpu())
 
-            if i % 100 == 0:
+            if i % 25 == 0:
                 print(f"Epoch {epoch}, iter {i}, loss: {loss.item()}")
 
                 # add a plot of the input images
-                images = wandb.Image(img[:5].detach().cpu(), caption="Input images")
+                images = [wandb.Image(im, caption="Input image") for im in img[:5].detach().cpu()]
                 wandb.log({"images": images})
 
                 # add a plot of histogram of the gradients
-                grads = torch.cat([p.grad.flatten() for p in model.parameters() if p.grad is not None], 0)
+                grads = torch.cat([p.grad.flatten() for p in model.parameters() if p.grad is not None], 0).cpu()
                 wandb.log({"gradients": wandb.Histogram(grads)})
 
         # add a custom matplotlib plot of the ROC curves
         preds = torch.cat(preds, 0)
         targets = torch.cat(targets, 0)
 
-        for class_id in range(10):
+        for class_id in range(3):
             one_hot = torch.zeros_like(targets)
             one_hot[targets == class_id] = 1
             _ = RocCurveDisplay.from_predictions(
@@ -80,9 +80,9 @@ def train(lr: float = 0.001, batch_size: int = 32, epochs: int = 5) -> None:
     # first we save the model to a file then log it as an artifact
     torch.save(model.state_dict(), "model.pth")
     artifact = wandb.Artifact(
-        name="corrupt_mnist_model",
+        name="rock_paper_scissors_model",
         type="model",
-        description="A model trained to classify corrupt MNIST images",
+        description="A model trained to classify Rock-Paper-Scissors hand gestures",
         metadata={"accuracy": final_accuracy, "precision": final_precision, "recall": final_recall, "f1": final_f1},
     )
     artifact.add_file("model.pth")

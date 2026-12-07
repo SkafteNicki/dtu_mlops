@@ -1,8 +1,8 @@
 """Replay a folder of images through the API, as production traffic: images only, no labels.
 
-    uv run python traffic.py data/rps-test-set                       # the local API
-    uv run python traffic.py data/rps-test-set --repeat 5 --delay 0.05
-    uv run python traffic.py data/rps-test-set --url https://<your-service>.run.app
+    uv run python traffic.py data/rps/test                       # the local API
+    uv run python traffic.py data/rps/test --repeat 5 --delay 0.05
+    uv run python traffic.py data/rps/test --url https://<your-service>.run.app
 
 The images are sent in shuffled order, with a few malformed requests mixed in, as real clients send.
 """

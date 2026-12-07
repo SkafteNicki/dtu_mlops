@@ -1,4 +1,4 @@
-"""Tests for the solution API: fast, offline, with a tiny untrained model and synthetic images.
+"""Tests for the solution API: fast, offline, with a small untrained model and synthetic images.
 
     uv run pytest s8_monitoring/exercise_files/monitoring_stack/test_api.py
 
@@ -11,7 +11,7 @@ import numpy as np
 import pytest
 from dataset import CLASSES
 from fastapi.testclient import TestClient
-from model import Net, save_checkpoint
+from model import MyAwesomeModel, save_checkpoint
 from PIL import Image
 from prometheus_client.parser import text_string_to_metric_families
 
@@ -35,9 +35,9 @@ def metric_value(client: TestClient, sample_name: str, **labels: str) -> float:
 
 @pytest.fixture(scope="module")
 def client(tmp_path_factory: pytest.TempPathFactory):
-    """The solution API, serving a tiny untrained model."""
-    checkpoint = tmp_path_factory.mktemp("model") / "model.pt"
-    save_checkpoint(Net(width=4), checkpoint)
+    """The solution API, serving an untrained copy of the S2 model."""
+    checkpoint = tmp_path_factory.mktemp("model") / "model.pth"
+    save_checkpoint(MyAwesomeModel(), checkpoint)
     with pytest.MonkeyPatch.context() as mp:
         mp.setenv("MODEL_CHECKPOINT", str(checkpoint))
         from api_solution import app

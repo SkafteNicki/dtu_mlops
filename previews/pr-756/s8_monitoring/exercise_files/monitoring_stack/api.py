@@ -5,7 +5,7 @@
 
 POST an image to /predict and get the class, the confidence and the model version back. Prometheus scrapes /metrics.
 
-Environment: MODEL_CHECKPOINT, the checkpoint to serve (default: models/model.pt).
+Environment: MODEL_CHECKPOINT, the checkpoint to serve (default: models/model.pth).
 """
 
 import os
@@ -33,7 +33,7 @@ state = {}
 async def lifespan(app: FastAPI):
     """Load the model once, when the service starts."""
     torch.set_num_threads(1)
-    state["model"], state["version"] = load_checkpoint(os.environ.get("MODEL_CHECKPOINT", "models/model.pt"))
+    state["model"], state["version"] = load_checkpoint(os.environ.get("MODEL_CHECKPOINT", "models/model.pth"))
     print(f"serving model version {state['version']}", flush=True)
     yield
     state.clear()
