@@ -12,7 +12,7 @@ import httpx
 import numpy as np
 import pytest
 from ab_analysis import required_sample_size, sample_ratio_mismatch, two_proportion_ztest
-from canary_rollout import check_guardrails, quantile_from_buckets, step_metrics
+from canary_rollout import check_guardrails, missing_data, quantile_from_buckets, step_metrics
 from fastapi.testclient import TestClient
 from model import MyAwesomeModel, save_checkpoint
 from PIL import Image
@@ -107,6 +107,15 @@ def test_guardrails() -> None:
     assert check_guardrails({"error_rate": 0.005, "p95_latency_ms": 25.0}, stable, 0.01, 1.5, 50) is None
     assert "error rate" in check_guardrails({"error_rate": 0.05, "p95_latency_ms": 20.0}, stable, 0.01, 1.5, 50)
     assert "p95" in check_guardrails({"error_rate": 0.0, "p95_latency_ms": 400.0}, stable, 0.01, 1.5, 50)
+
+
+def test_a_step_without_data_is_a_failure() -> None:
+    """If Prometheus saw no canary requests, the rollout must stop instead of promoting a canary it never measured."""
+    seen = {"requests": 100, "error_rate": 0.0, "p95_latency_ms": 20.0}
+    unseen = {"requests": 0, "error_rate": 0.0, "p95_latency_ms": 0.0}
+    assert missing_data({"stable": seen, "canary": seen}) is None
+    assert "canary" in missing_data({"stable": seen, "canary": unseen})
+    assert "stable" in missing_data({"stable": unseen, "canary": seen})
 
 
 # --- the faulty API and the router ---------------------------------------------------------------------------------

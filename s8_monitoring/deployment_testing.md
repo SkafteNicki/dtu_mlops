@@ -73,9 +73,9 @@ We need two model versions:
 * **v1, the live model**: the model you trained in S2, or with `train.py` in System monitoring. It has only seen the
     computer-generated images of the RPS dataset. On real phone photos, a model like this predicts *rock* for nearly
     everything and is no better than chance.
-* **v2, the candidate model**: v1 retrained with a few of your own labelled phone photos. If you trained a candidate in
-    Closing the loop, use that one. Otherwise `train_candidate.py` fine-tunes v1 on batch-000 plus a folder of photos.
-    About 5 photos per class move a model like v1 from chance level to above 90% on real photos.
+* **v2, the candidate model**: the same recipe retrained with a few of your own labelled phone photos mixed in. If you
+    trained a candidate in Closing the loop, use that one. Otherwise `train_candidate.py` trains it on batch-000 plus a
+    folder of photos. About 5 photos per class take the model from chance level to above 90% on real photos.
 
 Both versions are served by the same API as in System monitoring. `faulty_api.py` wraps it so that we can also inject
 faults, and see what a bad deployment looks like:
@@ -113,6 +113,13 @@ flowchart LR
         └── scissors/
     ```
 
+    ??? tip "Photos from a video"
+
+        A quick way to get many photos is to film each gesture for a few seconds while you move and turn your hand,
+        and extract frames with `ffmpeg -i rock.mp4 -vf fps=4 frames/rock-%02d.jpg`. Neighbouring frames are almost
+        identical, so take the training photos from the start of each video and the holdout photos from the end,
+        never mixed. Otherwise the holdout photos are near-copies of training photos.
+
     Why is it important that the photos in `photos/holdout` are never used for training?
 
     ??? success "Solution"
@@ -126,7 +133,7 @@ flowchart LR
 
     ```bash
     cp models/model.pth models/v1.pth
-    uv run python train_candidate.py --live models/v1.pth --photos photos/train --out models/v2.pth
+    uv run python train_candidate.py --photos photos/train --out models/v2.pth     # a few minutes
     ```
 
     or copy the candidate from Closing the loop to `models/v2.pth`. Then start both versions and Prometheus. Stop the
@@ -182,10 +189,11 @@ flowchart LR
 
     ??? success "Solution"
 
-        On the RPS test set both versions are about equally good, around 90% in our runs. On your photos they are
-        not: v1 predicts *rock* for almost every photo and lands at chance level (33%), while v2 gets most of them right.
-        Which traffic we compare the two models on matters as much as the models themselves: on the test set the
-        candidate looks like no improvement at all.
+        In our runs (5 training photos per class, frames from three short phone videos) both versions were around 90%
+        to 95% on the RPS test set. On the photos they were not: v1 predicted *rock* for every single photo and landed
+        at chance level (33%), while v2 got 93% right. Which traffic we compare the two models on matters as much as the
+        models themselves: on the test set the candidate looks like a small improvement, on real photos it is a
+        different model.
 
 ---
 
@@ -402,10 +410,11 @@ ourselves, which is also a great way to understand what the tools do under the h
         ```
 
         Running `uv run python shadow_analysis.py shadow_log.jsonl --plot shadow_analysis.png` should produce a figure
-        like the one below. In our run the two models agreed on 97% of the test images. Almost all disagreements are
-        images that the live model calls *scissors* and the candidate calls *rock*, which is a great starting point
-        for looking at concrete examples. Now send your own photos through the proxy instead: the agreement drops
-        sharply, and the matrix shows the live model predicting *rock* for everything.
+        like the one below. In our run the two models agreed on 91% of the test images. Almost all disagreements are
+        images that the live model calls *rock* and the candidate calls *scissors* or *paper*, or that the live model
+        calls *scissors* and the candidate *paper*. That is a great starting point for looking at concrete examples.
+        Now send your own photos through the proxy instead: in our run the agreement dropped to 32%, and the matrix had
+        a single non-empty row, because the live model predicted *rock* for every photo.
 
         <figure markdown>
         ![Image](../figures/shadow_analysis.png){ width="800" }
@@ -539,7 +548,7 @@ and `variant="canary"` (version b).
         ```
 
 3. Write a script `canary_rollout.py` that automates the rollout. The script should go through the steps
-    `[5, 25, 50, 100]` and, for each step:
+    `[5, 25, 50]` and, for each step:
 
     1. Set the traffic split on the router.
     2. Send a batch of probe requests through the router, and wait for Prometheus to scrape both versions.
@@ -549,7 +558,15 @@ and `variant="canary"` (version b).
     4. If a guardrail is violated, immediately send all traffic back to the stable version, print why, and exit with
         a non-zero exit code (so that a CI pipeline running the script would fail).
 
-    If all steps pass, the canary has been promoted to 100% of the traffic.
+    If all steps pass, promote the canary to 100% of the traffic. Why should the 100% step not be measured like the
+    others?
+
+    ??? success "Solution"
+
+        At 100% the stable version gets no traffic, so there is no concurrent control to compare with. We would have to
+        compare the canary under full load with the stable version as it was measured earlier under part of the load,
+        which is exactly what the SRE advice above warns against. Every measured step should have both versions
+        serving traffic at the same time; 100% is the promotion that follows when all of them passed.
 
     ??? tip "Reading one step from Prometheus"
 
@@ -583,10 +600,11 @@ and `variant="canary"` (version b).
 
         Running the solution with `--plot canary_rollout.png` produces figures like the ones below. With the healthy
         model, the canary passes all guardrails and is promoted to 100%. With the faulty model, the error rate of the
-        canary jumps above the guardrail and the rollout is rolled back at one of the first steps. In our run it was
-        already the 5% step, where the canary answered only 19 of the 400 probe requests and one of them failed. With
-        300 ms of extra latency, the canary's p95 went from about 25 ms to almost 500 ms and it was also rolled back at
-        5%.
+        canary jumps above the guardrail and the rollout is rolled back at one of the first steps. In most of our runs
+        that was already the 5% step, where the canary got only around 15 to 20 of the 400 probe requests and one or two
+        of them failed. In the run in the figure, none of those few requests happened to fail, and the canary was only
+        caught at 25%. With 300 ms of extra latency, the canary's p95 went from about 25 ms to almost 500 ms and it was
+        rolled back at 5%.
 
         <figure markdown>
         ![Image](../figures/canary_rollout_success.png){ width="800" }
@@ -598,9 +616,14 @@ and `variant="canary"` (version b).
 
         Notice in the solution that the latency guardrail also has a small absolute slack (`--latency-slack-ms`).
         When latencies are only a few tens of milliseconds, the p95 of a few hundred requests is so noisy that a pure
-        ratio would sometimes roll back a perfectly healthy canary. Also notice how few requests the canary gets at the
-        5% step: whether a failure rate of a few percent is caught there or only at a later step is mostly luck. This is
-        the trade-off of canary deployments: the fewer users we expose, the less we can conclude from what we observe.
+        ratio would sometimes roll back a perfectly healthy canary. For the same reason `faulty_api.py` runs one
+        prediction when it starts: the first forward pass of a fresh container is much slower than the rest, and with
+        only a handful of canary requests, that one slow answer was enough to fail the latency guardrail. Also notice
+        that a step where Prometheus saw no requests from a version counts as a failure: a canary nobody measured must
+        never be promoted. (We found this the hard way, when an API without metrics was "promoted" through every step.)
+        Finally, notice how few requests the canary gets at the 5% step: whether a failure rate of a few percent is
+        caught there or only at a later step is mostly luck. This is the trade-off of canary deployments: the fewer
+        users we expose, the less we can conclude from what we observe.
 
 5. Our guardrails only look at error rate and latency. Run the rollout once more with a healthy candidate, but probe it
     with your own photos (`--probe-images photos/holdout`), and compare the share of each predicted class per variant in
@@ -632,8 +655,9 @@ and `variant="canary"` (version b).
     and
 
     1. deploy the live model as one instance (as in System monitoring), and give the revision a **tag**. A tag gives
-        the revision its own URL of the form `https://stable---classifier-api-<hash>.<region>.run.app`, which always
-        reaches that revision, however the traffic is split:
+        the revision its own URL, which `gcloud` prints and which looks like
+        `https://stable---classifier-api-<hash>.a.run.app`. It always reaches that revision, however the traffic is
+        split:
 
         ```bash
         gcloud run deploy classifier-api \
@@ -669,12 +693,28 @@ and `variant="canary"` (version b).
     4. send 10% of the traffic to the canary, check the metrics, and increase or roll back as needed:
 
         ```bash
-        gcloud run services update-traffic classifier-api --region <region> --to-tags canary=10   # start the canary
-        gcloud run services update-traffic classifier-api --region <region> --to-tags canary=100  # promote it
-        gcloud run services update-traffic classifier-api --region <region> --to-tags canary=0    # ... or roll back
+        gcloud run services update-traffic classifier-api --region <region> --to-tags canary=10             # start
+        gcloud run services update-traffic classifier-api --region <region> --to-tags canary=100            # promote
+        gcloud run services update-traffic classifier-api --region <region> --to-tags stable=100,canary=0   # roll back
         ```
 
-    5. try running the `canary_rollout.py` script with `--backend cloudrun --scrape-wait 35` against your service.
+        Notice that the rollback names both tags. `--to-tags canary=0` on its own fails once the canary serves all the
+        traffic: Cloud Run will not leave traffic unassigned, and it does not guess where it should go.
+
+    5. try running the `canary_rollout.py` script against your service:
+
+        ```bash
+        uv run python canary_rollout.py --backend cloudrun --service classifier-api --region <region> \
+            --scrape-wait 35 --concurrency 4
+        ```
+
+        `--scrape-wait 35` covers two of the VM's 15-second scrape intervals. `--concurrency 4` sends fewer probes at
+        the same time than locally: each revision is a single instance with one CPU, and with 20 requests in flight
+        the version that gets most of the traffic queues them. In our run that made the p95 of the *same* revision
+        jump between 25 ms and 250 ms from one step to the next, and a healthy canary was rolled back on latency. With 4
+        requests in flight both versions stayed around 20 ms, the healthy canary was promoted, and a canary with
+        `FAILURE_RATE=0.05` was rolled back at 5%. Guardrails always have to be tuned to the noise of the system they
+        watch.
 
     In System monitoring we said that scraping a Cloud Run URL is only correct while the service runs exactly one
     instance. Why does scraping the tag URLs still work during a canary, where two revisions serve the same service?
@@ -909,15 +949,24 @@ p < 0.001 is commonly used.
         ```txt
         Assigned units: a=242, b=254  (SRM p-value 0.5900)
         Samples: a=999, b=1001
-        Accuracy a: 0.8929   b: 0.8991
-        Difference: +0.0062  95% CI [-0.0205, +0.0330]
-        z = 0.455, p-value = 0.64929 -> NOT significant at 5%
+        Accuracy a: 0.8929   b: 0.9331
+        Difference: +0.0402  95% CI [+0.0155, +0.0648]
+        z = 3.187, p-value = 0.00144 -> significant at 5%
         ```
 
-        The SRM check passes, and on the test set the candidate is *not* significantly better. On your photos the
-        result flips: the live model is at chance level, the candidate is far above it, and the difference is
-        significant with a p-value that is practically zero. Which traffic an A/B test sees decides what it can
-        find. That is why A/B tests run on real production traffic and not on a test set.
+        The SRM check passes, and on the test set the candidate is significantly better, by about 4 percentage points.
+        On our photos the same users and the same split gave
+
+        ```txt
+        Accuracy a: 0.3443   b: 0.9341
+        Difference: +0.5897  95% CI [+0.5565, +0.6230]
+        z = 27.464, p-value = 0.00000 -> significant at 5%
+        ```
+
+        which is a completely different size of effect. Which traffic an A/B test sees decides what it finds. That is
+        why A/B tests run on real production traffic and not on a test set. (Our photo traffic sends the same 45 photos
+        many times, so its confidence interval is too narrow: the requests are not independent samples. Real users send
+        new images.)
 
         Notice that the SRM check is done on the number of *users* in each group and not on the number of requests.
         Users are the unit we randomize, and because some users send many more requests than others, the number of
