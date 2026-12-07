@@ -1,40 +1,44 @@
-"""A small CNN for the classifier, and how its checkpoint is saved and loaded."""
+"""The classifier: the same small CNN as in S2, and how its checkpoint is loaded and saved.
+
+The checkpoint is a plain state dict, as S2's training script saves it to models/model.pth, so you can serve the model
+you trained there as well as the one train.py produces.
+"""
 
 import hashlib
 from pathlib import Path
 
 import torch
-import torch.nn.functional as F  # noqa: N812
 from dataset import CHANNELS, CLASSES
 from torch import nn
 
 
-class Net(nn.Module):
-    """Three conv layers and a linear head. Inputs are float images in [0, 1], N x C x H x W."""
+class MyAwesomeModel(nn.Module):
+    """Three conv layers, global average pooling and a linear head. Inputs are float images in [0, 1], N x C x H x W."""
 
-    def __init__(self, width: int = 32) -> None:
+    def __init__(self) -> None:
         super().__init__()
-        self.width = width
-        self.c1 = nn.Conv2d(CHANNELS, width, 3, padding=1)
-        self.c2 = nn.Conv2d(width, 2 * width, 3, padding=1)
-        self.c3 = nn.Conv2d(2 * width, 4 * width, 3, padding=1)
-        self.fc = nn.Linear(4 * width, len(CLASSES))
+        self.conv1 = nn.Conv2d(CHANNELS, 32, 3, 1)
+        self.conv2 = nn.Conv2d(32, 64, 3, 1)
+        self.conv3 = nn.Conv2d(64, 128, 3, 1)
+        self.dropout = nn.Dropout(0.5)
+        self.fc1 = nn.Linear(128, len(CLASSES))
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         """Return one score (logit) per class."""
-        x = F.max_pool2d(F.relu(self.c1(x)), 2)
-        x = F.max_pool2d(F.relu(self.c2(x)), 2)
-        x = F.max_pool2d(F.relu(self.c3(x)), 2)
-        return self.fc(F.adaptive_avg_pool2d(x, 1).flatten(1))
+        x = torch.max_pool2d(torch.relu(self.conv1(x)), 2, 2)
+        x = torch.max_pool2d(torch.relu(self.conv2(x)), 2, 2)
+        x = torch.max_pool2d(torch.relu(self.conv3(x)), 2, 2)
+        x = torch.mean(x, dim=(2, 3))  # global average pooling: one value per channel
+        return self.fc1(self.dropout(x))
 
 
-def save_checkpoint(model: Net, path: Path) -> None:
-    """Save the weights and the width needed to rebuild the model."""
+def save_checkpoint(model: MyAwesomeModel, path: Path) -> None:
+    """Save the model's weights (a plain state dict)."""
     Path(path).parent.mkdir(parents=True, exist_ok=True)
-    torch.save({"width": model.width, "state_dict": model.state_dict()}, path)
+    torch.save(model.state_dict(), path)
 
 
-def load_checkpoint(path: Path) -> tuple[Net, str]:
+def load_checkpoint(path: Path) -> tuple[MyAwesomeModel, str]:
     """Load a checkpoint. Returns the model in eval mode and its version.
 
     The version is the start of the file's SHA-256 hash: two different models never report the same version.
@@ -43,9 +47,8 @@ def load_checkpoint(path: Path) -> tuple[Net, str]:
     if not path.exists():
         msg = f"no model checkpoint at {path}: train one first with `uv run python train.py`"
         raise SystemExit(msg)
-    checkpoint = torch.load(path, map_location="cpu", weights_only=True)
-    model = Net(width=checkpoint["width"])
-    model.load_state_dict(checkpoint["state_dict"])
+    model = MyAwesomeModel()
+    model.load_state_dict(torch.load(path, map_location="cpu", weights_only=True))
     model.eval()
     version = "sha-" + hashlib.sha256(path.read_bytes()).hexdigest()[:8]
     return model, version

@@ -1,31 +1,29 @@
 """Everything that is specific to the dataset: Rock-Paper-Scissors (RPS).
 
-The API, the model, the training script and the traffic script import their dataset-specific values from here and
-nowhere else. Swapping the dataset (for example to corrupted MNIST and drawn digits) means changing this file only.
+The API, the model, the training script and the traffic script import the class names, the image size and the
+preprocessing from here, so training and serving can never disagree about them.
 
-    uv run python dataset.py    # download the RPS training and test sets to data/ (about 230 MB)
+The data is the course's copy on the Hugging Face Hub, downloaded to data/rps (the same command as in S1):
+
+    uvx --from huggingface_hub hf download skaftenicki/rock-paper-scissors --repo-type dataset --revision v1 \
+        --local-dir data/rps --include "images/batch-000/*" --include "labels/batch-000/*" --include "test/*"
 """
 
+import csv
 import io
-import zipfile
 from pathlib import Path
 
 import numpy as np
 import torch
 from PIL import Image, ImageOps, UnidentifiedImageError
 
-# Class names, in the order of the model's outputs. Alphabetical, like torchvision's ImageFolder.
+# Class names, in the order of the model's outputs.
 CLASSES = ("paper", "rock", "scissors")
 # The model sees RGB images of IMAGE_SIZE x IMAGE_SIZE pixels.
 IMAGE_SIZE = 64
 CHANNELS = 3
 
-# RPS by Laurence Moroney (CC BY 2.0): CGI hands on a white background, one folder per class.
-DATA_DIR = Path("data")
-DOWNLOADS = {
-    "rps": "https://storage.googleapis.com/learning-datasets/rps.zip",
-    "rps-test-set": "https://storage.googleapis.com/learning-datasets/rps-test-set.zip",
-}
+DATA_DIR = Path("data/rps")
 IMAGE_SUFFIXES = (".png", ".jpg", ".jpeg")
 
 
@@ -38,7 +36,7 @@ class BadImageError(ValueError):
 
 
 def decode(data: bytes) -> Image.Image:
-    """Turn the bytes of an uploaded file into an RGB image, or raise ``BadImageError``."""
+    """Turn the bytes of an uploaded file into an image, or raise ``BadImageError``."""
     if not data:
         reason, detail = "empty", "the file is empty"
         raise BadImageError(reason, detail)
@@ -48,16 +46,17 @@ def decode(data: bytes) -> Image.Image:
     except (UnidentifiedImageError, OSError) as err:
         reason, detail = "not_an_image", f"not a readable image: {err}"
         raise BadImageError(reason, detail) from None
-    return img.convert("RGB")
+    return img
 
 
 def preprocess(img: Image.Image) -> torch.Tensor:
-    """RGB image of any size -> float tensor 3 x IMAGE_SIZE x IMAGE_SIZE in [0, 1].
+    """Image of any size -> float tensor 3 x IMAGE_SIZE x IMAGE_SIZE in [0, 1].
 
-    The image is centre-cropped to a square before resizing, so a phone photo is not squashed.
-    Training and serving both use this function: the same preprocessing on both sides.
+    Phone photos store their rotation in EXIF, so it is applied first. The centre square is cropped before resizing,
+    so a photo is not squashed. Training and serving both use this function: the same preprocessing on both sides.
     """
-    img = ImageOps.fit(img.convert("RGB"), (IMAGE_SIZE, IMAGE_SIZE))
+    img = ImageOps.exif_transpose(img).convert("RGB")
+    img = ImageOps.fit(img, (IMAGE_SIZE, IMAGE_SIZE))
     return torch.from_numpy(np.asarray(img, dtype=np.uint8).copy()).permute(2, 0, 1).float().div(255)
 
 
@@ -66,35 +65,30 @@ def image_files(folder: Path) -> list[Path]:
     return sorted(p for p in Path(folder).rglob("*") if p.suffix.lower() in IMAGE_SUFFIXES)
 
 
-def load_folder(folder: Path) -> tuple[torch.Tensor, torch.Tensor]:
-    """Load a ``<folder>/<class>/<image>`` tree into (images N x 3 x H x W, labels N)."""
-    images, labels = [], []
-    for k, name in enumerate(CLASSES):
-        for path in image_files(Path(folder) / name):
-            images.append(preprocess(Image.open(path)))
-            labels.append(k)
-    if not images:
-        msg = f"no images in {folder}: download the data first with `uv run python dataset.py`"
+def _load(paths: list[Path], labels: list[int]) -> tuple[torch.Tensor, torch.Tensor]:
+    if not paths:
+        msg = f"no images found in {DATA_DIR}: download the data first (see the docstring of dataset.py)"
         raise SystemExit(msg)
+    images = []
+    for path in paths:
+        with Image.open(path) as img:
+            images.append(preprocess(img))
     return torch.stack(images), torch.tensor(labels)
 
 
-def download(data_dir: Path = DATA_DIR) -> None:
-    """Download and unpack the training and test sets into ``data_dir`` (skips what is already there)."""
-    import requests  # only needed here, so the API image does not need it
-
-    data_dir.mkdir(parents=True, exist_ok=True)
-    for name, url in DOWNLOADS.items():
-        if (data_dir / name).exists():
-            print(f"{data_dir / name} exists, skipping")
-            continue
-        print(f"downloading {url} ...")
-        response = requests.get(url, timeout=600)
-        response.raise_for_status()
-        with zipfile.ZipFile(io.BytesIO(response.content)) as zf:
-            zf.extractall(data_dir)
-        print(f"  {len(image_files(data_dir / name))} images in {data_dir / name}")
+def load_batch(batch: str = "batch-000", data_dir: Path = DATA_DIR) -> tuple[torch.Tensor, torch.Tensor]:
+    """A labelled batch, ``images/<batch>/`` with ``labels/<batch>/labels.csv``: (images N x 3 x H x W, labels N)."""
+    labels_csv = Path(data_dir) / "labels" / batch / "labels.csv"
+    rows = list(csv.DictReader(labels_csv.open())) if labels_csv.exists() else []
+    paths = [Path(data_dir) / "images" / batch / Path(row["image"]).name for row in rows]
+    return _load(paths, [CLASSES.index(row["label"]) for row in rows])
 
 
-if __name__ == "__main__":
-    download()
+def load_test_set(data_dir: Path = DATA_DIR) -> tuple[torch.Tensor, torch.Tensor]:
+    """The test set, ``test/<class>/<image>``: (images N x 3 x H x W, labels N)."""
+    paths, labels = [], []
+    for k, name in enumerate(CLASSES):
+        files = image_files(Path(data_dir) / "test" / name)
+        paths += files
+        labels += [k] * len(files)
+    return _load(paths, labels)

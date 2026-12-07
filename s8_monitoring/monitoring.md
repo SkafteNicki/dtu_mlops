@@ -48,15 +48,17 @@ The module takes about 2.5 hours. Steps that take a while say so, so you can pla
 
 Everything in this module happens in one self-contained folder:
 [`s8_monitoring/exercise_files/monitoring_stack`](https://github.com/SkafteNicki/dtu_mlops/tree/main/s8_monitoring/exercise_files/monitoring_stack).
-It holds a small FastAPI app, much like the one you built in [M22 on APIs](../s7_deployment/apis.md), that classifies
-images of hands showing rock, paper or scissors (RPS). You do not need your own project's API to be finished: you
-monitor this one first, and apply the same ideas to your project afterwards. The files are:
+It holds a small FastAPI app, much like the one you built in [Requests and APIs](../s7_deployment/apis.md), that
+serves the Rock-Paper-Scissors (RPS) model you have trained since the
+[Deep Learning Software](../s1_development_environment/deep_learning_software.md) final exercise. You do not need your
+own project's API to be finished: you monitor this one first, and apply the same ideas to your project afterwards. The
+files are:
 
 | File | What it is |
 | --- | --- |
-| `dataset.py` | Everything specific to the dataset: the class names, the image size and the preprocessing. Nothing else hard-codes the dataset. |
-| `model.py` | A small CNN and how its checkpoint is saved and loaded |
-| `train.py` | Trains the CNN and saves `models/model.pt` |
+| `dataset.py` | Everything specific to the dataset: the class names, the image size, the preprocessing and how to load the data |
+| `model.py` | The same small CNN as in [Code structure](../s2_organisation_and_version_control/code_structure.md), and how its checkpoint is loaded |
+| `train.py` | Trains the CNN on `batch-000` with the same setup as there, and saves `models/model.pth` |
 | `api.py` | The API, with gaps for you to fill. `api_solution.py` is the filled-in version. |
 | `traffic.py` | Replays a folder of images through the API, with a few malformed requests mixed in |
 | `api.dockerfile`, `compose.yaml` | The API as a container, and the local stack: API, Prometheus and Grafana |
@@ -72,29 +74,44 @@ monitor this one first, and apply the same ideas to your project afterwards. The
     cp -r dtu_mlops/s8_monitoring/exercise_files/monitoring_stack ~/monitoring_stack
     cd ~/monitoring_stack
     uv init --bare
-    uv add -r requirements.txt torch requests
+    uv add -r requirements.txt torch torchvision requests
     uv add --dev pytest httpx
     ```
 
-2. Download the dataset and train the model. The download is about 230 MB and takes a minute or two, training takes
-    about a minute on a laptop CPU.
+2. Get the data and a model. If you still have `data/rps` from the
+    [Deep Learning Software](../s1_development_environment/deep_learning_software.md) final exercise, copy it into the
+    folder; otherwise download it again from the course's copy on the Hugging Face Hub (about 5 minutes, many small
+    files):
 
     ```bash
-    uv run python dataset.py   # data/rps (2520 training images) and data/rps-test-set (372 test images)
-    uv run python train.py     # models/model.pt
+    uvx --from huggingface_hub hf download skaftenicki/rock-paper-scissors --repo-type dataset --revision v1 \
+        --local-dir data/rps --include "images/batch-000/*" --include "labels/batch-000/*" --include "test/*"
     ```
 
-    The dataset is [Rock-Paper-Scissors](https://laurencemoroney.com/datasets.html) by Laurence Moroney (CC BY 2.0):
-    computer-generated hands on a white background. The model reaches about 80% on the test set. That is good enough
-    for this module: we monitor the model, we don't improve it.
+    This gives you `data/rps/images/batch-000/` with its labels in `data/rps/labels/batch-000/labels.csv` (2,370
+    training images) and `data/rps/test/` (372 test images, one folder per class). Then train the model, with the same
+    setup as in [Code structure](../s2_organisation_and_version_control/code_structure.md): 64x64 images,
+    augmentation, 10 epochs. This takes one to a few minutes on a laptop CPU.
 
-3. Look through `dataset.py` and `model.py`. **Where would you change the code if the course switched to a different
-    image dataset? What does the API answer with, and where does the model version come from?**
+    ```bash
+    uv run python train.py     # models/model.pth
+    ```
+
+    The model should reach at least 80% on the test set, the same target as before. If you still have the
+    `models/model.pth` you trained there, you can copy it in and skip training: it is the same architecture and the
+    same plain state dict.
+
+3. Look through `dataset.py` and `model.py`. **Why do the API and the training script both import `preprocess` from
+    `dataset.py` instead of each having their own copy? What does the API answer with, and where does the model
+    version come from?**
 
     ??? success "Solution"
 
-        Only `dataset.py`: `CLASSES`, `IMAGE_SIZE`, `CHANNELS`, the download URLs and `preprocess` are defined there,
-        and the model, the API and the scripts import them. The API answers with the predicted class, its confidence
+        If training and serving each had their own preprocessing, they could drift apart without anyone noticing: a
+        different resize, a missing EXIF rotation or a different scaling of the pixels, and the API would quietly feed
+        the model inputs that look nothing like what it was trained on. This *training-serving skew* gives wrong
+        answers, not errors. With one function in one place (`CLASSES`, `IMAGE_SIZE` and `CHANNELS` live there too),
+        both sides do the same thing by construction. The API answers with the predicted class, its confidence
         (the softmax probability of that class) and the model version. The version is the start of the checkpoint
         file's SHA-256 hash (`sha-1a2b3c4d`), so two different models can never report the same version. In the
         Closing the loop module the model comes from the W&B model registry instead, and the version with it.
@@ -162,7 +179,7 @@ anywhere; it only counts.
     ```
 
     Open <http://localhost:8000/docs>, choose `POST /predict` → *Try it out*, upload an image from
-    `data/rps-test-set/` and *Execute*. Then open <http://localhost:8000/metrics>. **Which of your three metrics have a
+    `data/rps/test/` and *Execute*. Then open <http://localhost:8000/metrics>. **Which of your three metrics have a
     value already? Why does one of them show only its `# HELP` and `# TYPE` lines?**
 
     ??? success "Solution"
@@ -189,7 +206,7 @@ anywhere; it only counts.
 5. Replay the RPS test set through the API, in a second terminal:
 
     ```bash
-    uv run python traffic.py data/rps-test-set
+    uv run python traffic.py data/rps/test
     ```
 
     `traffic.py` sends the images in shuffled order under a neutral file name, so the API can't read the class from
@@ -269,7 +286,7 @@ file. All three ports are published on `127.0.0.1` only, so nothing is reachable
     the *Graph* tab:
 
     ```bash
-    uv run python traffic.py data/rps-test-set --repeat 5 --delay 0.03
+    uv run python traffic.py data/rps/test --repeat 5 --delay 0.03
     ```
 
     ```txt
@@ -343,7 +360,7 @@ file. All three ports are published on `127.0.0.1` only, so nothing is reachable
 
 ## Moving the stack to the cloud
 
-In the cloud the API runs on **Cloud Run**, as in [M23 on cloud deployment](../s7_deployment/cloud_deployment.md).
+In the cloud the API runs on **Cloud Run**, as in [Cloud Deployment](../s7_deployment/cloud_deployment.md).
 Prometheus and Grafana can't run there: Cloud Run scales to zero and restarts containers whenever it likes, and a
 monitoring system has to be running exactly when everything else is not. So they run on an always-on **Compute Engine
 VM**, which you size yourself.
@@ -381,7 +398,7 @@ VM**, which you size yourself.
 
     ```bash
     export API_URL=$(gcloud run services describe classifier-api --region=$REGION --format='value(status.url)')
-    uv run python traffic.py data/rps-test-set --url $API_URL
+    uv run python traffic.py data/rps/test --url $API_URL
     curl -s $API_URL/metrics | grep predict_
     ```
 
@@ -426,7 +443,7 @@ VM**, which you size yourself.
     traffic runs:
 
     ```bash
-    uv run python traffic.py data/rps-test-set --repeat 10 --delay 0.03 &
+    uv run python traffic.py data/rps/test --repeat 10 --delay 0.03 &
     docker stats --no-stream monitoring-stack-prometheus-1 monitoring-stack-grafana-1
     docker system df -v | grep monitoring-stack     # how much disk the volumes use so far
     gcloud compute machine-types list --zones=$ZONE --filter="name~'^e2-'"
@@ -581,7 +598,7 @@ them.
 4. Trigger it on purpose, with one malformed request for every second image:
 
     ```bash
-    uv run python traffic.py data/rps-test-set --url $API_URL --malformed-every 2 --repeat 3 --delay 0.1
+    uv run python traffic.py data/rps/test --url $API_URL --malformed-every 2 --repeat 3 --delay 0.1
     ```
 
     Watch the rule go from *Normal* to *Pending* to *Firing* under *Alerting* → *Alert rules*, and the message arrive

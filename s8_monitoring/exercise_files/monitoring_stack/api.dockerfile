@@ -11,7 +11,7 @@ RUN uv pip install --system --no-cache torch==2.9.1 --index-url https://download
 
 COPY dataset.py model.py api.py ./
 # The model is baked into the image: `uv run python train.py` must have run first.
-COPY models/model.pt models/model.pt
+COPY models/model.pth models/model.pth
 
 # Cloud Run tells the container which port to listen on in $PORT; locally it is 8000.
 ENV PORT=8000
