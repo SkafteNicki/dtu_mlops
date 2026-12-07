@@ -2,13 +2,17 @@
 
 # Frontend
 
+---
+
+!!! info "Optional Module"
+
 If you have gone over the [deployment module](../s7_deployment/README.md) you should be at the point where you have a
 machine learning model running in the cloud. The model can be interacted with by sending HTTP requests to the API
 endpoint. In general we refer to this as the *backend* of the application. It is the part of our application that is
 behind-the-scenes that the user does not see and is not really that user-friendly. Instead we want to create a
 *frontend* that the user can interact with in a more user-friendly way. This is what we will be doing in this module.
 
-Another point of splitting our application into a frontend and a backend has to do with scalability. If we have a lot
+Another reason for splitting our application into a frontend and a backend has to do with scalability. If we have a lot
 of users interacting with our application, we might want to scale only the backend and not the frontend, because that
 is the part that will be running our heavy machine learning model. In general dividing an application into smaller pieces
 is the pattern that is used in [microservice architectures](https://martinfowler.com/articles/microservices.html).
@@ -16,7 +20,7 @@ is the pattern that is used in [microservice architectures](https://martinfowler
 <figure markdown>
 ![Image](../figures/different_architechtures.png){ width="800" }
 <figcaption>
-In monollithic applications everything the user may be requesting of our application is handled by a single process/
+In monolithic applications everything the user may be requesting of our application is handled by a single process/
 container. In microservice architectures the application is split into smaller pieces that can be scaled independently.
 This also leads to easier maintainability and faster development.
 </figcaption>
@@ -28,7 +32,7 @@ now a lot of frameworks that can help us create a frontend in Python:
 * [Django](https://www.djangoproject.com/)
 * [Reflex](https://reflex.dev/)
 * [Streamlit](https://streamlit.io/)
-* [Bokeh](http://bokeh.org/)
+* [Bokeh](https://bokeh.org/)
 * [Gradio](https://www.gradio.app/)
 
 In this module we will be looking at `streamlit`. `streamlit` is an easy-to-use framework that allows us to create
@@ -42,7 +46,7 @@ containerizing both applications and then deploying them to the cloud. We have a
 which can be found in the `samples/frontend_backend` folder.
 
 1. Let's start by creating the backend application in a `backend.py` file. You can use essentially any backend you want,
-    but we will be using a simple imagenet classifier that we have created in the `samples/frontend_backend/backend`
+    but we will be using a simple imagenet classifier that we have created in the `samples/frontend_backend`
     folder.
 
     1. Create a new file called `backend.py` and implement a FastAPI interface with a single `/predict` endpoint that
@@ -69,19 +73,26 @@ which can be found in the `samples/frontend_backend` folder.
 
             ```bash
             curl -X 'POST' \
-                'http://127.0.0.1:8000/classify/' \
+                'http://127.0.0.1:8000/predict' \
                 -H 'accept: application/json' \
                 -H 'Content-Type: multipart/form-data' \
                 -F 'file=@my_cat.jpg;type=image/jpeg'
             ```
 
-    4. Create a `requirements_backend.txt` file with the dependencies needed for the backend.
+    4. We are going to use a single `pyproject.toml` file with dependency groups to separate the backend and frontend
+        dependencies. This allows us to keep all dependencies in one file while still being able to install only what
+        we need for each service. Try making used of the `[dependency-groups]` field for this. Create the file now.
 
         ??? success "Solution"
 
-            ```plaintext linenums="1" title="requirements_backend.txt"
-            --8<-- "samples/frontend_backend/requirements_backend.txt"
+            ```toml linenums="1" title="pyproject.toml"
+            --8<-- "samples/frontend_backend/pyproject.toml"
             ```
+
+            The `[dependency-groups]` section allows us to define separate groups of dependencies. We can then install
+            only the dependencies we need using `uv sync --group <group-name>`. This is particularly useful when
+            containerizing applications, as we can keep our Docker images smaller by only installing the dependencies
+            needed for that specific service.
 
     5. Containerize the backend into a file called `backend.dockerfile`.
 
@@ -91,7 +102,11 @@ which can be found in the `samples/frontend_backend` folder.
             --8<-- "samples/frontend_backend/backend.dockerfile"
             ```
 
-    6. Build the backend image
+            Notice how we use `uv sync --group backend` to install only the backend dependencies from our unified
+            `pyproject.toml` file. The `--no-install-project` flag tells uv not to install the project itself (since
+            we don't have a package to install), and `--no-dev` skips development dependencies.
+
+    6. Build the backend image.
 
         ```bash
         docker build -t backend:latest -f backend.dockerfile .
@@ -105,11 +120,11 @@ which can be found in the `samples/frontend_backend` folder.
 
         and test that it works by sending a request to the `/predict` endpoint.
 
-    8. Deploy the backend to Cloud run using the `gcloud` command.
+    8. Deploy the backend to Cloud Run using the `gcloud` command.
 
         ??? success "Solution"
 
-            Assuming that we have created an artifact registry called `frontend_backend` we can deploy the backend to
+            Assuming that we have created an artifact registry called `frontend-backend` we can deploy the backend to
             Cloud Run using the following commands:
 
             ```bash
@@ -117,11 +132,11 @@ which can be found in the `samples/frontend_backend` folder.
                 backend:latest \
                 <region>-docker.pkg.dev/<project>/frontend-backend/backend:latest
             docker push \
-                <region>.pkg.dev/<project>/frontend-backend/backend:latest
+                <region>-docker.pkg.dev/<project>/frontend-backend/backend:latest
             gcloud run deploy backend \
-                --image=europe-west1-docker.pkg.dev/<project>/frontend-backend/backend:latest \
-                --region=europe-west1 \
-                --platform=managed \
+                --image=<region>-docker.pkg.dev/<project>/frontend-backend/backend:latest \
+                --region=<region> \
+                --allow-unauthenticated
             ```
 
             where `<region>` and `<project>` should be replaced with the appropriate values.
@@ -144,12 +159,12 @@ which can be found in the `samples/frontend_backend` folder.
 
 2. With the backend taken care of let's now write our frontend. Our frontend just needs to be a "nice" interface to our
     backend. Its main functionality will be to send a request to the backend and display the result
-    ([streamlit documentation](https://docs.streamlit.io/library/api-reference)).
+    ([streamlit documentation](https://docs.streamlit.io/develop/api-reference)).
 
     1. Start by installing `streamlit`.
 
         ```bash
-        pip install streamlit
+        uv add --group frontend streamlit
         ```
 
     2. Now create a file called `frontend.py` and implement a streamlit application. You can design it however you want,
@@ -176,6 +191,8 @@ which can be found in the `samples/frontend_backend` folder.
         or fall back on an environment variable if the service is not found.
 
         ```python
+        import os
+
         from google.cloud import run_v2
         import streamlit as st
 
@@ -186,31 +203,32 @@ which can be found in the `samples/frontend_backend` folder.
             client = run_v2.ServicesClient()
             services = client.list_services(parent=parent)
             for service in services:
-                if service.name.split("/")[-1] == "production-model":
+                if service.name.split("/")[-1] == "backend":
                     return service.uri
-            name = os.environ.get("BACKEND", None)
-            return name
+            return os.environ.get("BACKEND", None)
         ```
 
         1. :man_raising_hand: The `st.cache_resource` is a decorator that tells `streamlit` to cache the result of the
             function. This is useful if the function is expensive to run and we want to avoid running it multiple times.
 
         Add the above code snippet to the top of your `frontend.py` file and replace `<project>` and `<region>` with the
-        appropriate values. You will need to install `pip install google-cloud-run` to be able to use the code snippet.
+        appropriate values. You will need to install google-cloud-run using `uv add --group frontend google-cloud-run`
+        to be able to use the code snippet.
 
     4. Run the frontend using `streamlit`.
 
         ```bash
-        streamlit run frontend.py
+        uv run streamlit run frontend.py
         ```
 
-    5. Create a `requirements_frontend.txt` file with the dependencies needed for the frontend.
+    5. Update the `pyproject.toml` file from earlier with a `frontend` group under the `[dependency-groups]` section
+        that contains the `streamlit` dependency and any other dependencies you may need for the frontend. Make sure
+        that you can install the frontend dependencies separately and all dependencies together.
 
-        ??? success "Solution"
-
-            ```plaintext linenums="1" title="requirements_frontend.txt"
-            --8<-- "samples/frontend_backend/requirements_frontend.txt"
-            ```
+        ```bash
+        uv sync --group frontend  # only frontend dependencies
+        uv sync --all-groups      # all dependencies
+        ```
 
     6. Containerize the frontend into a file called `frontend.dockerfile`.
 
@@ -219,6 +237,9 @@ which can be found in the `samples/frontend_backend` folder.
             ```dockerfile linenums="1" title="frontend.dockerfile"
             --8<-- "samples/frontend_backend/frontend.dockerfile"
             ```
+
+            Similar to the backend, we use `uv sync --group frontend` to install only the frontend dependencies,
+            keeping the Docker image as small as possible.
 
     7. Build the frontend image.
 
@@ -234,21 +255,21 @@ which can be found in the `samples/frontend_backend` folder.
 
         and check in your web browser that the frontend works as expected.
 
-    9. Deploy the frontend to Cloud run using the `gcloud` command.
+    9. Deploy the frontend to Cloud Run using the `gcloud` command.
 
         ??? success "Solution"
 
-            Assuming that we have created an artifact registry called `frontend_backend` we can deploy the frontend to
+            Assuming that we have created an artifact registry called `frontend-backend` we can deploy the frontend to
             Cloud Run using the following commands:
 
             ```bash
             docker tag frontend:latest \
                 <region>-docker.pkg.dev/<project>/frontend-backend/frontend:latest
-            docker push <region>.pkg.dev/<project>/frontend-backend/frontend:latest
+            docker push <region>-docker.pkg.dev/<project>/frontend-backend/frontend:latest
             gcloud run deploy frontend \
-                --image=europe-west1-docker.pkg.dev/<project>/frontend-backend/frontend:latest \
-                --region=europe-west1 \
-                --platform=managed \
+                --image=<region>-docker.pkg.dev/<project>/frontend-backend/frontend:latest \
+                --region=<region> \
+                --allow-unauthenticated
             ```
 
     10. Test that the frontend works as expected by opening the URL of the deployed frontend in your web browser.
@@ -264,13 +285,25 @@ which can be found in the `samples/frontend_backend` folder.
 
 ## 🧠 Knowledge check
 
-1. We have created separate requirement files for the frontend and the backend. Why is this a good idea?
+1. We have used dependency groups to separate the frontend and backend dependencies in a single `pyproject.toml` file.
+    Why is this approach beneficial compared to having completely separate files?
 
     ??? success "Solution"
 
-        This is a good idea because the frontend and the backend may have different dependencies. By having separate
-        requirements files we can make sure that we only install the dependencies that are needed for the specific
-        application. This also has the positive side effect that we can keep the docker images smaller. For example,
-        the frontend does not need the `torch` library which is huge and only needed for the backend.
+        Using dependency groups provides several benefits:
+
+        1. **Single source of truth**: All project dependencies are in one place, making it easier to manage and version
+           control.
+        2. **Selective installation**: We can still install only what we need for each service using
+           `uv sync --group <group-name>`, keeping Docker images small.
+        3. **Easier maintenance**: When dependencies need updating, we only need to edit one file instead of multiple.
+        4. **Flexibility**: We can easily install all dependencies for local development using `uv sync --all-groups`,
+           or install specific groups for production deployments.
+        5. **Better organization**: Related dependencies are grouped logically, making it clear which dependencies belong
+           to which part of the application.
+
+        The separation of concerns is still maintained (backend vs frontend dependencies), but without the overhead of
+        managing multiple files. This is particularly valuable as projects grow and dependency management becomes more
+        complex.
 
 This ends the exercises for this module.

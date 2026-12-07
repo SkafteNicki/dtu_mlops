@@ -5,6 +5,8 @@
 
 ---
 
+!!! info "Optional Module"
+
 With docker we can make sure that our compute environment is reproducible, but that does not mean that all our
 experiments magically become reproducible. There are other factors that are important for creating reproducible
 experiments.
@@ -34,25 +36,17 @@ class my_hp:
     other_hp: 12345
 
 # easy access to them
-dl = DataLoader(Dataset, batch_size=my_hp.batch_size)
+dl = DataLoader(dataset, batch_size=my_hp.batch_size)
 ```
 
-the problem here is configuration is not easy. Each time you want to run a new experiment, you basically have to
+The problem here is configuration is not easy. Each time you want to run a new experiment, you basically have to
 change the script. If you run the code multiple times without committing the changes in between then the exact
 hyperparameter configuration for some experiments may be lost. Alright, with this in mind you change strategy to use
 an [argument parser](https://docs.python.org/3/library/argparse.html) e.g. run experiments like this:
 
-=== "Using pip"
-
-    ```bash
-    python train.py --batch_size 256 --learning_rate 1e-4 --other_hp 12345
-    ```
-
-=== "Using uv"
-
-    ```bash
-    uv run train.py --batch_size 256 --learning_rate 1e-4 --other_hp 12345
-    ```
+```bash
+uv run train.py --batch_size 256 --learning_rate 1e-4 --other_hp 12345
+```
 
 This at least solves the problem with configurability. However, we again can end up losing experiments if we are
 not careful.
@@ -88,7 +82,7 @@ or using `hydra` for loading the configuration
 ```python
 import hydra
 
-@hydra.main(config_name="config.yaml")
+@hydra.main(config_path=".", config_name="config.yaml", version_base="1.3")
 def main(cfg):
     print(cfg.hyperparameters.batch_size, cfg.hyperparameters.learning_rate)
 
@@ -113,19 +107,9 @@ look online for your answers before looking at the solution. Remember: it's not 
 
 1. Start by installing hydra.
 
-    === "Using pip"
-
-        ```bash
-        pip install hydra-core
-        ```
-
-    === "Using uv"
-
-        ```bash
-        uv add hydra-core
-        ```
-
-    Remember to add it to your `requirements.txt` file.
+    ```bash
+    uv add hydra-core
+    ```
 
 2. Next, take a look at the `vae_mnist.py` and `model.py` files and understand what is going on. It is a model we will
     revisit during the course.
@@ -156,27 +140,15 @@ look online for your answers before looking at the solution. Remember: it's not 
 
     1. Try changing one parameter from the command-line.
 
-        === "Using pip"
-            ```bash
-            python vae_mnist.py hyperparameters.seed=1234
-            ```
-
-        === "Using uv"
-            ```bash
-            uv run vae_mnist.py hyperparameters.seed=1234
-            ```
+        ```bash
+        uv run vae_mnist.py hyperparameters.seed=1234
+        ```
 
     2. Try adding one parameter from the command-line.
 
-        === "Using pip"
-            ```bash
-            python vae_mnist.py +experiment.stuff_that_i_want_to_add=42
-            ```
-
-        === "Using uv"
-            ```bash
-            uv run vae_mnist.py +experiment.stuff_that_i_want_to_add=42
-            ```
+        ```bash
+        uv run vae_mnist.py +experiment.stuff_that_i_want_to_add=42
+        ```
 
 9. By default the file `vae_mnist.log` should be empty, meaning that whatever you printed to the terminal did not get
     picked up by Hydra. This is due to Hydra under the hood making use of the native python
@@ -198,15 +170,9 @@ look online for your answers before looking at the solution. Remember: it's not 
 10. Make sure that your script is fully reproducible. To check this you will need two runs of the script to compare.
     Then run the `reproducibility_tester.py` script as
 
-    === "Using pip"
-        ```bash
-        python reproducibility_tester.py path/to/run/1 path/to/run/2
-        ```
-
-    === "Using uv"
-        ```bash
-        uv run reproducibility_tester.py path/to/run/1 path/to/run/2
-        ```
+    ```bash
+    uv run reproducibility_tester.py path/to/run/1 path/to/run/2
+    ```
 
     the script will go over trained weights to see if they match and that the hyperparameters are the same.
     Note: for the script to work, the weights should be saved to a file called `trained_model.pt` (this is the default
@@ -252,15 +218,12 @@ look online for your answers before looking at the solution. Remember: it's not 
         and the python code to load the configuration file and instantiate the optimizer could look like this
 
         ```python
-        import os
-
         import hydra
-        import torch.optim as optim
 
-        @hydra.main(config_name="adam.yaml", config_path=f"{os.getcwd()}/configs")
+        @hydra.main(config_path="configs", config_name="adam.yaml", version_base="1.3")
         def main(cfg):
             model = ...  # define the model we want to optimize
-            # the first argument of any optimize is the parameters to optimize
+            # the first argument of any optimizer is the parameters to optimize
             # we add those dynamically when we instantiate the optimizer
             optimizer = hydra.utils.instantiate(cfg.optimizer, params=model.parameters())
             print(optimizer)
@@ -273,12 +236,12 @@ look online for your answers before looking at the solution. Remember: it's not 
 
 ### Final exercise
 
-Make your MNIST code reproducible! Apply what you have just done to the simple script to your MNIST code. The only
-requirement is that you this time use multiple configuration files, meaning that you should have at least one
-`model_conf.yaml` file and a `training_conf.yaml` file that separates out the hyperparameters that have to do with
-the model definition and those that have to do with the training. You can also choose to work with even more complex
-config setups: in the image below the configuration has two layers such that we individually can specify
-hyperparameters belonging to a specific model architecture and hyperparameters for each individual optimizer
+Make your Rock-Paper-Scissors code reproducible! Apply what you have just done to the simple script to your
+Rock-Paper-Scissors code. The only requirement is that you this time use multiple configuration files, meaning that you
+should have at least one `model_conf.yaml` file and a `training_conf.yaml` file that separates out the hyperparameters
+that have to do with the model definition and those that have to do with the training. You can also choose to work with
+even more complex config setups: in the image below the configuration has two layers such that we individually can
+specify hyperparameters belonging to a specific model architecture and hyperparameters for each individual optimizer
 that we may try.
 
 <!-- markdownlint-disable -->

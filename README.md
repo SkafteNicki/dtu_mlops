@@ -4,6 +4,13 @@
     <p align="center"><strong><a href="https://skaftenicki.github.io/dtu_mlops/">Checkout the homepage!</a></strong></p>
 </p>
 
+!!! warning "Experimental Build - Dev Branch"
+
+    This is the **experimental development version** of the course material. Content here is undergoing major
+    refactoring and may be incomplete, unstable, or subject to breaking changes.
+
+    **For the stable course content, please visit:** [https://skaftenicki.github.io/dtu_mlops/latest/](https://skaftenicki.github.io/dtu_mlops/latest/)
+
 <p align="center">
   <img src="figures/mlops_cycle.png" width="1000">
 </p>
@@ -92,16 +99,7 @@ Other courses with content similar to this:
 ## 👨‍🏫 Contributing
 
 If you want to contribute to the course, we are happy to have you! Anything from fixing typos to adding new content is
-welcome. For building the course material locally, it is a simple two-step process:
-
-Either use `pip` to install the requirements:
-
-```bash
-pip install -r requirements.txt
-mkdocs serve
-```
-
-Or use `uv`
+welcome. For building the course material locally, use `uv`:
 
 ```bash
 uv sync

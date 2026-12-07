@@ -1,6 +1,10 @@
 site_name: DTU-MLOps
 docs_dir: .
 site_dir: ../site
+exclude_docs: |
+  docs/agents/
+  docs/adr/
+  GLOSSARY.md
 repo_url: https://github.com/SkafteNicki/dtu_mlops
 edit_uri: edit/main/
 copyright: Copyright &copy; 2021 - 2026 Nicki Skafte Detlefsen
@@ -46,11 +50,7 @@ markdown_extensions:
       pygments_lang_class: true
   - pymdownx.inlinehilite
   - pymdownx.snippets
-  - pymdownx.superfences:
-      custom_fences:
-        - name: mermaid
-          class: mermaid
-          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.superfences
   - attr_list
   - md_in_html
   - admonition
@@ -60,6 +60,7 @@ markdown_extensions:
   - def_list
   - pymdownx.tasklist:
       custom_checkbox: true
+  - pymdownx.superfences
   - pymdownx.emoji:
       emoji_index: !!python/name:material.extensions.emoji.twemoji
       emoji_generator: !!python/name:material.extensions.emoji.to_svg
@@ -110,51 +111,48 @@ nav:
     - s2_organisation_and_version_control/README.md
     - M5 - Git: s2_organisation_and_version_control/git.md
     - M6 - Code structure: s2_organisation_and_version_control/code_structure.md
-    - M7 - Good coding practice: s2_organisation_and_version_control/good_coding_practice.md
-    - M8 - Data version control: s2_organisation_and_version_control/dvc.md
-    - M9 - Command Line Interfaces: s2_organisation_and_version_control/cli.md
+    - O1 - Good coding practice: s2_organisation_and_version_control/good_coding_practice.md
+    - O2 - Command Line Interfaces: s2_organisation_and_version_control/cli.md
   - S3 - Reproducibility ♻️:
     - s3_reproducibility/README.md
-    - M10 - Docker: s3_reproducibility/docker.md
-    - M11 - Config Files: s3_reproducibility/config_files.md
-  - S4 - Debugging, Profiling and Logging ⏱️:
-    - s4_debugging_and_logging/README.md
-    - M12 - Debugging: s4_debugging_and_logging/debugging.md
-    - M13 - Profiling: s4_debugging_and_logging/profiling.md
-    - M14 - Logging: s4_debugging_and_logging/logging.md
-    - M15 - Boilerplate: s4_debugging_and_logging/boilerplate.md
+    - M7 - Docker: s3_reproducibility/docker.md
+    - O3 - Config Files: s3_reproducibility/config_files.md
+    - M8 - Logging: s3_reproducibility/logging.md
+  - S4 - Data foundations 🗄️:
+    - s4_data_foundations/README.md
   - S5 - Continuous Integration ✔️:
     - s5_continuous_integration/README.md
-    - M16 - Unit testing: s5_continuous_integration/unittesting.md
-    - M17 - GitHub Actions: s5_continuous_integration/github_actions.md
-    - M18 - Pre-commit: s5_continuous_integration/pre_commit.md
-    - M19 - Continuous Machine Learning: s5_continuous_integration/cml.md
+    - M12 - Unit testing: s5_continuous_integration/unittesting.md
+    - M13 - GitHub Actions: s5_continuous_integration/github_actions.md
+    - O5 - Pre-commit: s5_continuous_integration/pre_commit.md
+    - O6 - Continuous Machine Learning: s5_continuous_integration/cml.md
   - S6 - The cloud 🌐:
     - s6_the_cloud/README.md
-    - M20 - Cloud Setup: s6_the_cloud/cloud_setup.md
-    - M21 - Using the Cloud: s6_the_cloud/using_the_cloud.md
+    - M14 - Cloud Setup: s6_the_cloud/cloud_setup.md
+    - M15 - Using the Cloud: s6_the_cloud/using_the_cloud.md
   - S7 - Deployment 📦:
     - s7_deployment/README.md
-    - M22 - Requests and APIs: s7_deployment/apis.md
-    - M23 - Cloud Deployment: s7_deployment/cloud_deployment.md
-    - M24 - API Testing: s7_deployment/testing_apis.md
-    - M25 - Deployment Testing: s7_deployment/deployment_testing.md
-    - M26 - ML deployment: s7_deployment/ml_deployment.md
-    - M27 - Frontend: s7_deployment/frontend.md
+    - M16 - Requests and APIs: s7_deployment/apis.md
+    - M17 - Cloud Deployment: s7_deployment/cloud_deployment.md
+    - M18 - API Testing: s7_deployment/testing_apis.md
+    - O7 - ML deployment: s7_deployment/ml_deployment.md
+    - O8 - Frontend: s7_deployment/frontend.md
   - S8 - Monitoring 📊:
     - s8_monitoring/README.md
-    - M28 - Data Drifting: s8_monitoring/data_drifting.md
-    - M29 - System Monitoring: s8_monitoring/monitoring.md
+    - M19 - System Monitoring: s8_monitoring/monitoring.md
+    - M20 - Data Drifting: s8_monitoring/data_drifting.md
   - S9 - Scalable applications ⚖️:
     - s9_scalable_applications/README.md
-    - M30 - Distributed Data Loading: s9_scalable_applications/data_loading.md
-    - M31 - Distributed Training: s9_scalable_applications/distributed_training.md
-    - M32 - Scalable Inference: s9_scalable_applications/inference.md
+    - O9 - Profiling: s9_scalable_applications/profiling.md
+    - M22 - Distributed Data Loading: s9_scalable_applications/data_loading.md
+    - O10 - Distributed Training: s9_scalable_applications/distributed_training.md
+    - O11 - Scalable Inference: s9_scalable_applications/inference.md
   - S10 - Extra 🔥:
     - s10_extra/README.md
-    - M33 - Documentation: s10_extra/documentation.md
-    - M34 - Hyperparameter optimization: s10_extra/hyperparameters.md
-    - M35 - High Performance Clusters: s10_extra/high_performance_clusters.md
+    - O12 - Debugging: s10_extra/debugging.md
+    - O13 - Documentation: s10_extra/documentation.md
+    - O14 - Hyperparameter optimization: s10_extra/hyperparameters.md
+    - O15 - High Performance Clusters: s10_extra/high_performance_clusters.md
   - Summary: pages/overview.md
   - Time plan: pages/timeplan.md
   - Projects: pages/projects.md

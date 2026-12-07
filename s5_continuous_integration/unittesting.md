@@ -27,7 +27,7 @@ Continuous integration simply structures and automates this.
 </figure>
 
 The kind of tests we are going to look at are called [unit tests](https://en.wikipedia.org/wiki/Unit_testing). Unit
-testing refers to the practice of writing tests that test individual parts of your code base to test for correctness. By
+testing refers to the practice of writing tests that test individual parts of your code base for correctness. By
 unit, you can therefore think of a function, module or in general any object. By writing tests in this way it should be
 very easy to isolate which part of the code broke after an update to the code base. Another way to test your code
 base would be through [integration testing](https://en.wikipedia.org/wiki/Integration_testing) which is equally
@@ -37,8 +37,8 @@ Unit tests (and integration tests) are not a unique concept to MLOps but are a c
 important to note that testing machine learning-based systems is much more difficult than traditional systems. The
 reason for this is that machine learning systems depend on *data* that influences the state of our system. For this
 reason, we not only need unit tests and integration tests of our code but also need data testing, infrastructure testing
-and more monitoring to check that we stay within the data distribution we are training on (more on this in
-[module M28 on data drifting](../s8_monitoring/data_drifting.md)). This added complexity is illustrated in the figure
+and more monitoring to check that we stay within the data distribution we are training on (more on this in the
+[Data drifting](../s8_monitoring/data_drifting.md) module). This added complexity is illustrated in the figure
 below.
 
 <figure markdown>
@@ -53,33 +53,24 @@ different libraries for writing tests. We are going to use `pytest`.
 
 ### ❔ Exercises
 
-The following exercises should be applied to your MNIST repository
+The following exercises should be applied to your Rock-Paper-Scissors repository
 
 1. The first part of doing continuous integration is writing the unit tests. We do not expect you to cover every part
     of the code you have developed but try to at least write tests that cover two files. Start by
     creating a `tests` folder.
 
-2. Read the [getting started guide](https://docs.pytest.org/en/6.2.x/getting-started.html) for pytest
+2. Read the [getting started guide](https://docs.pytest.org/en/stable/getting-started.html) for pytest
     which is the testing framework that we are going to use.
 
 3. Install pytest:
 
-    === "Using pip"
+    ```bash
+    uv add --dev pytest
+    ```
 
-        ```bash
-        pip install pytest
-        ```
-
-        Consider adding `pytest` to a `requirements_dev.txt` file, as it is a development tool.
-
-    === "Using uv"
-
-        ```bash
-        uv add --dev pytest
-        ```
-
-        We add `pytest` as a development dependency since it is not needed for running the actual code. Alternatively,
-        we could install it globally using `uvx pytest` to be used across multiple projects.
+    We add `pytest` as a development dependency since it is not needed for running the actual code. Note that
+    `uvx pytest` is *not* recommended here, since `uvx` runs tools in an environment isolated from your project;
+    for tools that need to import your code, such as `pytest`, use `uv run pytest` instead.
 
 4. Write some tests. Below are some guidelines on some tests that should be implemented, but
     you are of course free to implement more tests. You can at any point check if your tests are
@@ -125,33 +116,32 @@ The following exercises should be applied to your MNIST repository
 
         ```python
         def test_data():
-            dataset = MNIST(...)
+            dataset = RockPaperScissors(...)
             assert len(dataset) == N_train for training and N_test for test
-            assert that each datapoint has shape [1,28,28] or [784] depending on how you choose to format
+            assert that each datapoint has shape [3, 64, 64]
             assert that all labels are represented
         ```
 
-        where `N_train` should be either 30,000 or 50,000 depending on if you are just using the first
-        subset of the corrupted MNIST data or also including the second subset. `N_test` should
-        be 5,000.
+        where `N_train` should be 2,370 (the `batch-000` training images) and `N_test` should be 372 (the `test`
+        images).
 
         ??? success "Solution"
 
             ```python
-            from my_project.data import corrupt_mnist
+            import torch
+
+            from my_project.data import rock_paper_scissors
 
             def test_data():
-                train, test = corrupt_mnist()
-                assert len(train) == 30000
-                assert len(test) == 5000
+                train, test = rock_paper_scissors()
+                assert len(train) == 2370
+                assert len(test) == 372
                 for dataset in [train, test]:
                     for x, y in dataset:
-                        assert x.shape == (1, 28, 28)
-                        assert y in range(10)
-                train_targets = torch.unique(train.tensors[1])
-                assert (train_targets == torch.arange(0,10)).all()
-                test_targets = torch.unique(test.tensors[1])
-                assert (test_targets == torch.arange(0,10)).all()
+                        assert x.shape == (3, 64, 64)
+                        assert 0 <= x.min() and x.max() <= 1
+                        assert y in range(3)
+                    assert (torch.unique(dataset.targets) == torch.arange(0, 3)).all()
             ```
 
     3. Model testing: In a file called `tests/test_model.py` implement at least a test that checks for a given input
@@ -160,13 +150,15 @@ The following exercises should be applied to your MNIST repository
         ??? success "Solution"
 
             ```python
+            import torch
+
             from my_project.model import MyAwesomeModel
 
             def test_model():
                 model = MyAwesomeModel()
-                x = torch.randn(1, 1, 28, 28)
+                x = torch.randn(1, 3, 64, 64)
                 y = model(x)
-                assert y.shape == (1, 10)
+                assert y.shape == (1, 3)
             ```
 
     4. Training testing: In a file called `tests/test_training.py` implement at least one test that asserts something
@@ -187,8 +179,8 @@ The following exercises should be applied to your MNIST repository
         def forward(self, x: Tensor):
             if x.ndim != 4:
                 raise ValueError('Expected input to a 4D tensor')
-            if x.shape[1] != 1 or x.shape[2] != 28 or x.shape[3] != 28:
-                raise ValueError('Expected each sample to have shape [1, 28, 28]')
+            if x.shape[1] != 3 or x.shape[2] != 64 or x.shape[3] != 64:
+                raise ValueError('Expected each sample to have shape [3, 64, 64]')
         ```
 
         ??? success "Solution"
@@ -197,15 +189,18 @@ The following exercises should be applied to your MNIST repository
 
             ```python
             # tests/test_model.py
+            import re
+
             import pytest
+            import torch
             from my_project.model import MyAwesomeModel
 
             def test_error_on_wrong_shape():
                 model = MyAwesomeModel()
                 with pytest.raises(ValueError, match='Expected input to a 4D tensor'):
                     model(torch.randn(1,2,3))
-                with pytest.raises(ValueError, match='Expected each sample to have shape [1, 28, 28]'):
-                    model(torch.randn(1,1,28,29))
+                with pytest.raises(ValueError, match=re.escape('Expected each sample to have shape [3, 64, 64]')):
+                    model(torch.randn(1,3,64,65))
             ```
 
     6. A test is only as good as the error message it gives, and by default, `#!python assert` will only report that the
@@ -229,24 +224,28 @@ The following exercises should be applied to your MNIST repository
             ...
         ```
 
-        You can read more about skipping tests [in the pytest skipping documentation](https://docs.pytest.org/en/latest/how-to/skipping.html)
+        You can read more about skipping tests [in the pytest skipping documentation](https://docs.pytest.org/en/stable/how-to/skipping.html)
 
 5. After writing the different tests, make sure that they are passing locally.
 
 6. We often want to check a function/module for various input arguments. In this case, you could write the same test
     over and over again for different inputs, but `pytest` also has built-in support for this with the use of the
-    [pytest.mark.parametrize decorator](https://docs.pytest.org/en/6.2.x/parametrize.html). Implement a parametrized
+    [pytest.mark.parametrize decorator](https://docs.pytest.org/en/stable/how-to/parametrize.html). Implement a parametrized
     test and make sure that it runs for different inputs.
 
     ??? success "Solution"
 
         ```python
+        import pytest
+        import torch
+        from my_project.model import MyAwesomeModel
+
         @pytest.mark.parametrize("batch_size", [32, 64])
         def test_model(batch_size: int) -> None:
-            model = MyModel()
-            x = torch.randn(batch_size, 1, 28, 28)
+            model = MyAwesomeModel()
+            x = torch.randn(batch_size, 3, 64, 64)
             y = model(x)
-            assert y.shape == (batch_size, 10)
+            assert y.shape == (batch_size, 3)
         ```
 
 7. There is no way of measuring how good the test you have written is. However, what we can measure is the
@@ -255,52 +254,27 @@ The following exercises should be applied to your MNIST repository
 
     1. Install coverage.
 
-        === "Using pip"
+        ```bash
+        uv add --dev coverage
+        ```
 
-            ```bash
-            pip install coverage
-            ```
-
-            Consider adding `coverage` to a `requirements_dev.txt` file, as it is a development tool.
-
-        === "Using uv"
-
-            ```bash
-            uv add --dev coverage
-            ```
-
-            We add `coverage` as a development dependency since it is not needed for running the actual code.
-            Alternatively, we could install it globally using `uvx coverage` to be used across multiple projects.
+        We add `coverage` as a development dependency since it is not needed for running the actual code. As with
+        `pytest`, it should be run inside your project with `uv run coverage ...` instead of `uvx coverage`, which
+        runs the tool in an environment isolated from your project.
 
     2. Instead of running your tests directly with `pytest`, now do:
 
-        === "Using pip"
-
-            ```bash
-            coverage run -m pytest tests/
-            ```
-
-        === "Using uv"
-
-            ```bash
-            uv run coverage run -m pytest tests/
-            ```
+        ```bash
+        uv run coverage run -m pytest tests/
+        ```
 
     3. To get a simple coverage report simply type
 
-        === "Using pip"
+        ```bash
+        uv run coverage report -m
+        ```
 
-            ```bash
-            coverage report -m
-            ```
-
-        === "Using uv"
-
-            ```bash
-            uv run coverage report -m
-            ```
-
-        which will give you the percentage of cover in each of your files and also mark which lines are not covered.
+        which will give you the percentage of coverage in each of your files and also mark which lines are not covered.
 
     4. Finally, try to increase the coverage by writing a new test that runs some of the lines in your codebase that
         are not covered yet.
@@ -313,21 +287,11 @@ The following exercises should be applied to your MNIST repository
             You need to set the `omit` option. This can either be done when running `coverage run` or `coverage report`
             such as:
 
-            === "Using pip"
-
-                ```bash
-                coverage run --omit="tests/*" -m pytest tests/
-                # or
-                coverage report --omit="tests/*"
-                ```
-
-            === "Using uv"
-
-                ```bash
-                uv run coverage run --omit="tests/*" -m pytest tests/
-                # or
-                uv run coverage report --omit="tests/*"
-                ```
+            ```bash
+            uv run coverage run --omit="tests/*" -m pytest tests/
+            # or
+            uv run coverage report --omit="tests/*"
+            ```
 
             As an alternative you can specify this in your `pyproject.toml` file:
 
@@ -379,7 +343,8 @@ The following exercises should be applied to your MNIST repository
         machine and 36 on a machine without a GPU. A similar calculation can be done for `test_network2`, which only has
         three factors `network_size, device, add_dropout` that result in `3x2x2=12` tests on a GPU-enabled machine and
         6 on a machine without a GPU. In total, that means 84 tests would run on a machine with a GPU and 42 on a
-        machine without a GPU.
+        machine without a GPU. Strictly speaking, on a machine without a GPU all tests will still be collected, but the
+        ones parametrized with the `"cuda"` device will be reported as skipped instead of passed.
 
 That covers the basics of writing unit tests for Python code. We want to note that `pytest` of course is not the only
 framework for doing this. Python has a built-in framework called

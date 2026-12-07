@@ -2,14 +2,16 @@ name: Check docs
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, dev]
     types: [opened, synchronize, reopened, closed]
 
 permissions:
   contents: write
   pull-requests: write
 
-# Serialize preview deploys per PR so concurrent pushes do not race on gh-pages.
+# Serialize preview deploys for the same PR. Pushes from different PRs (and
+# from deploy_docs.yaml) can still land concurrently, so every push below is
+# retried against the latest gh-pages tip instead of failing the check.
 concurrency:
   group: docs-preview-${{ github.event.pull_request.number }}
   cancel-in-progress: false
@@ -26,9 +28,15 @@ jobs:
     name: Check docs
     if: github.event.action != 'closed'
     runs-on: ubuntu-latest
+    env:
+      # Previews need write access, so fork PRs are skipped. Dependabot PRs are
+      # skipped too: they rarely change the docs, every preview is a full copy of
+      # the site on gh-pages, and merging a batch of them made the preview
+      # cleanups race each other for the branch.
+      DEPLOY_PREVIEW: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]' }}
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -50,14 +58,34 @@ jobs:
           path: build
 
       - name: Configure git credentials
-        if: github.event.pull_request.head.repo.full_name == github.repository
+        if: env.DEPLOY_PREVIEW == 'true'
         run: |
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
 
       - name: Deploy PR preview
-        if: github.event.pull_request.head.repo.full_name == github.repository
+        if: env.DEPLOY_PREVIEW == 'true'
         run: |
+          # Back off (with jitter, so parallel jobs spread out) *before* fetching,
+          # so the rebased commit is pushed right away and the window in which
+          # another job can move gh-pages again stays as short as possible.
+          push_with_retry() {
+            local attempt=1
+            until git push origin gh-pages; do
+              if [ "$attempt" -ge 10 ]; then
+                return 1
+              fi
+              echo "::warning::gh-pages moved during the push (attempt ${attempt}/10); rebasing and retrying"
+              sleep $((attempt * 2 + RANDOM % 10))
+              git fetch origin gh-pages
+              git rebase origin/gh-pages || {
+                git rebase --abort
+                return 1
+              }
+              attempt=$((attempt + 1))
+            done
+          }
+
           git fetch origin gh-pages
           git checkout gh-pages
           rm -rf "$PREVIEW_DIR"
@@ -68,12 +96,12 @@ jobs:
             echo "Preview is already up to date."
           else
             git commit -m "Deploy docs preview for PR #${{ github.event.pull_request.number }}"
-            git push origin gh-pages || { git fetch origin gh-pages && git rebase origin/gh-pages && git push origin gh-pages; }
+            push_with_retry
           fi
 
       - name: Comment preview link
-        if: github.event.pull_request.head.repo.full_name == github.repository
-        uses: actions/github-script@v7
+        if: env.DEPLOY_PREVIEW == 'true'
+        uses: actions/github-script@v9
         with:
           script: |
             const pr = context.payload.pull_request.number;
@@ -108,7 +136,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -119,12 +147,32 @@ jobs:
 
       - name: Delete PR preview
         run: |
+          # Back off (with jitter, so parallel jobs spread out) *before* fetching,
+          # so the rebased commit is pushed right away and the window in which
+          # another job can move gh-pages again stays as short as possible.
+          push_with_retry() {
+            local attempt=1
+            until git push origin gh-pages; do
+              if [ "$attempt" -ge 10 ]; then
+                return 1
+              fi
+              echo "::warning::gh-pages moved during the push (attempt ${attempt}/10); rebasing and retrying"
+              sleep $((attempt * 2 + RANDOM % 10))
+              git fetch origin gh-pages
+              git rebase origin/gh-pages || {
+                git rebase --abort
+                return 1
+              }
+              attempt=$((attempt + 1))
+            done
+          }
+
           git fetch origin gh-pages
           git checkout gh-pages
           if [ -d "$PREVIEW_DIR" ]; then
             git rm -rq "$PREVIEW_DIR"
             git commit -m "Delete docs preview for PR #${{ github.event.pull_request.number }}"
-            git push origin gh-pages || { git fetch origin gh-pages && git rebase origin/gh-pages && git push origin gh-pages; }
+            push_with_retry
           else
             echo "No preview '$PREVIEW_DIR' to delete."
           fi

@@ -86,6 +86,8 @@ ipython_config.py
 
 # pyenv
 .python-version
+# Pin the Python version uv should use for the course
+!.python-version
 
 # pipenv
 #   According to pypa/pipenv#598, it is recommended to include Pipfile.lock in version control.
@@ -164,8 +166,6 @@ reviews.csv
 bert_sentiment_model.pt
 prediction*.json
 **/service_account_key.json
-corruptmnist_v1/
-corruptmnist_v2/
 tools/repo_stats/report.py
 tools/repo_stats/README.md
 tools/repo_stats/cloned_repos/

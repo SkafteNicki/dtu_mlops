@@ -16,7 +16,7 @@ In addition to this markdown file, we also provide the `report.py` script that p
 Running:
 
 ```bash
-python report.py html
+uv run report.py html
 ```
 
 Will generate a `.html` page of your report. After the deadline for answering this template, we will auto-scrape
@@ -26,18 +26,12 @@ as your final hand-in.
 Running
 
 ```bash
-python report.py check
+uv run report.py check
 ```
 
 Will check your answers in this template against the constraints listed for each question e.g. is your answer too
 short, too long, or have you included an image when asked. For both functions to work you mustn't rename anything.
 The script has two dependencies that can be installed with
-
-```bash
-pip install typer markdown
-```
-
-or
 
 ```bash
 uv add typer markdown
@@ -58,8 +52,7 @@ will check the repositories and the code to verify your answers.
 * [ ] Create the initial file structure using cookiecutter with an appropriate template (M6)
 * [ ] Fill out the `data.py` file such that it downloads whatever data you need and preprocesses it (if necessary) (M6)
 * [ ] Add a model to `model.py` and a training procedure to `train.py` and get that running (M6)
-* [ ] Remember to either fill out the `requirements.txt`/`requirements_dev.txt` files or keeping your
-    `pyproject.toml`/`uv.lock` up-to-date with whatever dependencies that you are using (M2+M6)
+* [ ] Remember to keeping your `pyproject.toml` and `uv.lock` up-to-date with whatever dependencies that you are using (M2+M6)
 * [ ] Remember to comply with good coding practices (`pep8`) while doing the project (M7)
 * [ ] Do a bit of code typing and remember to document essential parts of your code (M7)
 * [ ] Setup version control for your data or part of your data (M8)
@@ -92,25 +85,25 @@ will check the repositories and the code to verify your answers.
 * [ ] Deploy your model in GCP using either Functions or Run as the backend (M23)
 * [ ] Write API tests for your application and setup continues integration for these (M24)
 * [ ] Load test your application (M24)
-* [ ] Create a more specialized ML-deployment API using either ONNX or BentoML, or both (M26)
-* [ ] Create a frontend for your API (M27)
+* [ ] Create a more specialized ML-deployment API using either ONNX or BentoML, or both (M25)
+* [ ] Create a frontend for your API (M26)
 
 ### Week 3
 
-* [ ] Check how robust your model is towards data drifting (M28)
-* [ ] Setup collection of input-output data from your deployed application (M28)
-* [ ] Deploy to the cloud a drift detection API (M28)
-* [ ] Instrument your API with a couple of system metrics (M29)
-* [ ] Setup cloud monitoring of your instrumented application (M29)
-* [ ] Create one or more alert systems in GCP to alert you if your app is not behaving correctly (M29)
-* [ ] If applicable, optimize the performance of your data loading using distributed data loading (M30)
-* [ ] If applicable, optimize the performance of your training pipeline by using distributed training (M31)
-* [ ] Play around with quantization, compilation and pruning for you trained models to increase inference speed (M32)
+* [ ] Check how robust your model is towards data drifting (M27)
+* [ ] Setup collection of input-output data from your deployed application (M27)
+* [ ] Deploy to the cloud a drift detection API (M27)
+* [ ] Instrument your API with a couple of system metrics (M28)
+* [ ] Setup cloud monitoring of your instrumented application (M28)
+* [ ] Create one or more alert systems in GCP to alert you if your app is not behaving correctly (M28)
+* [ ] If applicable, optimize the performance of your data loading using distributed data loading (M29)
+* [ ] If applicable, optimize the performance of your training pipeline by using distributed training (M30)
+* [ ] Play around with quantization, compilation and pruning for you trained models to increase inference speed (M31)
 
 ### Extra
 
-* [ ] Write some documentation for your application (M33)
-* [ ] Publish the documentation to GitHub Pages (M33)
+* [ ] Write some documentation for your application (M32)
+* [ ] Publish the documentation to GitHub Pages (M32)
 * [ ] Revisit your initial project description. Did the project turn out as you wanted?
 * [ ] Create an architectural diagram over your MLOps pipeline
 * [ ] Make sure all group members have an understanding about all parts of the project

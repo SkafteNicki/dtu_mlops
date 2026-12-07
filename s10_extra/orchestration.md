@@ -16,29 +16,19 @@ If you give an MLOps engineer a job
 * Could you send me a message when it succeeds?
 * Could you visualize the dependencies?
 * Could you add caching?
-* Could you add add collaborators to run ad hoc - who don't code e.g could you add a UI?
+* Could you add collaborators to run ad hoc - who don't code e.g could you add a UI?
 
 ```python
-from prefect import task, Flow
+from prefect import flow, task
 ```
 
 ### ❔ Exercises
 
 1. Start by installing `prefect`:
 
-    === "Using pip"
-
-        ```bash
-        pip install prefect
-        ```
-
-        and remember to add this to your `requirements.txt` file.
-
-    === "Using uv"
-
-        ```bash
-        uv add prefect
-        ```
+    ```bash
+    uv add prefect
+    ```
 
 2. Start a local Prefect server instance in your virtual environment.
 

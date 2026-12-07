@@ -4,6 +4,8 @@
 
 ---
 
+!!! info "Optional Module"
+
 As discussed in the initial [module](../s1_development_environment/command_line.md), the command line offers a robust
 interface for interacting with your computer. You should already be comfortable executing basic Python commands
 in the terminal:
@@ -33,7 +35,7 @@ using the standard `pyproject.toml` file, as covered in this [module](code_struc
 ### ❔ Exercises
 
 1. We are going to assume that you have a training script in your project that you would like to be able to run from the
-    terminal directly without having to call the Python interpreter. Lets assume it is located like this:
+    terminal directly without having to call the Python interpreter. Let's assume it is located like this:
 
     ```plaintext
     src/
@@ -57,35 +59,14 @@ using the standard `pyproject.toml` file, as covered in this [module](code_struc
         The line instructs Python to create an executable script named `train` that executes the `main` function within
         the `train.py` file, located in the `my_project` package.
 
-2. Now, all that is left to do is to run the project script:
+2. Now, all that is left to do is to run the project script. For `uv` everything should work out of the box. You should
+    now be able to run the following command in the terminal:
 
-    === "Using pip"
+    ```bash
+    uv run train
+    ```
 
-        For `pip` you most likely need to reinstall the project in editable mode for the changes to take effect.
-
-
-        ```bash
-        pip install -e .
-        ```
-
-        You should now be able to run the following command in the terminal:
-
-        ```bash
-        train
-        ```
-
-        Try it out and see if it works.
-
-    === "Using uv"
-
-        For `uv` everything should work out of the box. You should now be able to run the following command in the
-        terminal:
-
-        ```bash
-        uv run train
-        ```
-
-        Try it out and see if it works.
+    Try it out and see if it works.
 
 3. Add additional commands to your `pyproject.toml` file that allow you to run other scripts in your project from the
     terminal.
@@ -102,9 +83,9 @@ using the standard `pyproject.toml` file, as covered in this [module](code_struc
 
 That is all there really is to it. You can now run your scripts directly from the terminal without having to call the
 Python interpreter. Some good examples of Python packages that use this approach are
-[numpy](https://github.com/numpy/numpy/blob/main/pyproject.toml#L43-L45),
-[pylint](https://github.com/pylint-dev/pylint/blob/main/pyproject.toml#L67-L71) and
-[kedro](https://github.com/kedro-org/kedro/blob/main/pyproject.toml#L99-L100).
+[numpy](https://github.com/numpy/numpy/blob/main/pyproject.toml#L83-L85),
+[pylint](https://github.com/pylint-dev/pylint/blob/main/pyproject.toml#L61-L65) and
+[kedro](https://github.com/kedro-org/kedro/blob/main/pyproject.toml#L115-L116).
 
 ## Command line arguments
 
@@ -127,48 +108,28 @@ multiple scripts. As long as all subcommands are properly documented, then our i
 with (again think `git` where each subcommand can be given the `-h` arg to get specific help).
 
 Instead of using `argparse` we are here going to look at the [typer](https://typer.tiangolo.com/) package. `typer`
-extends the functionalities of `argparse` to allow for easy definition of subcommands and many other things, which we
-are not going to touch upon in this module. For completeness we should also mention that `typer` is not the only package
-for doing this, and another excellent framework for creating command line interfaces easily is
-[click](https://click.palletsprojects.com/en/8.1.x/).
+is built on top of [click](https://click.palletsprojects.com/) and uses Python type hints to allow for easy definition
+of subcommands and many other things, which we are not going to touch upon in this module. For completeness we should
+also mention that `typer` is not the only package for doing this, as `click` itself is also an excellent framework
+for creating command line interfaces easily.
 
 ### ❔ Exercises
 
 1. Start by installing the `typer` package
 
-    === "Using pip"
-
-        ```bash
-        pip install typer
-        ```
-
-        and remember to add the package to your `requirements.txt` file.
-
-    === "Using uv"
-
-        ```bash
-        uv add typer
-        ```
+    ```bash
+    uv add typer
+    ```
 
 2. To get you started with `typer`, let's just create a simple hello world type of script. Create a new Python file
     called `greetings.py` and use the `typer` package to create a command line interface such that running the
     following lines
 
-    === "Using pip"
-
-        ```bash
-        python greetings.py            # should print "Hello World!"
-        python greetings.py --count=3  # should print "Hello World!" three times
-        python greetings.py --help     # should print the help message, informing the user of the possible arguments
-        ```
-
-    === "Using uv"
-
-        ```bash
-        uv run greetings.py            # should print "Hello World!"
-        uv run greetings.py --count=3  # should print "Hello World!" three times
-        uv run greetings.py --help     # should print the help message, informing the user of
-        ```
+    ```bash
+    uv run greetings.py            # should print "Hello World!"
+    uv run greetings.py --count=3  # should print "Hello World!" three times
+    uv run greetings.py --help     # should print the help message, informing the user of the possible arguments
+    ```
 
     executes and gives the expected output. Relevant [documentation](https://typer.tiangolo.com/).
 
@@ -192,7 +153,7 @@ for doing this, and another excellent framework for creating command line interf
         ```
 
 3. Next, let's try on a slightly harder example. Below is a simple script that trains a support vector machine on the
-    breast cancer dataset.
+    iris dataset.
 
     !!! example "iris_classifier.py"
 
@@ -202,19 +163,10 @@ for doing this, and another excellent framework for creating command line interf
 
     Implement a CLI for the script such that the following commands can be run
 
-    === "Using pip"
-
-        ```bash
-        python iris_classifier.py --output 'model.ckpt'  # should train the model and save it to 'model.ckpt'
-        python iris_classifier.py -o 'model.ckpt'        # should be the same as above
-        ```
-
-    === "Using uv"
-
-        ```bash
-        uv run iris_classifier.py --output 'model.ckpt'  # should train the model
-        uv run iris_classifier.py -o 'model.ckpt'        # should be the same as above
-        ```
+    ```bash
+    uv run iris_classifier.py --output 'model.ckpt'  # should train the model and save it to 'model.ckpt'
+    uv run iris_classifier.py -o 'model.ckpt'        # should be the same as above
+    ```
 
     ??? success "Solution"
 
@@ -229,25 +181,16 @@ for doing this, and another excellent framework for creating command line interf
 4. Next let's create a CLI that has more than a single command. Continue working in the basic machine learning
     application from the previous exercise, but this time we want to define two separate commands:
 
-    === "Using pip"
-
-        ```bash
-        python iris_classifier.py train --output 'model.ckpt'     # should train the model and save it to 'model.ckpt'
-        python iris_classifier.py evaluate 'model.ckpt'           # should evaluate the model saved in 'model.ckpt'
-        ```
-
-    === "Using uv"
-
-        ```bash
-        uv run iris_classifier.py train --output 'model.ckpt'     # should train the
-        uv run iris_classifier.py evaluate 'model.ckpt'           # should evaluate the model saved in 'model.ckpt'
-        ```
+    ```bash
+    uv run iris_classifier.py train --output 'model.ckpt'     # should train the model and save it to 'model.ckpt'
+    uv run iris_classifier.py evaluate 'model.ckpt'           # should evaluate the model saved in 'model.ckpt'
+    ```
 
     ??? success "Solution"
 
         The only key difference between the two is that in the `train` command we define the `output` argument to
-        to be an optional parameter, i.e., we provide a default and for the `evaluate` command it is a required
-        parameter.
+        be an optional parameter, i.e., we provide a default, while the `evaluate` command takes a required argument
+        for the model file.
 
         ```python linenums="1" title="iris_classifier.py"
         --8<-- "s2_organisation_and_version_control/exercise_files/typer_exercise_solution2.py"
@@ -257,19 +200,10 @@ for doing this, and another excellent framework for creating command line interf
     `remote` which in itself has multiple subcommands like `add`, `rename`, etc. Continue on the simple machine
     learning application from the previous exercises, but this time define a CLI for these commands:
 
-    === "Using pip"
-
-        ```bash
-        python iris_classifier.py train svm --kernel 'linear'     # should train an SVM with a linear kernel
-        python iris_classifier.py train knn --n-neighbors 5       # should train a KNN with 5 neighbors
-        ```
-
-    === "Using uv"
-
-        ```bash
-        uv run iris_classifier.py train svm --kernel 'linear'     # should train an S
-        uv run iris_classifier.py train knn --n-neighbors 5       # should train a KNN with 5 neighbors
-        ```
+    ```bash
+    uv run iris_classifier.py train svm --kernel 'linear'     # should train an SVM with a linear kernel
+    uv run iris_classifier.py train knn --n-neighbors 5       # should train a KNN with 5 neighbors
+    ```
 
     i.e., the `train` command now has two subcommands for training different machine learning models (in this case SVM
     and KNN) which each takes arguments that are unique to that model. Relevant
@@ -281,7 +215,7 @@ for doing this, and another excellent framework for creating command line interf
         will be converted to `-` in the CLI. Meaning that if you have a variable `n_neighbors` in your code, you should
         use `--n-neighbors` in the CLI.
 
-    ??? success
+    ??? success "Solution"
 
         ```python linenums="1" title="iris_classifier.py"
         --8<-- "s2_organisation_and_version_control/exercise_files/typer_exercise_solution3.py"
@@ -297,25 +231,16 @@ for doing this, and another excellent framework for creating command line interf
 
         ```toml
         [project.scripts]
-        greetings = "src.my_project.iris_classifier:app"
+        iris-classifier = "my_project.iris_classifier:app"
         ```
 
         to the `pyproject.toml` file and then we should be able to run
 
-        === "Using pip"
+        ```bash
+        uv run iris-classifier train svm --kernel 'linear'
+        ```
 
-            ```bash
-            python -m pip install -e .
-            greetings train svm --kernel 'linear'
-            ```
-
-        === "Using uv"
-
-            ```bash
-            uv run greetings train svm --kernel 'linear'
-            ```
-
-This covers the basics of `typer` but feel free to deep dive into how the package can help you custimize your CLIs.
+This covers the basics of `typer` but feel free to deep dive into how the package can help you customize your CLIs.
 Checkout [this page](https://typer.tiangolo.com/tutorial/printing/) on adding colors to your CLI or
 [this page](https://typer.tiangolo.com/tutorial/parameter-types/number/) on validating the inputs to your CLI.
 
@@ -323,10 +248,9 @@ Checkout [this page](https://typer.tiangolo.com/tutorial/printing/) on adding co
 
 The two above sections have shown you how to create a simple CLI for your Python scripts. However, when doing machine
 learning projects, you often have a lot of non-Python code that you would like to run from the terminal. In the
-learning modules you have already completed, you have already encountered a couple of CLI tools that are used in our
+learning modules you have already completed, you have encountered a couple of CLI tools that are used in our
 projects:
 
-* [conda](../s1_development_environment/package_manager.md) for managing environments
 * [git](git.md) for version control of code
 * [dvc](dvc.md) for version control of data
 
@@ -344,7 +268,7 @@ run my_command --arg1=val1 --arg2=val2
 ```
 
 i.e. easier to remember because we have removed a lot of the hard-to-remember stuff, but we are still able to configure
-it to our liking. To help with this, we are going to look at the [invoke](http://www.pyinvoke.org/) package.
+it to our liking. To help with this, we are going to look at the [invoke](https://www.pyinvoke.org/) package.
 `invoke` is a Python package that allows you to define tasks that can be
 run from the terminal. It is a bit like a more advanced version of the [Makefile](https://makefiletutorial.com/) that
 you might have encountered in other programming languages. Some good alternatives to `invoke` are
@@ -356,38 +280,20 @@ easier.
 
 1. Start by installing `invoke`
 
-    === "Using pip"
+    ```bash
+    uv add --dev invoke
+    ```
 
-        ```bash
-        pip install invoke
-        ```
-
-        Consider adding `invoke` to a `requirements_dev.txt` file, as it is a development tool.
-
-    === "Using uv"
-
-        ```bash
-        uv add --dev invoke
-        ```
-
-        We add `invoke` as a development dependency since it is not needed for running the actual code. Alternatively,
-        we could install it globally using `uvx invoke` to be used across multiple projects.
+    We add `invoke` as a development dependency since it is not needed for running the actual code. Alternatively,
+    we could install it globally using `uvx invoke` to be used across multiple projects.
 
 2. Add a `tasks.py` file to your repository and try to just run
 
-    === "Using pip"
+    ```bash
+    uv run invoke --list
+    ```
 
-        ```bash
-        invoke --list
-        ```
-
-    === "Using uv"
-
-        ```bash
-        uv run invoke --list
-        ```
-
-        personally, I like to create an shell alias for `uv run invoke` called just `uvi` to shorten the command.
+    Personally, I like to create a shell alias for `uv run invoke` called just `uvi` to shorten the command.
 
     which should work but inform you that no tasks have been added yet.
 
@@ -409,32 +315,16 @@ easier.
     for running any command as we would run it in the terminal. In this case we have simply implemented a task that
     returns the current Python interpreter, but it works for all operating systems. Check that it works by running:
 
-    === "Using pip"
-
-        ```bash
-        invoke python
-        ```
-
-    === "Using uv"
-
-        ```bash
-        uv run invoke python
-        ```
+    ```bash
+    uv run invoke python
+    ```
 
 4. Let's try to create a task that simplifies the process of `git add`, `git commit`, `git push`. Create a task such
     that the following command can be run
 
-    === "Using pip"
-
-        ```bash
-        invoke git --message "My commit message"
-        ```
-
-    === "Using uv"
-
-        ```bash
-        uv run invoke git --message "My commit message"
-        ```
+    ```bash
+    uv run invoke git --message "My commit message"
+    ```
 
     Implement it and use the command to commit the taskfile you just created!
 
@@ -462,26 +352,7 @@ easier.
             is a good explanation of when/why you should use it.
         * `echo`: If set to `True` the command will be printed to the terminal before it is run.
 
-6. (Optional, only relevant if you use conda) Create a command that simplifies the process of bootstrapping a `conda`
-    environment and installs the relevant dependencies of your project.
-
-    ??? success "Solution"
-
-        ```python
-        @task
-        def conda(ctx, name: str = "dtu_mlops"):
-            ctx.run(f"conda env create -f environment.yml", echo=True)
-            ctx.run(f"conda activate {name}", echo=True)
-            ctx.run(f"pip install -e .", echo=True)
-        ```
-
-        and try to run the following command
-
-        ```bash
-        invoke conda
-        ```
-
-7. Assuming you have completed the exercises on using [dvc](dvc.md) for version control of data, let's also try to add
+6. Assuming you have completed the exercises on using [dvc](dvc.md) for version control of data, let's also try to add
     a task that simplifies the process of adding new data. This is the list of commands that need to be run to add new
     data to a dvc repository: `dvc add`, `git add`, `git commit`, `git push`, `dvc push`. Try to implement a task
     that simplifies this process. It needs to take two arguments for defining the folder to add and the commit message.
@@ -500,19 +371,11 @@ easier.
 
         and try to run the following command
 
-        === "Using pip"
+        ```bash
+        uv run invoke dvc --folder 'data' --message 'Add new data'
+        ```
 
-            ```bash
-            invoke dvc --folder 'data' --message 'Add new data'
-            ```
-
-        === "Using uv"
-
-            ```bash
-            uv run invoke dvc --folder 'data' --message 'Add new data'
-            ```
-
-8. As the final exercise, let's try to combine every way of defining CLIs we have learned about in this module. Define
+7. As the final exercise, let's try to combine every way of defining CLIs we have learned about in this module. Define
     a task that does the following
 
     * calls `dvc pull` to download the data
@@ -528,8 +391,8 @@ easier.
             ctx.run("dvc pull")
 
         @task(pull_data)
-        def train(ctx)
-            ctx.run("my_cli train")
+        def train(ctx):
+            ctx.run("my_cli train --output 'model.ckpt'")
         ```
 
 That is all there is to it. You should now be able to define tasks that can be run from the terminal to simplify the

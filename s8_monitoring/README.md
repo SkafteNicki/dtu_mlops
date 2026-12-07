@@ -4,17 +4,17 @@
 
 <div class="grid cards" markdown>
 
-- ![](../figures/icons/evidentlyai.png){align=right : style="height:100px;width:100px"}
-
-    Learn how to detect data drifting using the `evidently` framework
-
-    [:octicons-arrow-right-24: M28: Data Drifting](data_drifting.md)
-
 - ![](../figures/icons/prometheus.png){align=right : style="height:100px;width:100px"}
 
     Learn how to setup a prometheus monitoring system for your application
 
-    [:octicons-arrow-right-24: M29: System Monitoring](monitoring.md)
+    [:octicons-arrow-right-24: M19: System Monitoring](monitoring.md)
+
+- ![](../figures/icons/evidentlyai.png){align=right : style="height:100px;width:100px"}
+
+    Learn how to detect data drifting using the `evidently` framework
+
+    [:octicons-arrow-right-24: M20: Data Drifting](data_drifting.md)
 
 </div>
 
