@@ -31,11 +31,11 @@ docker-running:
 
 # Check for broken links. Use `just linkcheck offline` to only check local links and anchors
 linkcheck mode="online": docker-running
-    docker run --rm -v "{{justfile_directory()}}":/input:ro -w /input lycheeverse/lychee:0.24.2 {{ if mode == "offline" { "--offline --include-fragments " } else { "" } }}"./**/*.md"
+    docker run --rm -v "{{justfile_directory()}}":/input:ro -w /input lycheeverse/lychee:0.24.2 {{ if mode == "offline" { "--offline --include-fragments " } else if mode == "online" { "" } else { error("mode must be 'online' or 'offline'") } }}"./**/*.md"
 
-# Deploy latest version locally (for testing). Pass any other version to deploy as dev
+# Deploy docs locally (for testing). Use `just deploy dev` to deploy as dev/experimental
 deploy version="latest":
-    {{ if version == "latest" { "uv run mike deploy --update-aliases latest stable && uv run mike set-default latest" } else { "uv run mike deploy dev experimental" } }}
+    {{ if version == "latest" { "uv run mike deploy --update-aliases latest stable && uv run mike set-default latest" } else if version == "dev" { "uv run mike deploy dev experimental" } else { error("version must be 'latest' or 'dev'") } }}
 
 # Serve versioned docs locally
 serve-versioned:
