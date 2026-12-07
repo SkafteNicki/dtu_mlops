@@ -264,8 +264,9 @@ file. All three ports are published on `127.0.0.1` only, so nothing is reachable
 
 ### ❔ Exercises
 
-1. Stop the `uvicorn` from before (++ctrl+c++) and start the stack. The first build takes 5 to 10 minutes, mostly to
-    download torch; later builds take seconds.
+1. Stop the `uvicorn` from before (++ctrl+c++) and start the stack. The first build takes a few minutes, mostly to
+    download torch; later builds take seconds. The image serves `api.py`, so fill in its gaps first (or copy the
+    solution over it): with the gaps still open, the stack runs but your three metrics never appear.
 
     ```bash
     docker compose up -d --build
@@ -316,8 +317,9 @@ file. All three ports are published on `127.0.0.1` only, so nothing is reachable
 
 3. Open Grafana at <http://localhost:3000>. The Prometheus data source is already there: Grafana loads it at every
     start from `grafana/provisioning/datasources/prometheus.yml`. Build a dashboard (*Dashboards* → *New* → *New
-    dashboard*) with four **rows**, one per monitoring layer: system, service, data and model. **Which of the metrics
-    and queries from above belongs in which row?** The data and model rows stay placeholders until the next module.
+    dashboard*, then *Add row* in the edit pane on the right) with four **rows**, one per monitoring layer: system,
+    service, data and model. **Which of the metrics and queries from above belongs in which row?** The data and model
+    rows stay placeholders until the next module.
 
     ??? success "Solution"
 
@@ -331,10 +333,10 @@ file. All three ports are published on `127.0.0.1` only, so nothing is reachable
         Set the unit of each panel (*Standard options* → *Unit*): requests/sec, seconds, bytes. A latency of `0.004`
         is easy to misread; `4 ms` is not.
 
-4. Your dashboard lives only in Grafana's database, inside the `grafana-data` volume. Make it reproducible: export it
-    (*Export* → *Export as JSON*; if Grafana offers a choice, take the classic JSON model and leave the option to export
-    for another instance **off**), save it as `grafana/dashboards/monitoring.json`, then throw away everything and
-    start again:
+4. Your dashboard lives only in Grafana's database, inside the `grafana-data` volume. Make it reproducible: save it,
+    leave edit mode, and export it with the *Export* icon in the right-hand sidebar → *Export as code* → *Download
+    file*, with *Share dashboard with another instance* left **off**. Save the file as
+    `grafana/dashboards/monitoring.json`, then throw away everything and start again:
 
     ```bash
     docker compose down -v      # -v also deletes the volumes: Grafana's database and Prometheus' data
@@ -351,6 +353,10 @@ file. All three ports are published on `127.0.0.1` only, so nothing is reachable
         reviewed, kept in git and moved to a new machine; that is exactly what you do next, when the stack moves to a
         VM. The panels refer to the data source by its uid, `prometheus`, which is fixed in the provisioning file, so
         the dashboard works on any machine with the same file.
+
+        Grafana 13 exports a dashboard built in its editor as a *v2 resource* (it starts with
+        `"apiVersion": "dashboard.grafana.app/v2"`), while our solution file below uses the older classic JSON model.
+        Grafana loads both from the provisioning folder.
 
         Our dashboard, if you want to compare or skip ahead (copy it to `grafana/dashboards/`):
 
@@ -374,10 +380,13 @@ VM**, which you size yourself.
 ### ❔ Exercises
 
 1. Build the API image for `linux/amd64` (needed on Apple Silicon, harmless elsewhere) and push it to Artifact Registry.
-    This takes 5 to 10 minutes, mostly for the upload.
+    The upload is about 300 MB, so this takes from under a minute to about 10 minutes, depending on your connection.
+    The first command enables the three APIs this module uses; in a project where they are already on, it does
+    nothing.
 
     ```bash
     export PROJECT=$(gcloud config get-value project) REGION=europe-west1 ZONE=europe-west1-b
+    gcloud services enable run.googleapis.com compute.googleapis.com artifactregistry.googleapis.com
     gcloud artifacts repositories create monitoring --repository-format=docker --location=$REGION
     gcloud auth configure-docker $REGION-docker.pkg.dev
     export IMAGE=$REGION-docker.pkg.dev/$PROJECT/monitoring/classifier-api:v1
@@ -473,7 +482,8 @@ VM**, which you size yourself.
         If you guessed wrong, you can change the machine type later: stop the VM,
         `gcloud compute instances set-machine-type`, start it again.
 
-2. Create the VM with the machine type you chose and install Docker on it. This takes about 5 minutes.
+2. Create the VM with the machine type you chose and install Docker on it. This takes a few minutes. The first
+    `gcloud compute ssh` also creates an SSH key for you and asks for a passphrase.
 
     ```bash
     gcloud compute instances create monitoring-vm --zone=$ZONE --machine-type=<your choice> \
@@ -483,7 +493,8 @@ VM**, which you size yourself.
     ```
 
     We create **no firewall rules**. The only way into the VM is SSH, through the `default-allow-ssh` rule of the
-    default network, and Prometheus and Grafana listen on the VM's `127.0.0.1` only.
+    default network (the default network also allows RDP on port 3389, but nothing listens on it on Ubuntu), and
+    Prometheus and Grafana listen on the VM's `127.0.0.1` only.
 
 3. Copy the configuration to the VM (the API stays on Cloud Run, so the VM needs no code, data or model) and fill in
     the `TODO` in `prometheus.cloud.yml` with the host name of your Cloud Run service:
@@ -516,8 +527,10 @@ VM**, which you size yourself.
               - targets: ["classifier-api-abc123xyz-ew.a.run.app"]
         ```
 
-        `echo $API_URL | sed 's#https://##'` gives you the host name. If you changed the file after starting, restart
-        Prometheus: `PROMETHEUS_CONFIG=./prometheus.cloud.yml docker compose up -d --force-recreate prometheus`.
+        `echo $API_URL | sed 's#https://##'` gives you the host name. `gcloud run deploy` may print a second URL of
+        the form `classifier-api-<project number>.<region>.run.app`; both reach the same service. If you changed the
+        file after starting, restart Prometheus:
+        `PROMETHEUS_CONFIG=./prometheus.cloud.yml docker compose up -d --force-recreate prometheus`.
 
 4. Reach Grafana through an **SSH tunnel**. Stop your local stack first (`docker compose down` on your laptop), because
     the tunnel uses the same ports:
