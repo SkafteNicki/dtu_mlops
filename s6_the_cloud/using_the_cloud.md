@@ -480,8 +480,8 @@ the images we are used to that use PyTorch.
 3. We are now ready to build our containers in the cloud. In principle, GCP cloud build works out of the box with docker
     files. However, the recommended way is to add specialized `cloudbuild.yaml` files. You can think of the
     `cloudbuild.yaml` file as the corresponding file in GCP as workflow files are in GitHub actions, which you learned
-    about in [module M16](../s5_continuous_integration/github_actions.md). It is essentially a file that specifies
-    a list of steps that should be executed to do something, but the syntax is different.
+    about in the [GitHub Actions](../s5_continuous_integration/github_actions.md) module. It is essentially a file
+    that specifies a list of steps that should be executed to do something, but the syntax is different.
 
     Look at the [documentation](https://cloud.google.com/artifact-registry/docs/configure-cloud-build) on how to write
     a `cloudbuild.yaml` file for building and pushing a docker image to the artifact registry. Try to implement such a

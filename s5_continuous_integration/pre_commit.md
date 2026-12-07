@@ -124,7 +124,7 @@ into our git configuration. This will make sure that the hooks are automatically
         ```
 
 7. If you have completed the optional module
-    [M7 on good coding practice](../s2_organisation_and_version_control/good_coding_practice.md) you will have learned
+    [Good coding practice](../s2_organisation_and_version_control/good_coding_practice.md) you will have learned
     about the linter `ruff`. `ruff` comes with its own [pre-commit hook](https://github.com/astral-sh/ruff-pre-commit).
     Try adding that to your `.pre-commit-config.yaml` file and see what happens when you try to commit files.
 

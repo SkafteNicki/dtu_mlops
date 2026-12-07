@@ -630,8 +630,8 @@ you can look through for help.
         └── requirements.txt
         ```
 
-        Hopefully, all these steps should look familiar if you already went through
-        [module M9](../s3_reproducibility/docker.md), except for maybe the last line. However, this is just the
+        Hopefully, all these steps should look familiar if you already went through the
+        [Docker](../s3_reproducibility/docker.md) module, except for maybe the last line. However, this is just the
         standard way that we have run our FastAPI applications in the last couple of exercises, this time with some
         extra arguments regarding the ports we allow.
 
