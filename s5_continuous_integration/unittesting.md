@@ -53,7 +53,7 @@ different libraries for writing tests. We are going to use `pytest`.
 
 ### ❔ Exercises
 
-The following exercises should be applied to your MNIST repository
+The following exercises should be applied to your Rock-Paper-Scissors repository
 
 1. The first part of doing continuous integration is writing the unit tests. We do not expect you to cover every part
     of the code you have developed but try to at least write tests that cover two files. Start by
@@ -116,35 +116,32 @@ The following exercises should be applied to your MNIST repository
 
         ```python
         def test_data():
-            dataset = MNIST(...)
+            dataset = RockPaperScissors(...)
             assert len(dataset) == N_train for training and N_test for test
-            assert that each datapoint has shape [1,28,28] or [784] depending on how you choose to format
+            assert that each datapoint has shape [3, 64, 64]
             assert that all labels are represented
         ```
 
-        where `N_train` should be either 30,000 or 50,000 depending on if you are just using the first
-        subset of the corrupted MNIST data or also including the second subset. `N_test` should
-        be 5,000.
+        where `N_train` should be 2,370 (the `batch-000` training images) and `N_test` should be 372 (the `test`
+        images).
 
         ??? success "Solution"
 
             ```python
             import torch
 
-            from my_project.data import corrupt_mnist
+            from my_project.data import rock_paper_scissors
 
             def test_data():
-                train, test = corrupt_mnist()
-                assert len(train) == 30000
-                assert len(test) == 5000
+                train, test = rock_paper_scissors()
+                assert len(train) == 2370
+                assert len(test) == 372
                 for dataset in [train, test]:
                     for x, y in dataset:
-                        assert x.shape == (1, 28, 28)
-                        assert y in range(10)
-                train_targets = torch.unique(train.tensors[1])
-                assert (train_targets == torch.arange(0,10)).all()
-                test_targets = torch.unique(test.tensors[1])
-                assert (test_targets == torch.arange(0,10)).all()
+                        assert x.shape == (3, 64, 64)
+                        assert 0 <= x.min() and x.max() <= 1
+                        assert y in range(3)
+                    assert (torch.unique(dataset.targets) == torch.arange(0, 3)).all()
             ```
 
     3. Model testing: In a file called `tests/test_model.py` implement at least a test that checks for a given input
@@ -159,9 +156,9 @@ The following exercises should be applied to your MNIST repository
 
             def test_model():
                 model = MyAwesomeModel()
-                x = torch.randn(1, 1, 28, 28)
+                x = torch.randn(1, 3, 64, 64)
                 y = model(x)
-                assert y.shape == (1, 10)
+                assert y.shape == (1, 3)
             ```
 
     4. Training testing: In a file called `tests/test_training.py` implement at least one test that asserts something
@@ -182,8 +179,8 @@ The following exercises should be applied to your MNIST repository
         def forward(self, x: Tensor):
             if x.ndim != 4:
                 raise ValueError('Expected input to a 4D tensor')
-            if x.shape[1] != 1 or x.shape[2] != 28 or x.shape[3] != 28:
-                raise ValueError('Expected each sample to have shape [1, 28, 28]')
+            if x.shape[1] != 3 or x.shape[2] != 64 or x.shape[3] != 64:
+                raise ValueError('Expected each sample to have shape [3, 64, 64]')
         ```
 
         ??? success "Solution"
@@ -192,6 +189,8 @@ The following exercises should be applied to your MNIST repository
 
             ```python
             # tests/test_model.py
+            import re
+
             import pytest
             import torch
             from my_project.model import MyAwesomeModel
@@ -200,8 +199,8 @@ The following exercises should be applied to your MNIST repository
                 model = MyAwesomeModel()
                 with pytest.raises(ValueError, match='Expected input to a 4D tensor'):
                     model(torch.randn(1,2,3))
-                with pytest.raises(ValueError, match='Expected each sample to have shape [1, 28, 28]'):
-                    model(torch.randn(1,1,28,29))
+                with pytest.raises(ValueError, match=re.escape('Expected each sample to have shape [3, 64, 64]')):
+                    model(torch.randn(1,3,64,65))
             ```
 
     6. A test is only as good as the error message it gives, and by default, `#!python assert` will only report that the
@@ -244,9 +243,9 @@ The following exercises should be applied to your MNIST repository
         @pytest.mark.parametrize("batch_size", [32, 64])
         def test_model(batch_size: int) -> None:
             model = MyAwesomeModel()
-            x = torch.randn(batch_size, 1, 28, 28)
+            x = torch.randn(batch_size, 3, 64, 64)
             y = model(x)
-            assert y.shape == (batch_size, 10)
+            assert y.shape == (batch_size, 3)
         ```
 
 7. There is no way of measuring how good the test you have written is. However, what we can measure is the

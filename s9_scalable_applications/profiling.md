@@ -4,7 +4,7 @@
 
 ---
 
-!!! info "Core Module"
+!!! info "Optional Module"
 
 ## Profilers
 
@@ -43,7 +43,7 @@ involved in your programs.
     ??? example "Script to debug"
 
         ```python linenums="1" title="vae_mnist_working.py"
-        --8<-- "s4_debugging_and_logging/exercise_files/vae_mnist_working.py"
+        --8<-- "s9_scalable_applications/exercise_files/vae_mnist_working.py"
         ```
 
 2. Try looking at the output of the profiling. Can you figure out which function took the longest to run? How do you
@@ -135,7 +135,7 @@ with torch.profiler.profile(...) as prof:
 ### ❔ Exercises
 
 <!-- markdownlint-disable -->
-[Exercise files](https://github.com/SkafteNicki/dtu_mlops/tree/main/s4_debugging_and_logging/exercise_files){ .md-button }
+[Exercise files](https://github.com/SkafteNicki/dtu_mlops/tree/main/s9_scalable_applications/exercise_files){ .md-button }
 <!-- markdownlint-restore -->
 
 In these exercises we investigate the profiler that is already built into PyTorch. Note that these exercises require
@@ -238,10 +238,15 @@ But we always recommend updating to the latest PyTorch version for the best expe
     Try doing this. Is the conclusion the same on what operations are taking up most of the time? Have the
     percentages changed significantly?
 
-6. As a final exercise, try to use the profiler on the `vae_mnist_working.py` file from the previous module on
-    debugging, where you profile a whole training run (not only the forward pass). What is the bottleneck during the
+6. As a final exercise, try to use the profiler on the `vae_mnist_working.py` file from the first set of exercises,
+    where you profile a whole training run (not only the forward pass). What is the bottleneck during the
     training? Is it still the forward pass or is it something else? Can you improve the code somehow based on the
     information from the profiler?
+
+7. (Optional) If you have converted your model to PyTorch Lightning (see the
+    [deep learning software module](../s1_development_environment/deep_learning_software.md#pytorch-lightning)),
+    Lightning also has built-in support for profiling. Check out how to do this using the
+    [profiler](https://lightning.ai/docs/pytorch/stable/tuning/profiler_basic.html) argument in the `Trainer` object.
 
 This ends the module on profiling. If you want to go into more details on this topic we recommend looking into
 [line_profiler and kernprof](https://github.com/pyutils/line_profiler). A downside of using python's `cProfile` is that

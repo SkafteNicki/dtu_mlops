@@ -274,7 +274,7 @@ script that you can find in the `reports` folder. It collects two things:
     [coding-agent-traces](https://github.com/Infatoshi/traces)
 
 Importantly, the script only collects sessions that were started *inside* the folder you run it from, which should be
-your course folder (see the [recommended folder structure](before.md#recommended-folder-structure)), or any of its
+your course folder (see the [recommended folder structure](before.md)), or any of its
 subfolders. Sessions started anywhere outside your course folder are never included, and with `--exclude dtu_mlops`
 neither are sessions started inside the course repository. Each session is tagged with the subfolder it was started in,
 so always start your coding agent from the folder of the task that you are working on, e.g.

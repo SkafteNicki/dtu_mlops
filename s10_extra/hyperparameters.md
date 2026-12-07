@@ -10,7 +10,7 @@
 
     This module has not been updated for a long time and therefore some functionality of Optuna, which is used in these
     exercises, may not be included. If you have completed the module on
-    [Weights & Biases](../s4_debugging_and_logging/logging.md) then we highly recommend instead using their sweep
+    [Weights & Biases](../s3_reproducibility/logging.md) then we highly recommend instead using their sweep
     functionality.
 
 Hyperparameter optimization is not a new idea within machine learning but have somewhat seen a renaissance with
@@ -195,5 +195,5 @@ rest to a "recommended value".
     6. Finally, make sure that you can access the results
 
 That's all on how to do hyperparameter optimization in a scalable way. If you feel like it you can try to apply these
-techniques on the ongoing corrupted MNIST example, where you are free to choose what hyperparameters that you want
+techniques on the ongoing Rock-Paper-Scissors example, where you are free to choose what hyperparameters that you want
 to use.

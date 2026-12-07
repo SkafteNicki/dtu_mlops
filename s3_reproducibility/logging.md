@@ -23,151 +23,9 @@ over time. Having proper logging in your applications can be extremely beneficia
 
 We are in this course going to divide the kind of logging we can do into categories: application logging and experiment
 logging. In general application logging is important regardless of the kind of application you are developing, whereas
-experiment logging is important in machine learning-based projects where we do experiments.
-
-## Application logging
-
-The most basic form of logging in Python applications is the good old `print` statement:
-
-```python
-for batch_idx, batch in enumerate(dataloader):
-    print(f"Processing batch {batch_idx} out of {len(dataloader)}")
-    ...
-```
-
-This will keep a "record" of the events happening in our script, in this case how far we have progressed. We could even
-change the print to include something like `batch.shape` to also have information about the current data being
-processed. Using `print` statements is fine for small applications, but to have proper logging we need a bit more
-functionality than what `print` can offer. Python actually comes with a great
-[logging](https://docs.python.org/3/library/logging.html) module that defines functions for flexible logging. However,
-it does require a bit more setup than just using `print`:
-
-```python
-import logging
-logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
-logger.info("This is an info message")
-```
-
-For this reason we are instead going to look at the [loguru](https://github.com/Delgan/loguru) package which makes Python
-logging (stupidly) easy. Logging with loguru is essentially as easy as using `print`:
-
-```python
-from loguru import logger
-logger.info("This is an info message")
-```
-
-The only core difference is that we need to understand what log levels are and how to use them. Levels essentially allow
-us to get rid of statements like this:
-
-```python
-if debug:
-    print(x.shape)
-```
-
-where the logging is conditional on the variable `debug` which we can set at runtime. Thus, it is something we can
-disable for users of our application (`debug=False`) but have enabled when we develop the application (`debug=True`).
-And it makes sense that not all things logged should be available to all stakeholders of a codebase. We as developers
-probably always want the highest level of logging, whereas users of our code need less info, and we may want to
-differentiate this based on users.
-
-<figure markdown>
-![Image](../figures/logging_level.drawio.png){ width="800" }
-</figure>
-
-It is also important to understand the difference between logging and error handling. Error handling in
-Python is done using `raise` statements and `try/except` like:
-
-```python
-def f(x: int):
-    if not isinstance(x, int):
-        raise ValueError("Expected an integer")
-    return 2 * x
-
-try:
-    f(5)
-except ValueError:
-    print("I failed to do a thing, but continuing.")
-```
-
-Why would we ever need to log `warning`, `error`, `critical` levels of information, if we are just going to handle it?
-The reason is that raising an exception is meant to change the *program flow at runtime* e.g. things we do not want the
-user to do, but we can deal with in some way. Logging is always for *after* a program has run, to inspect what went
-wrong. Sometimes you need one, sometimes the other, sometimes both.
-
-### ❔ Exercises
-
-If in doubt, always refer to the [documentation](https://loguru.readthedocs.io/en/stable/) for help.
-
-1. Start by installing `loguru`:
-
-    ```bash
-    uv add loguru
-    ```
-
-2. Create a script called `my_logger.py` and try logging a few messages using `loguru`. Make sure to log at least one
-    message of each level: `debug`, `info`, `warning`, `error` and `critical`.
-
-    ??? success "Solution"
-
-        ```python linenums="1" title="my_logger.py"
-        --8<-- "s4_debugging_and_logging/exercise_files/my_logger.py"
-        ```
-
-3. Configure the logging level such that only messages of level `warning` and higher are shown. Confirm by rerunning
-    the script.
-
-    ??? success "Solution"
-
-        ```python
-        import sys
-        from loguru import logger
-        logger.remove()  # Remove the default logger
-        logger.add(sys.stdout, level="WARNING")  # Add a new logger with WARNING level
-        ```
-
-        As an alternative you can set the `LOGURU_LEVEL` environment variable to `WARNING` before running the script.
-
-4. Instead of sending logs to the terminal, let's instead log to a file. This can be beneficial, such that only
-    `warning` level logs and higher are available to the user, but `debug` and `info` are still saved when the
-    application is running. Change the code such that logs are saved to a file called `my_log.log`.
-
-    ??? success "Solution"
-
-        ```python
-        import sys
-        from loguru import logger
-        logger.remove()  # Remove the default logger
-        logger.add(sys.stdout, level="WARNING")  # Only warning and higher are shown to the user
-        logger.add("my_log.log", level="DEBUG")  # All logs are saved to a file
-        ```
-
-    1. A common problem with logging to a file is that the file can grow very large over time. Luckily, loguru has
-        a built-in feature for rotating logs. Add this feature to the logger, such that the log file is rotated when
-        it reaches 100 MB.
-
-        ??? success "Solution"
-
-            ```python
-            from loguru import logger
-            logger.add("my_log.log", level="DEBUG", rotation="100 MB")
-            ```
-
-5. (Optional) Play around with some of the other features that loguru provides such as: `logger.catch` for catching
-    errors and sending them to the logger, the `format` argument for changing the format (and color) of the logs and the
-    `opt` method for lazy evaluation of logs.
-
-6. (Optional) We already briefly touched on logging during the
-    [module on config files using hydra](../s3_reproducibility/config_files.md). Officially, `loguru` and `hydra` do
-    not really integrate because `hydra` uses the standard Python logging module. However, you can still use `loguru`
-    with `hydra` by configuring `loguru` to save a log file to the same location as hydra is saving its logs. Try
-    implementing this in your hydra project.
-
-    ??? success "Solution"
-
-        ```python linenums="1" title="my_logger_hydra.py"
-        --8<-- "s4_debugging_and_logging/exercise_files/my_logger_hydra.py"
-        ```
+experiment logging is important in machine learning-based projects where we do experiments. Application logging is
+covered in the [module on good coding practice](../s2_organisation_and_version_control/good_coding_practice.md), and
+this module is about experiment logging.
 
 ## Experiment logging
 
@@ -257,7 +115,7 @@ metrics. This allows for better iteration of models and training procedure.
     even when you close the terminal, such that you do not have to log in each time. If using `wandb` in a notebook
     you need to manually close the connection using `wandb.finish()`.
 
-4. We are now ready to incorporate `wandb` into our code. We are going to continue development on our corrupt MNIST
+4. We are now ready to incorporate `wandb` into our code. We are going to continue development on our Rock-Paper-Scissors
     codebase from the previous sessions. For help, we recommend looking at this
     [quickstart](https://docs.wandb.ai/quickstart) and this [guide](https://docs.wandb.ai/models/integrations/pytorch)
     for PyTorch applications. Your first job is to alter your training script to include `wandb` logging which at
@@ -269,7 +127,7 @@ metrics. This allows for better iteration of models and training procedure.
     ??? success "Solution"
 
         ```python linenums="1" title="train.py"
-        --8<-- "s4_debugging_and_logging/exercise_files/weights_and_bias_solution.py"
+        --8<-- "s3_reproducibility/exercise_files/weights_and_bias_solution.py"
         ```
 
     1. After running your model, check out the webpage. Hopefully you should be able to see at least one run with
@@ -286,7 +144,7 @@ metrics. This allows for better iteration of models and training procedure.
             figure and log that as well.
 
             ```python linenums="1" title="train.py"
-            --8<-- "s4_debugging_and_logging/exercise_files/weights_and_bias_solution2.py"
+            --8<-- "s3_reproducibility/exercise_files/weights_and_bias_solution2.py"
             ```
 
     3. Finally, we want to log the model itself. This is done by saving the model as an artifact and then logging the
@@ -301,7 +159,7 @@ metrics. This allows for better iteration of models and training procedure.
             we add these as metadata to the artifact.
 
             ```python linenums="1" title="train.py"
-            --8<-- "s4_debugging_and_logging/exercise_files/weights_and_bias_solution3.py"
+            --8<-- "s3_reproducibility/exercise_files/weights_and_bias_solution3.py"
             ```
 
             After running the script you should be able to see the logged artifact in the wandb dashboard.
@@ -310,7 +168,7 @@ metrics. This allows for better iteration of models and training procedure.
             ![Image](../figures/wandb_artifact.png){ width="600" }
             </figure>
 
-5. Going back to yesterdays topic on reproducibility, wandb also has great support for this. Assuming you now have done
+5. Going back to the topic of reproducibility, wandb also has great support for this. Assuming you now have done
     a few runs with wandb, where can you find information about a run that would let you reproduce it and what would
     the steps be to reproduce it (assuming code is stored in a git repository)?
 
@@ -481,7 +339,7 @@ metrics. This allows for better iteration of models and training procedure.
     2. Next let's create a registry. Go to the [registry app](https://wandb.ai/registry)
         (left pane, visible from your homepage) and then click the `Create registry` button. Fill out the form:
 
-        * Give the registry a name, e.g. `corrupt_mnist_models`.
+        * Give the registry a name, e.g. `rock_paper_scissors_models`.
         * Choose the registry visibility, e.g. `Organization`.
         * Choose the accepted artifact types of the registry, e.g. `model`.
         * (Optional) Provide a description of the registry.
@@ -562,7 +420,7 @@ metrics. This allows for better iteration of models and training procedure.
         ??? success "Solution"
 
             ```python linenums="1" title="auto_register_best_model.py"
-            --8<-- "s4_debugging_and_logging/exercise_files/wandb_register_auto_script.py"
+            --8<-- "s3_reproducibility/exercise_files/wandb_register_auto_script.py"
             ```
 
 10. In the future it will be important for us to be able to run wandb inside a docker container (together with whatever
@@ -591,7 +449,7 @@ metrics. This allows for better iteration of models and training procedure.
         and a new script called `wandb_tester.py` that contains the following code
 
         ```python
-        --8<-- "s4_debugging_and_logging/exercise_files/wandb_tester.py"
+        --8<-- "s3_reproducibility/exercise_files/wandb_tester.py"
         ```
 
         and then build the docker image. These two files are just a very minimal setup to test that we can authenticate
@@ -610,7 +468,46 @@ metrics. This allows for better iteration of models and training procedure.
         1. :man_raising_hand: If you have stored the API key in a `.env` file you can use the `--env-file` flag instead
             of `-e` to load the environment variables from the file e.g. `docker run --env-file .env wandb:latest`.
 
-11. Feel free to experiment more with `wandb` as it is a great tool for logging, organizing and sharing experiments.
+11. (Optional) If you have converted your model to PyTorch Lightning (see the
+    [deep learning software module](../s1_development_environment/deep_learning_software.md#pytorch-lightning)), the
+    natural question is how `lightning` supports `wandb`. Lightning does not only support `wandb`, but also many
+    [others](https://lightning.ai/docs/pytorch/stable/extensions/logging.html). Common to all of them is that
+    logging just needs to happen through the `self.log` method in your `LightningModule`:
+
+    1. Add `self.log` to your `LightningModule`. It should look something like this:
+
+        ```python
+        def training_step(self, batch, batch_idx):
+            data, target = batch
+            preds = self(data)
+            loss = self.criterion(preds, target)
+            acc = (target == preds.argmax(dim=-1)).float().mean()
+            self.log('train_loss', loss)
+            self.log('train_acc', acc)
+            return loss
+        ```
+
+    2. Add the `WandbLogger` to your trainer
+
+        ```python
+        trainer = Trainer(logger=pl.loggers.WandbLogger(project="dtu_mlops"))
+        ```
+
+        and try to train the model. Confirm that you are seeing the scalars appearing in your `wandb` portal.
+
+    3. `self.log` does sadly only support logging scalar tensors. Luckily, for logging other quantities we
+        can still access the standard `wandb.log` through our model.
+
+        ```python
+        def training_step(self, batch, batch_idx):
+            ...
+            # self.logger.experiment is the same as wandb.log
+            self.logger.experiment.log({'logits': wandb.Histogram(preds)})
+        ```
+
+        Try doing this by logging something other than scalar tensors.
+
+12. Feel free to experiment more with `wandb` as it is a great tool for logging, organizing and sharing experiments.
 
 That is the module on logging. Please note that at this point in the course you will begin to see some overlap between
 the different frameworks. While we mainly used `hydra` for configuring our Python scripts it can also be used to save

@@ -704,7 +704,7 @@ we end the module:
 * The cloud setup we have developed is very simple and not meant for production. In a real-world scenario we would not
     have deployed our monitoring application on an endpoint that generates a report, but rather have it return the test
     results in a JSON format that can be ingested into more complex monitoring systems where we can show how drift
-    scores evolve over time. You will learn more about this in the [next module](monitoring.md).
+    scores evolve over time. You can learn more about this in the [module on system monitoring](monitoring.md).
 
 * The tools presented here are in no way comprehensive and are especially limited in one way: they only consider the
     marginal data distribution. Every analysis that we've done has been on the distribution per feature (the
