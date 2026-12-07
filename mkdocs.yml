@@ -50,7 +50,11 @@ markdown_extensions:
       pygments_lang_class: true
   - pymdownx.inlinehilite
   - pymdownx.snippets
-  - pymdownx.superfences
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
   - attr_list
   - md_in_html
   - admonition
@@ -60,7 +64,6 @@ markdown_extensions:
   - def_list
   - pymdownx.tasklist:
       custom_checkbox: true
-  - pymdownx.superfences
   - pymdownx.emoji:
       emoji_index: !!python/name:material.extensions.emoji.twemoji
       emoji_generator: !!python/name:material.extensions.emoji.to_svg
@@ -141,18 +144,19 @@ nav:
     - s8_monitoring/README.md
     - M19 - System Monitoring: s8_monitoring/monitoring.md
     - M20 - Data Drifting: s8_monitoring/data_drifting.md
+    - O9 - Deployment testing: s8_monitoring/deployment_testing.md
   - S9 - Scalable applications ⚖️:
     - s9_scalable_applications/README.md
-    - O9 - Profiling: s9_scalable_applications/profiling.md
+    - O10 - Profiling: s9_scalable_applications/profiling.md
     - M22 - Distributed Data Loading: s9_scalable_applications/data_loading.md
-    - O10 - Distributed Training: s9_scalable_applications/distributed_training.md
-    - O11 - Scalable Inference: s9_scalable_applications/inference.md
+    - O11 - Distributed Training: s9_scalable_applications/distributed_training.md
+    - O12 - Scalable Inference: s9_scalable_applications/inference.md
   - S10 - Extra 🔥:
     - s10_extra/README.md
-    - O12 - Debugging: s10_extra/debugging.md
-    - O13 - Documentation: s10_extra/documentation.md
-    - O14 - Hyperparameter optimization: s10_extra/hyperparameters.md
-    - O15 - High Performance Clusters: s10_extra/high_performance_clusters.md
+    - O13 - Debugging: s10_extra/debugging.md
+    - O14 - Documentation: s10_extra/documentation.md
+    - O15 - Hyperparameter optimization: s10_extra/hyperparameters.md
+    - O16 - High Performance Clusters: s10_extra/high_performance_clusters.md
   - Summary: pages/overview.md
   - Time plan: pages/timeplan.md
   - Projects: pages/projects.md

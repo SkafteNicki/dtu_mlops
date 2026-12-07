@@ -4,29 +4,31 @@
 
 ---
 
-!!! info "Core Module"
+!!! info "Optional Module"
 
-In the module on [API testing](testing_apis.md) we learned how to check that our API returns the right outputs and
-how it behaves under load. All of those tests run *before* the application reaches users. However, no matter how
-good our offline evaluation is, there is one thing it can never fully capture: real users sending real data. This is
-especially true for machine learning applications, where the data seen in production can differ from the test set in
-subtle ways, and where we tend to retrain and redeploy models far more often than a traditional software team ships
-new code.
+At the end of Closing the loop, a retrained model is promoted if it beats the live model on the **holdout set**. That
+gate is an *offline* evaluation: it compares two models on a fixed set of photos before either of them sees a user. No
+matter how good the holdout set is, there is one thing it can never fully capture: real users sending real data. The
+images people send can differ from any fixed set in subtle ways, and we retrain and redeploy models far more often than
+a traditional software team ships new code.
 
 **Deployment testing** (sometimes called *testing in production* or *progressive delivery*) covers the strategies we
-can use to expose a new version of our application to production traffic in a controlled way, measure how it
-behaves, and either promote it or roll it back. In this module we look at the three most common strategies:
+can use to expose a **candidate model** to production traffic in a controlled way, compare it with the **live model**
+(the one serving production traffic right now), and either promote it or roll it back. In this module we look at the
+three most common strategies, ordered by how much risk they put on users:
 
-* **Shadow deployment**: the new version receives a *copy* of the production traffic, but users never see its answers.
-* **Canary deployment**: the new version receives a small, gradually increasing fraction of the real traffic.
-* **A/B testing**: users are randomly split between two versions, and we use statistics to decide which one is better.
+* **Shadow deployment**: the candidate receives a *copy* of live traffic, but its answers are never returned to users.
+* **Canary deployment**: the candidate serves a small share of the traffic, which grows step by step, with automatic
+    rollback as soon as a guardrail fails.
+* **A/B testing**: the live model and the candidate split the traffic for a fixed period, and the split is analysed
+    statistically to decide which one is better.
 
-In practice these strategies are often chained together, with each stage exposing the new model to more users while
-we gain more confidence in it:
+In practice these strategies are often chained together, with each stage exposing the candidate to more users while we
+gain more confidence in it:
 
 ```mermaid
 flowchart LR
-    A[Offline evaluation<br/>test set, unit + API tests] --> B[Shadow deployment<br/>0% of users affected]
+    A[Offline evaluation<br/>holdout set, unit + API tests] --> B[Shadow deployment<br/>0% of users affected]
     B --> C[Canary deployment<br/>5% → 25% → 50%]
     C --> D[A/B test<br/>statistical comparison]
     D --> E[Full rollout<br/>100% of users]
@@ -49,90 +51,150 @@ Before we start, it is worth getting an overview of the different strategies. Go
 | **A/B**: v2 is released, under specific conditions, to a subset of users       | ✓             | ✓                               | ✓                                      | Fast                                    | No extra setup required                                                    |
 | **Shadow**: v2 receives real-world traffic without impacting user requests     | ✓             | ✓                               | ✗                                      | Does not apply                          | Need to maintain parallel environments to capture and replay user requests |
 
+!!! tip "Learning objectives"
+
+    The learning objectives of this module are:
+
+    * Know the difference between shadow deployments, canary deployments and A/B tests, and which question each one
+        answers
+    * Be able to mirror traffic to a candidate model without slowing down users
+    * Be able to automate a canary rollout with guardrails read from Prometheus, including a rollback
+    * Be able to plan and analyse an A/B test, including the sample size, the sample ratio check and the peeking problem
+
 ## Setting up the exercises
 
-Throughout this module we are going to work with a small, self-contained setup that runs entirely on your laptop, so
-you can experiment without paying for cloud resources. For each strategy there are also optional exercises showing
-how to do the same thing on [Cloud Run](cloud_deployment.md).
+Everything in this module builds on the RPS API and the monitoring stack from [System monitoring](monitoring.md). The
+files for this module are in the same folder, so the `monitoring_stack` folder you copied there already contains them.
+Everything runs on your laptop, so you can experiment without paying for cloud resources. For the canary and A/B
+exercises there are optional parts that do the same on [Cloud Run](../s7_deployment/cloud_deployment.md).
 
-The setup consists of three pieces:
+We need two model versions:
 
-* A model service `model_versions_app.py` that serves a digit classifier trained on the
-    [scikit-learn digits dataset](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html).
-    The environment variable `MODEL_VERSION` selects the model: `v1` is our current, slightly weaker production
-    model and `v2` is the new candidate we want to roll out. Two further environment variables, `FAILURE_RATE` and
-    `EXTRA_LATENCY_MS`, let us inject faults so we can see what a bad deployment looks like.
-* A traffic generator `traffic_generator.py` that simulates many users sending requests. Because it knows the true
-    label of every image, it also simulates the *delayed feedback* that a real system would collect (for example, a
-    user correcting a wrong prediction).
-* A router or proxy that sits in front of the model services and decides who gets which version. This is the part
-    you will be implementing in the exercises.
+* **v1, the live model**: the model you trained in S2, or with `train.py` in System monitoring. It has only seen the
+    computer-generated images of the RPS dataset. On real phone photos, a model like this predicts *rock* for nearly
+    everything and is no better than chance.
+* **v2, the candidate model**: v1 retrained with a few of your own labelled phone photos. If you trained a candidate in
+    Closing the loop, use that one. Otherwise `train_candidate.py` fine-tunes v1 on batch-000 plus a folder of photos.
+    About 5 photos per class move a model like v1 from chance level to above 90% on real photos.
+
+Both versions are served by the same API as in System monitoring. `faulty_api.py` wraps it so that we can also inject
+faults, and see what a bad deployment looks like:
+
+* `MODEL_CHECKPOINT` selects the checkpoint to serve, exactly as before.
+* `FAILURE_RATE` makes that share of the requests fail with an HTTP 500.
+* `EXTRA_LATENCY_MS` adds that many milliseconds to every prediction.
+
+The faults happen inside the timed part of `/predict`, so they show up in the metrics Prometheus scrapes: an injected
+failure is counted in `predict_errors_total` with `reason="injected"`.
 
 ```mermaid
 flowchart LR
-    U[traffic_generator.py<br/>simulated users] -->|POST /predict<br/>X-User-ID header| R[router / proxy<br/>:8000]
-    R --> V1[model_versions_app.py<br/>MODEL_VERSION=v1<br/>:8001]
-    R --> V2[model_versions_app.py<br/>MODEL_VERSION=v2<br/>:8002]
-    R -.->|structured JSON logs| L[(logs)]
+    U[user_traffic.py<br/>simulated users] -->|POST /predict<br/>X-User-ID header| R[router / proxy<br/>:8000]
+    R --> V1[faulty_api.py<br/>models/v1.pth<br/>:8001]
+    R --> V2[faulty_api.py<br/>models/v2.pth<br/>:8002]
+    P[Prometheus<br/>:9090] -. scrapes /metrics .-> V1
+    P -. scrapes /metrics .-> V2
 ```
 
 ### ❔ Exercises
 
-1. Make sure you have the exercise dependencies installed (`fastapi`, `uvicorn`, `httpx`, `scikit-learn`, `scipy`,
-    `matplotlib` and `typer`), for example with
+1. Take 10 to 20 photos of your own hand per class (rock, paper and scissors) with your phone, on whatever background you
+    like. If you took photos for Data drifting, reuse them. Sort them into two folders with one subfolder per class:
 
-    ```bash
-    uv add fastapi uvicorn httpx scikit-learn scipy matplotlib typer
+    ```txt
+    photos/
+    ├── train/      # about 5 photos per class, for training the candidate
+    │   ├── paper/
+    │   ├── rock/
+    │   └── scissors/
+    └── holdout/    # the rest, only ever sent as traffic
+        ├── paper/
+        ├── rock/
+        └── scissors/
     ```
 
-2. Copy the files from the `s7_deployment/exercise_files` folder that start with `model_versions_app` and
-    `traffic_generator` into your own project. Look through `model_versions_app.py` and make sure you understand what
-    it does. In particular, notice that the response contains a `model_version` field and a `revision` field. The
-    latter is read from the `K_REVISION` environment variable, which
-    [Cloud Run sets automatically](https://docs.cloud.google.com/run/docs/container-contract) for every container.
-    Why is it useful to include this information in the response of an API that is being deployment tested?
+    Why is it important that the photos in `photos/holdout` are never used for training?
 
     ??? success "Solution"
 
-        When multiple versions of an application are serving traffic at the same time, we need to know which version
-        produced each response. Otherwise we have no way of attributing errors, latencies or bad predictions to a
-        specific version. Including it in the response (and in the logs) is the simplest way to do this.
+        We are going to send `photos/holdout` as traffic and measure how often each model is right. If the candidate
+        had been trained on those photos, we would measure how well it remembers its training data, not how well it
+        works on new photos, and the candidate would look better than it is. This is the same reason the holdout set in
+        Closing the loop never enters `bronze/`.
 
-        ```python linenums="1" title="model_versions_app.py"
-        --8<-- "s7_deployment/exercise_files/model_versions_app.py"
+2. Create the two checkpoints:
+
+    ```bash
+    cp models/model.pth models/v1.pth
+    uv run python train_candidate.py --live models/v1.pth --photos photos/train --out models/v2.pth
+    ```
+
+    or copy the candidate from Closing the loop to `models/v2.pth`. Then start both versions and Prometheus. Stop the
+    System monitoring stack first, as both use port 9090:
+
+    ```bash
+    docker compose down
+    docker compose -f compose.deployment.yaml up -d --build
+    ```
+
+    Version a (`models/v1.pth`) answers on port 8001 and version b (`models/v2.pth`) on port 8002. Check that
+    `curl localhost:8001/health` and `curl localhost:8002/health` report two different model versions.
+
+    ??? example "The compose file and the Prometheus configuration"
+
+        ```yaml linenums="1" title="compose.deployment.yaml"
+        --8<-- "s8_monitoring/exercise_files/monitoring_stack/compose.deployment.yaml"
         ```
 
-3. Start the two model versions in two different terminals:
+        ```yaml linenums="1" title="prometheus.deployment.yml"
+        --8<-- "s8_monitoring/exercise_files/monitoring_stack/prometheus.deployment.yml"
+        ```
 
-    ```bash
-    MODEL_VERSION=v1 uv run uvicorn model_versions_app:app --port 8001
-    MODEL_VERSION=v2 uv run uvicorn model_versions_app:app --port 8002
-    ```
+        ```python linenums="1" title="faulty_api.py"
+        --8<-- "s8_monitoring/exercise_files/monitoring_stack/faulty_api.py"
+        ```
 
-    and check that both of them work by sending traffic directly to each of them:
-
-    ```bash
-    uv run traffic_generator.py --url http://localhost:8001 --n-requests 500
-    uv run traffic_generator.py --url http://localhost:8002 --n-requests 500
-    ```
-
-    What is the accuracy and latency of each version?
+3. Look at `user_traffic.py`. In contrast to `traffic.py` from System monitoring, it simulates many *users*: every
+    request carries an `X-User-ID` header, and every answer is logged together with the true label of the image. Why is
+    it useful that the answer of the API contains the `model_version` field when two versions serve traffic at the same
+    time?
 
     ??? success "Solution"
 
-        You should see that `v2` is clearly more accurate than `v1`: on the test split, `v1` (a heavily regularized
-        logistic regression trained on only 150 images) has an accuracy of about 91% and `v2` (a support vector
-        machine trained on all the training data) about 99%. Both versions answer within a few tens of milliseconds
-        when running locally.
+        When several versions of an application serve traffic at the same time, we need to know which version produced
+        each answer. Otherwise we have no way of attributing errors, latencies or wrong predictions to a specific
+        version. Putting the version in the answer (and in the logs and metrics) is the simplest way to do this.
+
+        ```python linenums="1" title="user_traffic.py"
+        --8<-- "s8_monitoring/exercise_files/monitoring_stack/user_traffic.py"
+        ```
+
+4. Send traffic to each version directly, first the RPS test set and then your own photos:
+
+    ```bash
+    uv run python user_traffic.py data/rps/test --url http://localhost:8001 --n-requests 500
+    uv run python user_traffic.py data/rps/test --url http://localhost:8002 --n-requests 500
+    uv run python user_traffic.py photos/holdout --url http://localhost:8001 --n-requests 500
+    uv run python user_traffic.py photos/holdout --url http://localhost:8002 --n-requests 500
+    ```
+
+    What is the accuracy of each version on each folder?
+
+    ??? success "Solution"
+
+        On the RPS test set both versions are about equally good, around 90% in our runs. On your photos they are
+        not: v1 predicts *rock* for almost every photo and lands at chance level (33%), while v2 gets most of them right.
+        Which traffic we compare the two models on matters as much as the models themselves: on the test set the
+        candidate looks like no improvement at all.
 
 ---
 
 ## Shadow deployment
 
 We start with the safest strategy. In a **shadow deployment** (also called *traffic mirroring* or *dark launching*)
-the new version runs alongside the current production version. Every incoming request is sent to the production
-version as usual, and a *copy* is sent to the shadow version. Users only ever receive the response from production,
-while the response from the shadow version is logged and compared offline.
+the candidate runs alongside the live model. Every incoming request is sent to the live model as usual, and a *copy* is
+sent to the candidate. Users only ever receive the answer from the live model, while the answer from the candidate is
+logged and compared afterwards.
 
 <figure markdown>
 ![Image](../figures/shadow_testing.svg){ width="400" }
@@ -146,11 +208,11 @@ Image credit </a>
 
 For machine learning models shadow deployments are particularly useful because they let us:
 
-* Run the new model on **real production inputs**, including all the weird edge cases that never made it into our
-    test set.
-* Directly compare the predictions of the old and new model **on identical inputs**, which is much more informative
-    than comparing two aggregate metrics.
-* Measure **latency and resource usage** of the new model under real production load.
+* Run the candidate on **real production inputs**, including all the weird edge cases that never made it into the
+    holdout set.
+* Directly compare the predictions of the live model and the candidate **on identical inputs**, which is much more
+    informative than comparing two aggregate metrics.
+* Measure **latency and resource usage** of the candidate under real production load.
 * Do all of this with **zero user impact**, because no user ever sees a shadow prediction.
 
 The main drawbacks are cost (we are now running two full versions of our model) and complexity. Two things in
@@ -158,9 +220,10 @@ particular need careful thought:
 
 1. **Side effects.** The shadow version must not change anything that users can observe. If our application writes to
     a database, sends emails or calls a payment service, the shadow version needs to use stubs instead. Otherwise
-    the customer might, as the Google guide puts it, pay twice for their order.
+    the customer might, as the Google guide puts it, pay twice for their order. In our case, this includes the
+    production window: if both versions store every request, each image ends up in it twice.
 2. **Latency.** The shadow call must never slow down the user's request. If we naively wait for both the
-    production and shadow responses before answering, users pay the latency of the slowest of the two models.
+    live and the shadow answer before answering, users pay the latency of the slower of the two models.
 
 The second point is best illustrated by comparing the two ways of implementing a shadow proxy:
 
@@ -216,13 +279,24 @@ ourselves, which is also a great way to understand what the tools do under the h
 1. Implement a shadow proxy in a file called `shadow_proxy.py`. It should be a FastAPI application with a
     `/predict` endpoint that
 
-    * forwards the request to a primary service and returns its response to the user,
+    * forwards the request to a primary service and returns its answer to the user,
     * sends a copy of the request to a shadow service,
     * logs both predictions, both latencies and whether they agree, as **one JSON line per request**.
 
     The URLs of the primary and shadow services should be configurable through the environment variables
     `PRIMARY_URL` and `SHADOW_URL`. Start by implementing the naive version that uses `#!python asyncio.gather` to call
     both services at the same time and waits for both answers.
+
+    ??? tip "Forwarding an upload unchanged"
+
+        The API expects a multipart upload. The proxy does not need to understand it: read the raw body with
+        `#!python await request.body()` (with `request: fastapi.Request` as the endpoint argument) and send it on with
+        the same `content-type` header:
+
+        ```python
+        body, content_type = await request.body(), request.headers.get("content-type", "")
+        response = await client.post(f"{url}/predict", content=body, headers={"content-type": content_type})
+        ```
 
     ??? tip "Logging JSON instead of plain text"
 
@@ -232,17 +306,17 @@ ourselves, which is also a great way to understand what the tools do under the h
         writing regular expressions against free text:
 
         ```python
-        print(json.dumps({"message": "shadow_comparison", "primary_prediction": 3, "shadow_prediction": 8}), flush=True)
+        print(json.dumps({"message": "shadow_comparison", "primary_prediction": "rock", "shadow_prediction": "paper"}))
         ```
 
 2. Make the shadow model artificially slow by restarting it with an extra 300 ms of latency:
 
     ```bash
-    MODEL_VERSION=v2 EXTRA_LATENCY_MS=300 uv run uvicorn model_versions_app:app --port 8002
+    EXTRA_LATENCY_MS=300 docker compose -f compose.deployment.yaml up -d api-b
     ```
 
-    Start your proxy on port 8000 and send traffic through it with the traffic generator. What happens to the latency
-    the user sees?
+    Start your proxy on port 8000 (`uv run uvicorn shadow_proxy:app --port 8000`) and send traffic through it with
+    `uv run python user_traffic.py data/rps/test --n-requests 1000`. What happens to the latency the user sees?
 
 3. Change your proxy so that the shadow request is sent as a *fire-and-forget* background task, such that the user
     only waits for the primary model. Measure the user latency again.
@@ -257,7 +331,7 @@ ourselves, which is also a great way to understand what the tools do under the h
         ```python
         background_tasks = set()
 
-        task = asyncio.create_task(call_shadow(payload))
+        task = asyncio.create_task(call_shadow(body))
         background_tasks.add(task)
         task.add_done_callback(background_tasks.discard)
         ```
@@ -271,31 +345,51 @@ ourselves, which is also a great way to understand what the tools do under the h
         SHADOW_MODE=async uv run uvicorn shadow_proxy:app --port 8000  # fire-and-forget
         ```
 
-        In our runs (1000 requests, 20 concurrent users) with a shadow model that was 300 ms slower, the naive
-        version had a user-facing p95 latency of about 450 ms, while the fire-and-forget version stayed at about
-        130 ms. The users of the naive proxy pay for every millisecond the shadow model spends, which defeats the
-        purpose of a shadow deployment.
+        In our runs (1000 requests, 20 concurrent users, everything on one laptop) the users of the naive proxy had a
+        median latency of about 325 ms: they pay for every millisecond the shadow model spends, which defeats the
+        purpose of a shadow deployment. With fire-and-forget the median dropped to about 105 ms. Your numbers depend on
+        your machine.
 
         ```python linenums="1" title="shadow_proxy.py"
-        --8<-- "s7_deployment/exercise_files/shadow_proxy.py"
+        --8<-- "s8_monitoring/exercise_files/monitoring_stack/shadow_proxy.py"
         ```
 
-4. Notice that the solution does not log the raw input image, only a hash of it. Why could it be a bad idea to log
+4. Fire-and-forget removed the *waiting*, but compare the latency with what users see when they call the primary
+    directly (`--url http://localhost:8001`). In our runs that was a median of about 40 ms, so even the fire-and-forget
+    proxy is clearly slower. Look at `shadow_log.jsonl` (or the output of the analysis script in the next exercise):
+    what is the latency and the error rate of the shadow? Why does a slow shadow still hurt the users, and what can you
+    do about it?
+
+    ??? success "Solution"
+
+        The slow shadow cannot keep up with the traffic. Its requests queue up, its latency grows to seconds and some of
+        its calls time out. Meanwhile, every queued shadow call still holds memory, connections and CPU in the proxy, and
+        on a laptop the two model containers also compete for the same CPU. Mirroring traffic doubles the load, and that
+        load has to go somewhere. Three common remedies, all in the solution:
+
+        * Give the shadow its own connection pool (a *bulkhead*), so a slow shadow cannot use up the connections the
+            primary needs.
+        * Mirror only a share of the requests. With `SHADOW_SAMPLE_RATE=0.2` the users in our runs were back at a
+            median of about 41 ms, and the shadow kept up without errors.
+        * Run the shadow on its own machines, so it never competes with the primary for resources.
+
+5. Notice that the solution does not log the uploaded image, only a hash of it. Why could it be a bad idea to log
     every input in a shadow deployment?
 
     ??? success "Solution"
 
-        Production inputs can contain personal or sensitive data, and storing them in logs may violate privacy
-        regulations such as GDPR or your company's data policies. In addition, logging every input can produce a
-        very large volume of logs, which costs money to store and query. If you need the inputs for later analysis
-        (for example, to label the cases where the models disagree), store them deliberately in a dedicated, access
-        controlled location with a retention policy, or sample only a fraction of them.
+        Production inputs can contain personal or sensitive data (photos of people's hands can show faces, rooms or
+        rings), and storing them in logs may violate privacy regulations such as GDPR or your company's data policies.
+        In addition, logging every input produces a very large volume of logs, which costs money to store and query. If
+        you need the inputs for later analysis (for example, to label the cases where the models disagree), store them
+        deliberately in a dedicated, access controlled location with a retention policy, like the production window from
+        Data drifting, or sample only a fraction of them.
 
-5. Run the traffic generator for a couple of thousand requests through your shadow proxy (using a shadow model
-    *without* extra latency this time). Then write a script `shadow_analysis.py` that reads the comparison logs and
-    reports
+6. Restart the shadow without extra latency (`docker compose -f compose.deployment.yaml up -d api-b`), delete
+    `shadow_log.jsonl` and send a thousand requests from the RPS test set through your proxy. Then write a script
+    `shadow_analysis.py` that reads the comparison log and reports
 
-    * the agreement rate between the primary and shadow model,
+    * the agreement rate between the primary and the shadow model,
     * the error rate of the shadow model,
     * the p50 and p95 latency of both models,
     * a *disagreement matrix* that counts how often the primary predicted class `i` while the shadow predicted class
@@ -304,32 +398,33 @@ ourselves, which is also a great way to understand what the tools do under the h
     ??? success "Solution"
 
         ```python linenums="1" title="shadow_analysis.py"
-        --8<-- "s7_deployment/exercise_files/shadow_analysis.py"
+        --8<-- "s8_monitoring/exercise_files/monitoring_stack/shadow_analysis.py"
         ```
 
-        Running `uv run shadow_analysis.py shadow_log.jsonl --plot shadow_analysis.png` should produce a figure like
-        the one below. The two models agree on about 92% of the requests. The off-diagonal cells
-        show exactly which digits the models disagree on, which is a great starting point for looking at concrete
-        examples.
+        Running `uv run python shadow_analysis.py shadow_log.jsonl --plot shadow_analysis.png` should produce a figure
+        like the one below. In our run the two models agreed on 97% of the test images. Almost all disagreements are
+        images that the live model calls *scissors* and the candidate calls *rock*, which is a great starting point
+        for looking at concrete examples. Now send your own photos through the proxy instead: the agreement drops
+        sharply, and the matrix shows the live model predicting *rock* for everything.
 
         <figure markdown>
         ![Image](../figures/shadow_analysis.png){ width="800" }
         </figure>
 
-6. Based on the analysis, can you conclude that the shadow model is *better* than the primary model? What would you
+7. Based on the analysis, can you conclude that the shadow model is *better* than the primary model? What would you
     need in order to answer that question?
 
     ??? success "Solution"
 
-        No. A shadow deployment tells us *how often* and *where* the two models disagree, and whether the new model is
+        No. A shadow deployment tells us *how often* and *where* the two models disagree, and whether the candidate is
         fast and stable enough, but not which of them is right. To know which model is more accurate we need ground
-        truth labels. In some applications these arrive later (for example, a user correcting a prediction or a
-        transaction turning out to be fraudulent), and they can be joined with the shadow logs. Otherwise, a common
-        approach is to manually label a sample of the disagreements. If the change is supposed to affect user
-        behavior, we need to actually show the new model to users, which is where canary deployments and A/B tests
-        come in.
+        truth labels. In some applications these arrive later (a user corrects a prediction, a transaction turns out to
+        be fraudulent), and they can be joined with the shadow logs. Otherwise, a common approach is to label a sample
+        of the disagreements by hand, for example in Label Studio as in Closing the loop. If the change is supposed to
+        affect user behavior, we need to actually show the candidate to users, which is where canary deployments and
+        A/B tests come in.
 
-7. (Optional) Deploy the two model versions and your shadow proxy to Cloud Run as three separate services, set the
+8. (Optional) Deploy the two model versions and your shadow proxy to Cloud Run as three separate services, set the
     `PRIMARY_URL` and `SHADOW_URL` environment variables of the proxy to the URLs of the two model services, and send
     traffic to the proxy. Afterwards, export the comparison logs from Cloud Logging and analyze them with your script:
 
@@ -337,18 +432,17 @@ ourselves, which is also a great way to understand what the tools do under the h
     gcloud logging read \
         'resource.labels.service_name="shadow-proxy" AND jsonPayload.message="shadow_comparison"' \
         --limit 5000 --format json > shadow_results.json
-    uv run shadow_analysis.py shadow_results.json
+    uv run python shadow_analysis.py shadow_results.json
     ```
 
 ---
 
 ## Canary deployment
 
-A shadow deployment tells us that the new model *works*, but users never interact with it. The next step is to let a
-small fraction of real users receive the new version. This is called a **canary deployment**, named after the
-canaries that miners took into coal mines: if the canary got sick, the miners knew there was a problem before it
-affected them. Similarly, if something is wrong with the new version, only the small fraction of users routed to the
-canary is affected.
+A shadow deployment tells us that the candidate *works*, but users never interact with it. The next step is to let a
+small share of real users receive the candidate. This is called a **canary deployment**, named after the canaries that
+miners took into coal mines: if the canary got sick, the miners knew there was a problem before it affected them.
+Similarly, if something is wrong with the candidate, only the small share of users routed to the canary is affected.
 
 <figure markdown>
 ![Image](../figures/canary_deployment.svg){ width="800" }
@@ -362,17 +456,17 @@ Image credit </a>
 
 A canary rollout typically looks like this:
 
-1. Deploy the new version next to the current one, without sending traffic to it.
-2. Route a small percentage of the traffic (for example 5%) to the new version.
-3. Compare a few key metrics of the canary against the current version for a while.
+1. Deploy the candidate next to the live model, without sending traffic to it.
+2. Route a small percentage of the traffic (for example 5%) to the candidate.
+3. Compare a few key metrics of the canary against the live model for a while.
 4. If the metrics look good, increase the traffic (for example 5% → 25% → 50% → 100%). If they do not, immediately
-    roll back by sending all traffic to the current version.
+    roll back by sending all traffic to the live model.
 
 The [chapter on canarying releases](https://sre.google/workbook/canarying-releases/) in Google's *Site Reliability
 Engineering Workbook* contains a lot of good advice on how to do step 3 well. A few of the main points are:
 
 * **Compare against a concurrent control**, not against how the system behaved yesterday. Metrics naturally change
-    over time (weekday vs. weekend, time of day), so the canary should be compared with the current version serving
+    over time (weekday vs. weekend, time of day), so the canary should be compared with the live model serving
     traffic *at the same time*.
 * **Use a small number of metrics that reflect what users experience**, such as error rate and latency. The chapter
     recommends no more than a dozen, and warns that metrics like CPU usage are often too noisy to be useful.
@@ -382,86 +476,117 @@ Engineering Workbook* contains a lot of good advice on how to do step 3 well. A 
 
 These rules are called **guardrails**: conditions that must hold for the rollout to continue. For ML models, typical
 guardrails are the error rate, the p95 or p99 latency (averages hide the slow requests that users complain about),
-and properties of the predictions themselves, such as the distribution of predicted classes or the average model
-confidence. A sudden shift in these can reveal problems like a preprocessing bug long before any ground truth labels
-arrive.
+and properties of the predictions themselves, such as the share of each predicted class or the mean confidence. A
+sudden shift in these can reveal problems like a preprocessing bug long before any labels arrive.
+
+We already collect exactly these signals: the API from System monitoring exposes a request counter by predicted class,
+a latency histogram and an error counter. All we need is for Prometheus to tell the two versions apart. Locally,
+`prometheus.deployment.yml` scrapes them as two targets and labels their series with `variant="stable"` (version a)
+and `variant="canary"` (version b).
 
 ### ❔ Exercises
 
-In these exercises we are going to automate a canary rollout using a router that can split traffic between two
-backends and report metrics for each of them.
-
-1. Look at the file `ab_router.py` in the exercise folder. It is a small FastAPI application that forwards each
-    request to one of two backends (`BACKEND_A` and `BACKEND_B`) according to some weights. Besides `/predict`, it
-    has a couple of admin endpoints:
-
-    * `GET` and `PUT /admin/weights` to read and change the traffic split,
-    * `GET /admin/metrics` to get the number of requests, the error rate and the p50/p95 latency of each backend,
-    * `POST /admin/metrics/reset` to reset the metrics.
-
-    Start the two model services (without fault injection) and the router:
+1. Look at the file `router.py`. It is a small FastAPI application that forwards each request to one of two backends
+    (`BACKEND_A` and `BACKEND_B`) according to some weights, which can be read and changed with `GET` and `PUT` on
+    `/admin/weights`. Start the router:
 
     ```bash
-    uv run uvicorn ab_router:app --port 8000
+    uv run uvicorn router:app --port 8000
     ```
 
-    Set the traffic split to 90/10 with
+    set the traffic split to 90/10 with
 
     ```bash
     curl -X PUT localhost:8000/admin/weights -H "Content-Type: application/json" -d '{"a": 90, "b": 10}'
     ```
 
-    send some traffic through the router and check the metrics endpoint. Does roughly 10% of the traffic end up at
-    the canary?
+    and send some traffic through the router with `user_traffic.py`. Open Prometheus on <http://localhost:9090> and
+    check with a query that roughly 10% of the requests end up at the canary.
+
+    ??? success "Solution"
+
+        ```promql
+        sum by (variant) (increase(predict_requests_total[5m]))
+        ```
+
+        gives the number of answered requests per variant over the last five minutes. Dividing by the total gives the
+        share:
+
+        ```promql
+        sum by (variant) (rate(predict_requests_total[5m])) / scalar(sum(rate(predict_requests_total[5m])))
+        ```
 
     ??? example "Router implementation"
 
         We are going to come back to how the router assigns users to backends in the A/B testing section.
 
-        ```python linenums="1" title="ab_router.py"
-        --8<-- "s7_deployment/exercise_files/ab_router.py"
+        ```python linenums="1" title="router.py"
+        --8<-- "s8_monitoring/exercise_files/monitoring_stack/router.py"
         ```
 
-2. Write a script `canary_rollout.py` that automates the rollout. The script should go through the steps
+2. Write PromQL queries for the error rate and the p95 latency of each variant. Remember that the error counter counts
+    the failed requests and the request counter only the answered ones.
+
+    ??? success "Solution"
+
+        ```promql
+        sum by (variant) (rate(predict_errors_total[1m]))
+          / (sum by (variant) (rate(predict_errors_total[1m])) + sum by (variant) (rate(predict_requests_total[1m])))
+        ```
+
+        ```promql
+        histogram_quantile(0.95, sum by (variant, le) (rate(predict_latency_seconds_bucket[1m])))
+        ```
+
+3. Write a script `canary_rollout.py` that automates the rollout. The script should go through the steps
     `[5, 25, 50, 100]` and, for each step:
 
     1. Set the traffic split on the router.
-    2. Reset the metrics and send a batch of probe requests through the router.
-    3. Read the metrics and check two guardrails: the canary error rate must not be more than 1 percentage point
-        higher than the stable version, and the canary p95 latency must not be more than 1.5 times the stable p95
-        latency.
+    2. Send a batch of probe requests through the router, and wait for Prometheus to scrape both versions.
+    3. Read from Prometheus what happened during the step and check two guardrails: the canary error rate must not be
+        more than 1 percentage point higher than the stable version, and the canary p95 latency must not be more than
+        1.5 times the stable p95 latency.
     4. If a guardrail is violated, immediately send all traffic back to the stable version, print why, and exit with
         a non-zero exit code (so that a CI pipeline running the script would fail).
 
     If all steps pass, the canary has been promoted to 100% of the traffic.
 
+    ??? tip "Reading one step from Prometheus"
+
+        A query like `rate(...[1m])` averages over a fixed window, which mixes the traffic of neighbouring steps. A
+        simpler way to get exactly what happened during one step is to read the raw counters with an instant query
+        (`sum by (variant) (predict_requests_total)`) before and after the step, and take the difference. For the p95,
+        do the same with the histogram buckets, `sum by (variant, le) (predict_latency_seconds_bucket)`. Prometheus has
+        an HTTP API for this: `GET /api/v1/query?query=<PromQL>`.
+
     ??? success "Solution"
 
         The solution is structured around a small `TrafficBackend` interface with two implementations: one that
-        talks to our local router and one that uses `gcloud` to update the traffic split on Cloud Run. This way the
-        rollout logic is the same no matter where the model is deployed.
+        talks to our local router and one that uses `gcloud` to update the traffic split on Cloud Run. The guardrails
+        come from Prometheus in both cases, so the rollout logic is the same no matter where the model is deployed.
 
         ```python linenums="1" title="canary_rollout.py"
-        --8<-- "s7_deployment/exercise_files/canary_rollout.py"
+        --8<-- "s8_monitoring/exercise_files/monitoring_stack/canary_rollout.py"
         ```
 
-3. Run your rollout script against the healthy `v2` model. Then restart the `v2` service with a 5% failure rate,
-    simulating a model that crashes on some inputs:
+4. Run your rollout script against the healthy candidate. Then restart it with a 5% failure rate, simulating a model
+    that crashes on some inputs:
 
     ```bash
-    MODEL_VERSION=v2 FAILURE_RATE=0.05 uv run uvicorn model_versions_app:app --port 8002
+    FAILURE_RATE=0.05 docker compose -f compose.deployment.yaml up -d api-b
     ```
 
     and run the rollout script again. At which step is the rollout stopped, and how many users were affected by the
-    bad version? You can try the same with `EXTRA_LATENCY_MS` instead of `FAILURE_RATE`.
+    bad version? You can try the same with `EXTRA_LATENCY_MS=300` instead of `FAILURE_RATE`.
 
     ??? success "Solution"
 
         Running the solution with `--plot canary_rollout.png` produces figures like the ones below. With the healthy
         model, the canary passes all guardrails and is promoted to 100%. With the faulty model, the error rate of the
-        canary jumps above the guardrail and the rollout is rolled back at one of the first steps (5% or 25%,
-        depending on how many of the few canary requests happen to fail), meaning that only a small fraction of the
-        requests ever reached the bad version.
+        canary jumps above the guardrail and the rollout is rolled back at one of the first steps. In our run it was
+        already the 5% step, where the canary answered only 19 of the 400 probe requests and one of them failed. With
+        300 ms of extra latency, the canary's p95 went from about 25 ms to almost 500 ms and it was also rolled back at
+        5%.
 
         <figure markdown>
         ![Image](../figures/canary_rollout_success.png){ width="800" }
@@ -473,73 +598,97 @@ backends and report metrics for each of them.
 
         Notice in the solution that the latency guardrail also has a small absolute slack (`--latency-slack-ms`).
         When latencies are only a few tens of milliseconds, the p95 of a few hundred requests is so noisy that a pure
-        ratio would sometimes roll back a perfectly healthy canary. Also notice that at the 5% step, the canary only
-        receives around 20 of the 400 probe requests, so a failure rate of a few percent may not be detected until a
-        later step. This is the trade-off of canary deployments: the fewer users we expose, the less we can conclude
-        from what we observe.
+        ratio would sometimes roll back a perfectly healthy canary. Also notice how few requests the canary gets at the
+        5% step: whether a failure rate of a few percent is caught there or only at a later step is mostly luck. This is
+        the trade-off of canary deployments: the fewer users we expose, the less we can conclude from what we observe.
 
-4. Our guardrails only look at error rate and latency. Write down at least two ML-specific guardrails you could add
-    to the rollout script, and how you would compute them without having access to ground truth labels.
+5. Our guardrails only look at error rate and latency. Run the rollout once more with a healthy candidate, but probe it
+    with your own photos (`--probe-images photos/holdout`), and compare the share of each predicted class per variant in
+    Prometheus. Write down at least two ML-specific guardrails you could add to the rollout script, and how you would
+    compute them without labels.
 
     ??? success "Solution"
 
-        A few possibilities:
+        On your photos the stable version predicts *rock* for nearly every request, while the canary spreads its
+        predictions over all three classes. Here the difference is the improvement we wanted, but the same signal is how
+        a broken candidate gets caught. A few possibilities:
 
-        * **Prediction distribution shift**: compare the distribution of predicted classes from the canary with the
-            stable version, for example with a chi-squared test or the total variation distance. A preprocessing bug
-            (for example, images that are no longer normalized) typically makes the model predict the same class for
-            almost everything.
-        * **Confidence**: compare the average (or the distribution of) the maximum softmax probability. A large drop
-            means the model is uncertain on the production data.
-        * **Input validation failures**: the fraction of requests that fail schema or range validation.
+        * **Share of each predicted class**: compare the share of each class from the canary with the stable version,
+            for example with a chi-squared test or the total variation distance, using
+            `sum by (variant, predicted_class) (predict_requests_total)`. A preprocessing bug (for example, images that
+            are suddenly not scaled to [0, 1]) typically makes a model predict the same class for almost everything.
+        * **Confidence**: compare the mean confidence of the two versions. Be careful with this one: in our real-photo
+            check the CGI-trained model was *more* confident on the photos it got wrong than on the test set.
+        * **Input validation failures**: the share of requests that fail validation, `predict_errors_total` with
+            the reasons `empty` and `not_an_image`.
         * **Delayed feedback**: if some labels arrive later (users correcting predictions), the accuracy on those
             can be used as a guardrail in later, longer running steps.
 
-        Many of these are exactly the drift metrics we will be looking at in the
-        [module on data drifting](../s8_monitoring/data_drifting.md).
+        Several of these are exactly the data and model layer signals from [Data drifting](data_drifting.md).
 
-5. (Optional) Do a canary deployment on Cloud Run. Cloud Run keeps every deployment as an immutable *revision* and
+6. (Optional) Do a canary deployment on Cloud Run. Cloud Run keeps every deployment as an immutable *revision* and
     lets you [split traffic between revisions](https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration).
-    Build a docker image from `model_versions_app.dockerfile`, push it to your artifact registry and
+    Build an image from `deployment.dockerfile` (both checkpoints are baked into it), push it to your Artifact Registry
+    and
 
-    1. deploy the stable version, giving the revision a readable name with `--revision-suffix`:
+    1. deploy the live model as one instance (as in System monitoring), and give the revision a **tag**. A tag gives
+        the revision its own URL of the form `https://stable---classifier-api-<hash>.<region>.run.app`, which always
+        reaches that revision, however the traffic is split:
 
         ```bash
-        gcloud run deploy mnist-classifier \
-            --image <region>-docker.pkg.dev/<project-id>/<registry-name>/model-app:latest \
+        gcloud run deploy classifier-api \
+            --image <region>-docker.pkg.dev/<project-id>/<registry-name>/classifier-api-versions:latest \
             --region <region> \
-            --set-env-vars MODEL_VERSION=v1 \
-            --revision-suffix v1 \
+            --set-env-vars MODEL_CHECKPOINT=models/v1.pth \
+            --min-instances=1 --max-instances=1 --no-cpu-throttling --memory=1Gi \
+            --tag stable \
             --allow-unauthenticated
         ```
 
-    2. deploy the new version *without sending any traffic to it*, but with a **tag**. A tag gives the revision its
-        own URL of the form `https://canary---mnist-classifier-<hash>.<region>.run.app` that you can use to test it
-        before any user sees it:
+    2. deploy the candidate *without sending any traffic to it*, with the tag `canary`:
 
         ```bash
-        gcloud run deploy mnist-classifier \
-            --image <region>-docker.pkg.dev/<project-id>/<registry-name>/model-app:latest \
+        gcloud run deploy classifier-api \
+            --image <region>-docker.pkg.dev/<project-id>/<registry-name>/classifier-api-versions:latest \
             --region <region> \
-            --set-env-vars MODEL_VERSION=v2 \
-            --revision-suffix v2 \
+            --set-env-vars MODEL_CHECKPOINT=models/v2.pth \
+            --min-instances=1 --max-instances=1 --no-cpu-throttling --memory=1Gi \
             --no-traffic \
             --tag canary
         ```
 
-    3. send 10% of the traffic to the canary, check the logs, and increase or roll back as needed:
+    3. on your monitoring VM, fill in the two tag URLs in `prometheus.canary.cloud.yml` and let Prometheus use it
+        instead of `prometheus.cloud.yml`:
 
         ```bash
-        # start the canary
-        gcloud run services update-traffic mnist-classifier --region <region> \
-            --to-revisions mnist-classifier-v2=10,mnist-classifier-v1=90
-        # promote it
-        gcloud run services update-traffic mnist-classifier --region <region> --to-revisions mnist-classifier-v2=100
-        # ... or roll back
-        gcloud run services update-traffic mnist-classifier --region <region> --to-revisions mnist-classifier-v1=100
+        PROMETHEUS_CONFIG=./prometheus.canary.cloud.yml docker compose up -d --force-recreate prometheus
         ```
 
-    4. try running the `canary_rollout.py` script with `--backend cloudrun` against your service.
+        Then open the SSH tunnel to port 9090 on your laptop, as in System monitoring.
+
+    4. send 10% of the traffic to the canary, check the metrics, and increase or roll back as needed:
+
+        ```bash
+        gcloud run services update-traffic classifier-api --region <region> --to-tags canary=10   # start the canary
+        gcloud run services update-traffic classifier-api --region <region> --to-tags canary=100  # promote it
+        gcloud run services update-traffic classifier-api --region <region> --to-tags canary=0    # ... or roll back
+        ```
+
+    5. try running the `canary_rollout.py` script with `--backend cloudrun --scrape-wait 35` against your service.
+
+    In System monitoring we said that scraping a Cloud Run URL is only correct while the service runs exactly one
+    instance. Why does scraping the tag URLs still work during a canary, where two revisions serve the same service?
+
+    ??? success "Solution"
+
+        The service URL sends each request to a revision according to the traffic split, so a scrape of
+        `https://classifier-api-...run.app/metrics` would return the counters of a random revision. A tag URL always reaches
+        one specific revision, and each revision runs exactly one instance (min = max = 1 is set per revision). Each
+        Prometheus target is therefore one process again, and its counters keep counting up between scrapes.
+
+        ```yaml linenums="1" title="prometheus.canary.cloud.yml"
+        --8<-- "s8_monitoring/exercise_files/monitoring_stack/prometheus.canary.cloud.yml"
+        ```
 
     !!! tip "Managed canary rollouts"
 
@@ -554,12 +703,12 @@ backends and report metrics for each of them.
 
 ## A/B testing
 
-A canary deployment answers the question *"is the new version safe?"*. An **A/B test** answers a different question:
-*"is the new version better?"*. In an A/B test (also called an *online controlled experiment*) users are randomly
-split into two groups. Group A gets the current version (the *control*) and group B gets the new version (the
+A canary deployment answers the question *"is the candidate safe?"*. An **A/B test** answers a different question:
+*"is the candidate better?"*. In an A/B test (also called an *online controlled experiment*) users are randomly
+split into two groups. Group A gets the live model (the *control*) and group B gets the candidate (the
 *treatment*). Because the assignment is random, the only systematic difference between the two groups is the version
 they are using, so any difference in our metrics that is larger than what we would expect by chance can be
-attributed to the new version.
+attributed to the candidate.
 
 <figure markdown>
 ![Image](../figures/a_b_testing_example.png){ width="500" }
@@ -659,14 +808,14 @@ p < 0.001 is commonly used.
 
         The implementation is part of the router:
 
-        ```python linenums="1" title="ab_router.py"
-        --8<-- "s7_deployment/exercise_files/ab_router.py"
+        ```python linenums="1" title="router.py"
+        --8<-- "s8_monitoring/exercise_files/monitoring_stack/router.py"
         ```
 
-        and the tests could look like this:
+        and the tests could look like this (the file also tests the other solutions of this module):
 
-        ```python linenums="1" title="test_ab_router.py"
-        --8<-- "s7_deployment/exercise_files/test_ab_router.py"
+        ```python linenums="1" title="test_deployment_testing.py"
+        --8<-- "s8_monitoring/exercise_files/monitoring_stack/test_deployment_testing.py"
         ```
 
 2. A fellow student suggests using Python's built-in `#!python hash(user_id) % 100` instead of `hashlib`, since it is
@@ -686,11 +835,12 @@ p < 0.001 is commonly used.
         replica of the router, the same user would get a different variant. Assignments would no longer be sticky.
         Cryptographic hashes like SHA-256 always give the same result.
 
-3. Start the two model services and the router (with a 50/50 split) and send traffic through it with the traffic
-    generator:
+3. Make sure the candidate runs without faults (`docker compose -f compose.deployment.yaml up -d api-b`), set the
+    router back to a 50/50 split and send the RPS test set through it:
 
     ```bash
-    uv run traffic_generator.py --url http://localhost:8000 --n-requests 4000 --output traffic_log.jsonl
+    curl -X PUT localhost:8000/admin/weights -H "Content-Type: application/json" -d '{"a": 50, "b": 50}'
+    uv run python user_traffic.py data/rps/test --n-requests 2000 --output ab_test_set.jsonl
     ```
 
     Check in the log file that every user was always routed to the same variant.
@@ -729,7 +879,7 @@ p < 0.001 is commonly used.
     ??? success "Solution"
 
         ```python linenums="1" title="ab_analysis.py"
-        --8<-- "s7_deployment/exercise_files/ab_analysis.py"
+        --8<-- "s8_monitoring/exercise_files/monitoring_stack/ab_analysis.py"
         ```
 
 5. Use your functions to answer the following questions:
@@ -749,24 +899,30 @@ p < 0.001 is commonly used.
             there is much more uncertainty about it.
 
 6. Analyze the log file from exercise 3 with your functions. Always start with the SRM check, and only look at the
-    accuracy difference if it passes. Is `v2` significantly better than `v1`?
+    accuracy difference if it passes. Is the candidate significantly better than the live model? Then repeat exercise 3
+    with your own photos (`photos/holdout`, output `ab_photos.jsonl`) and analyze that log too.
 
     ??? success "Solution"
 
-        Running `uv run ab_analysis.py traffic_log.jsonl` gives something like
+        Running `uv run python ab_analysis.py ab_test_set.jsonl` gave us
 
         ```txt
-        Assigned units: a=266, b=234  (SRM p-value 0.1524)
-        Samples: a=2108, b=1892
-        Accuracy a: 0.9203   b: 0.9857
-        Difference: +0.0654  95% CI [+0.0527, +0.0782]
-        z = 9.594, p-value = 0.00000 -> significant at 5%
+        Assigned units: a=242, b=254  (SRM p-value 0.5900)
+        Samples: a=999, b=1001
+        Accuracy a: 0.8929   b: 0.8991
+        Difference: +0.0062  95% CI [-0.0205, +0.0330]
+        z = 0.455, p-value = 0.64929 -> NOT significant at 5%
         ```
 
-        The SRM check passes, and `v2` is significantly better. Notice that the SRM check is done on the number of
-        *users* in each group and not on the number of requests. Users are the unit we randomize, and because some
-        users send many more requests than others, the number of requests per group can deviate from 50/50 far more
-        than pure chance would suggest, even when the assignment works perfectly.
+        The SRM check passes, and on the test set the candidate is *not* significantly better. On your photos the
+        result flips: the live model is at chance level, the candidate is far above it, and the difference is
+        significant with a p-value that is practically zero. Which traffic an A/B test sees decides what it can
+        find. That is why A/B tests run on real production traffic and not on a test set.
+
+        Notice that the SRM check is done on the number of *users* in each group and not on the number of requests.
+        Users are the unit we randomize, and because some users send many more requests than others, the number of
+        requests per group can deviate from 50/50 far more than pure chance would suggest, even when the assignment
+        works perfectly.
 
 7. Let's convince ourselves that peeking is a problem. Write a simulation of many *A/A tests*: experiments where both
     variants are identical (for example, both have a true accuracy of 92%). For each simulated experiment, compute the
@@ -779,7 +935,7 @@ p < 0.001 is commonly used.
     ??? success "Solution"
 
         ```python linenums="1" title="ab_peeking_simulation.py"
-        --8<-- "s7_deployment/exercise_files/ab_peeking_simulation.py"
+        --8<-- "s8_monitoring/exercise_files/monitoring_stack/ab_peeking_simulation.py"
         ```
 
         Testing once at the end gives a false positive rate of 5%, exactly as expected with
@@ -791,9 +947,12 @@ p < 0.001 is commonly used.
         </figure>
 
 8. (Optional) Run an A/B test on Cloud Run. Deploy the router as its own Cloud Run service, with the `BACKEND_A` and
-    `BACKEND_B` environment variables pointing to the URLs of the two model versions (either two separate services,
-    or the tagged revision URLs from the canary exercises). Send traffic through it, and export the assignment logs
-    from Cloud Logging by filtering on `jsonPayload.message="ab_assignment"`.
+    `BACKEND_B` environment variables pointing to the URLs of the two model versions (for example the tag URLs from
+    the canary exercise). Send traffic through it, and export the assignment logs from Cloud Logging by filtering on
+    `jsonPayload.message="ab_assignment"`.
+
+When you are done, stop everything with `docker compose -f compose.deployment.yaml down`, and delete any Cloud Run
+services you created for this module.
 
 ---
 
@@ -804,7 +963,7 @@ are not mutually exclusive: a careful rollout of a new model often goes through 
 
 ```mermaid
 flowchart TD
-    Q1{Can any user be exposed<br/>to the new version yet?}
+    Q1{Can any user be exposed<br/>to the candidate yet?}
     Q1 -->|No, we first need to know if it<br/>works on real traffic| S[Shadow deployment]
     Q1 -->|Yes| Q2{What is the question?}
     Q2 -->|Is it safe? Does it break<br/>anything in production?| C[Canary deployment]
@@ -815,7 +974,7 @@ flowchart TD
 |                        | Shadow                           | Canary                  | A/B test                          |
 | ---------------------- | -------------------------------- | ----------------------- | --------------------------------- |
 | **Question answered**  | Does it work on production data? | Is it safe to roll out? | Is it better?                     |
-| **Users exposed**      | None                             | Small, growing fraction | A fixed fraction (often 50%)      |
+| **Users exposed**      | None                             | Small, growing share    | A fixed share (often 50%)         |
 | **Unit of assignment** | Every request is mirrored        | Usually requests        | Usually users (sticky)            |
 | **Typical duration**   | Hours to days                    | Minutes to hours        | Days to weeks                     |
 | **Decision based on**  | Agreement, errors, latency       | Guardrail metrics       | Statistical test on target metric |
@@ -825,69 +984,27 @@ flowchart TD
 
 ## Beyond the basics
 
-### Blue/green deployments
+A few related ideas are worth knowing by name, even though we do not build them here.
 
-In a [blue/green deployment](https://martinfowler.com/bliki/BlueGreenDeployment.html) two complete environments are
-running: *blue* (the current version) and *green* (the new version). The green environment is tested in isolation,
-and then *all* traffic is switched over at once. Rolling back is as simple as switching back. In contrast to a canary
-deployment, there is no gradual exposure. With Cloud Run, a blue/green deployment can be done with exactly the
-commands we used in the canary exercises: deploy with `--no-traffic --tag green`, test the tagged URL, and finally
-move all the traffic with `gcloud run services update-traffic <service> --to-tags green=100`.
+**Blue/green deployments.** In a [blue/green deployment](https://martinfowler.com/bliki/BlueGreenDeployment.html) two
+complete environments run side by side: *blue* (the live version) and *green* (the new version). Green is tested in
+isolation, and then *all* traffic is switched over at once; rolling back is switching back. On Cloud Run this is the
+canary exercise without the intermediate steps: deploy with `--no-traffic --tag green`, test the tag URL, then
+`gcloud run services update-traffic <service> --to-tags green=100`.
 
-### Feature flags
+**Feature flags.** A [feature flag](https://martinfowler.com/articles/feature-toggles.html) moves the decision of which
+version a user gets from the infrastructure into the application code, so both models can live in the same deployment
+and be switched at runtime without redeploying. Under the hood a flag service does what `assign_variant` does: it hashes
+the user id. Open source options include [Unleash](https://www.getunleash.io/) and [GrowthBook](https://www.growthbook.io/)
+(which also does the statistical analysis of A/B tests), and [OpenFeature](https://openfeature.dev/) is a
+vendor-neutral standard API for them.
 
-A [feature flag](https://martinfowler.com/articles/feature-toggles.html) (or feature toggle) moves the decision of
-*which version a user gets* from the infrastructure into the application code. This way both models can be part of
-the same deployment, and which one is used can be changed at runtime without redeploying:
-
-```python
-if flags.is_enabled("new-digit-model", user_id=user_id):
-    prediction = new_model(x)
-else:
-    prediction = old_model(x)
-```
-
-Under the hood, a feature flag service does exactly what our `assign_variant` function does: it hashes the user id
-to decide who gets the new feature, which also makes feature flags a convenient way to run canary rollouts and A/B
-tests. Popular tools include [Unleash](https://www.getunleash.io/) and [GrowthBook](https://www.growthbook.io/)
-(both open source, and GrowthBook also does the statistical analysis of A/B tests) and commercial services like
-LaunchDarkly. [OpenFeature](https://openfeature.dev/) is a vendor-neutral, CNCF-hosted standard API for feature
-flags, which lets you switch between these providers without changing your code.
-
-### Multi-armed bandits
-
-A classic A/B test sends a fixed fraction of the traffic to each variant for the entire experiment, even when it is
-clear early on that one of them is worse. This has a cost, called *regret*: every user sent to a worse variant is a
-missed opportunity. [Multi-armed bandit](https://en.wikipedia.org/wiki/Multi-armed_bandit) algorithms reduce the
-regret by gradually shifting traffic towards the variants that perform best, while still exploring the others. Two
-simple algorithms are:
-
-* **Epsilon-greedy**: with probability ε (for example 0.1) send the request to a random variant, otherwise
-    send it to the variant with the highest observed success rate so far.
-* **Thompson sampling**: keep a Beta distribution over the success rate of each variant. For each request, draw a
-    sample from each distribution and use the variant with the highest sample. Variants that we are uncertain about
-    are explored naturally, and as the evidence accumulates, traffic concentrates on the best one.
-
-The price is that bandits are designed to *maximize reward during the experiment*, not to give a clean statistical
-answer to *how much* better one variant is. Bandits are therefore popular for things like recommendations and ads,
-while A/B tests are preferred when the decision needs to be well founded.
-
-1. (Optional exercise) Simulate three model variants with true success rates of 0.90, 0.92 and 0.95 over 10000
-    requests. Compare the cumulative regret of a fixed equal split, epsilon-greedy and Thompson sampling.
-
-    ??? success "Solution"
-
-        ```python linenums="1" title="bandit_simulation.py"
-        --8<-- "s7_deployment/exercise_files/bandit_simulation.py"
-        ```
-
-        <figure markdown>
-        ![Image](../figures/bandit_regret.png){ width="800" }
-        </figure>
-
-        Averaged over 200 simulations, the fixed equal split ends up with a cumulative regret of about 270 (that is,
-        270 fewer successes than if we had always used the best variant), epsilon-greedy about 45, and Thompson
-        sampling about 22.
+**Multi-armed bandits.** A classic A/B test keeps sending a fixed share of the traffic to each variant, even once it is
+clear that one of them is worse. [Multi-armed bandit](https://en.wikipedia.org/wiki/Multi-armed_bandit) algorithms such
+as epsilon-greedy and Thompson sampling instead shift traffic towards the best variant while it runs, which loses fewer
+successes along the way. The price is that they do not give a clean statistical answer to *how much* better one variant
+is, so bandits are popular for recommendations and ads, and A/B tests are preferred when the decision needs to be well
+founded.
 
 ---
 
@@ -938,7 +1055,18 @@ while A/B tests are preferred when the decision needs to be well founded.
         missing from its accuracy calculation. The accuracy comparison cannot be trusted until the cause of the
         mismatch has been found.
 
-5. Fill out the following table for the three strategies covered in this module:
+5. Closing the loop already compares the candidate with the live model on a holdout set before promoting it. Why
+    would you still put a deployment test after that gate?
+
+    ??? success "Solution"
+
+        The holdout gate is offline: it says the candidate is better on a fixed set of photos. It cannot say how the
+        candidate behaves on the images real users send tomorrow, whether it is fast and stable under real load, or
+        whether it breaks something the holdout set does not cover (a different image size, a preprocessing difference
+        in the serving image). A shadow deployment or a canary checks exactly those things, with little or no risk to
+        users, and turns "the gate passed" into "the new model works in production".
+
+6. Fill out the following table for the three strategies covered in this module:
 
     | Pattern           | Zero downtime | Real traffic | Conditional release | Rollback | Users exposed |
     | ----------------- | ------------- | ------------ | ------------------- | -------- | ------------- |
@@ -956,6 +1084,4 @@ while A/B tests are preferred when the decision needs to be well founded.
 
 This ends the module on deployment testing. If you want to go deeper into A/B testing, the book
 [Trustworthy Online Controlled Experiments](https://experimentguide.com/) by Kohavi, Tang and Xu is the standard
-reference, written by people who ran the experimentation platforms at Microsoft, Google and LinkedIn. In the
-[next module](ml_deployment.md) we are going to look at how to make the deployment of ML models themselves more
-efficient.
+reference, written by people who ran the experimentation platforms at Microsoft, Google and LinkedIn.

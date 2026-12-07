@@ -9,7 +9,7 @@
     Learn how to use a profiler to identify bottlenecks in your code and from those profiles optimize the runtime of
     your programs.
 
-    [:octicons-arrow-right-24: O9: Profiling](profiling.md)
+    [:octicons-arrow-right-24: O10: Profiling](profiling.md)
 
 - ![](../figures/icons/pytorch.png){align=right : style="height:100px;width:100px"}
 
@@ -21,13 +21,13 @@
 
     Learn how to do distributed training in PyTorch using `pytorch-lightning`
 
-    [:octicons-arrow-right-24: O10: Distributed Training](distributed_training.md)
+    [:octicons-arrow-right-24: O11: Distributed Training](distributed_training.md)
 
 - ![](../figures/icons/pytorch.png){align=right : style="height:100px;width:100px"}
 
     Learn how to do scalable inference in PyTorch
 
-    [:octicons-arrow-right-24: O11: Scalable Inference](inference.md)
+    [:octicons-arrow-right-24: O12: Scalable Inference](inference.md)
 
 </div>
 

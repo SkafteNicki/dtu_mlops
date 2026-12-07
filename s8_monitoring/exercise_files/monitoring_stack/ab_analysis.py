@@ -1,9 +1,9 @@
 """Statistical analysis of an A/B test: sample ratio check, two-proportion z-test and sample size planning.
 
 Examples:
-    python ab_analysis.py traffic_log.jsonl      # analyse a log from traffic_generator.py
-    python ab_analysis.py --example              # textbook example: 92.0% vs 94.0% accuracy
-    python ab_analysis.py --plot                 # power curve figure
+    uv run python ab_analysis.py traffic_log.jsonl      # analyse a log from user_traffic.py
+    uv run python ab_analysis.py --example              # textbook example: 92.0% vs 94.0% accuracy
+    uv run python ab_analysis.py --plot                 # power curve figure
 """
 
 import json

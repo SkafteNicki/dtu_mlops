@@ -5,7 +5,7 @@ Input is either the local shadow_log.jsonl written by shadow_proxy.py, or a Clou
 The format is detected automatically. No labels are used: in a real shadow test you usually don't have the ground
 truth at request time, so we can only compare the two models with each other.
 
-Run with: python shadow_analysis.py shadow_log.jsonl --plot figures/shadow_analysis.png
+Run with: uv run python shadow_analysis.py shadow_log.jsonl --plot figures/shadow_analysis.png
 """
 
 import json
@@ -13,6 +13,7 @@ from pathlib import Path
 
 import numpy as np
 import typer
+from dataset import CLASSES
 
 app = typer.Typer()
 
@@ -28,11 +29,11 @@ def load_entries(path: str) -> list[dict]:
 
 
 def disagreement_matrix(entries: list[dict]) -> np.ndarray:
-    """10x10 counts, rows = primary prediction, columns = shadow prediction (failed shadow calls are skipped)."""
-    matrix = np.zeros((10, 10), dtype=int)
+    """Counts per class pair: rows = primary prediction, columns = shadow prediction (failed shadow calls skipped)."""
+    matrix = np.zeros((len(CLASSES), len(CLASSES)), dtype=int)
     for e in entries:
         if e["shadow_prediction"] is not None and e["primary_prediction"] is not None:
-            matrix[e["primary_prediction"], e["shadow_prediction"]] += 1
+            matrix[CLASSES.index(e["primary_prediction"]), CLASSES.index(e["shadow_prediction"])] += 1
     return matrix
 
 
@@ -43,11 +44,10 @@ def plot(entries, matrix, path):
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4.5))
     image = ax1.imshow(matrix + 0.5, norm=LogNorm(), cmap="viridis")  # +0.5 so zeros are drawn on a log scale
-    for i, j in np.ndindex(10, 10):
-        if matrix[i, j]:
-            ax1.text(j, i, matrix[i, j], ha="center", va="center", fontsize=7, color="white")
-    ax1.set_xticks(range(10))
-    ax1.set_yticks(range(10))
+    for i, j in np.ndindex(*matrix.shape):
+        ax1.text(j, i, matrix[i, j], ha="center", va="center", color="white")
+    ax1.set_xticks(range(len(CLASSES)), CLASSES)
+    ax1.set_yticks(range(len(CLASSES)), CLASSES)
     ax1.set_xlabel("Shadow prediction")
     ax1.set_ylabel("Primary prediction")
     ax1.set_title("Prediction counts (log colour scale)")
@@ -77,7 +77,7 @@ def main(log: str = typer.Argument("shadow_log.jsonl"), plot_path: str = typer.O
         p50, p95 = np.percentile([e[f"{key}_latency_ms"] for e in entries], [50, 95])
         print(f"{key:<8} latency:    p50 {p50:.1f} ms, p95 {p95:.1f} ms")
     matrix = disagreement_matrix(entries)
-    print("\nPrimary (rows) vs shadow (columns) predictions:")
+    print(f"\nPrimary (rows) vs shadow (columns) predictions, classes {CLASSES}:")
     print(matrix)
     if plot_path:
         plot(entries, matrix, plot_path)
