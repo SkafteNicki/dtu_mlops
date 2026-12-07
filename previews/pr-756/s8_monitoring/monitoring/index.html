@@ -3449,8 +3449,9 @@ file. All three ports are published on <code>127.0.0.1</code> only, so nothing i
 <h3 id="exercises_2">❔ Exercises</h3>
 <ol>
 <li>
-<p>Stop the <code>uvicorn</code> from before (++ctrl+c++) and start the stack. The first build takes 5 to 10 minutes, mostly to
-    download torch; later builds take seconds.</p>
+<p>Stop the <code>uvicorn</code> from before (++ctrl+c++) and start the stack. The first build takes a few minutes, mostly to
+    download torch; later builds take seconds. The image serves <code>api.py</code>, so fill in its gaps first (or copy the
+    solution over it): with the gaps still open, the stack runs but your three metrics never appear.</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>--build
 </span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>docker<span class="w"> </span>compose<span class="w"> </span>ps
 </span></code></pre></div>
@@ -3496,8 +3497,9 @@ level the traffic script causes (about 2%).</p>
 <li>
 <p>Open Grafana at <a href="http://localhost:3000">http://localhost:3000</a>. The Prometheus data source is already there: Grafana loads it at every
     start from <code>grafana/provisioning/datasources/prometheus.yml</code>. Build a dashboard (<em>Dashboards</em> → <em>New</em> → <em>New
-    dashboard</em>) with four <strong>rows</strong>, one per monitoring layer: system, service, data and model. <strong>Which of the metrics
-    and queries from above belongs in which row?</strong> The data and model rows stay placeholders until the next module.</p>
+    dashboard</em>, then <em>Add row</em> in the edit pane on the right) with four <strong>rows</strong>, one per monitoring layer: system,
+    service, data and model. <strong>Which of the metrics and queries from above belongs in which row?</strong> The data and model
+    rows stay placeholders until the next module.</p>
 <details class="success">
 <summary>Solution</summary>
 <table>
@@ -3531,10 +3533,10 @@ is easy to misread; <code>4 ms</code> is not.</p>
 </details>
 </li>
 <li>
-<p>Your dashboard lives only in Grafana's database, inside the <code>grafana-data</code> volume. Make it reproducible: export it
-    (<em>Export</em> → <em>Export as JSON</em>; if Grafana offers a choice, take the classic JSON model and leave the option to export
-    for another instance <strong>off</strong>), save it as <code>grafana/dashboards/monitoring.json</code>, then throw away everything and
-    start again:</p>
+<p>Your dashboard lives only in Grafana's database, inside the <code>grafana-data</code> volume. Make it reproducible: save it,
+    leave edit mode, and export it with the <em>Export</em> icon in the right-hand sidebar → <em>Export as code</em> → <em>Download
+    file</em>, with <em>Share dashboard with another instance</em> left <strong>off</strong>. Save the file as
+    <code>grafana/dashboards/monitoring.json</code>, then throw away everything and start again:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>down<span class="w"> </span>-v<span class="w">      </span><span class="c1"># -v also deletes the volumes: Grafana's database and Prometheus' data</span>
 </span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d
 </span></code></pre></div>
@@ -3547,6 +3549,9 @@ dashboard clicked together by hand would have been deleted with the volume. What
 reviewed, kept in git and moved to a new machine; that is exactly what you do next, when the stack moves to a
 VM. The panels refer to the data source by its uid, <code>prometheus</code>, which is fixed in the provisioning file, so
 the dashboard works on any machine with the same file.</p>
+<p>Grafana 13 exports a dashboard built in its editor as a <em>v2 resource</em> (it starts with
+<code>"apiVersion": "dashboard.grafana.app/v2"</code>), while our solution file below uses the older classic JSON model.
+Grafana loads both from the provisioning folder.</p>
 <p>Our dashboard, if you want to compare or skip ahead (copy it to <code>grafana/dashboards/</code>):</p>
 <div class="language-json highlight"><table class="highlighttable"><tr><th colspan="2" class="filename"><span class="filename">grafana/dashboard_solution.json</span></th></tr><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-17-1">  1</a></span>
 <span class="normal"><a href="#__codelineno-17-2">  2</a></span>
@@ -4400,13 +4405,16 @@ them or not. The next modules reuse both, so keep them until the end of the day,
 <ol>
 <li>
 <p>Build the API image for <code>linux/amd64</code> (needed on Apple Silicon, harmless elsewhere) and push it to Artifact Registry.
-    This takes 5 to 10 minutes, mostly for the upload.</p>
+    The upload is about 300 MB, so this takes from under a minute to about 10 minutes, depending on your connection.
+    The first command enables the three APIs this module uses; in a project where they are already on, it does
+    nothing.</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">PROJECT</span><span class="o">=</span><span class="k">$(</span>gcloud<span class="w"> </span>config<span class="w"> </span>get-value<span class="w"> </span>project<span class="k">)</span><span class="w"> </span><span class="nv">REGION</span><span class="o">=</span>europe-west1<span class="w"> </span><span class="nv">ZONE</span><span class="o">=</span>europe-west1-b
-</span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>gcloud<span class="w"> </span>artifacts<span class="w"> </span>repositories<span class="w"> </span>create<span class="w"> </span>monitoring<span class="w"> </span>--repository-format<span class="o">=</span>docker<span class="w"> </span>--location<span class="o">=</span><span class="nv">$REGION</span>
-</span><span id="__span-18-3"><a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>gcloud<span class="w"> </span>auth<span class="w"> </span>configure-docker<span class="w"> </span><span class="nv">$REGION</span>-docker.pkg.dev
-</span><span id="__span-18-4"><a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="nb">export</span><span class="w"> </span><span class="nv">IMAGE</span><span class="o">=</span><span class="nv">$REGION</span>-docker.pkg.dev/<span class="nv">$PROJECT</span>/monitoring/classifier-api:v1
-</span><span id="__span-18-5"><a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>docker<span class="w"> </span>build<span class="w"> </span>--platform<span class="w"> </span>linux/amd64<span class="w"> </span>-f<span class="w"> </span>api.dockerfile<span class="w"> </span>-t<span class="w"> </span><span class="nv">$IMAGE</span><span class="w"> </span>.
-</span><span id="__span-18-6"><a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>docker<span class="w"> </span>push<span class="w"> </span><span class="nv">$IMAGE</span>
+</span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>gcloud<span class="w"> </span>services<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>run.googleapis.com<span class="w"> </span>compute.googleapis.com<span class="w"> </span>artifactregistry.googleapis.com
+</span><span id="__span-18-3"><a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>gcloud<span class="w"> </span>artifacts<span class="w"> </span>repositories<span class="w"> </span>create<span class="w"> </span>monitoring<span class="w"> </span>--repository-format<span class="o">=</span>docker<span class="w"> </span>--location<span class="o">=</span><span class="nv">$REGION</span>
+</span><span id="__span-18-4"><a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>gcloud<span class="w"> </span>auth<span class="w"> </span>configure-docker<span class="w"> </span><span class="nv">$REGION</span>-docker.pkg.dev
+</span><span id="__span-18-5"><a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="nb">export</span><span class="w"> </span><span class="nv">IMAGE</span><span class="o">=</span><span class="nv">$REGION</span>-docker.pkg.dev/<span class="nv">$PROJECT</span>/monitoring/classifier-api:v1
+</span><span id="__span-18-6"><a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>docker<span class="w"> </span>build<span class="w"> </span>--platform<span class="w"> </span>linux/amd64<span class="w"> </span>-f<span class="w"> </span>api.dockerfile<span class="w"> </span>-t<span class="w"> </span><span class="nv">$IMAGE</span><span class="w"> </span>.
+</span><span id="__span-18-7"><a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a>docker<span class="w"> </span>push<span class="w"> </span><span class="nv">$IMAGE</span>
 </span></code></pre></div>
 </li>
 <li>
@@ -4493,14 +4501,16 @@ you choose, and what does it cost per month?</strong> Write the numbers down; yo
 </details>
 </li>
 <li>
-<p>Create the VM with the machine type you chose and install Docker on it. This takes about 5 minutes.</p>
+<p>Create the VM with the machine type you chose and install Docker on it. This takes a few minutes. The first
+    <code>gcloud compute ssh</code> also creates an SSH key for you and asks for a passphrase.</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>gcloud<span class="w"> </span>compute<span class="w"> </span>instances<span class="w"> </span>create<span class="w"> </span>monitoring-vm<span class="w"> </span>--zone<span class="o">=</span><span class="nv">$ZONE</span><span class="w"> </span>--machine-type<span class="o">=</span>&lt;your<span class="w"> </span>choice&gt;<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-22-2"><a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a><span class="w">    </span>--image-family<span class="o">=</span>ubuntu-2404-lts-amd64<span class="w"> </span>--image-project<span class="o">=</span>ubuntu-os-cloud<span class="w"> </span>--boot-disk-size<span class="o">=</span>20GB
 </span><span id="__span-22-3"><a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>gcloud<span class="w"> </span>compute<span class="w"> </span>ssh<span class="w"> </span>monitoring-vm<span class="w"> </span>--zone<span class="o">=</span><span class="nv">$ZONE</span><span class="w"> </span>--command<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-22-4"><a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="w">    </span><span class="s2">"sudo apt-get update &amp;&amp; sudo apt-get install -y docker.io docker-compose-v2 &amp;&amp; sudo usermod -aG docker \$USER"</span>
 </span></code></pre></div>
 <p>We create <strong>no firewall rules</strong>. The only way into the VM is SSH, through the <code>default-allow-ssh</code> rule of the
-default network, and Prometheus and Grafana listen on the VM's <code>127.0.0.1</code> only.</p>
+default network (the default network also allows RDP on port 3389, but nothing listens on it on Ubuntu), and
+Prometheus and Grafana listen on the VM's <code>127.0.0.1</code> only.</p>
 </li>
 <li>
 <p>Copy the configuration to the VM (the API stays on Cloud Run, so the VM needs no code, data or model) and fill in
@@ -4543,8 +4553,10 @@ HTTPS on port 443, and <code>/metrics</code> is the default path.</p>
 <div class="language-yaml highlight"><pre><span></span><code><span id="__span-26-1"><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="w">    </span><span class="nt">static_configs</span><span class="p">:</span>
 </span><span id="__span-26-2"><a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">targets</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"classifier-api-abc123xyz-ew.a.run.app"</span><span class="p p-Indicator">]</span>
 </span></code></pre></div>
-<p><code>echo $API_URL | sed 's#https://##'</code> gives you the host name. If you changed the file after starting, restart
-Prometheus: <code>PROMETHEUS_CONFIG=./prometheus.cloud.yml docker compose up -d --force-recreate prometheus</code>.</p>
+<p><code>echo $API_URL | sed 's#https://##'</code> gives you the host name. <code>gcloud run deploy</code> may print a second URL of
+the form <code>classifier-api-&lt;project number&gt;.&lt;region&gt;.run.app</code>; both reach the same service. If you changed the
+file after starting, restart Prometheus:
+<code>PROMETHEUS_CONFIG=./prometheus.cloud.yml docker compose up -d --force-recreate prometheus</code>.</p>
 </details>
 </li>
 <li>
@@ -4692,7 +4704,7 @@ the simplest to see and reason about, but in a new production system OTel is a g
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 7, 2026 12:05:02">December 7, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 7, 2026 12:50:22">December 7, 2026</span>
   </span>
 
     
