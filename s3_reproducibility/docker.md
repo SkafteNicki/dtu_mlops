@@ -706,7 +706,7 @@ beneficial for you to download.
         You are now ready to start developing inside the container. Try opening a terminal and run `python` and
         `import torch` to confirm that everything is working.
 
-20. (Optional) In [M8 on Data version control](../s2_organisation_and_version_control/dvc.md) you learned about the
+20. (Optional) In the DVC module you learned about the
     framework `dvc` for version controlling data. A natural question at this point would then be how to incorporate
     `dvc` into our docker image. We need to do two things:
 
