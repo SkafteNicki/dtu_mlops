@@ -1,0 +1,38 @@
+# Two model versions side by side, and Prometheus scraping each of them, for Deployment testing.
+#   docker compose -f compose.deployment.yaml up -d --build
+#   FAILURE_RATE=0.05 docker compose -f compose.deployment.yaml up -d api-b     # restart the canary with faults
+#   docker compose -f compose.deployment.yaml down
+#   http://localhost:8001/docs     version a: the live model (models/v1.pth)
+#   http://localhost:8002/docs     version b: the candidate (models/v2.pth)
+#   http://localhost:9090          Prometheus
+# The router or the shadow proxy runs outside of compose, with uv, on port 8000.
+# Stop the System monitoring stack first (docker compose down): both use port 9090.
+name: deployment-testing
+
+services:
+  api-a:
+    build:
+      context: .
+      dockerfile: deployment.dockerfile
+    image: classifier-api-versions
+    environment:
+      MODEL_CHECKPOINT: models/v1.pth
+    ports: ["127.0.0.1:8001:8000"]
+    restart: unless-stopped
+
+  api-b:
+    image: classifier-api-versions
+    depends_on: [api-a]  # api-a builds the image
+    environment:
+      MODEL_CHECKPOINT: models/v2.pth
+      FAILURE_RATE: ${FAILURE_RATE:-0}
+      EXTRA_LATENCY_MS: ${EXTRA_LATENCY_MS:-0}
+    ports: ["127.0.0.1:8002:8000"]
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    ports: ["127.0.0.1:9090:9090"]
+    volumes:
+      - ./prometheus.deployment.yml:/etc/prometheus/prometheus.yml:ro
+    restart: unless-stopped
