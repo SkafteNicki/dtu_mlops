@@ -21,5 +21,5 @@ The data the live model was trained on, found through the model's lineage; drift
 _Avoid_: baseline, training distribution, reference dataset
 
 **Holdout set**:
-A fixed set of real photos used only to compare a candidate model with the live model; it never enters `raw/`.
+A fixed set of real photos used only to compare a candidate model with the live model; it never enters `bronze/`.
 _Avoid_: test set, validation set, evaluation set
