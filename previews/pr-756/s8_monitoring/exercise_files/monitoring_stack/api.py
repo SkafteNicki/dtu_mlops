@@ -20,10 +20,10 @@ from model import load_checkpoint
 from prometheus_client import CONTENT_TYPE_LATEST, REGISTRY, Counter, Histogram, generate_latest  # noqa: F401
 
 # --- service layer metrics ---------------------------------------------------------------------------------------
-# TODO 1: a Counter "predict_requests_total" of answered requests, with the label "predicted_class".
-# TODO 2: a Histogram "predict_latency_seconds" of the time it takes to answer a request. Our answers take
+# TODO 1: REQUESTS_TOTAL, a Counter "predict_requests_total" of answered requests, with the label "predicted_class".
+# TODO 2: LATENCY, a Histogram "predict_latency_seconds" of the time it takes to answer a request. Our answers take
 #         milliseconds, so pass buckets=(0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0).
-# TODO 3: a Counter "predict_errors_total" of rejected requests, with the label "reason".
+# TODO 3: ERRORS, a Counter "predict_errors_total" of rejected requests, with the label "reason".
 # The prometheus_client docs: https://prometheus.github.io/client_python/instrumenting/
 
 state = {}
