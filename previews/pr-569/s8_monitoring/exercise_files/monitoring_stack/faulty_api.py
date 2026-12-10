@@ -24,15 +24,25 @@ from contextlib import asynccontextmanager
 import torch
 from dataset import CHANNELS, IMAGE_SIZE
 from fastapi import FastAPI, HTTPException
+from prometheus_client import Counter
 
 FAILURE_RATE = float(os.environ.get("FAILURE_RATE", "0"))
 EXTRA_LATENCY_MS = float(os.environ.get("EXTRA_LATENCY_MS", "0"))
 
 api = importlib.import_module(os.environ.get("API_MODULE", "api"))
 app: FastAPI = api.app
-# The error counter from System monitoring. Creating the labelled child now makes the series exist (with value 0)
-# from the first scrape, so Prometheus sees the very first injected failure as an increase.
-INJECTED = api.ERRORS.labels(reason="injected") if hasattr(api, "ERRORS") else None
+# The error counter from System monitoring, found by its metric name: what you called the variable does not matter.
+# (Counters are described without their "_total" suffix.)
+ERRORS = next(
+    (v for v in vars(api).values() if isinstance(v, Counter) and v.describe()[0].name == "predict_errors"), None
+)
+if ERRORS is None and FAILURE_RATE > 0:
+    # Failures nobody counts look like a healthy canary in Prometheus, so refuse to start instead.
+    msg = f"{api.__name__}.py has no Counter predict_errors_total: fill in TODO 3 from System monitoring first"
+    raise SystemExit(msg)
+# Creating the labelled child now makes the series exist (with value 0) from the first scrape, so Prometheus sees the
+# very first injected failure as an increase.
+INJECTED = ERRORS.labels(reason="injected") if ERRORS is not None else None
 
 
 class FaultyModel:
