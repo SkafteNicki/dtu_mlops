@@ -760,8 +760,8 @@ and `variant="canary"` (version b).
     ??? success "Solution"
 
         The service URL sends each request to a revision according to the traffic split, so a scrape of
-        `https://classifier-canary-...run.app/metrics` would return the counters of a random revision. A tag URL always reaches
-        one specific revision, and each revision runs exactly one instance (min = max = 1 is set per revision). Each
+        `https://classifier-canary-...run.app/metrics` would return the counters of a random revision. A tag URL always
+        reaches one specific revision, and each revision runs exactly one instance (min = max = 1 is set per revision). Each
         Prometheus target is therefore one process again, and its counters keep counting up between scrapes.
 
         ```yaml linenums="1" title="prometheus.canary.cloud.yml"
