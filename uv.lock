@@ -1277,7 +1277,6 @@ version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
     { name = "codespell" },
-    { name = "invoke" },
     { name = "ipython" },
     { name = "markdown-exec", extra = ["ansi"] },
     { name = "mike" },
@@ -1343,7 +1342,6 @@ exercises = [
 [package.metadata]
 requires-dist = [
     { name = "codespell", specifier = "<=2.4.1" },
-    { name = "invoke", specifier = "<=2.2" },
     { name = "ipython", specifier = "<=9.0.2" },
     { name = "markdown-exec", extras = ["ansi"], specifier = "<=1.10" },
     { name = "mike", specifier = "<=2.1.3" },
