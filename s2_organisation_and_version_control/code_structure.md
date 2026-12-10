@@ -129,9 +129,9 @@ a lot of projects using `setup.py + setup.cfg`, so it is good to at least know a
 
     The improvement over `setup.py + setup.cfg` is that `pyproject.toml` also allows for metadata from other tools to
     be specified in it, essentially making sure you only need a single file for your project. For example, in the next
-    [module M7 on good coding practices] you will learn about the tool `ruff` and how it can help format your code. If
-    we want to configure `ruff` for our project we can do that directly in `pyproject.toml` by adding additional
-    headers:
+    [Good coding practice](good_coding_practice.md) module you will learn about the tool `ruff` and how it can help
+    format your code. If we want to configure `ruff` for our project we can do that directly in `pyproject.toml` by
+    adding additional headers:
 
     ```toml
     [tool.ruff]

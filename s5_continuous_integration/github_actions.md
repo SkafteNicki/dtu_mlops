@@ -246,7 +246,7 @@ Let's take a look at how a GitHub workflow file is organized:
         ![Image](../figures/branch_protection_rules3.png){ width="800" }
         </figure>
 
-9. (Optional, only continue if you have done module [M8 - DVC](../s2_organisation_and_version_control/dvc.md) on
+9. (Optional, only continue if you have done the DVC module on
     data version control) One problem you may have encountered is running tests that have to do with your data, with
     the core problem being that your data is not stored on GitHub and therefore cannot be tested. However, we can
     download data while running our continuous integration. Let's try to create that.
@@ -305,8 +305,8 @@ Let's take a look at how a GitHub workflow file is organized:
     4. Finally, add the changes, commit, push and confirm that everything works as expected. You should now be able to
         run unit tests that depend on your input data.
 
-10. In [module M6 on good coding practices](../s2_organisation_and_version_control/good_coding_practice.md)
-    (optional module) of the course you were introduced to a couple of good coding practices such as being consistent
+10. In the [Good coding practice](../s2_organisation_and_version_control/good_coding_practice.md) module (optional)
+    of the course you were introduced to a couple of good coding practices such as being consistent
     with your coding style, how your Python packages are sorted and that your code follows certain standards. All this
     was done using the `ruff` framework. In this set of exercises, we will create GitHub workflows that will
     automatically test for this.
@@ -335,7 +335,7 @@ Let's take a look at how a GitHub workflow file is organized:
     3. Try to make sure that all steps are passed on the repository. Especially `mypy` can be hard to get passing, so this
         exercise formally only requires you to get `ruff` passing.
 
-11. (Optional) As you have probably already experienced in module [M9 on docker](../s3_reproducibility/docker.md), it can
+11. (Optional) As you have probably already experienced in the [Docker](../s3_reproducibility/docker.md) module, it can
     be cumbersome to build docker images, sometimes taking a couple of minutes to build each time we make changes to our
     code base. For this reason, we just want to build a new image every time we commit our code because that should mark
     that we believe the code to be working at that point. Thus, let's automate the process of building our docker images
@@ -539,8 +539,8 @@ have in your code.
             ![Image](../figures/github_actions_workflow_dispatch.png){ width="800" }
             </figure>
 
-This ends the module on GitHub workflows. If you are more interested in this topic you can check out module
-[M31 on documentation](../s10_extra/documentation.md) which first includes locally building some documentation for your
+This ends the module on GitHub workflows. If you are more interested in this topic you can check out the
+[Documentation](../s10_extra/documentation.md) module which first includes locally building some documentation for your
 project and afterward using GitHub actions for deploying it to GitHub Pages. Additionally, GitHub also has a lot of
 templates already for running different continuous integration tasks. If you try to create a workflow file directly in
 GitHub you may encounter the following page:

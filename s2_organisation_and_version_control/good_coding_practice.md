@@ -124,7 +124,7 @@ be a drop-in replacement for `black`.
 
 By default `ruff` will apply a selection of rules when we are either checking it or formatting it. However, many more
 rules can be activated through [configuration](https://docs.astral.sh/ruff/configuration/). If you have completed
-module [M6 on code structure](code_structure.md) you will have encountered the `pyproject.toml` file, which can store
+module [Code structure](code_structure.md) you will have encountered the `pyproject.toml` file, which can store
 both build instructions about our package but also configuration of developer tools. Let's try to configure `ruff` using
 the `pyproject.toml` file.
 

@@ -86,8 +86,8 @@ of clusters. For the purpose of this exercise we are going to see how we can run
     interface start by opening a terminal.
 
     1. Let's start by setting up uv for controlling our dependencies. If you have not already worked with uv,
-        please checkout module
-        [M2 on package managers and virtual environments](../s1_development_environment/package_manager.md). In general
+        please checkout the
+        [Package Manager](../s1_development_environment/package_manager.md) module. In general
         you should be able to setup uv through these commands:
 
         ```bash
