@@ -2,7 +2,7 @@
 
     uv run python canary_rollout.py                                        # local: router.py + compose.deployment.yaml
     uv run python canary_rollout.py --plot canary_rollout.png
-    uv run python canary_rollout.py --backend cloudrun --service classifier-api --scrape-wait 35 --concurrency 4
+    uv run python canary_rollout.py --backend cloudrun --service classifier-canary --scrape-wait 35 --concurrency 4
 
 Each step (5%, 25%, 50% by default) is measured while both versions serve traffic, so the canary is always compared
 with the stable version under the same conditions. Only when every step passed is the canary promoted to 100%.
@@ -201,7 +201,7 @@ def plot_history(history: list[dict], rolled_back: bool, path: str) -> None:
 def main(
     backend: str = "local",
     router_url: str = "http://localhost:8000",
-    service: str = "classifier-api",
+    service: str = "classifier-canary",
     region: str = "europe-west1",
     prometheus: str = "http://localhost:9090",
     probe_images: Path = Path("data/rps/test"),

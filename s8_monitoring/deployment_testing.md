@@ -65,8 +65,18 @@ Before we start, it is worth getting an overview of the different strategies. Go
 
 Everything in this module builds on the RPS API and the monitoring stack from [System monitoring](monitoring.md). The
 files for this module are in the same folder, so the `monitoring_stack` folder you copied there already contains them.
-Everything runs on your laptop, so you can experiment without paying for cloud resources. For the canary and A/B
-exercises there are optional parts that do the same on [Cloud Run](../s7_deployment/cloud_deployment.md).
+Everything runs on your laptop, so you can experiment without paying for cloud resources. For all three strategies
+there are optional parts that do the same on [Cloud Run](../s7_deployment/cloud_deployment.md).
+
+The scripts need a few more packages. If you work in your own copy of the folder rather than a clone of the course
+repository, add them to its environment:
+
+```bash
+uv add typer scipy matplotlib httpx
+```
+
+Both versions are served by *your* `api.py`, so the gaps in it must be filled in. If you did not finish System
+monitoring, copy the solution over it with `cp api_solution.py api.py`.
 
 We need two model versions:
 
@@ -146,6 +156,25 @@ flowchart LR
 
     Version a (`models/v1.pth`) answers on port 8001 and version b (`models/v2.pth`) on port 8002. Check that
     `curl localhost:8001/health` and `curl localhost:8002/health` report two different model versions.
+
+    ??? example "Only for the optional Cloud Run exercises: build and push the images"
+
+        This uses the Artifact Registry repository `monitoring` from System monitoring. If you deleted it, create it
+        again with the commands from there. `deployment.dockerfile` contains both checkpoints, and `proxy.dockerfile`
+        holds both the router and the shadow proxy (`APP` picks which one runs).
+
+        ```bash
+        export PROJECT=$(gcloud config get-value project) REGION=europe-west1 ZONE=europe-west1-b
+        export REGISTRY=$REGION-docker.pkg.dev/$PROJECT/monitoring
+        docker build --platform linux/amd64 -f deployment.dockerfile -t $REGISTRY/classifier-api-versions:v1 .
+        docker build --platform linux/amd64 -f proxy.dockerfile -t $REGISTRY/traffic-proxy:v1 .
+        docker push $REGISTRY/classifier-api-versions:v1
+        docker push $REGISTRY/traffic-proxy:v1
+        ```
+
+        ```dockerfile linenums="1" title="proxy.dockerfile"
+        --8<-- "s8_monitoring/exercise_files/monitoring_stack/proxy.dockerfile"
+        ```
 
     ??? example "The compose file and the Prometheus configuration"
 
@@ -433,17 +462,16 @@ ourselves, which is also a great way to understand what the tools do under the h
         affect user behavior, we need to actually show the candidate to users, which is where canary deployments and
         A/B tests come in.
 
-8. (Optional) Deploy the two model versions and your shadow proxy to Cloud Run as three separate services. Push the
-    image from `deployment.dockerfile` and one built from `proxy.dockerfile` (it holds both the router and the shadow
-    proxy, and `APP` picks which one runs) to your Artifact Registry, then
+8. (Optional) Deploy the two model versions and your shadow proxy to Cloud Run as three separate services, with the
+    images you pushed in the setup:
 
     ```bash
-    gcloud run deploy model-v1 --image <registry>/classifier-api-versions:latest --region <region> \
-        --set-env-vars MODEL_CHECKPOINT=models/v1.pth --memory=1Gi --allow-unauthenticated
-    gcloud run deploy model-v2 --image <registry>/classifier-api-versions:latest --region <region> \
-        --set-env-vars MODEL_CHECKPOINT=models/v2.pth --memory=1Gi --allow-unauthenticated
-    gcloud run deploy shadow-proxy --image <registry>/traffic-proxy:latest --region <region> --allow-unauthenticated \
-        --set-env-vars APP=shadow_proxy,PRIMARY_URL=<url of model-v1>,SHADOW_URL=<url of model-v2>
+    gcloud run deploy model-v1 --image=$REGISTRY/classifier-api-versions:v1 --region=$REGION \
+        --set-env-vars=MODEL_CHECKPOINT=models/v1.pth --memory=1Gi --allow-unauthenticated
+    gcloud run deploy model-v2 --image=$REGISTRY/classifier-api-versions:v1 --region=$REGION \
+        --set-env-vars=MODEL_CHECKPOINT=models/v2.pth --memory=1Gi --allow-unauthenticated
+    gcloud run deploy shadow-proxy --image=$REGISTRY/traffic-proxy:v1 --region=$REGION --allow-unauthenticated \
+        --set-env-vars=APP=shadow_proxy,PRIMARY_URL=<url of model-v1>,SHADOW_URL=<url of model-v2>
     ```
 
     Send traffic to the proxy with `user_traffic.py --url <url of shadow-proxy> --concurrency 4`. Afterwards, export the
@@ -455,12 +483,6 @@ ourselves, which is also a great way to understand what the tools do under the h
         --limit 5000 --format json > shadow_results.json
     uv run python shadow_analysis.py shadow_results.json
     ```
-
-    ??? example "The image for the router and the shadow proxy"
-
-        ```dockerfile linenums="1" title="proxy.dockerfile"
-        --8<-- "s8_monitoring/exercise_files/monitoring_stack/proxy.dockerfile"
-        ```
 
 ---
 
@@ -669,51 +691,49 @@ and `variant="canary"` (version b).
 
 6. (Optional) Do a canary deployment on Cloud Run. Cloud Run keeps every deployment as an immutable *revision* and
     lets you [split traffic between revisions](https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration).
-    Build an image from `deployment.dockerfile` (both checkpoints are baked into it), push it to your Artifact Registry
-    and
+    We use a new service, `classifier-canary`, so that the `classifier-api` service from System monitoring stays as it
+    is. With the image you pushed in the setup:
 
     1. deploy the live model as one instance (as in System monitoring), and give the revision a **tag**. A tag gives
         the revision its own URL, which `gcloud` prints and which looks like
-        `https://stable---classifier-api-<hash>.a.run.app`. It always reaches that revision, however the traffic is
+        `https://stable---classifier-canary-<hash>.a.run.app`. It always reaches that revision, however the traffic is
         split:
 
         ```bash
-        gcloud run deploy classifier-api \
-            --image <region>-docker.pkg.dev/<project-id>/<registry-name>/classifier-api-versions:latest \
-            --region <region> \
-            --set-env-vars MODEL_CHECKPOINT=models/v1.pth \
+        gcloud run deploy classifier-canary --image=$REGISTRY/classifier-api-versions:v1 --region=$REGION \
+            --set-env-vars=MODEL_CHECKPOINT=models/v1.pth \
             --min-instances=1 --max-instances=1 --no-cpu-throttling --memory=1Gi \
-            --tag stable \
-            --allow-unauthenticated
+            --tag=stable --allow-unauthenticated
         ```
 
     2. deploy the candidate *without sending any traffic to it*, with the tag `canary`:
 
         ```bash
-        gcloud run deploy classifier-api \
-            --image <region>-docker.pkg.dev/<project-id>/<registry-name>/classifier-api-versions:latest \
-            --region <region> \
-            --set-env-vars MODEL_CHECKPOINT=models/v2.pth \
+        gcloud run deploy classifier-canary --image=$REGISTRY/classifier-api-versions:v1 --region=$REGION \
+            --set-env-vars=MODEL_CHECKPOINT=models/v2.pth \
             --min-instances=1 --max-instances=1 --no-cpu-throttling --memory=1Gi \
-            --no-traffic \
-            --tag canary
+            --no-traffic --tag=canary
         ```
 
-    3. on your monitoring VM, fill in the two tag URLs in `prometheus.canary.cloud.yml` and let Prometheus use it
-        instead of `prometheus.cloud.yml`:
+    3. fill in the two tag URLs in `prometheus.canary.cloud.yml`, copy it to your monitoring VM and let Prometheus use
+        it instead of `prometheus.cloud.yml`:
 
         ```bash
+        gcloud compute scp --zone=$ZONE prometheus.canary.cloud.yml monitoring-vm:~/monitoring_stack/
+        gcloud compute ssh monitoring-vm --zone=$ZONE
+        cd ~/monitoring_stack
         PROMETHEUS_CONFIG=./prometheus.canary.cloud.yml docker compose up -d --force-recreate prometheus
         ```
 
-        Then open the SSH tunnel to port 9090 on your laptop, as in System monitoring.
+        Then log out and open the SSH tunnel on your laptop, as in System monitoring. It uses port 9090, so stop the
+        local stack first (`docker compose -f compose.deployment.yaml down`).
 
     4. send 10% of the traffic to the canary, check the metrics, and increase or roll back as needed:
 
         ```bash
-        gcloud run services update-traffic classifier-api --region <region> --to-tags canary=10             # start
-        gcloud run services update-traffic classifier-api --region <region> --to-tags canary=100            # promote
-        gcloud run services update-traffic classifier-api --region <region> --to-tags stable=100,canary=0   # roll back
+        gcloud run services update-traffic classifier-canary --region=$REGION --to-tags canary=10             # start
+        gcloud run services update-traffic classifier-canary --region=$REGION --to-tags canary=100            # promote
+        gcloud run services update-traffic classifier-canary --region=$REGION --to-tags stable=100,canary=0   # roll back
         ```
 
         Notice that the rollback names both tags. `--to-tags canary=0` on its own fails once the canary serves all the
@@ -722,7 +742,7 @@ and `variant="canary"` (version b).
     5. try running the `canary_rollout.py` script against your service:
 
         ```bash
-        uv run python canary_rollout.py --backend cloudrun --service classifier-api --region <region> \
+        uv run python canary_rollout.py --backend cloudrun --service classifier-canary --region $REGION \
             --scrape-wait 35 --concurrency 4
         ```
 
@@ -740,13 +760,30 @@ and `variant="canary"` (version b).
     ??? success "Solution"
 
         The service URL sends each request to a revision according to the traffic split, so a scrape of
-        `https://classifier-api-...run.app/metrics` would return the counters of a random revision. A tag URL always reaches
+        `https://classifier-canary-...run.app/metrics` would return the counters of a random revision. A tag URL always reaches
         one specific revision, and each revision runs exactly one instance (min = max = 1 is set per revision). Each
         Prometheus target is therefore one process again, and its counters keep counting up between scrapes.
 
         ```yaml linenums="1" title="prometheus.canary.cloud.yml"
         --8<-- "s8_monitoring/exercise_files/monitoring_stack/prometheus.canary.cloud.yml"
         ```
+
+    When you are done, delete the service, because both revisions keep an instance running. Then point Prometheus on the
+    VM back at the API it was monitoring:
+
+    ```bash
+    gcloud run services delete classifier-canary --region=$REGION
+    gcloud compute ssh monitoring-vm --zone=$ZONE --command \
+        "cd ~/monitoring_stack &&
+         PROMETHEUS_CONFIG=./prometheus.cloud.yml docker compose up -d --force-recreate prometheus"
+    ```
+
+    !!! warning "Canaries on a service you keep"
+
+        Splitting traffic by tag *pins* the service to those revisions: from then on a plain `gcloud run deploy` creates
+        a revision that gets no traffic. To return to normal, make sure the version you want is the newest revision
+        (after a rollback it is not!), then run `gcloud run services update-traffic <service> --to-latest
+        --remove-tags=stable,canary`.
 
     !!! tip "Managed canary rollouts"
 
@@ -1018,8 +1055,8 @@ p < 0.001 is commonly used.
     versions (for example the two services from the shadow exercise):
 
     ```bash
-    gcloud run deploy ab-router --image <registry>/traffic-proxy:latest --region <region> --allow-unauthenticated \
-        --max-instances=1 --set-env-vars APP=router,BACKEND_A=<url of model-v1>,BACKEND_B=<url of model-v2>
+    gcloud run deploy ab-router --image=$REGISTRY/traffic-proxy:v1 --region=$REGION --allow-unauthenticated \
+        --max-instances=1 --set-env-vars=APP=router,BACKEND_A=<url of model-v1>,BACKEND_B=<url of model-v2>
     ```
 
     Send traffic through it with `user_traffic.py`, analyze the log with `ab_analysis.py`, and export the assignment
@@ -1035,8 +1072,11 @@ p < 0.001 is commonly used.
         user to the same variant without sharing any state. A production router would keep the weights in a shared
         place, such as a config service or an environment variable that is changed with a new revision.
 
-When you are done, stop everything with `docker compose -f compose.deployment.yaml down`, and delete any Cloud Run
-services you created for this module.
+When you are done, stop everything with `docker compose -f compose.deployment.yaml down`. If you did the optional Cloud
+Run exercises, also delete the services you created (`model-v1`, `model-v2`, `shadow-proxy`, `classifier-canary` and
+`ab-router`) with `gcloud run services delete <service> --region=$REGION`. Keep `classifier-api` and the VM: they belong
+to the other modules of this session, and System monitoring shows how to
+[stop what is billed](monitoring.md).
 
 ---
 
