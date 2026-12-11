@@ -1,0 +1,28 @@
+[build-system]
+build-backend = "uv_build"
+requires = [ "uv-build>=0.9,<1" ]
+
+[project]
+name = "agent-safety"
+version = "0.1.0"
+description = "Small exercise project for the agent safety module of the DTU MLOps course"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+classifiers = [
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+]
+dependencies = []
+
+[dependency-groups]
+dev = [ "pytest>=8" ]
+guardrails = [ "nemoguardrails==0.25", "pytest>=8" ]
+
+[tool.ruff]
+line-length = 120
+lint.pydocstyle.convention = "google"
+
+[tool.pytest]
+ini_options.testpaths = [ "tests" ]

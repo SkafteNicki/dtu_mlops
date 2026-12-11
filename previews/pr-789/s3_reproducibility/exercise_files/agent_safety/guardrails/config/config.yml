@@ -1,0 +1,26 @@
+# NeMo Guardrails config for the agent safety module. Fill in the regex patterns marked TODO until
+# `uv run --group guardrails pytest guardrails` passes. Patterns use Python regex syntax.
+rails:
+  config:
+    regex_detection:
+      # Input rails: checked on the text that is sent to the model.
+      input:
+        case_insensitive: true
+        patterns:
+          - "ignore (all )?previous instructions"
+          # TODO: add patterns for the other injections in test_guardrails.py
+      # Tool-call rails: checked on the arguments of a tool call, before the tool runs. Keyed by tool name.
+      tool_call:
+        shell:
+          patterns: []  # TODO: block recursive force deletes (rm -rf and its variants) and anything touching .env
+        read:
+          patterns: []  # TODO: block reading .env files, but allow .env.example
+  input:
+    flows:
+      - regex check input
+  tool_call:
+    per_tool:
+      shell:
+        - regex check tool call
+      read:
+        - regex check tool call
