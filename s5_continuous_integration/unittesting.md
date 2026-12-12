@@ -77,7 +77,7 @@ The following exercises should be applied to your Rock-Paper-Scissors repository
     passing by typing in a terminal:
 
     ```bash
-    pytest tests/
+    uv run pytest tests/
     ```
 
     When you implement a test you need to follow two standards, for `pytest` to be able to find your tests. First, any
@@ -248,7 +248,70 @@ The following exercises should be applied to your Rock-Paper-Scissors repository
             assert y.shape == (batch_size, 3)
         ```
 
-7. There is no way of measuring how good the test you have written is. However, what we can measure is the
+7. The tests so far check that the code *runs* and that shapes are right, but a model can pass all of them and still
+    be unable to learn, for example because the optimizer is given the wrong parameters, `optimizer.step()` is never
+    called, or the inputs and labels get out of sync. Two cheap tests catch many of these silent bugs:
+
+    * a single training step should change the weights of the model
+    * the model should be able to memorize a tiny batch, i.e. reach (almost) perfect accuracy on it after a few
+        hundred training steps
+
+    Implement both tests in `tests/test_training.py`. They should run in a few seconds on a CPU and not need the real
+    dataset.
+
+    ??? success "Solution"
+
+        In the second test the inputs are not pure noise: each class gets its own brightness. A model with global
+        average pooling, like the one from the code structure module, averages noise away and cannot tell
+        random images apart, so a pure-noise batch would make the test fail for the wrong reason.
+
+        ```python linenums="1" title="tests/test_training.py"
+        import torch
+
+        from my_project.model import MyAwesomeModel
+
+
+        def test_training_step_updates_parameters():
+            torch.manual_seed(0)
+            model = MyAwesomeModel()
+            optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)
+            before = [p.detach().clone() for p in model.parameters()]
+
+            x, y = torch.rand(8, 3, 64, 64), torch.randint(0, 3, (8,))
+            loss = torch.nn.functional.cross_entropy(model(x), y)
+            loss.backward()
+            optimizer.step()
+
+            for p_before, p_after in zip(before, model.parameters()):
+                assert not torch.equal(p_before, p_after), "A parameter was not updated by the training step"
+
+
+        def test_model_can_memorize_a_tiny_batch():
+            torch.manual_seed(0)
+            model = MyAwesomeModel()
+            optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)
+            y = torch.arange(12) % 3
+            x = 0.1 * torch.rand(12, 3, 64, 64) + y.view(-1, 1, 1, 1) / 3  # class encoded in brightness
+
+            for _ in range(100):
+                optimizer.zero_grad()
+                loss = torch.nn.functional.cross_entropy(model(x), y)
+                loss.backward()
+                optimizer.step()
+
+            model.eval()
+            with torch.no_grad():
+                accuracy = (model(x).argmax(dim=1) == y).float().mean()
+            assert accuracy == 1.0, f"Model could only memorize {accuracy:.0%} of a tiny batch"
+        ```
+
+        Both tests pass in about 3 seconds on a laptop CPU with the reference model. Try to break the training code
+        on purpose and check which tests catch it. Removing `optimizer.step()` makes both fail, but removing
+        `optimizer.zero_grad()` makes neither fail: with accumulated gradients the model still memorizes 12 images.
+        Tests like these find bugs that stop learning altogether, not bugs that only make learning worse. Those show
+        up in your logged training curves instead.
+
+8. There is no way of measuring how good the test you have written is. However, what we can measure is the
     *code coverage*. Code coverage refers to the percentage of your codebase that gets run when all your
     tests are executed. Having a high coverage at least means that all your code will run when executed.
 

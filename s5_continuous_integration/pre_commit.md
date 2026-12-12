@@ -208,5 +208,41 @@ into our git configuration. This will make sure that the hooks are automatically
         --8<-- ".github/workflows/update_pre_commit.yaml"
         ```
 
+## 🧠 Knowledge check
+
+1. A teammate clones your repository and commits badly formatted code, even though the repository contains a
+    `.pre-commit-config.yaml`. How is that possible?
+
+    ??? success "Solution"
+
+        The hooks live in `.git/hooks`, which is not part of what is cloned. Every developer has to run
+        `pre-commit install` once in their own clone. This is also why it is a good idea to run the same checks in CI:
+        anyone can skip the local hooks, for example with `git commit --no-verify`.
+
+2. Why does each repository in `.pre-commit-config.yaml` have a `rev` field, and why should it not be a branch name
+    like `main`?
+
+    ??? success "Solution"
+
+        `rev` pins the exact version of the hooks, so everybody on the team (and CI) runs the same checks and gets the
+        same results. A branch name moves over time, so the checks could change without anyone changing the
+        repository. Use `pre-commit autoupdate` (or Dependabot) to move the pins on purpose.
+
+3. You make a commit and a hook reports `Failed` but the files now look fine. What happened, and what do you need to
+    do?
+
+    ??? success "Solution"
+
+        Hooks like `trailing-whitespace` or `ruff-format` fix the files in place and then fail so you can see the
+        change. The fixes are not part of the commit yet: review them, `git add` the files again and commit once more.
+
+4. Which kinds of checks belong in a pre-commit hook, and which are better left to CI?
+
+    ??? success "Solution"
+
+        Pre-commit hooks run on every commit, so they should be fast: formatting, linting, checking YAML/TOML/JSON
+        syntax, blocking large files or private keys. Slow checks such as the full test suite, building Docker images
+        or testing on several operating systems belong in CI.
+
 That was all about how `pre-commit` can be used to automate tasks. If you want to deep dive more into the topic you
 can check out this [page](https://pre-commit.com/#python) on how to define your own `pre-commit` hooks.

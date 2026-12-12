@@ -73,41 +73,44 @@ dataset = MyDataset()
 dataloader = DataLoader(
     dataset,
     batch_size=8,
-    num_workers=4  # this is the number of threads we want to parallelize workload over
+    num_workers=4  # this is the number of worker processes we want to parallelize the workload over
 )
 ```
 
-Let's take a deep dive into what happens when we request a batch from our dataloader e.g. ``next(dataloader)``. First,
-we must understand that we have a thread that plays the role of the *main* and the remaining threads (in the above
-example we request 4) are called *workers*. When the dataloader is created, we create this structure and make sure that
-all threads have a copy of our dataset definition so each can call the `__getitem__` method.
+Let's take a deep dive into what happens when we iterate over our dataloader, e.g. `next(iter(dataloader))`. First,
+we must understand that the process running our script plays the role of the *main* process, and when we set
+`num_workers=4` PyTorch starts 4 additional *worker* processes (1). Each worker gets its own copy of the dataset object,
+so each of them can call the `__getitem__` method. The operating system then schedules the main process and the workers
+on the available threads of the CPU.
+{ .annotate }
+
+1. :man_raising_hand: The workers are separate processes and not threads within the same process. Python threads cannot
+    run Python code in parallel because of the
+    [global interpreter lock (GIL)](https://docs.python.org/3/glossary.html#term-global-interpreter-lock), whereas
+    processes can. The price is that processes do not share memory, so everything the workers produce has to be sent
+    back to the main process.
 
 <figure markdown>
 ![Image](../figures/cpu_data_loading1.PNG){ width="500" }
 </figure>
 
-Then comes the actual part where we request a batch of data. Assume that we have a batch size of 8 and we do not do
-any shuffling. In this step, the master thread then distributes the list of requested data points (`[0,1,2,3,4,5,6,7]`)
-to the four worker threads. With 8 indices and 4 workers, each worker will receive 2 indices.
+Then comes the actual part where we request data. Assume that we have a batch size of 8 and we do not do any shuffling.
+The main process does *not* split a single batch between the workers. Instead, each worker is responsible for complete
+batches, handed out in a round-robin fashion: worker 0 gets the indices `[0, 1, ..., 7]` of the first batch, worker 1
+gets `[8, 9, ..., 15]` of the second batch, and so on. Each worker calls `__getitem__` for every index in its batch,
+collates the results into a single tensor and sends the finished batch back to the main process. To keep the compute
+device busy, every worker loads `prefetch_factor` batches ahead of time (2 by default), so with 4 workers up to 8
+batches can be in flight while the model trains on the current one.
 
-<figure markdown>
-![Image](../figures/cpu_data_loading2.PNG){ width="500" }
-</figure>
+You can confirm this yourself by calling `torch.utils.data.get_worker_info().id` inside `__getitem__` and returning it
+together with the data: all samples in a batch come from the same worker, and consecutive batches come from different
+workers.
 
-Each worker thread then calls the `__getitem__` method for all the indices it has received. When all processes are done,
-the loaded images get sent back to the master thread and collected into a single structure/tensor.
-
-<figure markdown>
-![Image](../figures/cpu_data_loading3.PNG){ width="500" }
-</figure>
-
-Each arrow corresponds to a communication between two threads, which is not a free operation. In total to get a
-single batch (not counting the initial startup cost) in this example we need to do 8 communication operations. This may
-seem like a small price to pay, but that may not be the case. If the processing time of ``__getitem__`` is very low (
-data is stored in memory, we just need to index to get it) then it does not make sense to use multiprocessing. The
-computational savings by doing the look-up operations in parallel are smaller than the communication cost there is
-between the main thread and the workers. Multiprocessing makes sense when the processing time of ``__getitem__`` is high
-(data is probably stored on the hard drive).
+Sending a batch from a worker to the main process is not a free operation. If the processing time of `__getitem__` is
+very low (the data is stored in memory, and we just need to index to get it), then it does not make sense to use
+multiprocessing: the time saved by loading in parallel is smaller than the cost of starting the workers and moving the
+data between processes. Multiprocessing makes sense when the processing time of `__getitem__` is high, for example when
+the data is stored as individual files on disk that need to be decoded and augmented.
 
 It is this trade-off that we are going to investigate in the exercises.
 
@@ -174,9 +177,45 @@ based on loading the raw data files (.jpg) at runtime.
     By making the augmentation more computationally demanding, it should be easier to get a boost in performance when
     using multiple workers because the data augmentation is also executed in parallel.
 
-7. (Optional, requires access to GPU) If your dataset fits in GPU memory it is beneficial to set the `pin_memory` flag
-    to `True`. By setting this flag we are essentially telling PyTorch to copy the loaded data into page-locked (pinned)
-    memory, which will make the transfer between the *host* (CPU) and the *device* (GPU) faster.
+7. (Optional, requires access to GPU) When training on a GPU it is beneficial to set the `pin_memory` flag to `True`.
+    By setting this flag we are telling PyTorch to copy the loaded batches into page-locked (pinned) memory, which makes
+    the transfer between the *host* (CPU) and the *device* (GPU) faster and allows it to happen asynchronously with
+    `tensor.to(device, non_blocking=True)`.
+
+## 🧠 Knowledge check
+
+1. You set `num_workers=4` and `batch_size=32`. How many samples does each worker load for a single batch, and why?
+
+    ??? success "Solution"
+
+        One worker loads all 32 samples of a batch, and the other workers are busy loading the following batches.
+        PyTorch hands out complete batches to the workers in a round-robin fashion; it does not split a batch between
+        them.
+
+2. Your dataset loads everything into a tensor in `__init__`, and `__getitem__` is just `return self.data[idx]`. Going
+    from `num_workers=0` to `num_workers=8` makes an epoch *slower*. Why?
+
+    ??? success "Solution"
+
+        Indexing an in-memory tensor takes almost no time, so there is nothing to parallelize. What remains is the
+        overhead of starting 8 processes and sending every batch from a worker process back to the main process.
+        Workers pay off when `__getitem__` does real work, such as reading and decoding files or heavy augmentation.
+
+3. Why does PyTorch use processes and not threads for its workers?
+
+    ??? success "Solution"
+
+        Because of Python's global interpreter lock (GIL), only one thread can run Python code at a time, so threads
+        would not speed up a `__getitem__` written in Python. Processes each have their own interpreter and can run in
+        parallel, at the cost of not sharing memory with the main process.
+
+4. How would you find out whether data loading is the bottleneck of your training loop?
+
+    ??? success "Solution"
+
+        Measure it. Time how long the loop takes to fetch a batch compared with how long the forward/backward pass
+        takes, for example with the PyTorch profiler, or watch GPU utilization with `nvidia-smi`: if the GPU often sits
+        at low utilization while the CPU is busy, the GPU is waiting for data.
 
 This ends the module on distributed data loading in PyTorch. If you want to go into more details we highly recommend
 that you read [this paper](https://arxiv.org/pdf/2211.04908.pdf) that goes into great detail on analyzing how data

@@ -31,9 +31,9 @@ some object:
 
 ```python
 class my_hp:
-    batch_size: 64
-    lr: 128
-    other_hp: 12345
+    batch_size = 64
+    lr = 1e-3
+    other_hp = 12345
 
 # easy access to them
 dl = DataLoader(dataset, batch_size=my_hp.batch_size)
@@ -183,7 +183,7 @@ look online for your answers before looking at the solution. Remember: it's not 
     as an argument when launching the script e.g. something like
 
     ```bash
-    python vae_mnist.py experiment=exp2
+    uv run vae_mnist.py experiment=exp2
     ```
 
     We recommend that you use a file structure like this
@@ -191,10 +191,20 @@ look online for your answers before looking at the solution. Remember: it's not 
     ```bash
     |--conf
     |  |--config.yaml
-    |  |--experiments
+    |  |--experiment
     |     |--exp1.yaml
     |     |--exp2.yaml
     |--my_app.py
+    ```
+
+    The folder name defines the name of the *config group*, so `experiment=exp2` loads `conf/experiment/exp2.yaml`.
+    Remember to point `config_path` in `@hydra.main` to the `conf` folder and to select a default experiment in
+    `config.yaml` with a `defaults` list:
+
+    ```yaml
+    defaults:
+      - experiment: exp1
+      - _self_
     ```
 
 12. Finally, an awesome feature of hydra is the
@@ -250,3 +260,40 @@ that we may try.
   <figcaption> <a href="https://medium.com/pytorch/hydra-a-fresh-look-at-configuration-for-machine-learning-projects-50583186b710"> Image credit </a> </figcaption>
 </figure>
 <!-- markdownlint-restore -->
+
+## 🧠 Knowledge check
+
+1. You run `uv run train.py lr=0.01` and Hydra fails, while `uv run train.py +lr=0.01` works. What is the difference?
+
+    ??? success "Solution"
+
+        Without the `+`, Hydra overrides a key that must already exist in the config, which protects you against
+        typos such as `batchsize=64` (instead of `batch_size`) silently doing nothing. With `+`, you add a new
+        key that is not in the config. So `lr` is not a key in your config; maybe it is nested, as in
+        `hyperparameters.lr=0.01`.
+
+2. A colleague asks which hyperparameters were used for a run you did last week. Where do you look?
+
+    ??? success "Solution"
+
+        In the run's output folder (by default `outputs/<date>/<time>/`). The `.hydra` subfolder contains
+        `config.yaml` with the full, composed configuration, `overrides.yaml` with the command-line overrides you
+        used, and `hydra.yaml` with Hydra's own settings.
+
+3. You set the seed and run the same config twice on a GPU, but the final weights differ slightly. Name a possible
+    cause.
+
+    ??? success "Solution"
+
+        Some GPU operations are non-deterministic by default (for example some cuDNN convolution algorithms and atomic
+        additions), and data loader workers have their own random state. A seed is necessary for reproducibility but
+        not always sufficient. PyTorch's [reproducibility notes](https://pytorch.org/docs/stable/notes/randomness.html)
+        explain how to get closer, for example with `torch.use_deterministic_algorithms(True)`, at the cost of speed.
+
+4. Why is it better to keep the hyperparameters in a config file than to pass them all as command-line arguments?
+
+    ??? success "Solution"
+
+        A config file can be version controlled together with the code, documents the default values in one place, can
+        be split into reusable groups (model, optimizer, data) and composed, and Hydra saves the composed result for
+        every run. Long command lines are easy to mistype and are forgotten after the run.

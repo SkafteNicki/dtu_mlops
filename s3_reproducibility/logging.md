@@ -509,6 +509,47 @@ metrics. This allows for better iteration of models and training procedure.
 
 12. Feel free to experiment more with `wandb` as it is a great tool for logging, organizing and sharing experiments.
 
+## 🧠 Knowledge check
+
+1. What is the difference between application logging and experiment logging? Give an example of something you would
+    log with each.
+
+    ??? success "Solution"
+
+        Application logging records events in a running program to help debugging and monitoring, for example
+        `Loaded 2370 training images` or a warning when a file is missing. Experiment logging records what happened in a
+        training run so runs can be compared and reproduced, for example the hyperparameters, the loss curve and the
+        final model.
+
+2. Two runs of your training script reach different accuracies. Which information would you need to have logged to
+    find out why?
+
+    ??? success "Solution"
+
+        Everything that can differ between the runs: the full configuration (hyperparameters and seed), the git commit
+        of the code, the version of the data, the installed packages and the hardware. W&B records the commit, command
+        and environment automatically, but the configuration and the data version are your responsibility, for example
+        through `wandb.init(config=...)` and artifacts.
+
+3. Your deployment code downloads `wandb-registry-models/rps:v3`. A colleague suggests downloading
+    `wandb-registry-models/rps:production` instead. What is the difference, and why might that be better?
+
+    ??? success "Solution"
+
+        `v3` always points to the same immutable model version, while the alias `production` can be moved to another
+        version. With the alias, promoting a new model (or rolling back to an old one) means moving the alias in the
+        registry, without changing or redeploying the code that downloads it. The version number is still useful when
+        you need to know exactly which model served a prediction.
+
+4. Why do we pass the W&B API key to the container with `-e WANDB_API_KEY=...` at run time instead of copying it into
+    the image in the Dockerfile?
+
+    ??? success "Solution"
+
+        Anything copied into an image is stored in its layers, and anybody who gets the image can read it, even if a
+        later layer deletes the file. Passing the key at run time keeps the secret out of the image, so the image can
+        be shared and pushed to a registry safely.
+
 That is the module on logging. Please note that at this point in the course you will begin to see some overlap between
 the different frameworks. While we mainly used `hydra` for configuring our Python scripts it can also be used to save
 metrics and hyperparameters similar to how `wandb` can. In our opinion `wandb` just offers a better experience when
