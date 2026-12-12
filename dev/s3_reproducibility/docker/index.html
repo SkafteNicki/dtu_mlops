@@ -2540,7 +2540,8 @@ the same time by giving them all different names using the <code>--name</code> f
 <div class="language-dockerfile highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="k">ENV</span><span class="w"> </span><span class="nv">UV_LINK_MODE</span><span class="o">=</span>copy
 </span><span id="__span-20-2"><a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a><span class="k">RUN</span><span class="w"> </span>--mount<span class="o">=</span><span class="nv">type</span><span class="o">=</span>cache,target<span class="o">=</span>/root/.cache/uv<span class="w"> </span>uv<span class="w"> </span>sync<span class="w"> </span>--locked<span class="w"> </span>--no-install-project
 </span></code></pre></div>
-<p>which mounts your local uv cache to the Docker image, see
+<p>which mounts a persistent cache directory, managed by Docker's build system, at <code>/root/.cache/uv</code> during the
+build. The cache is reused between builds, so packages are not downloaded again every time, see
 <a href="https://docs.astral.sh/uv/guides/integration/docker/#caching">documentation</a>.</p>
 <p>For building the image with cache mounts, you need to have enabled the
 <a href="https://docs.docker.com/build/buildkit/">BuildKit</a> feature. If you have Docker
@@ -2603,7 +2604,7 @@ for help.</p>
 </span><span id="__span-25-3"><a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a><span class="w">    </span>-v<span class="w"> </span>%cd%/data/processed/test_images.pt:/test_images.pt<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-25-4"><a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a><span class="w">    </span>-v<span class="w"> </span>%cd%/data/processed/test_target.pt:/test_target.pt<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-25-5"><a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a><span class="w">    </span>evaluate:latest<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-25-6"><a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a><span class="w">    </span>../../models/trained_model.pt<span class="w">  </span><span class="c1"># argument to script, path relative to script location in container</span>
+</span><span id="__span-25-6"><a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a><span class="w">    </span>/models/trained_model.pt<span class="w">  </span><span class="c1"># argument to script: the path of the mounted model inside the container</span>
 </span></code></pre></div>
 </li>
 <li>
@@ -2670,15 +2671,22 @@ the container and try writing:</p>
 <p>which should hopefully return <code>True</code>.</p>
 </li>
 <li>
-<p>Finally, we need to incorporate all this into our already developed docker files for our application. This is
-    also fairly easy as we just need to change our <code>FROM</code> statement at the beginning of our docker file:</p>
-<div class="language-docker highlight"><pre><span></span><code><span id="__span-31-1"><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a><span class="k">FROM</span><span class="w"> </span><span class="s">python:3.12-slim</span>
+<p>Finally, we need to incorporate all this into our already developed docker files for our application. Start
+    by changing the <code>FROM</code> statement at the beginning of the docker file:</p>
+<div class="language-docker highlight"><pre><span></span><code><span id="__span-31-1"><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a><span class="k">FROM</span><span class="w"> </span><span class="s">ghcr.io/astral-sh/uv:python3.12-trixie-slim</span>
 </span></code></pre></div>
 <p>change to</p>
 <div class="language-docker highlight"><pre><span></span><code><span id="__span-32-1"><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a><span class="k">FROM</span><span class="w"> </span><span class="s">nvcr.io/nvidia/pytorch:26.10-py3</span>
+</span><span id="__span-32-2"><a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a><span class="k">COPY</span><span class="w"> </span>--from<span class="o">=</span>ghcr.io/astral-sh/uv:latest<span class="w"> </span>/uv<span class="w"> </span>/uvx<span class="w"> </span>/bin/
 </span></code></pre></div>
-<p>try doing this to one of your dockerfiles, build the image and run the container. Remember to check that your
-application is using GPU by printing <code>torch.cuda.is_available()</code>.</p>
+<p>The second line copies the <code>uv</code> binaries into the image, because the NVIDIA image does not include <code>uv</code>.
+As with the ROCm images (see the other tab), the image already contains a CUDA build of PyTorch, and a
+plain <code>uv sync</code> would create a new <code>.venv</code> and install <code>torch</code> from PyPI on top of it. Use the same three
+settings as described in step 3 of the ROCm tab: point <code>UV_PROJECT_ENVIRONMENT</code> at the image's Python
+environment (the folder above <code>bin/python</code>, so <code>/usr</code> if <code>which python</code> prints <code>/usr/bin/python</code> inside
+the container), sync with <code>--inexact</code>, and skip <code>torch</code> and <code>torchvision</code> with <code>--no-install-package</code>.
+Build the image and run the container, and remember to check that your application is using the GPU by
+printing <code>torch.cuda.is_available()</code>.</p>
 </li>
 </ol>
 </div>
@@ -2978,7 +2986,7 @@ another machine. Thus, Docker gives the ability to abstract away the differences
 </details>
 </li>
 <li>
-<p>A Docker container is built from a series of layers that are stacked on top of each other. This should be clear if
+<p>A Docker image is built from a series of layers that are stacked on top of each other. This should be clear if
     you look at the output when building a Docker image. What is the advantage of this?</p>
 <details class="success">
 <summary>Solution</summary>
@@ -3021,7 +3029,7 @@ Desktop that lets you explore your Docker images in depth.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 12, 2026 20:40:58">December 12, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 12, 2026 20:53:30">December 12, 2026</span>
   </span>
 
     

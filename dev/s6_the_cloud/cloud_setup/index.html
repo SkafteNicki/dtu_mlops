@@ -2486,7 +2486,7 @@ to make sure that the employee does not spend too much money. Another employee, 
 need access to the same services and not necessarily the same resources.</p>
 <p>In this course, we are not going to focus too much on this aspect but it is important to know that it exists. One
 feature you are going to need for doing the project is how to share a project with other people. This is done through
-the IAM (Identities and Access Management) page. Simply click the <code>Grant Access</code> button, search for the email of the
+the IAM (Identity and Access Management) page. Simply click the <code>Grant Access</code> button, search for the email of the
 person you want to share the project with and give them either <code>Viewer</code>, <code>Editor</code> or <code>Owner</code> access, depending on what
 you want them to be able to do. The figure below shows how to do this.</p>
 <figure>
@@ -2612,15 +2612,15 @@ they cannot delete objects in the bucket.</p>
 <p>The commands you are looking for are:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>gcloud<span class="w"> </span>iam<span class="w"> </span>service-accounts<span class="w"> </span>create<span class="w"> </span>my-sa<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="w">    </span>--description<span class="o">=</span><span class="s2">"My first service account"</span><span class="w"> </span>--display-name<span class="o">=</span><span class="s2">"my-sa"</span>
-</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>gcloud<span class="w"> </span>projects<span class="w"> </span>add-iam-policy-binding<span class="w"> </span><span class="si">${</span><span class="nv">GCP_PROJECT_NAME</span><span class="si">}</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">    </span>--member<span class="o">=</span><span class="s2">"serviceAccount:global-service-account@iam.gserviceaccount.com"</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>gcloud<span class="w"> </span>projects<span class="w"> </span>add-iam-policy-binding<span class="w"> </span><span class="si">${</span><span class="nv">GCP_PROJECT_ID</span><span class="si">}</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">    </span>--member<span class="o">=</span><span class="s2">"serviceAccount:my-sa@</span><span class="si">${</span><span class="nv">GCP_PROJECT_ID</span><span class="si">}</span><span class="s2">.iam.gserviceaccount.com"</span><span class="w"> </span><span class="se">\</span>
 </span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">    </span>--role<span class="o">=</span><span class="s2">"roles/storage.objectViewer"</span>
 </span><span id="__span-10-6"><a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>gcloud<span class="w"> </span>iam<span class="w"> </span>service-accounts<span class="w"> </span>keys<span class="w"> </span>create<span class="w"> </span>service_account_key.json<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-10-7"><a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="w">    </span>--iam-account<span class="o">=</span>global-service-account@<span class="si">${</span><span class="nv">GCP_PROJECT_NAME</span><span class="si">}</span>.iam.gserviceaccount.com
+</span><span id="__span-10-7"><a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="w">    </span>--iam-account<span class="o">=</span>my-sa@<span class="si">${</span><span class="nv">GCP_PROJECT_ID</span><span class="si">}</span>.iam.gserviceaccount.com
 </span></code></pre></div>
-<p>where <code>${GCP_PROJECT_NAME}</code> is the name of your project. If you then want to delete the service account you can
-run</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>gcloud<span class="w"> </span>iam<span class="w"> </span>service-accounts<span class="w"> </span>delete<span class="w"> </span>global-service-account@<span class="si">${</span><span class="nv">GCP_PROJECT_NAME</span><span class="si">}</span>.iam.gserviceaccount.com
+<p>where <code>${GCP_PROJECT_ID}</code> is the ID of your project (e.g. <code>dtumlops-123456</code>, see <code>gcloud projects list</code>), not
+its display name. If you then want to delete the service account you can run</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>gcloud<span class="w"> </span>iam<span class="w"> </span>service-accounts<span class="w"> </span>delete<span class="w"> </span>my-sa@<span class="si">${</span><span class="nv">GCP_PROJECT_ID</span><span class="si">}</span>.iam.gserviceaccount.com
 </span></code></pre></div>
 </details>
 </li>
@@ -2631,7 +2631,7 @@ service accounts, each with different permissions. The following roles are the m
 this course:</p>
 <ul>
 <li><code>Storage Object Viewer</code>: Allows the service account to list objects in a bucket and download objects</li>
-<li><code>Cloud Build Builder</code>: Allows the service account to run builds in Cloud Build</li>
+<li><code>Cloud Build Service Account</code> (<code>roles/cloudbuild.builds.builder</code>): Allows the service account to run builds in Cloud Build</li>
 <li><code>Secret Manager Secret Accessor</code>: Allows the service account to access secrets in Secret Manager</li>
 <li><code>Cloud Run Developer</code>: Allows the service account to deploy services in Cloud Run</li>
 <li><code>Vertex AI User</code> (<code>roles/aiplatform.user</code>): Allows the service account to use Vertex AI</li>
@@ -2649,8 +2649,8 @@ this course:</p>
 <li>Resource availability: <a href="https://cloud.google.com/compute/docs/gpus/gpu-regions-zones">some regions</a> have more
     GPUs available than others</li>
 <li>Reduced latency: if your application is running in the same region as your users, the latency will be lower</li>
-<li>Compliance: some countries have strict rules that require user info to be stored inside a particular region
-    e.g., EU has GDPR rules that require all user data to be stored in the EU</li>
+<li>Compliance: some countries have rules about where user data may be stored or processed, e.g., the EU's GDPR
+    restricts transferring personal data outside the EU, so many companies keep such data in EU regions</li>
 <li>Pricing: some regions may have different pricing than others</li>
 </ul>
 </details>
@@ -2689,7 +2689,7 @@ this course:</p>
 <td>Blob Storage</td>
 </tr>
 <tr>
-<td>Cloud functions</td>
+<td>Cloud Run functions</td>
 <td>Lambda</td>
 <td>Functions</td>
 </tr>
@@ -2746,7 +2746,7 @@ different permissions. This setup is called the
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 12, 2026 20:50:37">December 12, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 12, 2026 20:53:30">December 12, 2026</span>
   </span>
 
     

@@ -63,11 +63,14 @@ def main() -> None:
     dataloader = DataLoader(dataset=dataset, sampler=sampler, batch_size=BATCH_SIZE)
 
     # start your training!
-    for _ in range(NUM_EPOCHS):
+    for epoch in range(NUM_EPOCHS):
+        # reshuffle differently every epoch (otherwise every epoch sees the same order)
+        sampler.set_epoch(epoch)
+
         # put model in train mode
         model.train()
 
-        # let all processes sync up before starting with a new epoch of training
+        # optional: let all processes sync up before starting a new epoch (DDP already syncs in every backward pass)
         dist.barrier()
 
         for _, batch in enumerate(dataloader):
