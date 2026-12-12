@@ -138,16 +138,19 @@ we keep updating. The full set of steps (as shown in the figure):
 
 * Perform a *forward* pass in parallel.
 
-* Do an all-reduce operation on the gradients. An all-reduce operation is a so called *all-to-all* operation meaning
-    that all processes send their own gradient to all other processes and also receive them from all other processes.
+* Perform a *backward* pass in parallel. While the backward pass runs, the gradients are averaged across all
+    processes with an *all-reduce* operation: a collective operation that combines (here: averages) a tensor from every
+    process and gives every process the result. It is usually implemented with ring or tree algorithms, so each process
+    only exchanges data with a few neighbours instead of with everybody.
 
-* Reduce the combined gradient signal from all processes and update the individual model in parallel. Since all
-    processes received the same gradient information, all models will still be in sync.
+* Update the individual model in parallel. Since all processes received the same averaged gradients, all models will
+    still be in sync.
 
-Thus, in distributed data parallel we here end up only doing a single communication call between all processes, compared
-to all the communication going on in data parallel. While all-reduce is a more expensive operation than many of the
-other communication operations that we can do, because we only have to do one we gain a huge performance boost.
-Empirically distributed data parallel tends to be 2-3 times faster than data parallel.
+Thus, in distributed data parallel the only communication is the all-reduce of the gradients. DDP groups the gradients
+into buckets and starts the all-reduce of a bucket as soon as its gradients are ready, so communication overlaps with
+the rest of the backward pass. Compared to all the copying of models, inputs and outputs going on in data parallel, this
+gives a large performance boost, and the PyTorch documentation recommends DDP over data parallel even on a single
+machine.
 
 However, this performance increase does not come for free. Where we could implement data parallel in a single line in
 PyTorch, distributed data parallel is much more involved.
@@ -163,9 +166,11 @@ PyTorch, distributed data parallel is much more involved.
 
     2. What is the function of the `DistributedSampler`?
 
-    3. Why is it necessary to call `dist.barrier()` before starting a new epoch of training?
+    3. What does `dist.barrier()` do, and is it strictly needed before starting a new epoch of training?
 
-    4. What do the different environment variables do in the `.sh` file?
+    4. Why does the `DistributedSampler` need `sampler.set_epoch(epoch)` to be called at the start of every epoch?
+
+    5. What do the different environment variables do in the `.sh` file?
 
 2. Try to benchmark the runs using 1 and 2 GPUs.
 
