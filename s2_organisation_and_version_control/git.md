@@ -48,13 +48,15 @@ this into your own projects depends, but you are at least expected to be familia
 
 2. Create a [GitHub](https://github.com/) account if you do not already have one.
 
-3. To make sure that we do not have to type in our GitHub username every time that we want to make some changes,
-    we can once and for all set it on our local machine.
+3. Git needs to know who you are, because your name and email are stored in every commit you make. Additionally, to
+    make sure that we do not have to type in our GitHub credentials every time that we push, we can store them on our
+    local machine. Set both once and for all:
 
     ```bash
     # type in a terminal
-    git config --global credential.helper store
+    git config --global user.name "<your name>"
     git config --global user.email <email>
+    git config --global credential.helper store
     ```
 
     Note that the `store` helper saves your credentials unencrypted in `~/.git-credentials`. Alternatively, the
@@ -171,8 +173,10 @@ working together on the same project.
     git worktree list
     ```
 
-    Each worktree behaves like a normal checkout: the `add -> commit -> push` cycle works exactly the same
-    inside it. The only rule is that the same branch cannot be checked out in two worktrees at once (1).
+    Each worktree behaves like a normal checkout: the `add -> commit -> push` cycle works the same inside it, except
+    that the first push of a new branch must tell git where to push it with `git push -u origin <branch>` (or set
+    `git config --global push.autoSetupRemote true` once to make a plain `git push` do this). The only rule is that the
+    same branch cannot be checked out in two worktrees at once (1).
     { .annotate }
 
     1. :man_raising_hand: If you try, git will fail with `fatal: '<branch>' is already used by worktree at ...`.
@@ -225,7 +229,8 @@ working together on the same project.
         the `git branch` command followed by the `git checkout` command to create a new branch.
 
     4. You are now ready to make changes to the repository. Try to find something to improve (any spelling mistakes?).
-        When you have made the changes, do the standard git cycle: `add -> commit -> push`.
+        When you have made the changes, do the standard git cycle: `add -> commit -> push`. Because the branch is new,
+        the first push needs to be `git push -u origin <branch-name>`.
 
     5. Go online to the original repository and go to the `Pull requests` tab. Click the `New pull request` button,
         choose `compare across forks` and compare the `main` branch of the original repo with the branch that you
@@ -258,8 +263,8 @@ working together on the same project.
         ```
 
 8. As a final exercise we want to simulate a *merge conflict*, which happens when two users try to commit changes
-    to exactly the same lines of code in the codebase, and git is not able to resolve how the different commits should be
-    integrated.
+    to exactly the same lines of code in the codebase, and git is not able to resolve how the different commits should
+    be integrated.
 
     1. In your browser, open your favorite repository (it could be the one you just worked on), go to any file of
         your choosing and click the edit button (see image below) and make some change to the file. For example, if
@@ -291,7 +296,8 @@ working together on the same project.
 
         !!! note "Merge, rebase or fast-forward?"
 
-            On a `git pull` you can get messages like this the first time you try to pull after a merge conflict:
+            On a `git pull` you can get a message like this when your local branch and the remote branch have both
+            gotten new commits (they have *diverged*):
 
             ```txt
             hint: You have divergent branches and need to specify how to reconcile them.
@@ -308,13 +314,14 @@ working together on the same project.
             hint: invocation.
             ```
 
-            In general we recommend setting `git config pull.rebase false` to merge the changes. This is the default
-            behavior of git and is the most common way to resolve merge conflicts. However, if you are working on a
+            In general we recommend setting `git config pull.rebase false` to merge the changes. This is the traditional
+            behavior of git and the most common way to combine diverged branches. However, if you are working on a
             project with many people and you want to keep the commit history clean, you can use
             `git config pull.rebase true` to rebase the changes. This will make it look like you made the changes
-            directly on top of the latest commit. The last option `git config pull.ff only` will only allow you to
-            pull changes that can be fast-forwarded. This is the most strict option and will not allow you to pull
-            changes that have been made to the same lines of code as you have made changes to.
+            directly on top of the latest commit. The last option `git config pull.ff only` will only allow you to pull
+            changes that can be fast-forwarded, i.e. when you have no local commits that the remote does not have. This
+            is the most strict option: whenever the branches have diverged, the pull is refused, no matter which lines
+            were changed, and you have to merge or rebase yourself.
 
     4. Finally, commit the merge and try to push.
 

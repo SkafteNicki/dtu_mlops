@@ -207,13 +207,13 @@ We are now going to start using the cloud.
             print('cuda available:', torch.cuda.is_available())"
             ```
 
-            A tested combination (Jan 2026) uses a V100 GPU:
+            A combination that works with a V100 GPU (check the image family list first, as described above):
 
             ```bash
             gcloud compute instances create "<instance_name>" \
                 --zone="europe-west4-a" \
                 --machine-type=n1-standard-8 \
-                --image="pytorch-2-7-cu128-ubuntu-2204-nvidia-570-v20260108" \
+                --image-family=pytorch-2-9-cu129-ubuntu-2204-nvidia-580 \
                 --image-project=deeplearning-platform-release \
                 --maintenance-policy=TERMINATE \
                 --accelerator=type=nvidia-tesla-v100,count=1 \
@@ -428,8 +428,10 @@ the images we are used to that use PyTorch.
         </figure>
 
         Give the repository a name, make sure to set the format to `Docker` and specify the region. At the bottom of the
-        page you can optionally add a cleanup policy. We recommend that you add one to keep costs down. Give the policy
-        a name choose the `Keep most recent versions` option and set the keep count to `5`. Click `Create` and you
+        page you can optionally add cleanup policies. We recommend that you add them to keep costs down. Note that a
+        *keep* policy only protects images from deletion, so you need two policies: a *delete* policy that matches all
+        images (e.g. tag state `Any`) and a *keep* policy with the `Keep most recent versions` option and a keep count
+        of `5`. Click `Create` and you
         should now see the repository in the list of repositories.
 
     === "Command line"
@@ -446,16 +448,22 @@ the images we are used to that use PyTorch.
         creating the repository you update it with a cleanup policy to keep costs down. You can do this by running:
 
         ```bash
-        gcloud artifacts repositories set-cleanup-policies REPOSITORY
-            --project=<project-id>
-            --location=<region>
-            --policy=policy.yaml
+        gcloud artifacts repositories set-cleanup-policies <registry-name> \
+            --project=<project-id> \
+            --location=<region> \
+            --policy=policy.json \
+            --no-dry-run
         ```
 
-        where the `policy.yaml` file should look something like this:
+        where the `policy.json` file should look something like this:
 
         ```json
         [
+            {
+                "name": "delete-old-images",
+                "action": {"type": "Delete"},
+                "condition": {"tagState": "any"}
+            },
             {
                 "name": "keep-minimum-versions",
                 "action": {"type": "Keep"},
@@ -465,6 +473,9 @@ the images we are used to that use PyTorch.
             }
         ]
         ```
+
+        A *keep* policy on its own deletes nothing: it only protects the matching images from the *delete* policies.
+        Together, the two policies delete every image except the 5 most recent versions.
         and you can read more about the command
         [here](https://cloud.google.com/artifact-registry/docs/repositories/cleanup-policy).
 
@@ -733,7 +744,7 @@ the images we are used to that use PyTorch.
                   uses: google-github-actions/setup-gcloud@v3
 
                 - name: Submit build
-                  run: gcloud builds submit . --config cloudbuild_containers.yaml
+                  run: gcloud builds submit . --config=cloudbuild.yaml
             ```
 
 9. (Optional) The `cloudbuild` specification format allows you to specify so-called
@@ -882,15 +893,15 @@ models, and then use other services for other parts of our pipeline.
             --region=europe-west1 \
             --display-name=test-run \
             --config=config.yaml \
-            --command 'python src/my_project/train.py' \
+            --command=python,src/my_project/train.py \
             --args=--epochs=10,--batch-size=128
         ```
 
-        The `--command` and `--args` flags (where arguments are given as a comma-separated list) override the `command`
-        and `args` fields of the `containerSpec` in the configuration file, so they are only needed if you want to
-        change the defaults. Essentially, this command combines everything into one command: it first creates a VM with
-        the specs specified by a configuration file, then loads a container specified again in the configuration file,
-        and finally it runs everything. An example of a config file could be:
+        The `--command` and `--args` flags (both given as comma-separated lists, so `python,src/...` becomes the two
+        words `python src/...`) override the `command` and `args` fields of the `containerSpec` in the configuration
+        file, so they are only needed if you want to change the defaults. Essentially, this command combines everything
+        into one command: it first creates a VM with the specs specified by a configuration file, then loads a container
+        specified again in the configuration file, and finally it runs everything. An example of a config file could be:
 
         === "CPU"
 

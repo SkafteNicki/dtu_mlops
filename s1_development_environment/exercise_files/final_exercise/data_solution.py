@@ -80,7 +80,7 @@ def show_image_and_target(images: torch.Tensor, target: torch.Tensor) -> None:
     fig = plt.figure(figsize=(10.0, 10.0))
     grid = ImageGrid(fig, 111, nrows_ncols=(row_col, row_col), axes_pad=0.3)
     for ax, im, label in zip(grid, images, target):
-        ax.imshow(im.permute(1, 2, 0))  # matplotlib wants channels last: [H, W, C]
+        ax.imshow(im.permute(1, 2, 0).numpy())  # matplotlib wants channels last: [H, W, C]
         ax.set_title(f"Label: {CLASSES[label]}")
         ax.axis("off")
     plt.show()

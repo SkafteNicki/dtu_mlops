@@ -8,14 +8,20 @@ def imshow(image, ax=None, title=None, normalize=True):
         fig, ax = plt.subplots()
     image = image.numpy().transpose((1, 2, 0))
 
-    # Sets standard for how to normalize tensor images
-    if normalize:
-        mean = np.array([0.485, 0.456, 0.406])
-        std = np.array([0.229, 0.224, 0.225])
-        image = std * image + mean
-        image = np.clip(image, 0, 1)
-
-    ax.imshow(image)
+    if image.shape[2] == 1:
+        # grayscale images (e.g. (Fashion-)MNIST normalized with mean 0.5 and std 0.5)
+        image = image.squeeze(2)
+        if normalize:
+            image = np.clip(0.5 * image + 0.5, 0, 1)
+        ax.imshow(image, cmap="gray")
+    else:
+        # color images normalized with the ImageNet statistics
+        if normalize:
+            mean = np.array([0.485, 0.456, 0.406])
+            std = np.array([0.229, 0.224, 0.225])
+            image = std * image + mean
+            image = np.clip(image, 0, 1)
+        ax.imshow(image)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
     ax.spines["left"].set_visible(False)
@@ -34,7 +40,7 @@ def view_recon(img, recon) -> None:
     axes[1].imshow(recon.data.numpy().squeeze())
     for ax in axes:
         ax.axis("off")
-        ax.set_adjustable("box-forced")
+        ax.set_adjustable("box")
 
 
 def view_classify(img, ps, version="MNIST") -> None:
