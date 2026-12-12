@@ -3016,7 +3016,7 @@ learning modules you have already completed, you have encountered a couple of CL
 projects:</p>
 <ul>
 <li><a href="../git/">git</a> for version control of code</li>
-<li><a href="../dvc/">dvc</a> for version control of data</li>
+<li><code>hf</code> (from <code>huggingface_hub</code>) for downloading the Rock-Paper-Scissors dataset</li>
 </ul>
 <p>As we begin to move into the next couple of learning modules, we are going to encounter even more CLI tools that we need
 to interact with. Here is an example of a long command that you might need to run in your project in the future:</p>
@@ -3100,30 +3100,32 @@ returns the current Python interpreter, but it works for all operating systems. 
 </details>
 </li>
 <li>
-<p>Assuming you have completed the exercises on using <a href="../dvc/">dvc</a> for version control of data, let's also try to add
-    a task that simplifies the process of adding new data. This is the list of commands that need to be run to add new
-    data to a dvc repository: <code>dvc add</code>, <code>git add</code>, <code>git commit</code>, <code>git push</code>, <code>dvc push</code>. Try to implement a task
-    that simplifies this process. It needs to take two arguments for defining the folder to add and the commit message.</p>
+<p>Remember the long <code>hf download</code> command from the
+    <a href="../../s1_development_environment/deep_learning_software/">deep learning software module</a> that downloads the
+    Rock-Paper-Scissors dataset? Commands like that are exactly what nobody wants to remember. Implement a task that
+    wraps it. It should take two arguments: the dataset revision to download and the folder to download it into.</p>
 <details class="success">
 <summary>Solution</summary>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-26-1"><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="nd">@task</span>
-</span><span id="__span-26-2"><a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a><span class="k">def</span><span class="w"> </span><span class="nf">dvc</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">folder</span><span class="o">=</span><span class="s2">"data"</span><span class="p">,</span> <span class="n">message</span><span class="o">=</span><span class="s2">"Add new data"</span><span class="p">):</span>
-</span><span id="__span-26-3"><a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a>    <span class="n">ctx</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="sa">f</span><span class="s2">"dvc add </span><span class="si">{</span><span class="n">folder</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</span><span id="__span-26-4"><a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a>    <span class="n">ctx</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="sa">f</span><span class="s2">"git add </span><span class="si">{</span><span class="n">folder</span><span class="si">}</span><span class="s2">.dvc .gitignore"</span><span class="p">)</span>
-</span><span id="__span-26-5"><a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a>    <span class="n">ctx</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="sa">f</span><span class="s2">"git commit -m '</span><span class="si">{</span><span class="n">message</span><span class="si">}</span><span class="s2">'"</span><span class="p">)</span>
-</span><span id="__span-26-6"><a id="__codelineno-26-6" name="__codelineno-26-6" href="#__codelineno-26-6"></a>    <span class="n">ctx</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="sa">f</span><span class="s2">"git push"</span><span class="p">)</span>
-</span><span id="__span-26-7"><a id="__codelineno-26-7" name="__codelineno-26-7" href="#__codelineno-26-7"></a>    <span class="n">ctx</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="sa">f</span><span class="s2">"dvc push"</span><span class="p">)</span>
+</span><span id="__span-26-2"><a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a><span class="k">def</span><span class="w"> </span><span class="nf">download_data</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">revision</span><span class="o">=</span><span class="s2">"v1"</span><span class="p">,</span> <span class="n">folder</span><span class="o">=</span><span class="s2">"data/raw"</span><span class="p">):</span>
+</span><span id="__span-26-3"><a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a>    <span class="n">ctx</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+</span><span id="__span-26-4"><a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a>        <span class="s2">"uvx --from huggingface_hub hf download skaftenicki/rock-paper-scissors --repo-type dataset "</span>
+</span><span id="__span-26-5"><a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a>        <span class="sa">f</span><span class="s2">"--revision </span><span class="si">{</span><span class="n">revision</span><span class="si">}</span><span class="s2"> --local-dir </span><span class="si">{</span><span class="n">folder</span><span class="si">}</span><span class="s2"> "</span>
+</span><span id="__span-26-6"><a id="__codelineno-26-6" name="__codelineno-26-6" href="#__codelineno-26-6"></a>        <span class="s1">'--include "images/batch-000/*" --include "labels/batch-000/*" --include "test/*"'</span><span class="p">,</span>
+</span><span id="__span-26-7"><a id="__codelineno-26-7" name="__codelineno-26-7" href="#__codelineno-26-7"></a>        <span class="n">echo</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span id="__span-26-8"><a id="__codelineno-26-8" name="__codelineno-26-8" href="#__codelineno-26-8"></a>    <span class="p">)</span>
 </span></code></pre></div>
 <p>and try to run the following command</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-27-1"><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>uv<span class="w"> </span>run<span class="w"> </span>invoke<span class="w"> </span>dvc<span class="w"> </span>--folder<span class="w"> </span><span class="s1">'data'</span><span class="w"> </span>--message<span class="w"> </span><span class="s1">'Add new data'</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-27-1"><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>uv<span class="w"> </span>run<span class="w"> </span>invoke<span class="w"> </span>download-data<span class="w"> </span>--revision<span class="w"> </span>v1<span class="w"> </span>--folder<span class="w"> </span>data/raw
 </span></code></pre></div>
+<p>Note that <code>invoke</code> turns underscores in task names and arguments into dashes on the command line.</p>
 </details>
 </li>
 <li>
 <p>As the final exercise, let's try to combine every way of defining CLIs we have learned about in this module. Define
     a task that does the following</p>
 <ul>
-<li>calls <code>dvc pull</code> to download the data</li>
+<li>calls the <code>download_data</code> task from the previous exercise to get the data</li>
 <li>calls an entrypoint <code>my_cli</code> with the subcommand <code>train</code> with the arguments <code>--output 'model.ckpt'</code></li>
 </ul>
 <details class="success">
@@ -3131,10 +3133,10 @@ returns the current Python interpreter, but it works for all operating systems. 
 <div class="language-python highlight"><pre><span></span><code><span id="__span-28-1"><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">invoke</span><span class="w"> </span><span class="kn">import</span> <span class="n">task</span>
 </span><span id="__span-28-2"><a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>
 </span><span id="__span-28-3"><a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a><span class="nd">@task</span>
-</span><span id="__span-28-4"><a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a><span class="k">def</span><span class="w"> </span><span class="nf">pull_data</span><span class="p">(</span><span class="n">ctx</span><span class="p">):</span>
-</span><span id="__span-28-5"><a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a>    <span class="n">ctx</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="s2">"dvc pull"</span><span class="p">)</span>
+</span><span id="__span-28-4"><a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a><span class="k">def</span><span class="w"> </span><span class="nf">download_data</span><span class="p">(</span><span class="n">ctx</span><span class="p">):</span>
+</span><span id="__span-28-5"><a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a>    <span class="o">...</span>  <span class="c1"># as in the previous exercise</span>
 </span><span id="__span-28-6"><a id="__codelineno-28-6" name="__codelineno-28-6" href="#__codelineno-28-6"></a>
-</span><span id="__span-28-7"><a id="__codelineno-28-7" name="__codelineno-28-7" href="#__codelineno-28-7"></a><span class="nd">@task</span><span class="p">(</span><span class="n">pull_data</span><span class="p">)</span>
+</span><span id="__span-28-7"><a id="__codelineno-28-7" name="__codelineno-28-7" href="#__codelineno-28-7"></a><span class="nd">@task</span><span class="p">(</span><span class="n">download_data</span><span class="p">)</span>
 </span><span id="__span-28-8"><a id="__codelineno-28-8" name="__codelineno-28-8" href="#__codelineno-28-8"></a><span class="k">def</span><span class="w"> </span><span class="nf">train</span><span class="p">(</span><span class="n">ctx</span><span class="p">):</span>
 </span><span id="__span-28-9"><a id="__codelineno-28-9" name="__codelineno-28-9" href="#__codelineno-28-9"></a>    <span class="n">ctx</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="s2">"my_cli train --output 'model.ckpt'"</span><span class="p">)</span>
 </span></code></pre></div>
@@ -3177,7 +3179,7 @@ terminal. It allows you to interact with your code in a more advanced way than j
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 27, 2026 20:46:11">November 27, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 12, 2026 20:40:58">December 12, 2026</span>
   </span>
 
     
