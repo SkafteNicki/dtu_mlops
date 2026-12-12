@@ -446,6 +446,8 @@ course.
 
 !!! tip "Plain PyTorch, Lightning or Hugging Face?"
 
+    In general they can all accomplish the job, but these are general recommendations on when to use what:
+
     * **Plain PyTorch**: when the training loop itself is what you are working on (custom optimization schemes, unusual
         training procedures) or the project is small enough that a framework adds more than it removes.
     * **PyTorch Lightning**: when you write your own models and want logging, checkpointing, mixed precision and
