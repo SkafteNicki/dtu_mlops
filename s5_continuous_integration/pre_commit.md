@@ -200,7 +200,9 @@ into our git configuration. This will make sure that the hooks are automatically
     * Finally, the workflow should then create a pull request with the changes. For this we recommend using this
         [action](https://github.com/peter-evans/create-pull-request).
 
-    Implement the workflow and run it to confirm that a PR is created with the changes.
+    Implement the workflow and run it to confirm that a PR is created with the changes. Note that by default GitHub
+    Actions is not allowed to create pull requests: enable *Allow GitHub Actions to create and approve pull requests*
+    under `Settings -> Actions -> General -> Workflow permissions` in your repository first.
 
     ??? success "Solution"
 
