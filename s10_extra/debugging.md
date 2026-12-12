@@ -138,23 +138,24 @@ to find them.
     ```
 
     From just the naming of the variables you can see that `log_var` is the log of the variance and not the variance
-    itself. This means that you should exponentiate `log_var` before using it in the `reparameterization` function.
-
-    ```python
-    z = self.reparameterization(mean, torch.exp(log_var))
-    ```
-
-    Alternatively, we can convert to using the standard deviation instead of the variance
+    itself. Additionally, the reparameterization trick `z = mean + sigma * epsilon` needs the *standard deviation*
+    `sigma`, not the variance. Since `sigma = exp(0.5 * log_var)`, the fix is
 
     ```python
     z = self.reparameterization(mean, torch.exp(0.5 * log_var))
     ```
 
-    and
+    and, to make the code say what it does, renaming the argument of `reparameterization` from `var` to `std`:
 
     ```python
-    epsilon = torch.randn_like(std)
+    def reparameterization(self, mean, std):
+        """Reparameterization trick to sample z values."""
+        epsilon = torch.randn_like(std)
+        return mean + std * epsilon
     ```
+
+    Note that `torch.exp(log_var)` (the variance) would also make the script run, but it samples from a distribution
+    with the wrong spread, a bug that no error message will ever point you to.
 
 ??? success "Solution for training bug"
 
@@ -178,3 +179,32 @@ to find them.
     ```
 
     to the beginning of the inner training loop.
+
+## 🧠 Knowledge check
+
+1. When is a debugger better than adding `print` statements?
+
+    ??? success "Solution"
+
+        A debugger lets you stop at any point, inspect *every* variable (including shapes and dtypes of tensors), step
+        line by line and move up the call stack, all without editing and re-running the code for every new question.
+        Print statements are fine for a quick look, but in a large codebase or a slow script (e.g. one that loads data
+        for minutes before it crashes) each round trip of adding prints and re-running is expensive.
+
+2. Of the three bugs in the exercise, which one would you most likely miss, and why?
+
+    ??? success "Solution"
+
+        The math bug. The shape bug crashes with an error and the training bug shows up as odd training curves,
+        but using the variance instead of the standard deviation in the reparameterization still trains
+        and produces plausible output. Bugs like this are only found by checking the code against the math, comparing
+        with a reference implementation, or writing tests for the expected behavior.
+
+3. Your script crashes after 20 minutes of training. How can you inspect the state of the program at the moment of
+    the crash without running it again with breakpoints?
+
+    ??? success "Solution"
+
+        Launch it with `uv run python -m pdb -c continue my_script.py`. The script runs normally, and when an uncaught
+        exception happens you are dropped into the debugger (post-mortem) at the line that failed, with all variables
+        available for inspection.

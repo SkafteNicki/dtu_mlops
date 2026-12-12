@@ -131,7 +131,8 @@ of clusters. For the purpose of this exercise we are going to see how we can run
     1. Start by checking the statistics for the different queues. Try to use the `classstat` command which should
         give an overview of the different queues, number of running jobs and number of pending jobs. You can also use
         the `nodestat` command to check the status of the individual nodes in a queue. On clusters using other
-        scheduling systems the same information is often available through the `qstat` command.
+        scheduling systems the same information is available through e.g. `qstat` (PBS) or `squeue` and `sinfo`
+        (SLURM).
 
     2. Figure out which queue you want to use. For the sake of the exercises it needs to be one with GPU support. For
         DTU students, any queue that starts with `gpu` is GPU accelerated.
@@ -200,5 +201,31 @@ of clusters. For the purpose of this exercise we are going to see how we can run
         per requested GPU) and additionally you would need to tell your application to run on multiple GPUs. For
         the image classifier script the latter can be done by changing the `--trainer.devices` flag
         to `2` (or higher).
+
+## 🧠 Knowledge check
+
+1. Why should you not run your training script directly on the login node of a cluster?
+
+    ??? success "Solution"
+
+        The login node is shared by all users and is meant for editing files, installing environments and
+        submitting jobs. Heavy computations slow it down for everybody, are usually killed after a short time, and do
+        not get the GPUs, which sit on the compute nodes that are only reachable through the scheduler.
+
+2. Your job requests 8 GPUs and 48 hours although your script uses 1 GPU for 2 hours. Why is that a problem for you,
+    and not only for the other users?
+
+    ??? success "Solution"
+
+        The scheduler has to wait until all the requested resources are free at the same time, so large requests
+        stay longer in the queue. Request what your job needs, plus a margin on the time.
+
+3. What happens when your job reaches its walltime limit, and how do you protect a long training run against it?
+
+    ??? success "Solution"
+
+        The scheduler kills the job, and anything not saved to disk is lost. Save checkpoints (model, optimizer state,
+        epoch) regularly and make the script able to resume from the latest checkpoint, so a new job can continue
+        where the old one stopped.
 
 This ends the module on using HPC systems.

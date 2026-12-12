@@ -194,6 +194,33 @@ rest to a "recommended value".
 
     6. Finally, make sure that you can access the results
 
+## 🧠 Knowledge check
+
+1. You want to tune 5 hyperparameters with 10 candidate values each, and one training run takes 10 minutes. How long
+    would a full grid search take, and what does Optuna do instead?
+
+    ??? success "Solution"
+
+        `10^5 = 100,000` runs, so about 1.9 years of compute. Optuna samples a limited number of trials. By default it
+        uses a Bayesian method (the tree-structured Parzen estimator) that uses the results of earlier trials to
+        suggest promising values for the next ones, and pruning stops unpromising trials early.
+
+2. Why should the hyperparameter search be evaluated on a validation set and not on the test set?
+
+    ??? success "Solution"
+
+        The search picks the configuration that scores best on the data it is evaluated on, so that score is
+        optimistic. If you tune on the test set, the test set no longer gives an unbiased estimate of how the final
+        model performs on new data. Tune on validation data and report the test score once, at the end.
+
+3. Why do the trials need a shared database to run in parallel?
+
+    ??? success "Solution"
+
+        The sampler decides on new hyperparameters based on the results of all previous trials. Processes on
+        different machines only see each other's results if they read from and write to the same storage, so every
+        worker can make informed suggestions and no work is lost or duplicated.
+
 That's all on how to do hyperparameter optimization in a scalable way. If you feel like it you can try to apply these
 techniques on the ongoing Rock-Paper-Scissors example, where you are free to choose what hyperparameters that you want
 to use.

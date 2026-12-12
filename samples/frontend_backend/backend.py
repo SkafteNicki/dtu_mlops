@@ -38,7 +38,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(lifespan=lifespan)
 
 
-def predict_image(image_path: str) -> str:
+def predict_image(image_path: str) -> tuple[torch.Tensor, str]:
     """Predict image class (or classes) given image path and return the result."""
     img = Image.open(image_path).convert("RGB")
     img = transform(img).unsqueeze(0)

@@ -69,7 +69,7 @@ which can be found in the `samples/frontend_backend` folder.
         ??? success "Solution"
 
             In this example we are sending a request to the `/predict` endpoint with a file called `my_cat.jpg`. The
-            response should be "tabby cat" for the solution we have provided.
+            `prediction` in the response should be "tabby cat" for the solution we have provided.
 
             ```bash
             curl -X 'POST' \
@@ -250,10 +250,12 @@ which can be found in the `samples/frontend_backend` folder.
     8. Run the frontend image
 
         ```bash
-        docker run --rm -p 8001:8001 -e "PORT=8001" frontend
+        docker run --rm -p 8001:8001 -e "PORT=8001" -e "BACKEND=<backend-url>" frontend
         ```
 
-        and check in your web browser that the frontend works as expected.
+        where `<backend-url>` is the URL of your backend, e.g. the Cloud Run URL from the previous step (the container
+        has no Google Cloud credentials, so it cannot look up the URL itself). Check in your web browser that the
+        frontend works as expected.
 
     9. Deploy the frontend to Cloud Run using the `gcloud` command.
 

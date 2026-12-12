@@ -19,19 +19,15 @@ class Encoder(nn.Module):
         mean = self.FC_mean(h_)
         log_var = self.FC_var(h_)
 
-        var = torch.exp(0.5 * log_var)
-        z = self.reparameterization(mean, var)
+        std = torch.exp(0.5 * log_var)
+        z = self.reparameterization(mean, std)
 
         return z, mean, log_var
 
-    def reparameterization(
-        self,
-        mean,
-        var,
-    ):
+    def reparameterization(self, mean, std):
         """Reparameterization trick."""
-        epsilon = torch.rand_like(var)
-        return mean + var * epsilon
+        epsilon = torch.randn_like(std)  # standard normal noise
+        return mean + std * epsilon
 
 
 class Decoder(nn.Module):
