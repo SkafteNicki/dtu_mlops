@@ -33,7 +33,9 @@ As the first step, we are going to get you some Google Cloud credits.
     limited amount of coupons. If you are not officially taking this course at DTU, Google gives $300 in cloud
     credits (valid for 90 days) whenever you sign up with a new account. NOTE that you need to provide a credit card
     to verify your identity, but you will not be billed unless you manually upgrade to a paid account. Also note
-    that free trial accounts cannot use GPUs or request quota increases, which some of the exercises below require.
+    that free trial accounts cannot use GPUs or request quota increases, which some of the exercises below require,
+    and that since November 2026 the trial credit no longer covers Vertex AI (Gemini platform) services, see
+    [Google's free trial terms](https://cloud.google.com/free/docs/free-cloud-features).
 
 2. Log in to the homepage of GCP. It should look like this:
 

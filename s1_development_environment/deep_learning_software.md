@@ -34,7 +34,7 @@ of when they were published):
 
 * [PyTorch](https://github.com/pytorch/pytorch)
 
-* [JAX](https://github.com/google/jax)
+* [JAX](https://github.com/jax-ml/jax)
 
 A detailed comparison of these frameworks is unnecessary. PyTorch and TensorFlow, being the oldest, have larger
 communities and comprehensive feature sets for both research and production. JAX, a newer framework, incorporates
@@ -47,7 +47,9 @@ dominant framework for published models, research papers, and competition winner
 <figure markdown>
 ![Image](../figures/pytorch_dominates.png){ width="800" }
 <figcaption>
-<a href="https://www.linuxfoundation.org/hubfs/LF%20Research/lfr_genai24_111924.pdf?hsLang=en"> Image credit </a>
+Framework use for generative AI in 2024, from the
+<a href="https://www.linuxfoundation.org/hubfs/LF%20Research/lfr_genai24_111924.pdf?hsLang=en"> Linux Foundation
+research report</a>.
 </figcaption>
 </figure>
 
@@ -66,8 +68,8 @@ in small "exercise" blocks:
 </figure>
 
 For a refresher on deep learning topics, consult the relevant chapters in the
-[deep learning](https://www.deeplearningbook.org/) book by Goodfellow, Bengio, and Courville (also available in the
-literature folder). While expertise in deep learning is not required to pass this course, a basic understanding of the
+[deep learning](https://www.deeplearningbook.org/) book by Goodfellow, Bengio, and Courville, which is free to read
+online. While expertise in deep learning is not required to pass this course, a basic understanding of the
 concepts is beneficial. The course focuses on the software aspects of deploying deep learning models in production.
 
 ## A note on installing PyTorch
@@ -78,14 +80,15 @@ PyTorch is a huge library with many dependencies. At the time of writing, if you
 uv add torch
 ```
 
-in a new virtual environment, this will result in a disk usage of around 6.6 GB! This is not a problem if you have to
-do it one time, but what you will experience throughout this course is that you will end up downloading and installing
-your project dependencies over and over again for different reasons (new virtual environments, containers, continuous
-integration systems etc.). For this reason, it is worth considering how you install PyTorch.
+in a new virtual environment, this will result in a disk usage of around 5.2 GB (PyTorch 2.15 on Linux)! This is not a
+problem if you have to do it one time, but what you will experience throughout this course is that you will end up
+downloading and installing your project dependencies over and over again for different reasons (new virtual
+environments, containers, continuous integration systems etc.). For this reason, it is worth considering how you install
+PyTorch.
 
 When naively installing PyTorch, you will fetch whatever build is available on PyPI which is most likely a GPU-enabled
 build. But if you do not have a GPU in your computer, you should instead install the CPU only build. For comparison,
-the CPU only build of PyTorch is around 729 MB on disk. I always recommend going to PyTorch's
+the CPU only build of PyTorch is around 800 MB on disk. I always recommend going to PyTorch's
 [homepage](https://pytorch.org/get-started/locally/) and use their selector to get the correct installation command for
 your system.
 
@@ -432,13 +435,23 @@ The most popular high-level (training) frameworks within the `PyTorch` ecosystem
 * [fast.ai](https://github.com/fastai/fastai)
 * [Ignite](https://github.com/pytorch/ignite)
 * [skorch](https://github.com/skorch-dev/skorch)
-* [Catalyst](https://github.com/catalyst-team/catalyst)
-* [Composer](https://github.com/mosaicml/composer)
 * [PyTorch Lightning](https://github.com/Lightning-AI/lightning)
+* [Hugging Face Accelerate](https://github.com/huggingface/accelerate) (a thin layer for device placement and
+    distributed training) and the [Hugging Face Trainer](https://huggingface.co/docs/transformers/main_classes/trainer)
+    (if you work with `transformers` models)
 
 They all offer many of the same features, so choosing one over the other for most projects should not matter that much.
 We are here going to use `PyTorch Lightning`, as it offers all the functionality that we are going to need later in the
 course.
+
+!!! tip "Plain PyTorch, Lightning or Hugging Face?"
+
+    * **Plain PyTorch**: when the training loop itself is what you are working on (custom optimization schemes, unusual
+        training procedures) or the project is small enough that a framework adds more than it removes.
+    * **PyTorch Lightning**: when you write your own models and want logging, checkpointing, mixed precision and
+        multi-GPU training without writing that code yourself. This is the default we recommend for the course project.
+    * **Hugging Face libraries** (`transformers`, `diffusers`, `accelerate`): when you fine-tune a pretrained model from
+        the Hugging Face Hub. Their `Trainer` already handles the boilerplate, so wrapping it in Lightning adds little.
 
 In general refer to the [documentation](https://lightning.ai/docs/pytorch/stable/) from PyTorch Lightning
 if in doubt about how to format your code for doing specific tasks. We are here going to explain the key concepts of
@@ -717,12 +730,5 @@ yourself.
 
 That covers the basics of PyTorch Lightning. If you want to deep dive more into the framework, we highly recommend
 looking at the different tutorials in the documentation that cover more advanced models and training cases.
-Additionally, we also want to highlight other frameworks in the lightning ecosystem:
-
-* [Torchmetrics](https://torchmetrics.readthedocs.io/en/latest/): collection of machine learning metrics written
-    in PyTorch
-* [lightning flash](https://lightning-flash.readthedocs.io/en/latest/): high-level framework for fast prototyping,
-    baselining, finetuning with an even simpler interface than lightning (note that the project is archived and no
-    longer maintained)
-* [lightning-bolts](https://lightning-bolts.readthedocs.io/en/latest/): Collection of SOTA pretrained models, model
-    components, callbacks, losses and datasets for testing out ideas as fast as possible
+Additionally, we want to highlight [Torchmetrics](https://lightning.ai/docs/torchmetrics/stable/) from the Lightning
+ecosystem: a collection of machine learning metrics written in PyTorch that also works without Lightning.

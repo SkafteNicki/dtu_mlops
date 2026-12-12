@@ -813,6 +813,12 @@ for handling ML models in GCP in the cloud. Vertex AI is in principle an end-to-
 everything machine learning-related in the cloud. In this course, we are primarily focused on just the training of our
 models, and then use other services for other parts of our pipeline.
 
+!!! note "Vertex AI or Gemini platform?"
+
+    Google has renamed this service more than once. In parts of the cloud console and the documentation it is now
+    called *Gemini platform (formerly Vertex AI)*. The APIs, the `gcloud ai` commands and the `aiplatform` service
+    names are the same, so everything in this module works no matter which name you see.
+
 ### ❔ Exercises
 
 1. Let's start by going through how we could train a model using PyTorch using the Compute Engine service:
