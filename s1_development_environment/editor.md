@@ -232,34 +232,6 @@ code you are currently writing and in general just has access to a larger contex
     1. :man_raising_hand: Remember that ChatGPT is a general AI model, meaning that it was trained to be good at many
         tasks, whereas GitHub Copilot is specifically designed to be good at coding.
 
-## 🧠 Knowledge check
-
-1. Your colleague runs `hello.py` in VS Code and gets `ModuleNotFoundError: No module named 'torch'`, even though
-    `uv run hello.py` works in the terminal. What is the most likely cause?
-
-    ??? success "Solution"
-
-        VS Code is using a different Python interpreter than the project's virtual environment. Select the interpreter
-        in the `.venv` folder of the project (`Python: Select Interpreter` in the command palette, or click the Python
-        version in the status bar).
-
-2. Name two reasons why Jupyter notebooks cause problems when code needs to go to production.
-
-    ??? success "Solution"
-
-        Cells can be run in any order, so the state of a notebook (and its results) may not be reproducible from top to
-        bottom. Notebooks are also hard to review and version control because the JSON file mixes code with outputs and
-        metadata, and their code cannot easily be imported, tested or called from the command line like a module.
-
-3. An AI assistant suggests a fix that makes your error go away. What should you check before accepting it?
-
-    ??? success "Solution"
-
-        That you understand what the change does and why it fixes the problem, and that it does not just hide the
-        error (for example by catching and ignoring an exception, or by removing a check). Then verify the behaviour
-        yourself, ideally with a test or by running the code, rather than trusting the assistant's explanation. You are
-        responsible for the code, not the tool.
-
 That was a small introduction to GitHub Copilot. We highly recommend that you try to use it during the course to see
 how it can help you solve both the exercises and the final project. However, when using AI tools it is always important
 to remember that they are not perfect and that you need to critically evaluate the suggestions they provide. In the end,
