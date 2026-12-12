@@ -100,7 +100,7 @@ a lot of projects using `setup.py + setup.cfg`, so it is good to at least know a
     version = "0.1.0"
     authors = [{name = "EM", email = "me@em.com"}]
     description = "Something cool here."
-    requires-python = ">=3.8"
+    requires-python = ">=3.11"
     dynamic = ["dependencies"]
 
     [tool.setuptools.dynamic]

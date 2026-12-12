@@ -292,10 +292,10 @@ Before getting started with this set of exercises you should have completed the
         - name: Set up Python
           uses: actions/setup-python@v7
           with:
-            python-version: 3.11
+            python-version: "3.13"
 
         - name: Install uv
-          uses: astral-sh/setup-uv@v5
+          uses: astral-sh/setup-uv@v10.4.2
 
         - name: Install dependencies
           run: uv sync
