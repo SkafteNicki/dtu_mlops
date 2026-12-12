@@ -41,7 +41,6 @@ data = [
     ("Pipenv", "https://pipenv.pypa.io/en/latest/", "pypa/pipenv"),
     ("Hatch", "https://hatch.pypa.io/latest/", "pypa/hatch"),
     ("PDM", "https://pdm.fming.dev/latest/", "pdm-project/pdm"),
-    ("Rye", "https://rye.astral.sh/", "astral-sh/rye"),
 ]
 
 for framework, docs, repo in data:
@@ -116,13 +115,16 @@ uv add "matplotlib >= 3.8.0" "numpy <= 1.19"
 ```
 
 would fail because there are no versions of `matplotlib` and `numpy` under the given constraints that are compatible
-with each other. In this case, we would need to relax the constraints to something like
+with each other (`matplotlib` 3.8 needs at least `numpy` 1.21). In this case, we would need to relax the constraints to
+something like
 
 ```bash
-uv add "matplotlib >= 3.8.0" "numpy <= 1.21"
+uv add "matplotlib >= 3.8.0" "numpy < 3"
 ```
 
-to make it work.
+to make it work. Note that a constraint that technically resolves can still fail: `"numpy <= 1.21"` would satisfy
+`matplotlib`, but on Python 3.13 there are no pre-built `numpy` packages that old, so `uv` would try (and fail) to build
+`numpy` from source. Dependency resolution also has to take your Python version into account.
 
 ## ❔ Exercises
 
@@ -188,8 +190,8 @@ to make it work.
             ```
 
         which will change your terminal prompt to indicate that you are now inside the virtual environment. Instead of
-        running `uv pip install` and `uv run`, you can now simply use `uv add` and `python` as you would normally
-        do.
+        running `uv pip install` and `uv run python`, you can now simply use `uv pip install` and `python` directly.
+        (`uv add` only works inside a *project* with a `pyproject.toml` file, which we get to in the next exercise.)
 
     5. Which `uv` command gives you a list of all packages installed in your virtual environment?
 
@@ -198,7 +200,7 @@ to make it work.
             ```bash
             uv pip list
             # or for a tree view showing dependencies
-            uv tree
+            uv pip tree
             # or
             uv pip freeze
             ```
