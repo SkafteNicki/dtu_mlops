@@ -26,7 +26,7 @@ class Encoder(nn.Module):
 
     def reparameterization(self, mean, std):
         """Reparameterization trick to sample z values."""
-        epsilon = torch.rand_like(std)
+        epsilon = torch.randn_like(std)  # standard normal noise
         return mean + std * epsilon
 
 

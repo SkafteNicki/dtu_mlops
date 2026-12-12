@@ -125,12 +125,13 @@ All this said, there exists one simple tool to make notebooks work better in a p
 uv add nbconvert
 ```
 
-You may need some further dependencies such as Pandoc, TeX and Playwright for it to work (see install instructions
-[in the nbconvert documentation](https://nbconvert.readthedocs.io/en/latest/install.html#installing-nbconvert)). After
-this, converting a notebook to a `.py` script is as simple as:
+Converting to a script needs nothing else, while other output formats such as PDF need further dependencies like
+Pandoc and TeX (see install instructions
+[in the nbconvert documentation](https://nbconvert.readthedocs.io/en/latest/install.html#installing-nbconvert)).
+Converting a notebook to a `.py` script is as simple as:
 
 ```bash
-jupyter nbconvert --to=script my_notebook.ipynb
+uv run jupyter nbconvert --to=script my_notebook.ipynb
 ```
 
 which will produce a similarly named script called `my_notebook.py`. We highly recommend that you stick to developing

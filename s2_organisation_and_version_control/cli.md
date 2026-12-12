@@ -97,10 +97,10 @@ python my_script.py --arg1 val1 --arg2 val2
 ```
 
 `argparse` is a very simple way of constructing what is called a command line interface. However, one limitation of
-`argparse` is that it is not easy to define a CLI with subcommands. If we take `git` as an example, `git` is the
-main command, but it has multiple subcommands: `push`, `pull`, `commit` etc. that can all take their own arguments. This
-kind of second CLI with subcommands is somewhat possible to do using only `argparse`, but it requires some
-hacks.
+`argparse` is that it quickly becomes verbose for larger CLIs, for example CLIs with subcommands. If we take `git` as an
+example, `git` is the main command, but it has multiple subcommands: `push`, `pull`, `commit` etc. that can all take
+their own arguments. This is possible with `argparse` through `add_subparsers`, but it requires a lot of boilerplate
+code.
 
 You could of course ask the question why we at all want to have the possibility of defining such a CLI. The main
 argument here is to give users of our code a single entrypoint to interact with our application instead of having
@@ -135,9 +135,9 @@ for creating command line interfaces easily.
 
     ??? success "Solution"
 
-        Important for `typer` is that you need to provide
-        [type hints](https://typer.tiangolo.com/tutorial/#python-types) for the arguments. This is because `typer` needs
-        these to be able to work properly.
+        Important for `typer` is that you provide
+        [type hints](https://typer.tiangolo.com/tutorial/#python-types) for the arguments. `typer` uses them to parse
+        and validate the arguments (an argument without a type hint is treated as a string).
 
         ```python
         import typer
@@ -153,7 +153,7 @@ for creating command line interfaces easily.
         ```
 
 3. Next, let's try on a slightly harder example. Below is a simple script that trains a support vector machine on the
-    iris dataset.
+    iris dataset. It needs `scikit-learn`, which you can install with `uv add scikit-learn`.
 
     !!! example "iris_classifier.py"
 
@@ -285,7 +285,7 @@ easier.
     ```
 
     We add `invoke` as a development dependency since it is not needed for running the actual code. Alternatively,
-    we could install it globally using `uvx invoke` to be used across multiple projects.
+    we could install it globally with `uv tool install invoke` to use it across multiple projects.
 
 2. Add a `tasks.py` file to your repository and try to just run
 

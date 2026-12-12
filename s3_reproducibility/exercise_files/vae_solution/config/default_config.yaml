@@ -1,2 +1,3 @@
 defaults:
     - experiment: exp1
+    - _self_
