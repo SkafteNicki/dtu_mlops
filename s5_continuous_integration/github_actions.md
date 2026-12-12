@@ -122,7 +122,7 @@ Let's take a look at how a GitHub workflow file is organized:
                     uses: actions/checkout@v7
 
                   - name: Setup uv
-                    uses: astral-sh/setup-uv@v10.4.0
+                    uses: astral-sh/setup-uv@v10.4.2
                     with:
                       python-version: ${{ matrix.python-version }}
             ```
@@ -159,7 +159,7 @@ Let's take a look at how a GitHub workflow file is organized:
             ```yaml linenums="1" title="tests.yaml"
             steps:
             - uses: actions/checkout@v7
-            - uses: astral-sh/setup-uv@v10.4.0
+            - uses: astral-sh/setup-uv@v10.4.2
               with:
                 python-version: 3.12
                 enable-cache: true
