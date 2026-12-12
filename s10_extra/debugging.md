@@ -138,23 +138,24 @@ to find them.
     ```
 
     From just the naming of the variables you can see that `log_var` is the log of the variance and not the variance
-    itself. This means that you should exponentiate `log_var` before using it in the `reparameterization` function.
-
-    ```python
-    z = self.reparameterization(mean, torch.exp(log_var))
-    ```
-
-    Alternatively, we can convert to using the standard deviation instead of the variance
+    itself. Additionally, the reparameterization trick `z = mean + sigma * epsilon` needs the *standard deviation*
+    `sigma`, not the variance. Since `sigma = exp(0.5 * log_var)`, the fix is
 
     ```python
     z = self.reparameterization(mean, torch.exp(0.5 * log_var))
     ```
 
-    and
+    and, to make the code say what it does, renaming the argument of `reparameterization` from `var` to `std`:
 
     ```python
-    epsilon = torch.randn_like(std)
+    def reparameterization(self, mean, std):
+        """Reparameterization trick to sample z values."""
+        epsilon = torch.randn_like(std)
+        return mean + std * epsilon
     ```
+
+    Note that `torch.exp(log_var)` (the variance) would also make the script run, but it samples from a distribution
+    with the wrong spread, a bug that no error message will ever point you to.
 
 ??? success "Solution for training bug"
 

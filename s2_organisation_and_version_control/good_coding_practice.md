@@ -136,11 +136,12 @@ the `pyproject.toml` file.
 
     ```toml
     [tool.ruff]
-    lint.select = ["I"]
+    lint.extend-select = ["I"]
     ```
 
-    and try re-running `ruff check` and `ruff format`. Hopefully this should reorganize your imports to follow common
-    practice. (1)
+    (`extend-select` adds the import rules `I` to ruff's default rules, whereas `select` would replace the defaults.)
+    Try re-running `uv run ruff check`: it now reports unsorted imports. Run `uv run ruff check --fix` to let ruff
+    reorganize your imports to follow common practice (1); `ruff format` only formats code and does not sort imports.
     { .annotate }
 
     1. :man_raising_hand: the common practice is to first list built-in Python packages (like `os`) in one block,

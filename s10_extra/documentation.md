@@ -112,11 +112,11 @@ that at least contains the following:
 │
 ├── docs               <- Documentation folder
 │   │
-│   ├── index.md       <- Homepage for your documentation
-│   │
-│   ├── mkdocs.yml      <- Configuration file for mkdocs
+│   ├── mkdocs.yml     <- Configuration file for mkdocs
 │   │
 │   └── source/        <- Source directory for documentation files
+│       │
+│       └── index.md   <- Homepage for your documentation
 │
 └── src                <- Source code for use in this project.
 │   │
@@ -147,7 +147,7 @@ your project code is installed in your environment such that it can be imported 
 2. Run in your terminal (from the `docs` folder):
 
     ```bash
-    mkdocs serve # (1)!
+    uv run mkdocs serve # (1)!
     ```
 
     1. :man_raising_hand: `mkdocs serve` will automatically rebuild the whole site whenever you save a file inside the
@@ -272,12 +272,12 @@ Before getting started with this set of exercises you should have completed the
     name: Deploy docs
 
     on:
-    push:
+      push:
         branches:
-            - main
+          - main
 
     permissions:
-        contents: write # (1)!
+      contents: write # (1)!
 
     jobs:
       deploy:
@@ -301,7 +301,7 @@ Before getting started with this set of exercises you should have completed the
           run: uv sync
 
         - name: Deploy docs
-          run: uv run mkdocs gh-deploy --force
+          run: uv run mkdocs gh-deploy --force --config-file docs/mkdocs.yml
     ```
 
     1. :man_raising_hand: It is important to give `write` permissions to this action because it is not only reading
