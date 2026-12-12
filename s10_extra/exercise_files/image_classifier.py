@@ -22,7 +22,7 @@ class LitClassifier(LightningModule):
         """Forward pass of the network."""
         x = x.view(x.size(0), -1)
         x = torch.relu(self.l1(x))
-        return torch.relu(self.l2(x))
+        return self.l2(x)  # raw logits, cross_entropy applies the softmax
 
     def training_step(self, batch, batch_idx):
         """Training step."""

@@ -10,6 +10,7 @@ import hydra
 import torch
 import torch.nn as nn
 import torchvision.transforms as transforms
+from hydra.core.hydra_config import HydraConfig
 from model import Decoder, Encoder, Model
 from omegaconf import OmegaConf
 from torch.utils.data import DataLoader
@@ -80,8 +81,12 @@ def train(config) -> None:
         log.info(f"Epoch {epoch + 1} complete! Average Loss: {overall_loss / (batch_idx * hparams['batch_size'])}")
     log.info("Finish!!")
 
+    # save everything to the output folder of this run (outputs/<date>/<time>), next to the .hydra folder.
+    # Hydra no longer changes the working directory by default, so os.getcwd() would be the launch folder.
+    output_dir = HydraConfig.get().runtime.output_dir
+
     # save weights
-    torch.save(model, f"{os.getcwd()}/trained_model.pt")
+    torch.save(model, os.path.join(output_dir, "trained_model.pt"))
 
     # Generate reconstructions
     model.eval()
@@ -94,15 +99,17 @@ def train(config) -> None:
             x_hat, _, _ = model(x)
             break
 
-    save_image(x.view(hparams["batch_size"], 1, 28, 28), "orig_data.png")
-    save_image(x_hat.view(hparams["batch_size"], 1, 28, 28), "reconstructions.png")
+    save_image(x.view(hparams["batch_size"], 1, 28, 28), os.path.join(output_dir, "orig_data.png"))
+    save_image(x_hat.view(hparams["batch_size"], 1, 28, 28), os.path.join(output_dir, "reconstructions.png"))
 
     # Generate samples
     with torch.no_grad():
         noise = torch.randn(hparams["batch_size"], hparams["latent_dim"]).to(device)
         generated_images = decoder(noise)
 
-    save_image(generated_images.view(hparams["batch_size"], 1, 28, 28), "generated_sample.png")
+    save_image(
+        generated_images.view(hparams["batch_size"], 1, 28, 28), os.path.join(output_dir, "generated_sample.png")
+    )
 
 
 if __name__ == "__main__":

@@ -139,7 +139,7 @@ metrics. This allows for better iteration of models and training procedure.
 
         ??? success "Solution"
 
-            In this solution we log the input images to the model every 100 steps. Additionally, we also log a histogram
+            In this solution we log the input images to the model every 25 steps. Additionally, we also log a histogram
             of the gradients to inspect if the model is converging. Finally, we create an ROC curve which is a matplotlib
             figure and log that as well.
 

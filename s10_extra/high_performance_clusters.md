@@ -131,7 +131,8 @@ of clusters. For the purpose of this exercise we are going to see how we can run
     1. Start by checking the statistics for the different queues. Try to use the `classstat` command which should
         give an overview of the different queues, number of running jobs and number of pending jobs. You can also use
         the `nodestat` command to check the status of the individual nodes in a queue. On clusters using other
-        scheduling systems the same information is often available through the `qstat` command.
+        scheduling systems the same information is available through e.g. `qstat` (PBS) or `squeue` and `sinfo`
+        (SLURM).
 
     2. Figure out which queue you want to use. For the sake of the exercises it needs to be one with GPU support. For
         DTU students, any queue that starts with `gpu` is GPU accelerated.
