@@ -179,3 +179,32 @@ to find them.
     ```
 
     to the beginning of the inner training loop.
+
+## 🧠 Knowledge check
+
+1. When is a debugger better than adding `print` statements?
+
+    ??? success "Solution"
+
+        A debugger lets you stop at any point, inspect *every* variable (including shapes and dtypes of tensors), step
+        line by line and move up the call stack, all without editing and re-running the code for every new question.
+        Print statements are fine for a quick look, but in a large codebase or a slow script (e.g. one that loads data
+        for minutes before it crashes) each round trip of adding prints and re-running is expensive.
+
+2. Of the three bugs in the exercise, which one would you most likely miss, and why?
+
+    ??? success "Solution"
+
+        The math bug. The shape bug crashes with an error and the training bug shows up as odd training curves,
+        but using the variance instead of the standard deviation in the reparameterization still trains
+        and produces plausible output. Bugs like this are only found by checking the code against the math, comparing
+        with a reference implementation, or writing tests for the expected behavior.
+
+3. Your script crashes after 20 minutes of training. How can you inspect the state of the program at the moment of
+    the crash without running it again with breakpoints?
+
+    ??? success "Solution"
+
+        Launch it with `uv run python -m pdb -c continue my_script.py`. The script runs normally, and when an uncaught
+        exception happens you are dropped into the debugger (post-mortem) at the line that failed, with all variables
+        available for inspection.

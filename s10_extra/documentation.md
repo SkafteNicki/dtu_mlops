@@ -330,6 +330,34 @@ Before getting started with this set of exercises you should have completed the
 
 4. Make sure your documentation is published and looks as it should.
 
+## 🧠 Knowledge check
+
+1. Why can documentation built with MkDocs be hosted on GitHub Pages, while a site like a social media feed cannot?
+
+    ??? success "Solution"
+
+        MkDocs is a static site generator: it turns the markdown files into fixed HTML, CSS and JavaScript files once,
+        at build time. GitHub Pages only serves files and cannot run code on the server for each request, which a
+        dynamic site needs to show content that changes all the time.
+
+2. What does a line like `::: my_project.models.MyNeuralNet` in a markdown file do, and what does that mean for how you
+    write your code?
+
+    ??? success "Solution"
+
+        It tells the `mkdocstrings` plugin to import the object and render its signature, type hints and docstring as
+        documentation. The API documentation is therefore only as good as your docstrings and type hints, but it can
+        also never drift from the code, because it is regenerated from the code on every build.
+
+3. Why deploy the documentation from a GitHub Actions workflow instead of running `mkdocs gh-deploy` on your laptop?
+
+    ??? success "Solution"
+
+        The workflow rebuilds and publishes the documentation on every push to `main`, so the published version always
+        matches the code, it is built in a clean environment from the locked dependencies, and nobody has to remember
+        to do it. The `contents: write` permission is needed because `gh-deploy` pushes the built site to the
+        `gh-pages` branch.
+
 This ends the module on technical documentation. We cannot stress enough how important it is to write proper
 documentation for larger projects that need to be maintained over a longer time. It is often an iterative process, but
 it is often best to do it while writing the code.
