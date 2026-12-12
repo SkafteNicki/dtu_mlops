@@ -70,11 +70,16 @@ a directory as a Python package. Therefore, as a bare minimum, any Python packag
 
 ```txt
 ├── src/
-│   ├── __init__.py
-│   ├── file1.py
-│   ├── file2.py
+│   └── my_package/
+│       ├── __init__.py
+│       ├── file1.py
+│       └── file2.py
 ├── pyproject.toml
 ```
+
+Here `my_package` is the package (you import it with `import my_package`), and the `src/` folder around it is just a
+container that keeps the package code apart from tests, data and configuration files. This is called the *src layout*
+and is the layout the course template uses.
 
 The second file to focus on is the `pyproject.toml`. This file is important for actually converting your code into a
 Python project. Essentially, when installing a package, the package manager needs instructions on what part of
@@ -164,12 +169,12 @@ a lot of projects using `setup.py + setup.cfg`, so it is good to at least know a
     `setup.cfg` file was created which can contain the exact same information as `setup.py` just in a declarative
     config.
 
-    ```toml
+    ```ini
     [metadata]
     name = my-package-name
     version = 0.1.0
     author = EM
-    description = "Something cool here."
+    description = Something cool here.
     # ...
     ```
 
@@ -339,7 +344,7 @@ your head around where files are located.
         (see the highlighted line below). Alternatively, if you implemented everything in `torch.nn.Sequential` you can
         just remove the last layer from the `Sequential` object: `model = model[:-1]`.
 
-        ```python linenums="1" hl_lines="16" title="visualize.py"
+        ```python linenums="1" hl_lines="17" title="visualize.py"
         --8<-- "s2_organisation_and_version_control/exercise_files/visualize_solution.py"
         ```
 10. Make sure to update the `README.md` file with a short description of how your scripts should be run.
@@ -432,8 +437,9 @@ your head around where files are located.
             git init
             git add .
             git commit -m "Initial commit"
+            git branch -M main
             git remote add origin https://github.com/<username>/<repo_name>
-            git push origin master
+            git push -u origin main
             ```
 
         That's it. The template should now have been pushed to the repository as the first commit.

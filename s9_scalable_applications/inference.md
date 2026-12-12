@@ -76,11 +76,13 @@ architecture. In the exercises below we are going to investigate the inference s
 
         n_reps = 10
         for i, m in enumerate(model_list):
-            model = models.get_model(m)
-            tic = time.time()
-            for _ in range(n_reps):
-                _ = model(image)
-            toc = time.time()
+            model = models.get_model(m).eval()  # inference mode for dropout and batch norm
+            with torch.no_grad():  # no need to build the autograd graph for inference
+                _ = model(image)  # warm-up run, not timed
+                tic = time.time()
+                for _ in range(n_reps):
+                    _ = model(image)
+                toc = time.time()
             print(f"Model {i} took: {(toc - tic) / n_reps}")
         ```
 
@@ -91,7 +93,9 @@ architecture. In the exercises below we are going to investigate the inference s
     perform for inference. An operation here we can define as a
     [FLOP (floating point operation)](https://en.wikipedia.org/wiki/FLOPS) which is any mathematical operation (such as
     +, -, *, /) or assignment that involves floating-point numbers. Luckily for us someone has already created a python
-    package for calculating this in pytorch: [ptflops](https://github.com/sovrasov/flops-counter.pytorch)
+    package for calculating this in pytorch: [ptflops](https://github.com/sovrasov/flops-counter.pytorch). Note that
+    `ptflops` reports MACs (multiply-accumulate operations, shown as `GMac`), where one MAC is a multiplication followed
+    by an addition, so the number of FLOPs is roughly twice the number of MACs.
 
     1. Install the package.
 
@@ -189,8 +193,9 @@ actually do computations in quantized format.
 3. Let's move on to quantization of our model. Note that the old eager mode quantization APIs in `torch.ao.quantization`
     are deprecated in favor of the [torchao](https://docs.pytorch.org/ao/stable/index.html) package, so instead follow
     this [tutorial](https://docs.pytorch.org/ao/stable/eager_tutorials/first_quantization_example.html) on how to do
-    quantization with torchao. The goal is to construct a model `model_fp32` that works on normal floats and a
-    quantized version `model_int8`. For simplicity you can just use one of the models from the tutorial.
+    quantization with torchao. The goal is to construct a model that works on full-precision floats and a quantized
+    version of it with 8-bit integer weights. For simplicity you can just use the model from the tutorial (note that
+    the tutorial uses its own names for the two models).
 
 4. Let's try to benchmark our quantized model and see if all the trouble that we went through actually paid off. Also
     try to perform the benchmark on the non-quantized model and see if you get a difference. If you do not get an
@@ -233,8 +238,8 @@ multiplied by the incoming value, thus a small weight means a small outgoing act
     difference and what the connection is to the `module_1.weight` attribute?
 
 4. Try pruning the bias of the same module this time using the `l1_unstructured` function from the pruning module. Again
-    check the `named_parameters` and `named_buffers` arguments to make sure you understand the difference between L1 pruning
-    and unstructured pruning.
+    check the `named_parameters` and `named_buffers` arguments to make sure you understand the difference between L1
+    (magnitude-based) pruning and the random pruning from the previous exercise.
 
 5. Instead of pruning only a single module in the model let's try pruning the whole model. To do this we just need to
     iterate over all `named_modules` in the model like this:
@@ -291,6 +296,11 @@ multiplied by the incoming value, thus a small weight means a small outgoing act
             print(f"Sparsity level of module: {sparsity_level}")
         ```
 
+        You will see that the layers are pruned by very different amounts, and none of them by exactly 20%. Global
+        pruning removes the 20% smallest weights *across all layers together*, so layers with many small weights lose
+        more. Extend the check to compute the sparsity over all modules in `parameters_to_prune` together, which should
+        give 20%.
+
 7. With a pruned network we really want to see if all our effort actually resulted in a network that is faster and/or
     smaller in memory. Do the following to the globally pruned network from the previous exercises:
 
@@ -322,7 +332,8 @@ multiplied by the incoming value, thus a small weight means a small outgoing act
         Look up the size of each file. Is the pruned network actually smaller? If not, can you explain why?
 
     4. Repeat the last exercise, but this time start by converting all pruned weights to sparse format first by calling
-        the `.to_sparse()` method on each pruned weight. Is the saved model smaller now?
+        the `.to_sparse()` method on each pruned weight. Is the saved model smaller now? Hint: a sparse tensor stores
+        the value *and* the (64-bit) indices of every non-zero element. Repeat with `amount=0.95` and compare.
 
 This ends the exercises on pruning. As you probably realized in the last couple of exercises, pruning does not
 guarantee speedups out of the box. This is because linear operations in PyTorch do not handle sparse structures out
@@ -342,7 +353,7 @@ knowledge of a large complex model (also called the teacher model) into a simple
 
 The best known example of this is the [DistilBERT model](https://arxiv.org/abs/1910.01108). The DistilBERT model is a
 smaller version of the large natural-language processing model BERT, which achieves 97% of the performance of BERT
-while only containing 40% of the weights and being 60% faster. You can see in the figure below how it is much smaller
+while containing 40% fewer weights and being 60% faster. You can see in the figure below how it is much smaller
 in size compared to other models developed at the same time.
 
 <figure markdown>

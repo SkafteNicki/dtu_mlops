@@ -19,8 +19,8 @@ passed, our code should be fairly safe against unwanted bugs (assuming your test
 
 ## GitHub actions
 
-GitHub actions are the continuous integration solution that GitHub provides. Each of your repositories gets 2,000
-minutes of free testing per month for private repositories (public repositories can use GitHub actions for free),
+GitHub actions are the continuous integration solution that GitHub provides. Your account gets 2,000 minutes of free
+testing per month, shared across your private repositories (public repositories can use GitHub actions for free),
 which should be more than enough for the scope of this course (and probably all personal projects you do). Getting
 GitHub actions set up in a repository may seem complicated at first, but workflow files that you create for one
 repository can more or less be reused for any other repository that you have.
@@ -370,7 +370,7 @@ Let's take a look at how a GitHub workflow file is organized:
 
         on:
           push:
-            branches: [ master ]
+            branches: [ main ]
 
         jobs:
           build:
@@ -479,7 +479,7 @@ have in your code.
         ```yaml
         version: 2
         updates:
-        - package-ecosystem: "pip"
+        - package-ecosystem: "uv"
           directory: "/"
           schedule:
             interval: "weekly"

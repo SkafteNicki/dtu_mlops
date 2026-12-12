@@ -119,7 +119,7 @@ We are going to do a couple of exercises on sending requests using the
     ```python
     response = requests.get(
         'https://api.github.com/search/repositories',
-        params={'q': 'requests+language:python'},
+        params={'q': 'requests language:python'},
     )
     ```
 
@@ -174,7 +174,7 @@ We are going to do a couple of exercises on sending requests using the
         ```python
         response = requests.get(
             'https://api.github.com/search/repositories',
-            params={'q': 'requests+language:python'},
+            params={'q': 'requests language:python'},
             headers=headers
         )
         ```
@@ -389,7 +389,7 @@ you can look through for help.
         Add this API, reload and execute both a valid parameter and an invalid parameter.
 
     3. In addition to path parameters we have query parameters. In the requests exercises we saw an example of this
-        where we were calling <https://api.github.com/search/repositories> with the query `'q': 'requests+language:python'`.
+        where we were calling <https://api.github.com/search/repositories> with the query `'q': 'requests language:python'`.
         Any parameter in FastAPI that is not a path parameter will be considered a query parameter:
 
         ```python
@@ -492,7 +492,7 @@ you can look through for help.
         ```python
         import cv2
         img = cv2.imread("image.jpg")
-        res = cv2.resize(img, (h, w))
+        res = cv2.resize(img, (w, h))  # OpenCV expects (width, height)
         ```
 
         Figure out where to add them in the application and additionally add `h` and `w` as **optional** parameters,
