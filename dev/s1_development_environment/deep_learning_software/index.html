@@ -2479,7 +2479,7 @@ of when they were published):</p>
 <p><a href="https://github.com/pytorch/pytorch">PyTorch</a></p>
 </li>
 <li>
-<p><a href="https://github.com/google/jax">JAX</a></p>
+<p><a href="https://github.com/jax-ml/jax">JAX</a></p>
 </li>
 </ul>
 <p>A detailed comparison of these frameworks is unnecessary. PyTorch and TensorFlow, being the oldest, have larger
@@ -2491,7 +2491,9 @@ dominant framework for published models, research papers, and competition winner
 <figure>
 <p><a class="glightbox" href="../../figures/pytorch_dominates.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../../figures/pytorch_dominates.png" width="800" /></a></p>
 <figcaption>
-<a href="https://www.linuxfoundation.org/hubfs/LF%20Research/lfr_genai24_111924.pdf?hsLang=en"> Image credit </a>
+Framework use for generative AI in 2024, from the
+<a href="https://www.linuxfoundation.org/hubfs/LF%20Research/lfr_genai24_111924.pdf?hsLang=en"> Linux Foundation
+research report</a>.
 </figcaption>
 </figure>
 <p>The intention behind this set of exercises is to get everyone's PyTorch skills up to date. If you're already a
@@ -2506,20 +2508,21 @@ in small "exercise" blocks:</p>
 <p><a class="glightbox" href="../../figures/exercise.PNG" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../../figures/exercise.PNG" width="1000" /></a></p>
 </figure>
 <p>For a refresher on deep learning topics, consult the relevant chapters in the
-<a href="https://www.deeplearningbook.org/">deep learning</a> book by Goodfellow, Bengio, and Courville (also available in the
-literature folder). While expertise in deep learning is not required to pass this course, a basic understanding of the
+<a href="https://www.deeplearningbook.org/">deep learning</a> book by Goodfellow, Bengio, and Courville, which is free to read
+online. While expertise in deep learning is not required to pass this course, a basic understanding of the
 concepts is beneficial. The course focuses on the software aspects of deploying deep learning models in production.</p>
 <h2 id="a-note-on-installing-pytorch">A note on installing PyTorch</h2>
 <p>PyTorch is a huge library with many dependencies. At the time of writing, if you naively install PyTorch like this</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uv<span class="w"> </span>add<span class="w"> </span>torch
 </span></code></pre></div>
-<p>in a new virtual environment, this will result in a disk usage of around 6.6 GB! This is not a problem if you have to
-do it one time, but what you will experience throughout this course is that you will end up downloading and installing
-your project dependencies over and over again for different reasons (new virtual environments, containers, continuous
-integration systems etc.). For this reason, it is worth considering how you install PyTorch.</p>
+<p>in a new virtual environment, this will result in a disk usage of around 5.2 GB (PyTorch 2.15 on Linux)! This is not a
+problem if you have to do it one time, but what you will experience throughout this course is that you will end up
+downloading and installing your project dependencies over and over again for different reasons (new virtual
+environments, containers, continuous integration systems etc.). For this reason, it is worth considering how you install
+PyTorch.</p>
 <p>When naively installing PyTorch, you will fetch whatever build is available on PyPI which is most likely a GPU-enabled
 build. But if you do not have a GPU in your computer, you should instead install the CPU only build. For comparison,
-the CPU only build of PyTorch is around 729 MB on disk. I always recommend going to PyTorch's
+the CPU only build of PyTorch is around 800 MB on disk. I always recommend going to PyTorch's
 <a href="https://pytorch.org/get-started/locally/">homepage</a> and use their selector to get the correct installation command for
 your system.</p>
 <figure>
@@ -3346,13 +3349,26 @@ the actual boilerplate that comes with it.</p>
 <li><a href="https://github.com/fastai/fastai">fast.ai</a></li>
 <li><a href="https://github.com/pytorch/ignite">Ignite</a></li>
 <li><a href="https://github.com/skorch-dev/skorch">skorch</a></li>
-<li><a href="https://github.com/catalyst-team/catalyst">Catalyst</a></li>
-<li><a href="https://github.com/mosaicml/composer">Composer</a></li>
 <li><a href="https://github.com/Lightning-AI/lightning">PyTorch Lightning</a></li>
+<li><a href="https://github.com/huggingface/accelerate">Hugging Face Accelerate</a> (a thin layer for device placement and
+    distributed training) and the <a href="https://huggingface.co/docs/transformers/main_classes/trainer">Hugging Face Trainer</a>
+    (if you work with <code>transformers</code> models)</li>
 </ul>
 <p>They all offer many of the same features, so choosing one over the other for most projects should not matter that much.
 We are here going to use <code>PyTorch Lightning</code>, as it offers all the functionality that we are going to need later in the
 course.</p>
+<div class="admonition tip">
+<p class="admonition-title">Plain PyTorch, Lightning or Hugging Face?</p>
+<p>In general they can all accomplish the job, but these are general recommendations on when to use what:</p>
+<ul>
+<li><strong>Plain PyTorch</strong>: when the training loop itself is what you are working on (custom optimization schemes, unusual
+    training procedures) or the project is small enough that a framework adds more than it removes.</li>
+<li><strong>PyTorch Lightning</strong>: when you write your own models and want logging, checkpointing, mixed precision and
+    multi-GPU training without writing that code yourself. This is the default we recommend for the course project.</li>
+<li><strong>Hugging Face libraries</strong> (<code>transformers</code>, <code>diffusers</code>, <code>accelerate</code>): when you fine-tune a pretrained model from
+    the Hugging Face Hub. Their <code>Trainer</code> already handles the boilerplate, so wrapping it in Lightning adds little.</li>
+</ul>
+</div>
 <p>In general refer to the <a href="https://lightning.ai/docs/pytorch/stable/">documentation</a> from PyTorch Lightning
 if in doubt about how to format your code for doing specific tasks. We are here going to explain the key concepts of
 the API that you need to understand to use the framework, starting with the <code>LightningModule</code> and the <code>Trainer</code>.</p>
@@ -3714,16 +3730,8 @@ best available device.</p>
 </ol>
 <p>That covers the basics of PyTorch Lightning. If you want to deep dive more into the framework, we highly recommend
 looking at the different tutorials in the documentation that cover more advanced models and training cases.
-Additionally, we also want to highlight other frameworks in the lightning ecosystem:</p>
-<ul>
-<li><a href="https://torchmetrics.readthedocs.io/en/latest/">Torchmetrics</a>: collection of machine learning metrics written
-    in PyTorch</li>
-<li><a href="https://lightning-flash.readthedocs.io/en/latest/">lightning flash</a>: high-level framework for fast prototyping,
-    baselining, finetuning with an even simpler interface than lightning (note that the project is archived and no
-    longer maintained)</li>
-<li><a href="https://lightning-bolts.readthedocs.io/en/latest/">lightning-bolts</a>: Collection of SOTA pretrained models, model
-    components, callbacks, losses and datasets for testing out ideas as fast as possible</li>
-</ul>
+Additionally, we want to highlight <a href="https://lightning.ai/docs/torchmetrics/stable/">Torchmetrics</a> from the Lightning
+ecosystem: a collection of machine learning metrics written in PyTorch that also works without Lightning.</p>
 
 
 
@@ -3746,7 +3754,7 @@ Additionally, we also want to highlight other frameworks in the lightning ecosys
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 6, 2026 21:25:56">December 6, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 12, 2026 20:50:37">December 12, 2026</span>
   </span>
 
     
