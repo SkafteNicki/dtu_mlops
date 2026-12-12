@@ -170,7 +170,7 @@ need access to the same services and not necessarily the same resources.
 
 In this course, we are not going to focus too much on this aspect but it is important to know that it exists. One
 feature you are going to need for doing the project is how to share a project with other people. This is done through
-the IAM (Identities and Access Management) page. Simply click the `Grant Access` button, search for the email of the
+the IAM (Identity and Access Management) page. Simply click the `Grant Access` button, search for the email of the
 person you want to share the project with and give them either `Viewer`, `Editor` or `Owner` access, depending on what
 you want them to be able to do. The figure below shows how to do this.
 
@@ -291,18 +291,18 @@ authentication between GitHub and GCP. You can read more about how to create a s
         ```bash
         gcloud iam service-accounts create my-sa \
             --description="My first service account" --display-name="my-sa"
-        gcloud projects add-iam-policy-binding ${GCP_PROJECT_NAME} \
-            --member="serviceAccount:global-service-account@iam.gserviceaccount.com" \
+        gcloud projects add-iam-policy-binding ${GCP_PROJECT_ID} \
+            --member="serviceAccount:my-sa@${GCP_PROJECT_ID}.iam.gserviceaccount.com" \
             --role="roles/storage.objectViewer"
         gcloud iam service-accounts keys create service_account_key.json \
-            --iam-account=global-service-account@${GCP_PROJECT_NAME}.iam.gserviceaccount.com
+            --iam-account=my-sa@${GCP_PROJECT_ID}.iam.gserviceaccount.com
         ```
 
-        where `${GCP_PROJECT_NAME}` is the name of your project. If you then want to delete the service account you can
-        run
+        where `${GCP_PROJECT_ID}` is the ID of your project (e.g. `dtumlops-123456`, see `gcloud projects list`), not
+        its display name. If you then want to delete the service account you can run
 
         ```bash
-        gcloud iam service-accounts delete global-service-account@${GCP_PROJECT_NAME}.iam.gserviceaccount.com
+        gcloud iam service-accounts delete my-sa@${GCP_PROJECT_ID}.iam.gserviceaccount.com
         ```
 
 In this course we recommend that you only use a single service account for doing exercises and your project. This
@@ -311,7 +311,7 @@ service accounts, each with different permissions. The following roles are the m
 this course:
 
 * `Storage Object Viewer`: Allows the service account to list objects in a bucket and download objects
-* `Cloud Build Builder`: Allows the service account to run builds in Cloud Build
+* `Cloud Build Service Account` (`roles/cloudbuild.builds.builder`): Allows the service account to run builds in Cloud Build
 * `Secret Manager Secret Accessor`: Allows the service account to access secrets in Secret Manager
 * `Cloud Run Developer`: Allows the service account to deploy services in Cloud Run
 * `Vertex AI User` (`roles/aiplatform.user`): Allows the service account to use Vertex AI
@@ -329,8 +329,8 @@ this course:
         * Resource availability: [some regions](https://cloud.google.com/compute/docs/gpus/gpu-regions-zones) have more
             GPUs available than others
         * Reduced latency: if your application is running in the same region as your users, the latency will be lower
-        * Compliance: some countries have strict rules that require user info to be stored inside a particular region
-            e.g., EU has GDPR rules that require all user data to be stored in the EU
+        * Compliance: some countries have rules about where user data may be stored or processed, e.g., the EU's GDPR
+            restricts transferring personal data outside the EU, so many companies keep such data in EU regions
         * Pricing: some regions may have different pricing than others
 
 2. The three major cloud providers all have the same services, but they are called something different depending on the
@@ -347,14 +347,14 @@ this course:
 
     ??? success "Solution"
 
-        GCP             | AWS                         | Azure
-        ----------------|-----------------------------|------
-        Compute Engine  | Elastic Compute Cloud (EC2) | Virtual Machines
-        Cloud storage   | Simple Storage Service (S3) | Blob Storage
-        Cloud functions | Lambda                      | Functions
-        Cloud run       | App Runner, Fargate, Lambda | Container Apps, Container Instances
-        Cloud build     | CodeBuild                   | DevOps
-        Vertex AI       | SageMaker                   | Machine Learning
+        GCP                 | AWS                         | Azure
+        --------------------|-----------------------------|------
+        Compute Engine      | Elastic Compute Cloud (EC2) | Virtual Machines
+        Cloud storage       | Simple Storage Service (S3) | Blob Storage
+        Cloud Run functions | Lambda                      | Functions
+        Cloud run           | App Runner, Fargate, Lambda | Container Apps, Container Instances
+        Cloud build         | CodeBuild                   | DevOps
+        Vertex AI           | SageMaker                   | Machine Learning
 
 3. Why is it always important to assign the lowest possible permissions to a service account?
 
