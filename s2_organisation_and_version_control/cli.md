@@ -252,7 +252,7 @@ learning modules you have already completed, you have encountered a couple of CL
 projects:
 
 * [git](git.md) for version control of code
-* [dvc](dvc.md) for version control of data
+* `hf` (from `huggingface_hub`) for downloading the Rock-Paper-Scissors dataset
 
 As we begin to move into the next couple of learning modules, we are going to encounter even more CLI tools that we need
 to interact with. Here is an example of a long command that you might need to run in your project in the future:
@@ -352,33 +352,36 @@ easier.
             is a good explanation of when/why you should use it.
         * `echo`: If set to `True` the command will be printed to the terminal before it is run.
 
-6. Assuming you have completed the exercises on using [dvc](dvc.md) for version control of data, let's also try to add
-    a task that simplifies the process of adding new data. This is the list of commands that need to be run to add new
-    data to a dvc repository: `dvc add`, `git add`, `git commit`, `git push`, `dvc push`. Try to implement a task
-    that simplifies this process. It needs to take two arguments for defining the folder to add and the commit message.
+6. Remember the long `hf download` command from the
+    [deep learning software module](../s1_development_environment/deep_learning_software.md) that downloads the
+    Rock-Paper-Scissors dataset? Commands like that are exactly what nobody wants to remember. Implement a task that
+    wraps it. It should take two arguments: the dataset revision to download and the folder to download it into.
 
     ??? success "Solution"
 
         ```python
         @task
-        def dvc(ctx, folder="data", message="Add new data"):
-            ctx.run(f"dvc add {folder}")
-            ctx.run(f"git add {folder}.dvc .gitignore")
-            ctx.run(f"git commit -m '{message}'")
-            ctx.run(f"git push")
-            ctx.run(f"dvc push")
+        def download_data(ctx, revision="v1", folder="data/raw"):
+            ctx.run(
+                "uvx --from huggingface_hub hf download skaftenicki/rock-paper-scissors --repo-type dataset "
+                f"--revision {revision} --local-dir {folder} "
+                '--include "images/batch-000/*" --include "labels/batch-000/*" --include "test/*"',
+                echo=True,
+            )
         ```
 
         and try to run the following command
 
         ```bash
-        uv run invoke dvc --folder 'data' --message 'Add new data'
+        uv run invoke download-data --revision v1 --folder data/raw
         ```
+
+        Note that `invoke` turns underscores in task names and arguments into dashes on the command line.
 
 7. As the final exercise, let's try to combine every way of defining CLIs we have learned about in this module. Define
     a task that does the following
 
-    * calls `dvc pull` to download the data
+    * calls the `download_data` task from the previous exercise to get the data
     * calls an entrypoint `my_cli` with the subcommand `train` with the arguments `--output 'model.ckpt'`
 
     ??? success "Solution"
@@ -387,10 +390,10 @@ easier.
         from invoke import task
 
         @task
-        def pull_data(ctx):
-            ctx.run("dvc pull")
+        def download_data(ctx):
+            ...  # as in the previous exercise
 
-        @task(pull_data)
+        @task(download_data)
         def train(ctx):
             ctx.run("my_cli train --output 'model.ckpt'")
         ```
