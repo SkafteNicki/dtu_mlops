@@ -47,7 +47,9 @@ dominant framework for published models, research papers, and competition winner
 <figure markdown>
 ![Image](../figures/pytorch_dominates.png){ width="800" }
 <figcaption>
-<a href="https://www.linuxfoundation.org/hubfs/LF%20Research/lfr_genai24_111924.pdf?hsLang=en"> Image credit </a>
+Framework use for generative AI in 2024, from the
+<a href="https://www.linuxfoundation.org/hubfs/LF%20Research/lfr_genai24_111924.pdf?hsLang=en"> Linux Foundation
+research report</a>.
 </figcaption>
 </figure>
 
