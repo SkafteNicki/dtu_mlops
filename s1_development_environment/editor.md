@@ -125,12 +125,13 @@ All this said, there exists one simple tool to make notebooks work better in a p
 uv add nbconvert
 ```
 
-You may need some further dependencies such as Pandoc, TeX and Playwright for it to work (see install instructions
-[in the nbconvert documentation](https://nbconvert.readthedocs.io/en/latest/install.html#installing-nbconvert)). After
-this, converting a notebook to a `.py` script is as simple as:
+Converting to a script needs nothing else, while other output formats such as PDF need further dependencies like
+Pandoc and TeX (see install instructions
+[in the nbconvert documentation](https://nbconvert.readthedocs.io/en/latest/install.html#installing-nbconvert)).
+Converting a notebook to a `.py` script is as simple as:
 
 ```bash
-jupyter nbconvert --to=script my_notebook.ipynb
+uv run jupyter nbconvert --to=script my_notebook.ipynb
 ```
 
 which will produce a similarly named script called `my_notebook.py`. We highly recommend that you stick to developing
@@ -230,6 +231,34 @@ code you are currently writing and in general just has access to a larger contex
 
     1. :man_raising_hand: Remember that ChatGPT is a general AI model, meaning that it was trained to be good at many
         tasks, whereas GitHub Copilot is specifically designed to be good at coding.
+
+## 🧠 Knowledge check
+
+1. Your colleague runs `hello.py` in VS Code and gets `ModuleNotFoundError: No module named 'torch'`, even though
+    `uv run hello.py` works in the terminal. What is the most likely cause?
+
+    ??? success "Solution"
+
+        VS Code is using a different Python interpreter than the project's virtual environment. Select the interpreter
+        in the `.venv` folder of the project (`Python: Select Interpreter` in the command palette, or click the Python
+        version in the status bar).
+
+2. Name two reasons why Jupyter notebooks cause problems when code needs to go to production.
+
+    ??? success "Solution"
+
+        Cells can be run in any order, so the state of a notebook (and its results) may not be reproducible from top to
+        bottom. Notebooks are also hard to review and version control because the JSON file mixes code with outputs and
+        metadata, and their code cannot easily be imported, tested or called from the command line like a module.
+
+3. An AI assistant suggests a fix that makes your error go away. What should you check before accepting it?
+
+    ??? success "Solution"
+
+        That you understand what the change does and why it fixes the problem, and that it does not just hide the
+        error (for example by catching and ignoring an exception, or by removing a check). Then verify the behaviour
+        yourself, ideally with a test or by running the code, rather than trusting the assistant's explanation. You are
+        responsible for the code, not the tool.
 
 That was a small introduction to GitHub Copilot. We highly recommend that you try to use it during the course to see
 how it can help you solve both the exercises and the final project. However, when using AI tools it is always important
