@@ -652,6 +652,54 @@ you can look through for help.
     5. Check that everything is working by going to the corresponding localhost page
         <http://localhost/items/5?q=somequery>.
 
+## 🧠 Knowledge check
+
+1. In the request `GET http://localhost:8000/items/5?q=somequery`, what is the path parameter and what is the query
+    parameter? When would you use each?
+
+    ??? success "Solution"
+
+        `5` is the path parameter (`item_id`) and `q=somequery` is the query parameter. Path parameters identify the
+        resource you ask for and are required. Query parameters are usually optional and modify the request, for example
+        filtering, sorting or pagination.
+
+2. You call `http://localhost:8000/items/foo` on an endpoint where `item_id: int`, and get status code `422`. What does
+    that mean, and how is it different from `404` and `500`?
+
+    ??? success "Solution"
+
+        `422 Unprocessable Content` means the request reached the endpoint, but FastAPI could not validate the input
+        against the type hints, so your function never ran. `404 Not Found` means no route matches the URL, and
+        `500 Internal Server Error` means your code raised an exception while handling the request. Codes starting
+        with 4 are the client's fault, codes starting with 5 are the server's fault.
+
+3. Why should you load your machine learning model in the `lifespan` function rather than inside the endpoint function
+    that does the prediction?
+
+    ??? success "Solution"
+
+        Loading a model can take seconds and a lot of memory. In the endpoint it would happen on every request, making
+        each prediction slow. In `lifespan` it happens once when the server starts, and every request reuses the
+        loaded model. The code after `yield` is also the right place to clean up when the server shuts down.
+
+4. Your API works with `uvicorn main:app` on your laptop, but when you run it in a container with
+    `docker run -p 8000:8000 ...` you cannot reach it. What is the most likely reason?
+
+    ??? success "Solution"
+
+        By default `uvicorn` only listens on `127.0.0.1`, the container's own loopback interface, which cannot be
+        reached from outside the container. Start it with `--host 0.0.0.0` so it listens on all interfaces, and make
+        sure the port in the `uvicorn` command matches the container port in `-p <host-port>:<container-port>`.
+
+5. REST APIs should be stateless. Why does this matter once your application gets popular?
+
+    ??? success "Solution"
+
+        When there is more traffic, the application is scaled out to several copies (replicas) behind a load balancer,
+        and two requests from the same user may hit different replicas. If the server kept information from earlier
+        requests in memory, the next replica would not have it. When each request contains everything needed to answer
+        it, any replica can answer any request, and replicas can be added or removed freely.
+
 This ends the module on APIs. If you want to go further in this direction we highly recommend that you check out
 [bentoml](https://github.com/bentoml/BentoML) which is a framework that focuses solely on creating
 easy-to-understand APIs and services for ml-applications. Additionally, we also highly recommend
