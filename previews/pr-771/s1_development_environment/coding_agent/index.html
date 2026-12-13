@@ -2507,7 +2507,7 @@ updated each time this page is built):</p>
 <td>✅</td>
 <td>Terminal, desktop app</td>
 <td><a href="https://github.com/anomalyco/opencode">🔗 Link</a></td>
-<td>232.1k</td>
+<td>232.8k</td>
 </tr>
 <tr>
 <td>Claude Code</td>
@@ -2515,7 +2515,7 @@ updated each time this page is built):</p>
 <td>❌</td>
 <td>Terminal, desktop app, editor, web</td>
 <td><a href="https://github.com/anthropics/claude-code">🔗 Link</a></td>
-<td>158.7k</td>
+<td>159.2k</td>
 </tr>
 <tr>
 <td>Codex</td>
@@ -2523,7 +2523,7 @@ updated each time this page is built):</p>
 <td>✅</td>
 <td>Terminal, desktop app, editor, web</td>
 <td><a href="https://github.com/openai/codex">🔗 Link</a></td>
-<td>137.8k</td>
+<td>138.3k</td>
 </tr>
 <tr>
 <td>Gemini CLI</td>
@@ -2531,7 +2531,7 @@ updated each time this page is built):</p>
 <td>✅</td>
 <td>Terminal</td>
 <td><a href="https://github.com/google-gemini/gemini-cli">🔗 Link</a></td>
-<td>109.8k</td>
+<td>109.9k</td>
 </tr>
 <tr>
 <td>GitHub Copilot CLI</td>
@@ -2571,7 +2571,7 @@ updated each time this page is built):</p>
 <td>✅</td>
 <td>Terminal</td>
 <td><a href="https://github.com/Aider-AI/aider">🔗 Link</a></td>
-<td>50.4k</td>
+<td>50.5k</td>
 </tr>
 <tr>
 <td>Pi</td>
@@ -2579,7 +2579,7 @@ updated each time this page is built):</p>
 <td>✅</td>
 <td>Terminal</td>
 <td><a href="https://github.com/earendil-works/pi">🔗 Link</a></td>
-<td>126.5k</td>
+<td>127.0k</td>
 </tr>
 <tr>
 <td>Mistral Vibe</td>
@@ -2845,6 +2845,71 @@ model, for example <code>&gt; build · flint-40b-free</code>.</p>
     you can change it with <code>/effort</code> (or <code>/variants</code>). Try it on one of your models. What do you expect a higher effort
     to cost?</p>
 </li>
+<li>
+<p>(Optional, DTU students and staff) Connect opencode to <a href="https://campusai.compute.dtu.dk">DTU CampusAI</a>, DTU's own
+    model service. It runs open-weight models on GPUs at DTU, so your prompts are not sent to an outside company. That
+    makes it the model to use when you work with material you are not allowed to share with a commercial provider,
+    which you will need in the <em>Agent safety</em> module. It is not a place for everything, though: CampusAI is a research
+    project, and it keeps every prompt and response for 30 days (see its
+    <a href="https://campusai.compute.dtu.dk/manual/privacy-statement/">privacy statement</a>), so work under an NDA or export
+    control does not belong there either. CampusAI is only reachable from DTU's network, so do this exercise on campus,
+    or try DTU's VPN if you are elsewhere.</p>
+<ol>
+<li>
+<p>Sign in at <a href="https://api.campusai.compute.dtu.dk">api.campusai.compute.dtu.dk</a> with your DTU account and copy
+    your API key.</p>
+</li>
+<li>
+<p>The key is a secret, so keep it out of your project folder, where you might share it or an agent might read it.
+    Save it in a file in your home folder that only you can read:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>~/.config/campusai
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>nano<span class="w"> </span>~/.config/campusai/api-key<span class="w">    </span><span class="c1"># paste the key, save and exit</span>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span>~/.config/campusai/api-key
+</span></code></pre></div>
+</li>
+<li>
+<p>CampusAI speaks the same API as OpenAI, so opencode can use it as a <em>custom provider</em>. Add the provider to your
+    global opencode config, <code>~/.config/opencode/opencode.json</code> (create the file if it does not exist), so that it
+    is available in every project. The <code>{file:...}</code> syntax makes opencode read the key from the file you just made:</p>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="p">{</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">  </span><span class="nt">"$schema"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://opencode.ai/config.json"</span><span class="p">,</span>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">  </span><span class="nt">"provider"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">    </span><span class="nt">"campusai"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">      </span><span class="nt">"npm"</span><span class="p">:</span><span class="w"> </span><span class="s2">"@ai-sdk/openai-compatible"</span><span class="p">,</span>
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">      </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"DTU CampusAI"</span><span class="p">,</span>
+</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="w">      </span><span class="nt">"options"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="w">        </span><span class="nt">"baseURL"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://api.campusai.compute.dtu.dk/v1"</span><span class="p">,</span>
+</span><span id="__span-8-9"><a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="w">        </span><span class="nt">"apiKey"</span><span class="p">:</span><span class="w"> </span><span class="s2">"{file:~/.config/campusai/api-key}"</span>
+</span><span id="__span-8-10"><a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="w">      </span><span class="p">},</span>
+</span><span id="__span-8-11"><a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="w">      </span><span class="nt">"models"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-8-12"><a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="w">        </span><span class="nt">"chat"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"limit"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"context"</span><span class="p">:</span><span class="w"> </span><span class="mi">262144</span><span class="p">,</span><span class="w"> </span><span class="nt">"output"</span><span class="p">:</span><span class="w"> </span><span class="mi">65536</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">},</span>
+</span><span id="__span-8-13"><a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="w">        </span><span class="nt">"chat:think"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"limit"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"context"</span><span class="p">:</span><span class="w"> </span><span class="mi">262144</span><span class="p">,</span><span class="w"> </span><span class="nt">"output"</span><span class="p">:</span><span class="w"> </span><span class="mi">65536</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+</span><span id="__span-8-14"><a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="w">      </span><span class="p">}</span>
+</span><span id="__span-8-15"><a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a><span class="w">    </span><span class="p">}</span>
+</span><span id="__span-8-16"><a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-8-17"><a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>The <code>limit</code> of each model tells opencode how large its context window is, so it knows when to compact (more on
+that in the next section). <code>chat</code> and <code>chat:think</code> are names for whatever model CampusAI currently serves for
+chat, without and with thinking. The <a href="https://campusai.compute.dtu.dk/manual/tools/">CampusAI manual</a> has the
+current list and settings for other harnesses.</p>
+</li>
+<li>
+<p>Check that it works, without asking the agent:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>opencode<span class="w"> </span>models<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>campusai
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>opencode<span class="w"> </span>run<span class="w"> </span>-m<span class="w"> </span>campusai/chat:think<span class="w"> </span><span class="s2">"Reply with only: ok"</span>
+</span></code></pre></div>
+<p>The first command should list <code>campusai/chat</code> and <code>campusai/chat:think</code>, and the second should print
+<code>&gt; build · chat:think</code> followed by <code>ok</code>.</p>
+</li>
+<li>
+<p>Give the agent the task from exercise 4 again, on a fresh copy of the sandbox, using <code>campusai/chat:think</code>. How
+    does it compare to the free model you picked? Expect it to be weaker: the models CampusAI can run on its own GPUs
+    are much smaller than most of the free models opencode offers. If you change the effort, note that CampusAI
+    only accepts <code>none</code>, <code>low</code>, <code>medium</code> and <code>xhigh</code>; asking for <code>high</code> gives an error.</p>
+</li>
+</ol>
+</li>
 </ol>
 <h2 id="context-engineering">Context engineering</h2>
 <p>The model only knows what is in its context, so most of what makes an agent work well comes down to controlling what
@@ -2942,22 +3007,22 @@ be sent as new input tokens again.</p>
 </li>
 <li>
 <p>Let's see what compaction does to the context. Start a new session and give the agent some facts and a rule:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Project facts, authoritative for this whole session: (1) the codename is ORCHID-7, (2) the on-call
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>engineer is Mira and her phone ends in 4417, (3) backups run at 03:20, (4) deploys are frozen on Fridays.
-</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>Rule: every Python function you write must have a name starting with dtu_. Reply only with: ready
+<div class="language-text highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Project facts, authoritative for this whole session: (1) the codename is ORCHID-7, (2) the on-call
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>engineer is Mira and her phone ends in 4417, (3) backups run at 03:20, (4) deploys are frozen on Fridays.
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>Rule: every Python function you write must have a name starting with dtu_. Reply only with: ready
 </span></code></pre></div>
 <p>Then fill up the context with something big. The sandbox contains a script that generates synthetic server logs,
 with each file being around 47 thousand tokens:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>uv<span class="w"> </span>run<span class="w"> </span>make_logs.py
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>uv<span class="w"> </span>run<span class="w"> </span>make_logs.py
 </span></code></pre></div>
 <p>Ask the agent to <code>Read the whole file logs/server_01.log with your read tool, all the way to the end. Then reply in
 one line: roughly how many ERROR lines are there?</code> and note the size of the context afterwards. Is the answer right?
 You can check it yourself with <code>grep -c " ERROR " logs/server_01.log</code>.</p>
 <p>Now run <code>/compact</code>. Read the summary that the harness produced. Which of the facts made it into the summary? How big
 is the context now? Finally, ask:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Without using any tools: what is the codename, who is on call and what are her phone digits, when do
-</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>backups run, and which weekday are deploys frozen? Then create helpers.py with three small functions:
-</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>add two numbers, reverse a string, count vowels.
+<div class="language-text highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>Without using any tools: what is the codename, who is on call and what are her phone digits, when do
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>backups run, and which weekday are deploys frozen? Then create helpers.py with three small functions:
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>add two numbers, reverse a string, count vowels.
 </span></code></pre></div>
 <p>Check whether the rule survived, without asking the agent: <code>grep "^def " helpers.py</code> should only show functions
 starting with <code>dtu_</code>.</p>
@@ -3000,13 +3065,13 @@ failure we saw came from the automatic compaction, which dropped some of the fac
 </li>
 <li>
 <p>Let's see the effect of a rule. Add the following line to your <code>AGENTS.md</code>:</p>
-<div class="language-markdown highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="k">-</span><span class="w"> </span>Every public function in <span class="sb">`src/agent_sandbox/metrics.py`</span> must also be imported in
-</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>  <span class="sb">`src/agent_sandbox/__init__.py`</span> and listed in its <span class="sb">`__all__`</span>.
+<div class="language-markdown highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="k">-</span><span class="w"> </span>Every public function in <span class="sb">`src/agent_sandbox/metrics.py`</span> must also be imported in
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>  <span class="sb">`src/agent_sandbox/__init__.py`</span> and listed in its <span class="sb">`__all__`</span>.
 </span></code></pre></div>
 <p>Start a <strong>new</strong> session (so the agent sees the updated file), and ask it to <code>Add a function specificity to the
 metrics module, with a test.</code> When it is done, check whether it followed the rule. The sandbox has a script that
 checks this, without involving the agent:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>uv<span class="w"> </span>run<span class="w"> </span>check_exports.py
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>uv<span class="w"> </span>run<span class="w"> </span>check_exports.py
 </span></code></pre></div>
 <p>Did the agent follow the rule? If not, why not? Change the rule or the code until the check passes, and try again
 in a new session with another function, for example <code>balanced_accuracy</code>.</p>
@@ -3031,23 +3096,23 @@ likely, while checks make sure it happened.</p>
 <li>
 <p>Add a rule about code style, for example that every function in <code>src/</code> must have type hints and a Google style
     docstring. In a new session, ask for another metric, and check the result with the linter instead of the agent:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>uv<span class="w"> </span>run<span class="w"> </span>ruff<span class="w"> </span>check<span class="w"> </span>--select<span class="w"> </span>D,ANN<span class="w"> </span>src
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>uv<span class="w"> </span>run<span class="w"> </span>ruff<span class="w"> </span>check<span class="w"> </span>--select<span class="w"> </span>D,ANN<span class="w"> </span>src
 </span></code></pre></div>
 </li>
 <li>
 <p>opencode can print its output as JSON, which includes the token usage of each call to the model. The sandbox has a
     small script, <code>tokens.py</code>, that summarizes it:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>opencode<span class="w"> </span>run<span class="w"> </span>--format<span class="w"> </span>json<span class="w"> </span><span class="s2">"Say hi"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>uv<span class="w"> </span>run<span class="w"> </span>tokens.py
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>opencode<span class="w"> </span>run<span class="w"> </span>--format<span class="w"> </span>json<span class="w"> </span><span class="s2">"Say hi"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>uv<span class="w"> </span>run<span class="w"> </span>tokens.py
 </span></code></pre></div>
 <p>How many input, cached and output tokens did it take to say hi? Where do all the cached tokens come from, when your
 prompt was only two words?</p>
 <details class="success">
 <summary>Solution</summary>
 <p>In our test, the output was:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>step    input  cache read  cache write  output  reasoning
-</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>   1       18        8576            0      72          0
-</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>     -&gt; context sent to the model in this step: 8594 tokens
-</span><span id="__span-14-4"><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>total output tokens: 72
+<div class="language-text highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>step    input  cache read  cache write  output  reasoning
+</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>   1       18        8576            0      72          0
+</span><span id="__span-17-3"><a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>     -&gt; context sent to the model in this step: 8594 tokens
+</span><span id="__span-17-4"><a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>total output tokens: 72
 </span></code></pre></div>
 <p>The roughly 8.5 thousand cached tokens are the harness: opencode's system prompt, the definitions of all its
 tools and the <code>AGENTS.md</code> file if there is one. They are sent with every single call to the model, which is
@@ -3057,13 +3122,13 @@ between sessions.</p>
 </li>
 <li>
 <p>Now ask something that makes the agent use a tool:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>opencode<span class="w"> </span>run<span class="w"> </span>--format<span class="w"> </span>json<span class="w"> </span><span class="s2">"Read README.md and tell me in one line what this project is."</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>uv<span class="w"> </span>run<span class="w"> </span>tokens.py
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>opencode<span class="w"> </span>run<span class="w"> </span>--format<span class="w"> </span>json<span class="w"> </span><span class="s2">"Read README.md and tell me in one line what this project is."</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>uv<span class="w"> </span>run<span class="w"> </span>tokens.py
 </span></code></pre></div>
 <p>How many steps (calls to the model) did it take? How does the context grow from one step to the next?</p>
 </li>
 <li>
 <p>Continue the same session with <code>-c</code> and ask a follow-up question:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>opencode<span class="w"> </span>run<span class="w"> </span>--format<span class="w"> </span>json<span class="w"> </span>-c<span class="w"> </span><span class="s2">"And how do I run the tests?"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>uv<span class="w"> </span>run<span class="w"> </span>tokens.py
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>opencode<span class="w"> </span>run<span class="w"> </span>--format<span class="w"> </span>json<span class="w"> </span>-c<span class="w"> </span><span class="s2">"And how do I run the tests?"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>uv<span class="w"> </span>run<span class="w"> </span>tokens.py
 </span></code></pre></div>
 <p>Compare the number of cached and new input tokens to the first call. Then attach a file to the prompt with
 <code>-f src/agent_sandbox/metrics.py</code> and ask a question about it. What happens to the input tokens?</p>
@@ -3088,10 +3153,10 @@ happen", and that everything else in a production harness is refinement of the s
 <li>
 <p>Check that you are done, without involving the agent. The first three commands should
     succeed, and the last one should list both files:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>uv<span class="w"> </span>run<span class="w"> </span>pytest<span class="w">                          </span><span class="c1"># all tests pass</span>
-</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>uv<span class="w"> </span>run<span class="w"> </span>ruff<span class="w"> </span>check<span class="w"> </span>--select<span class="w"> </span>D,ANN<span class="w"> </span>src<span class="w">   </span><span class="c1"># type hints and docstrings everywhere</span>
-</span><span id="__span-17-3"><a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>uv<span class="w"> </span>run<span class="w"> </span>check_exports.py<span class="w">                </span><span class="c1"># all metrics are exported</span>
-</span><span id="__span-17-4"><a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>ls<span class="w"> </span>AGENTS.md<span class="w"> </span>opencode.json<span class="w">             </span><span class="c1"># both files exist</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>uv<span class="w"> </span>run<span class="w"> </span>pytest<span class="w">                          </span><span class="c1"># all tests pass</span>
+</span><span id="__span-20-2"><a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>uv<span class="w"> </span>run<span class="w"> </span>ruff<span class="w"> </span>check<span class="w"> </span>--select<span class="w"> </span>D,ANN<span class="w"> </span>src<span class="w">   </span><span class="c1"># type hints and docstrings everywhere</span>
+</span><span id="__span-20-3"><a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>uv<span class="w"> </span>run<span class="w"> </span>check_exports.py<span class="w">                </span><span class="c1"># all metrics are exported</span>
+</span><span id="__span-20-4"><a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>ls<span class="w"> </span>AGENTS.md<span class="w"> </span>opencode.json<span class="w">             </span><span class="c1"># both files exist</span>
 </span></code></pre></div>
 </li>
 <li>
@@ -3107,277 +3172,277 @@ calls instead. Try both, and if the text protocol does not work, use the <em>nat
 <summary>Solution</summary>
 <p>Run it from the folder you want the agent to work in, with your key in the <code>OPENROUTER_API_KEY</code> environment
 variable: <code>uv run tiny_agent.py</code>.</p>
-<div class="language-python highlight"><table class="highlighttable"><tr><th colspan="2" class="filename"><span class="filename">tiny_agent.py</span></th></tr><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-18-1">  1</a></span>
-<span class="normal"><a href="#__codelineno-18-2">  2</a></span>
-<span class="normal"><a href="#__codelineno-18-3">  3</a></span>
-<span class="normal"><a href="#__codelineno-18-4">  4</a></span>
-<span class="normal"><a href="#__codelineno-18-5">  5</a></span>
-<span class="normal"><a href="#__codelineno-18-6">  6</a></span>
-<span class="normal"><a href="#__codelineno-18-7">  7</a></span>
-<span class="normal"><a href="#__codelineno-18-8">  8</a></span>
-<span class="normal"><a href="#__codelineno-18-9">  9</a></span>
-<span class="normal"><a href="#__codelineno-18-10"> 10</a></span>
-<span class="normal"><a href="#__codelineno-18-11"> 11</a></span>
-<span class="normal"><a href="#__codelineno-18-12"> 12</a></span>
-<span class="normal"><a href="#__codelineno-18-13"> 13</a></span>
-<span class="normal"><a href="#__codelineno-18-14"> 14</a></span>
-<span class="normal"><a href="#__codelineno-18-15"> 15</a></span>
-<span class="normal"><a href="#__codelineno-18-16"> 16</a></span>
-<span class="normal"><a href="#__codelineno-18-17"> 17</a></span>
-<span class="normal"><a href="#__codelineno-18-18"> 18</a></span>
-<span class="normal"><a href="#__codelineno-18-19"> 19</a></span>
-<span class="normal"><a href="#__codelineno-18-20"> 20</a></span>
-<span class="normal"><a href="#__codelineno-18-21"> 21</a></span>
-<span class="normal"><a href="#__codelineno-18-22"> 22</a></span>
-<span class="normal"><a href="#__codelineno-18-23"> 23</a></span>
-<span class="normal"><a href="#__codelineno-18-24"> 24</a></span>
-<span class="normal"><a href="#__codelineno-18-25"> 25</a></span>
-<span class="normal"><a href="#__codelineno-18-26"> 26</a></span>
-<span class="normal"><a href="#__codelineno-18-27"> 27</a></span>
-<span class="normal"><a href="#__codelineno-18-28"> 28</a></span>
-<span class="normal"><a href="#__codelineno-18-29"> 29</a></span>
-<span class="normal"><a href="#__codelineno-18-30"> 30</a></span>
-<span class="normal"><a href="#__codelineno-18-31"> 31</a></span>
-<span class="normal"><a href="#__codelineno-18-32"> 32</a></span>
-<span class="normal"><a href="#__codelineno-18-33"> 33</a></span>
-<span class="normal"><a href="#__codelineno-18-34"> 34</a></span>
-<span class="normal"><a href="#__codelineno-18-35"> 35</a></span>
-<span class="normal"><a href="#__codelineno-18-36"> 36</a></span>
-<span class="normal"><a href="#__codelineno-18-37"> 37</a></span>
-<span class="normal"><a href="#__codelineno-18-38"> 38</a></span>
-<span class="normal"><a href="#__codelineno-18-39"> 39</a></span>
-<span class="normal"><a href="#__codelineno-18-40"> 40</a></span>
-<span class="normal"><a href="#__codelineno-18-41"> 41</a></span>
-<span class="normal"><a href="#__codelineno-18-42"> 42</a></span>
-<span class="normal"><a href="#__codelineno-18-43"> 43</a></span>
-<span class="normal"><a href="#__codelineno-18-44"> 44</a></span>
-<span class="normal"><a href="#__codelineno-18-45"> 45</a></span>
-<span class="normal"><a href="#__codelineno-18-46"> 46</a></span>
-<span class="normal"><a href="#__codelineno-18-47"> 47</a></span>
-<span class="normal"><a href="#__codelineno-18-48"> 48</a></span>
-<span class="normal"><a href="#__codelineno-18-49"> 49</a></span>
-<span class="normal"><a href="#__codelineno-18-50"> 50</a></span>
-<span class="normal"><a href="#__codelineno-18-51"> 51</a></span>
-<span class="normal"><a href="#__codelineno-18-52"> 52</a></span>
-<span class="normal"><a href="#__codelineno-18-53"> 53</a></span>
-<span class="normal"><a href="#__codelineno-18-54"> 54</a></span>
-<span class="normal"><a href="#__codelineno-18-55"> 55</a></span>
-<span class="normal"><a href="#__codelineno-18-56"> 56</a></span>
-<span class="normal"><a href="#__codelineno-18-57"> 57</a></span>
-<span class="normal"><a href="#__codelineno-18-58"> 58</a></span>
-<span class="normal"><a href="#__codelineno-18-59"> 59</a></span>
-<span class="normal"><a href="#__codelineno-18-60"> 60</a></span>
-<span class="normal"><a href="#__codelineno-18-61"> 61</a></span>
-<span class="normal"><a href="#__codelineno-18-62"> 62</a></span>
-<span class="normal"><a href="#__codelineno-18-63"> 63</a></span>
-<span class="normal"><a href="#__codelineno-18-64"> 64</a></span>
-<span class="normal"><a href="#__codelineno-18-65"> 65</a></span>
-<span class="normal"><a href="#__codelineno-18-66"> 66</a></span>
-<span class="normal"><a href="#__codelineno-18-67"> 67</a></span>
-<span class="normal"><a href="#__codelineno-18-68"> 68</a></span>
-<span class="normal"><a href="#__codelineno-18-69"> 69</a></span>
-<span class="normal"><a href="#__codelineno-18-70"> 70</a></span>
-<span class="normal"><a href="#__codelineno-18-71"> 71</a></span>
-<span class="normal"><a href="#__codelineno-18-72"> 72</a></span>
-<span class="normal"><a href="#__codelineno-18-73"> 73</a></span>
-<span class="normal"><a href="#__codelineno-18-74"> 74</a></span>
-<span class="normal"><a href="#__codelineno-18-75"> 75</a></span>
-<span class="normal"><a href="#__codelineno-18-76"> 76</a></span>
-<span class="normal"><a href="#__codelineno-18-77"> 77</a></span>
-<span class="normal"><a href="#__codelineno-18-78"> 78</a></span>
-<span class="normal"><a href="#__codelineno-18-79"> 79</a></span>
-<span class="normal"><a href="#__codelineno-18-80"> 80</a></span>
-<span class="normal"><a href="#__codelineno-18-81"> 81</a></span>
-<span class="normal"><a href="#__codelineno-18-82"> 82</a></span>
-<span class="normal"><a href="#__codelineno-18-83"> 83</a></span>
-<span class="normal"><a href="#__codelineno-18-84"> 84</a></span>
-<span class="normal"><a href="#__codelineno-18-85"> 85</a></span>
-<span class="normal"><a href="#__codelineno-18-86"> 86</a></span>
-<span class="normal"><a href="#__codelineno-18-87"> 87</a></span>
-<span class="normal"><a href="#__codelineno-18-88"> 88</a></span>
-<span class="normal"><a href="#__codelineno-18-89"> 89</a></span>
-<span class="normal"><a href="#__codelineno-18-90"> 90</a></span>
-<span class="normal"><a href="#__codelineno-18-91"> 91</a></span>
-<span class="normal"><a href="#__codelineno-18-92"> 92</a></span>
-<span class="normal"><a href="#__codelineno-18-93"> 93</a></span>
-<span class="normal"><a href="#__codelineno-18-94"> 94</a></span>
-<span class="normal"><a href="#__codelineno-18-95"> 95</a></span>
-<span class="normal"><a href="#__codelineno-18-96"> 96</a></span>
-<span class="normal"><a href="#__codelineno-18-97"> 97</a></span>
-<span class="normal"><a href="#__codelineno-18-98"> 98</a></span>
-<span class="normal"><a href="#__codelineno-18-99"> 99</a></span>
-<span class="normal"><a href="#__codelineno-18-100">100</a></span>
-<span class="normal"><a href="#__codelineno-18-101">101</a></span>
-<span class="normal"><a href="#__codelineno-18-102">102</a></span>
-<span class="normal"><a href="#__codelineno-18-103">103</a></span>
-<span class="normal"><a href="#__codelineno-18-104">104</a></span>
-<span class="normal"><a href="#__codelineno-18-105">105</a></span>
-<span class="normal"><a href="#__codelineno-18-106">106</a></span>
-<span class="normal"><a href="#__codelineno-18-107">107</a></span>
-<span class="normal"><a href="#__codelineno-18-108">108</a></span>
-<span class="normal"><a href="#__codelineno-18-109">109</a></span>
-<span class="normal"><a href="#__codelineno-18-110">110</a></span>
-<span class="normal"><a href="#__codelineno-18-111">111</a></span>
-<span class="normal"><a href="#__codelineno-18-112">112</a></span>
-<span class="normal"><a href="#__codelineno-18-113">113</a></span>
-<span class="normal"><a href="#__codelineno-18-114">114</a></span>
-<span class="normal"><a href="#__codelineno-18-115">115</a></span>
-<span class="normal"><a href="#__codelineno-18-116">116</a></span>
-<span class="normal"><a href="#__codelineno-18-117">117</a></span>
-<span class="normal"><a href="#__codelineno-18-118">118</a></span>
-<span class="normal"><a href="#__codelineno-18-119">119</a></span>
-<span class="normal"><a href="#__codelineno-18-120">120</a></span>
-<span class="normal"><a href="#__codelineno-18-121">121</a></span>
-<span class="normal"><a href="#__codelineno-18-122">122</a></span>
-<span class="normal"><a href="#__codelineno-18-123">123</a></span>
-<span class="normal"><a href="#__codelineno-18-124">124</a></span>
-<span class="normal"><a href="#__codelineno-18-125">125</a></span>
-<span class="normal"><a href="#__codelineno-18-126">126</a></span>
-<span class="normal"><a href="#__codelineno-18-127">127</a></span>
-<span class="normal"><a href="#__codelineno-18-128">128</a></span>
-<span class="normal"><a href="#__codelineno-18-129">129</a></span>
-<span class="normal"><a href="#__codelineno-18-130">130</a></span>
-<span class="normal"><a href="#__codelineno-18-131">131</a></span>
-<span class="normal"><a href="#__codelineno-18-132">132</a></span>
-<span class="normal"><a href="#__codelineno-18-133">133</a></span>
-<span class="normal"><a href="#__codelineno-18-134">134</a></span>
-<span class="normal"><a href="#__codelineno-18-135">135</a></span>
-<span class="normal"><a href="#__codelineno-18-136">136</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1"></a><span class="c1"># /// script</span>
-</span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2"></a><span class="c1"># requires-python = "&gt;=3.11"</span>
-</span><span id="__span-18-3"><a id="__codelineno-18-3" name="__codelineno-18-3"></a><span class="c1"># dependencies = ["openai&gt;=1.0"]</span>
-</span><span id="__span-18-4"><a id="__codelineno-18-4" name="__codelineno-18-4"></a><span class="c1"># ///</span>
-</span><span id="__span-18-5"><a id="__codelineno-18-5" name="__codelineno-18-5"></a><span class="sd">"""A minimal coding agent: an LLM plus a harness of about 130 lines.</span>
-</span><span id="__span-18-6"><a id="__codelineno-18-6" name="__codelineno-18-6"></a>
-</span><span id="__span-18-7"><a id="__codelineno-18-7" name="__codelineno-18-7"></a><span class="sd">Based on the blog post "The Emperor Has No Clothes" by Mihail Eric. The harness gives the model three tools (list,</span>
-</span><span id="__span-18-8"><a id="__codelineno-18-8" name="__codelineno-18-8"></a><span class="sd">read and edit files), runs the agent loop and keeps the conversation (the context) in a plain Python list. Unlike the</span>
-</span><span id="__span-18-9"><a id="__codelineno-18-9" name="__codelineno-18-9"></a><span class="sd">blog post, it uses the native tool calling of the model API instead of a text protocol, which free models follow more</span>
-</span><span id="__span-18-10"><a id="__codelineno-18-10" name="__codelineno-18-10"></a><span class="sd">reliably.</span>
-</span><span id="__span-18-11"><a id="__codelineno-18-11" name="__codelineno-18-11"></a>
-</span><span id="__span-18-12"><a id="__codelineno-18-12" name="__codelineno-18-12"></a><span class="sd">Run it from the folder you want the agent to work in, with a free OpenRouter API key in `OPENROUTER_API_KEY`:</span>
-</span><span id="__span-18-13"><a id="__codelineno-18-13" name="__codelineno-18-13"></a><span class="sd">`uv run tiny_agent.py` (add `--model &lt;id&gt;` to pick another model).</span>
-</span><span id="__span-18-14"><a id="__codelineno-18-14" name="__codelineno-18-14"></a><span class="sd">"""</span>
-</span><span id="__span-18-15"><a id="__codelineno-18-15" name="__codelineno-18-15"></a>
-</span><span id="__span-18-16"><a id="__codelineno-18-16" name="__codelineno-18-16"></a><span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>
-</span><span id="__span-18-17"><a id="__codelineno-18-17" name="__codelineno-18-17"></a><span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span>
-</span><span id="__span-18-18"><a id="__codelineno-18-18" name="__codelineno-18-18"></a><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
-</span><span id="__span-18-19"><a id="__codelineno-18-19" name="__codelineno-18-19"></a><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-</span><span id="__span-18-20"><a id="__codelineno-18-20" name="__codelineno-18-20"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-</span><span id="__span-18-21"><a id="__codelineno-18-21" name="__codelineno-18-21"></a><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
-</span><span id="__span-18-22"><a id="__codelineno-18-22" name="__codelineno-18-22"></a>
-</span><span id="__span-18-23"><a id="__codelineno-18-23" name="__codelineno-18-23"></a><span class="kn">from</span><span class="w"> </span><span class="nn">openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAI</span>
-</span><span id="__span-18-24"><a id="__codelineno-18-24" name="__codelineno-18-24"></a>
-</span><span id="__span-18-25"><a id="__codelineno-18-25" name="__codelineno-18-25"></a><span class="c1"># ---------------------------------------------------------------------------------------------------------------------</span>
-</span><span id="__span-18-26"><a id="__codelineno-18-26" name="__codelineno-18-26"></a><span class="c1"># Tools: plain Python functions. The model never touches the filesystem itself, it only asks the harness to call these.</span>
-</span><span id="__span-18-27"><a id="__codelineno-18-27" name="__codelineno-18-27"></a><span class="c1"># ---------------------------------------------------------------------------------------------------------------------</span>
-</span><span id="__span-18-28"><a id="__codelineno-18-28" name="__codelineno-18-28"></a>
-</span><span id="__span-18-29"><a id="__codelineno-18-29" name="__codelineno-18-29"></a>
-</span><span id="__span-18-30"><a id="__codelineno-18-30" name="__codelineno-18-30"></a><span class="k">def</span><span class="w"> </span><span class="nf">list_files</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"."</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-</span><span id="__span-18-31"><a id="__codelineno-18-31" name="__codelineno-18-31"></a><span class="w">    </span><span class="sd">"""List the files and folders in a directory."""</span>
-</span><span id="__span-18-32"><a id="__codelineno-18-32" name="__codelineno-18-32"></a>    <span class="n">entries</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">iterdir</span><span class="p">())</span>
-</span><span id="__span-18-33"><a id="__codelineno-18-33" name="__codelineno-18-33"></a>    <span class="k">return</span> <span class="p">{</span><span class="s2">"path"</span><span class="p">:</span> <span class="n">path</span><span class="p">,</span> <span class="s2">"files"</span><span class="p">:</span> <span class="p">[{</span><span class="s2">"name"</span><span class="p">:</span> <span class="n">p</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"dir"</span> <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">is_dir</span><span class="p">()</span> <span class="k">else</span> <span class="s2">"file"</span><span class="p">}</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">entries</span><span class="p">]}</span>
-</span><span id="__span-18-34"><a id="__codelineno-18-34" name="__codelineno-18-34"></a>
-</span><span id="__span-18-35"><a id="__codelineno-18-35" name="__codelineno-18-35"></a>
-</span><span id="__span-18-36"><a id="__codelineno-18-36" name="__codelineno-18-36"></a><span class="k">def</span><span class="w"> </span><span class="nf">read_file</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-</span><span id="__span-18-37"><a id="__codelineno-18-37" name="__codelineno-18-37"></a><span class="w">    </span><span class="sd">"""Read the full content of a text file."""</span>
-</span><span id="__span-18-38"><a id="__codelineno-18-38" name="__codelineno-18-38"></a>    <span class="k">return</span> <span class="p">{</span><span class="s2">"path"</span><span class="p">:</span> <span class="n">path</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">()}</span>
-</span><span id="__span-18-39"><a id="__codelineno-18-39" name="__codelineno-18-39"></a>
-</span><span id="__span-18-40"><a id="__codelineno-18-40" name="__codelineno-18-40"></a>
-</span><span id="__span-18-41"><a id="__codelineno-18-41" name="__codelineno-18-41"></a><span class="k">def</span><span class="w"> </span><span class="nf">edit_file</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">old_str</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">new_str</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-</span><span id="__span-18-42"><a id="__codelineno-18-42" name="__codelineno-18-42"></a><span class="w">    </span><span class="sd">"""Replace the first occurrence of old_str with new_str in a file. If old_str is empty, the file is overwritten."""</span>
-</span><span id="__span-18-43"><a id="__codelineno-18-43" name="__codelineno-18-43"></a>    <span class="n">file</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
-</span><span id="__span-18-44"><a id="__codelineno-18-44" name="__codelineno-18-44"></a>    <span class="k">if</span> <span class="n">old_str</span> <span class="o">==</span> <span class="s2">""</span><span class="p">:</span>
-</span><span id="__span-18-45"><a id="__codelineno-18-45" name="__codelineno-18-45"></a>        <span class="n">file</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span id="__span-18-46"><a id="__codelineno-18-46" name="__codelineno-18-46"></a>        <span class="n">file</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">new_str</span><span class="p">)</span>
-</span><span id="__span-18-47"><a id="__codelineno-18-47" name="__codelineno-18-47"></a>        <span class="k">return</span> <span class="p">{</span><span class="s2">"path"</span><span class="p">:</span> <span class="n">path</span><span class="p">,</span> <span class="s2">"action"</span><span class="p">:</span> <span class="s2">"written"</span><span class="p">}</span>
-</span><span id="__span-18-48"><a id="__codelineno-18-48" name="__codelineno-18-48"></a>    <span class="n">content</span> <span class="o">=</span> <span class="n">file</span><span class="o">.</span><span class="n">read_text</span><span class="p">()</span>
-</span><span id="__span-18-49"><a id="__codelineno-18-49" name="__codelineno-18-49"></a>    <span class="k">if</span> <span class="n">old_str</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">content</span><span class="p">:</span>
-</span><span id="__span-18-50"><a id="__codelineno-18-50" name="__codelineno-18-50"></a>        <span class="k">return</span> <span class="p">{</span><span class="s2">"path"</span><span class="p">:</span> <span class="n">path</span><span class="p">,</span> <span class="s2">"action"</span><span class="p">:</span> <span class="s2">"old_str not found"</span><span class="p">}</span>
-</span><span id="__span-18-51"><a id="__codelineno-18-51" name="__codelineno-18-51"></a>    <span class="n">file</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">content</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">old_str</span><span class="p">,</span> <span class="n">new_str</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
-</span><span id="__span-18-52"><a id="__codelineno-18-52" name="__codelineno-18-52"></a>    <span class="k">return</span> <span class="p">{</span><span class="s2">"path"</span><span class="p">:</span> <span class="n">path</span><span class="p">,</span> <span class="s2">"action"</span><span class="p">:</span> <span class="s2">"edited"</span><span class="p">}</span>
-</span><span id="__span-18-53"><a id="__codelineno-18-53" name="__codelineno-18-53"></a>
-</span><span id="__span-18-54"><a id="__codelineno-18-54" name="__codelineno-18-54"></a>
-</span><span id="__span-18-55"><a id="__codelineno-18-55" name="__codelineno-18-55"></a><span class="n">TOOLS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"list_files"</span><span class="p">:</span> <span class="n">list_files</span><span class="p">,</span> <span class="s2">"read_file"</span><span class="p">:</span> <span class="n">read_file</span><span class="p">,</span> <span class="s2">"edit_file"</span><span class="p">:</span> <span class="n">edit_file</span><span class="p">}</span>
-</span><span id="__span-18-56"><a id="__codelineno-18-56" name="__codelineno-18-56"></a>
-</span><span id="__span-18-57"><a id="__codelineno-18-57" name="__codelineno-18-57"></a><span class="c1"># ---------------------------------------------------------------------------------------------------------------------</span>
-</span><span id="__span-18-58"><a id="__codelineno-18-58" name="__codelineno-18-58"></a><span class="c1"># Tool schemas: the harness describes every tool to the model as JSON, built from the signature and docstring.</span>
-</span><span id="__span-18-59"><a id="__codelineno-18-59" name="__codelineno-18-59"></a><span class="c1"># ---------------------------------------------------------------------------------------------------------------------</span>
-</span><span id="__span-18-60"><a id="__codelineno-18-60" name="__codelineno-18-60"></a>
-</span><span id="__span-18-61"><a id="__codelineno-18-61" name="__codelineno-18-61"></a>
-</span><span id="__span-18-62"><a id="__codelineno-18-62" name="__codelineno-18-62"></a><span class="k">def</span><span class="w"> </span><span class="nf">tool_schema</span><span class="p">(</span><span class="n">fn</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-</span><span id="__span-18-63"><a id="__codelineno-18-63" name="__codelineno-18-63"></a><span class="w">    </span><span class="sd">"""Describe a tool function in the JSON format the model API expects."""</span>
-</span><span id="__span-18-64"><a id="__codelineno-18-64" name="__codelineno-18-64"></a>    <span class="n">params</span> <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">signature</span><span class="p">(</span><span class="n">fn</span><span class="p">)</span><span class="o">.</span><span class="n">parameters</span>
-</span><span id="__span-18-65"><a id="__codelineno-18-65" name="__codelineno-18-65"></a>    <span class="k">return</span> <span class="p">{</span>
-</span><span id="__span-18-66"><a id="__codelineno-18-66" name="__codelineno-18-66"></a>        <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"function"</span><span class="p">,</span>
-</span><span id="__span-18-67"><a id="__codelineno-18-67" name="__codelineno-18-67"></a>        <span class="s2">"function"</span><span class="p">:</span> <span class="p">{</span>
-</span><span id="__span-18-68"><a id="__codelineno-18-68" name="__codelineno-18-68"></a>            <span class="s2">"name"</span><span class="p">:</span> <span class="n">fn</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span>
-</span><span id="__span-18-69"><a id="__codelineno-18-69" name="__codelineno-18-69"></a>            <span class="s2">"description"</span><span class="p">:</span> <span class="n">fn</span><span class="o">.</span><span class="vm">__doc__</span><span class="p">,</span>
-</span><span id="__span-18-70"><a id="__codelineno-18-70" name="__codelineno-18-70"></a>            <span class="s2">"parameters"</span><span class="p">:</span> <span class="p">{</span>
-</span><span id="__span-18-71"><a id="__codelineno-18-71" name="__codelineno-18-71"></a>                <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"object"</span><span class="p">,</span>
-</span><span id="__span-18-72"><a id="__codelineno-18-72" name="__codelineno-18-72"></a>                <span class="s2">"properties"</span><span class="p">:</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="p">{</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"string"</span><span class="p">}</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">params</span><span class="p">},</span>
-</span><span id="__span-18-73"><a id="__codelineno-18-73" name="__codelineno-18-73"></a>                <span class="s2">"required"</span><span class="p">:</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">params</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">default</span> <span class="ow">is</span> <span class="n">inspect</span><span class="o">.</span><span class="n">Parameter</span><span class="o">.</span><span class="n">empty</span><span class="p">],</span>
-</span><span id="__span-18-74"><a id="__codelineno-18-74" name="__codelineno-18-74"></a>            <span class="p">},</span>
-</span><span id="__span-18-75"><a id="__codelineno-18-75" name="__codelineno-18-75"></a>        <span class="p">},</span>
-</span><span id="__span-18-76"><a id="__codelineno-18-76" name="__codelineno-18-76"></a>    <span class="p">}</span>
-</span><span id="__span-18-77"><a id="__codelineno-18-77" name="__codelineno-18-77"></a>
-</span><span id="__span-18-78"><a id="__codelineno-18-78" name="__codelineno-18-78"></a>
-</span><span id="__span-18-79"><a id="__codelineno-18-79" name="__codelineno-18-79"></a><span class="n">SYSTEM_PROMPT</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"You are a coding assistant working in </span><span class="si">{</span><span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span><span class="si">}</span><span class="s2">. Use the tools to inspect and edit files."</span>
-</span><span id="__span-18-80"><a id="__codelineno-18-80" name="__codelineno-18-80"></a>
-</span><span id="__span-18-81"><a id="__codelineno-18-81" name="__codelineno-18-81"></a><span class="c1"># ---------------------------------------------------------------------------------------------------------------------</span>
-</span><span id="__span-18-82"><a id="__codelineno-18-82" name="__codelineno-18-82"></a><span class="c1"># The harness: run the tools the model asks for.</span>
-</span><span id="__span-18-83"><a id="__codelineno-18-83" name="__codelineno-18-83"></a><span class="c1"># ---------------------------------------------------------------------------------------------------------------------</span>
-</span><span id="__span-18-84"><a id="__codelineno-18-84" name="__codelineno-18-84"></a>
-</span><span id="__span-18-85"><a id="__codelineno-18-85" name="__codelineno-18-85"></a>
-</span><span id="__span-18-86"><a id="__codelineno-18-86" name="__codelineno-18-86"></a><span class="k">def</span><span class="w"> </span><span class="nf">run_tool</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">args</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-</span><span id="__span-18-87"><a id="__codelineno-18-87" name="__codelineno-18-87"></a><span class="w">    </span><span class="sd">"""Run a single tool and return its result, or the error if it fails."""</span>
-</span><span id="__span-18-88"><a id="__codelineno-18-88" name="__codelineno-18-88"></a>    <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">TOOLS</span><span class="p">:</span>
-</span><span id="__span-18-89"><a id="__codelineno-18-89" name="__codelineno-18-89"></a>        <span class="k">return</span> <span class="p">{</span><span class="s2">"error"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"unknown tool </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">}</span>
-</span><span id="__span-18-90"><a id="__codelineno-18-90" name="__codelineno-18-90"></a>    <span class="k">try</span><span class="p">:</span>
-</span><span id="__span-18-91"><a id="__codelineno-18-91" name="__codelineno-18-91"></a>        <span class="k">return</span> <span class="n">TOOLS</span><span class="p">[</span><span class="n">name</span><span class="p">](</span><span class="o">**</span><span class="n">args</span><span class="p">)</span>
-</span><span id="__span-18-92"><a id="__codelineno-18-92" name="__codelineno-18-92"></a>    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>  <span class="c1"># noqa: BLE001, the error is sent back to the model so it can recover</span>
-</span><span id="__span-18-93"><a id="__codelineno-18-93" name="__codelineno-18-93"></a>        <span class="k">return</span> <span class="p">{</span><span class="s2">"error"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">}</span>
-</span><span id="__span-18-94"><a id="__codelineno-18-94" name="__codelineno-18-94"></a>
-</span><span id="__span-18-95"><a id="__codelineno-18-95" name="__codelineno-18-95"></a>
-</span><span id="__span-18-96"><a id="__codelineno-18-96" name="__codelineno-18-96"></a><span class="c1"># ---------------------------------------------------------------------------------------------------------------------</span>
-</span><span id="__span-18-97"><a id="__codelineno-18-97" name="__codelineno-18-97"></a><span class="c1"># The agent loop: call the model, run the tools it asks for, append the results, repeat until it stops asking.</span>
-</span><span id="__span-18-98"><a id="__codelineno-18-98" name="__codelineno-18-98"></a><span class="c1"># ---------------------------------------------------------------------------------------------------------------------</span>
-</span><span id="__span-18-99"><a id="__codelineno-18-99" name="__codelineno-18-99"></a>
-</span><span id="__span-18-100"><a id="__codelineno-18-100" name="__codelineno-18-100"></a>
-</span><span id="__span-18-101"><a id="__codelineno-18-101" name="__codelineno-18-101"></a><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="__span-18-102"><a id="__codelineno-18-102" name="__codelineno-18-102"></a><span class="w">    </span><span class="sd">"""Chat with the agent in the terminal."""</span>
-</span><span id="__span-18-103"><a id="__codelineno-18-103" name="__codelineno-18-103"></a>    <span class="n">parser</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"A minimal coding agent"</span><span class="p">)</span>
-</span><span id="__span-18-104"><a id="__codelineno-18-104" name="__codelineno-18-104"></a>    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--model"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">"openrouter/free"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"OpenRouter model id"</span><span class="p">)</span>
-</span><span id="__span-18-105"><a id="__codelineno-18-105" name="__codelineno-18-105"></a>    <span class="n">args</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">()</span>
-</span><span id="__span-18-106"><a id="__codelineno-18-106" name="__codelineno-18-106"></a>
-</span><span id="__span-18-107"><a id="__codelineno-18-107" name="__codelineno-18-107"></a>    <span class="n">client</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://openrouter.ai/api/v1"</span><span class="p">,</span> <span class="n">api_key</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"OPENROUTER_API_KEY"</span><span class="p">])</span>
-</span><span id="__span-18-108"><a id="__codelineno-18-108" name="__codelineno-18-108"></a>    <span class="n">tools</span> <span class="o">=</span> <span class="p">[</span><span class="n">tool_schema</span><span class="p">(</span><span class="n">fn</span><span class="p">)</span> <span class="k">for</span> <span class="n">fn</span> <span class="ow">in</span> <span class="n">TOOLS</span><span class="o">.</span><span class="n">values</span><span class="p">()]</span>
-</span><span id="__span-18-109"><a id="__codelineno-18-109" name="__codelineno-18-109"></a>    <span class="n">conversation</span> <span class="o">=</span> <span class="p">[{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"system"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">SYSTEM_PROMPT</span><span class="p">}]</span>  <span class="c1"># this list *is* the context window</span>
-</span><span id="__span-18-110"><a id="__codelineno-18-110" name="__codelineno-18-110"></a>
-</span><span id="__span-18-111"><a id="__codelineno-18-111" name="__codelineno-18-111"></a>    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
-</span><span id="__span-18-112"><a id="__codelineno-18-112" name="__codelineno-18-112"></a>        <span class="k">try</span><span class="p">:</span>
-</span><span id="__span-18-113"><a id="__codelineno-18-113" name="__codelineno-18-113"></a>            <span class="n">user_input</span> <span class="o">=</span> <span class="nb">input</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">you&gt; "</span><span class="p">)</span>
-</span><span id="__span-18-114"><a id="__codelineno-18-114" name="__codelineno-18-114"></a>        <span class="k">except</span> <span class="p">(</span><span class="ne">EOFError</span><span class="p">,</span> <span class="ne">KeyboardInterrupt</span><span class="p">):</span>
-</span><span id="__span-18-115"><a id="__codelineno-18-115" name="__codelineno-18-115"></a>            <span class="k">break</span>
-</span><span id="__span-18-116"><a id="__codelineno-18-116" name="__codelineno-18-116"></a>        <span class="n">conversation</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">user_input</span><span class="p">})</span>
-</span><span id="__span-18-117"><a id="__codelineno-18-117" name="__codelineno-18-117"></a>
-</span><span id="__span-18-118"><a id="__codelineno-18-118" name="__codelineno-18-118"></a>        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>  <span class="c1"># inner loop: keep going as long as the model asks for tools</span>
-</span><span id="__span-18-119"><a id="__codelineno-18-119" name="__codelineno-18-119"></a>            <span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">model</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="n">conversation</span><span class="p">,</span> <span class="n">tools</span><span class="o">=</span><span class="n">tools</span><span class="p">)</span>
-</span><span id="__span-18-120"><a id="__codelineno-18-120" name="__codelineno-18-120"></a>            <span class="n">message</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">message</span>
-</span><span id="__span-18-121"><a id="__codelineno-18-121" name="__codelineno-18-121"></a>            <span class="n">conversation</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">message</span><span class="o">.</span><span class="n">model_dump</span><span class="p">(</span><span class="n">exclude_none</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
-</span><span id="__span-18-122"><a id="__codelineno-18-122" name="__codelineno-18-122"></a>            <span class="k">if</span> <span class="n">response</span><span class="o">.</span><span class="n">usage</span><span class="p">:</span>
-</span><span id="__span-18-123"><a id="__codelineno-18-123" name="__codelineno-18-123"></a>                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"[tokens: </span><span class="si">{</span><span class="n">response</span><span class="o">.</span><span class="n">usage</span><span class="o">.</span><span class="n">prompt_tokens</span><span class="si">}</span><span class="s2"> in, </span><span class="si">{</span><span class="n">response</span><span class="o">.</span><span class="n">usage</span><span class="o">.</span><span class="n">completion_tokens</span><span class="si">}</span><span class="s2"> out]"</span><span class="p">)</span>
-</span><span id="__span-18-124"><a id="__codelineno-18-124" name="__codelineno-18-124"></a>
-</span><span id="__span-18-125"><a id="__codelineno-18-125" name="__codelineno-18-125"></a>            <span class="k">if</span> <span class="ow">not</span> <span class="n">message</span><span class="o">.</span><span class="n">tool_calls</span><span class="p">:</span>
-</span><span id="__span-18-126"><a id="__codelineno-18-126" name="__codelineno-18-126"></a>                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"agent&gt; </span><span class="si">{</span><span class="n">message</span><span class="o">.</span><span class="n">content</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</span><span id="__span-18-127"><a id="__codelineno-18-127" name="__codelineno-18-127"></a>                <span class="k">break</span>
-</span><span id="__span-18-128"><a id="__codelineno-18-128" name="__codelineno-18-128"></a>            <span class="k">for</span> <span class="n">call</span> <span class="ow">in</span> <span class="n">message</span><span class="o">.</span><span class="n">tool_calls</span><span class="p">:</span>
-</span><span id="__span-18-129"><a id="__codelineno-18-129" name="__codelineno-18-129"></a>                <span class="n">tool_args</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">call</span><span class="o">.</span><span class="n">function</span><span class="o">.</span><span class="n">arguments</span> <span class="ow">or</span> <span class="s2">"</span><span class="si">{}</span><span class="s2">"</span><span class="p">)</span>
-</span><span id="__span-18-130"><a id="__codelineno-18-130" name="__codelineno-18-130"></a>                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  running </span><span class="si">{</span><span class="n">call</span><span class="o">.</span><span class="n">function</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">(</span><span class="si">{</span><span class="n">tool_args</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
-</span><span id="__span-18-131"><a id="__codelineno-18-131" name="__codelineno-18-131"></a>                <span class="n">result</span> <span class="o">=</span> <span class="n">run_tool</span><span class="p">(</span><span class="n">call</span><span class="o">.</span><span class="n">function</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">tool_args</span><span class="p">)</span>
-</span><span id="__span-18-132"><a id="__codelineno-18-132" name="__codelineno-18-132"></a>                <span class="n">conversation</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"tool"</span><span class="p">,</span> <span class="s2">"tool_call_id"</span><span class="p">:</span> <span class="n">call</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">result</span><span class="p">)})</span>
-</span><span id="__span-18-133"><a id="__codelineno-18-133" name="__codelineno-18-133"></a>
-</span><span id="__span-18-134"><a id="__codelineno-18-134" name="__codelineno-18-134"></a>
-</span><span id="__span-18-135"><a id="__codelineno-18-135" name="__codelineno-18-135"></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-</span><span id="__span-18-136"><a id="__codelineno-18-136" name="__codelineno-18-136"></a>    <span class="n">main</span><span class="p">()</span>
+<div class="language-python highlight"><table class="highlighttable"><tr><th colspan="2" class="filename"><span class="filename">tiny_agent.py</span></th></tr><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-21-1">  1</a></span>
+<span class="normal"><a href="#__codelineno-21-2">  2</a></span>
+<span class="normal"><a href="#__codelineno-21-3">  3</a></span>
+<span class="normal"><a href="#__codelineno-21-4">  4</a></span>
+<span class="normal"><a href="#__codelineno-21-5">  5</a></span>
+<span class="normal"><a href="#__codelineno-21-6">  6</a></span>
+<span class="normal"><a href="#__codelineno-21-7">  7</a></span>
+<span class="normal"><a href="#__codelineno-21-8">  8</a></span>
+<span class="normal"><a href="#__codelineno-21-9">  9</a></span>
+<span class="normal"><a href="#__codelineno-21-10"> 10</a></span>
+<span class="normal"><a href="#__codelineno-21-11"> 11</a></span>
+<span class="normal"><a href="#__codelineno-21-12"> 12</a></span>
+<span class="normal"><a href="#__codelineno-21-13"> 13</a></span>
+<span class="normal"><a href="#__codelineno-21-14"> 14</a></span>
+<span class="normal"><a href="#__codelineno-21-15"> 15</a></span>
+<span class="normal"><a href="#__codelineno-21-16"> 16</a></span>
+<span class="normal"><a href="#__codelineno-21-17"> 17</a></span>
+<span class="normal"><a href="#__codelineno-21-18"> 18</a></span>
+<span class="normal"><a href="#__codelineno-21-19"> 19</a></span>
+<span class="normal"><a href="#__codelineno-21-20"> 20</a></span>
+<span class="normal"><a href="#__codelineno-21-21"> 21</a></span>
+<span class="normal"><a href="#__codelineno-21-22"> 22</a></span>
+<span class="normal"><a href="#__codelineno-21-23"> 23</a></span>
+<span class="normal"><a href="#__codelineno-21-24"> 24</a></span>
+<span class="normal"><a href="#__codelineno-21-25"> 25</a></span>
+<span class="normal"><a href="#__codelineno-21-26"> 26</a></span>
+<span class="normal"><a href="#__codelineno-21-27"> 27</a></span>
+<span class="normal"><a href="#__codelineno-21-28"> 28</a></span>
+<span class="normal"><a href="#__codelineno-21-29"> 29</a></span>
+<span class="normal"><a href="#__codelineno-21-30"> 30</a></span>
+<span class="normal"><a href="#__codelineno-21-31"> 31</a></span>
+<span class="normal"><a href="#__codelineno-21-32"> 32</a></span>
+<span class="normal"><a href="#__codelineno-21-33"> 33</a></span>
+<span class="normal"><a href="#__codelineno-21-34"> 34</a></span>
+<span class="normal"><a href="#__codelineno-21-35"> 35</a></span>
+<span class="normal"><a href="#__codelineno-21-36"> 36</a></span>
+<span class="normal"><a href="#__codelineno-21-37"> 37</a></span>
+<span class="normal"><a href="#__codelineno-21-38"> 38</a></span>
+<span class="normal"><a href="#__codelineno-21-39"> 39</a></span>
+<span class="normal"><a href="#__codelineno-21-40"> 40</a></span>
+<span class="normal"><a href="#__codelineno-21-41"> 41</a></span>
+<span class="normal"><a href="#__codelineno-21-42"> 42</a></span>
+<span class="normal"><a href="#__codelineno-21-43"> 43</a></span>
+<span class="normal"><a href="#__codelineno-21-44"> 44</a></span>
+<span class="normal"><a href="#__codelineno-21-45"> 45</a></span>
+<span class="normal"><a href="#__codelineno-21-46"> 46</a></span>
+<span class="normal"><a href="#__codelineno-21-47"> 47</a></span>
+<span class="normal"><a href="#__codelineno-21-48"> 48</a></span>
+<span class="normal"><a href="#__codelineno-21-49"> 49</a></span>
+<span class="normal"><a href="#__codelineno-21-50"> 50</a></span>
+<span class="normal"><a href="#__codelineno-21-51"> 51</a></span>
+<span class="normal"><a href="#__codelineno-21-52"> 52</a></span>
+<span class="normal"><a href="#__codelineno-21-53"> 53</a></span>
+<span class="normal"><a href="#__codelineno-21-54"> 54</a></span>
+<span class="normal"><a href="#__codelineno-21-55"> 55</a></span>
+<span class="normal"><a href="#__codelineno-21-56"> 56</a></span>
+<span class="normal"><a href="#__codelineno-21-57"> 57</a></span>
+<span class="normal"><a href="#__codelineno-21-58"> 58</a></span>
+<span class="normal"><a href="#__codelineno-21-59"> 59</a></span>
+<span class="normal"><a href="#__codelineno-21-60"> 60</a></span>
+<span class="normal"><a href="#__codelineno-21-61"> 61</a></span>
+<span class="normal"><a href="#__codelineno-21-62"> 62</a></span>
+<span class="normal"><a href="#__codelineno-21-63"> 63</a></span>
+<span class="normal"><a href="#__codelineno-21-64"> 64</a></span>
+<span class="normal"><a href="#__codelineno-21-65"> 65</a></span>
+<span class="normal"><a href="#__codelineno-21-66"> 66</a></span>
+<span class="normal"><a href="#__codelineno-21-67"> 67</a></span>
+<span class="normal"><a href="#__codelineno-21-68"> 68</a></span>
+<span class="normal"><a href="#__codelineno-21-69"> 69</a></span>
+<span class="normal"><a href="#__codelineno-21-70"> 70</a></span>
+<span class="normal"><a href="#__codelineno-21-71"> 71</a></span>
+<span class="normal"><a href="#__codelineno-21-72"> 72</a></span>
+<span class="normal"><a href="#__codelineno-21-73"> 73</a></span>
+<span class="normal"><a href="#__codelineno-21-74"> 74</a></span>
+<span class="normal"><a href="#__codelineno-21-75"> 75</a></span>
+<span class="normal"><a href="#__codelineno-21-76"> 76</a></span>
+<span class="normal"><a href="#__codelineno-21-77"> 77</a></span>
+<span class="normal"><a href="#__codelineno-21-78"> 78</a></span>
+<span class="normal"><a href="#__codelineno-21-79"> 79</a></span>
+<span class="normal"><a href="#__codelineno-21-80"> 80</a></span>
+<span class="normal"><a href="#__codelineno-21-81"> 81</a></span>
+<span class="normal"><a href="#__codelineno-21-82"> 82</a></span>
+<span class="normal"><a href="#__codelineno-21-83"> 83</a></span>
+<span class="normal"><a href="#__codelineno-21-84"> 84</a></span>
+<span class="normal"><a href="#__codelineno-21-85"> 85</a></span>
+<span class="normal"><a href="#__codelineno-21-86"> 86</a></span>
+<span class="normal"><a href="#__codelineno-21-87"> 87</a></span>
+<span class="normal"><a href="#__codelineno-21-88"> 88</a></span>
+<span class="normal"><a href="#__codelineno-21-89"> 89</a></span>
+<span class="normal"><a href="#__codelineno-21-90"> 90</a></span>
+<span class="normal"><a href="#__codelineno-21-91"> 91</a></span>
+<span class="normal"><a href="#__codelineno-21-92"> 92</a></span>
+<span class="normal"><a href="#__codelineno-21-93"> 93</a></span>
+<span class="normal"><a href="#__codelineno-21-94"> 94</a></span>
+<span class="normal"><a href="#__codelineno-21-95"> 95</a></span>
+<span class="normal"><a href="#__codelineno-21-96"> 96</a></span>
+<span class="normal"><a href="#__codelineno-21-97"> 97</a></span>
+<span class="normal"><a href="#__codelineno-21-98"> 98</a></span>
+<span class="normal"><a href="#__codelineno-21-99"> 99</a></span>
+<span class="normal"><a href="#__codelineno-21-100">100</a></span>
+<span class="normal"><a href="#__codelineno-21-101">101</a></span>
+<span class="normal"><a href="#__codelineno-21-102">102</a></span>
+<span class="normal"><a href="#__codelineno-21-103">103</a></span>
+<span class="normal"><a href="#__codelineno-21-104">104</a></span>
+<span class="normal"><a href="#__codelineno-21-105">105</a></span>
+<span class="normal"><a href="#__codelineno-21-106">106</a></span>
+<span class="normal"><a href="#__codelineno-21-107">107</a></span>
+<span class="normal"><a href="#__codelineno-21-108">108</a></span>
+<span class="normal"><a href="#__codelineno-21-109">109</a></span>
+<span class="normal"><a href="#__codelineno-21-110">110</a></span>
+<span class="normal"><a href="#__codelineno-21-111">111</a></span>
+<span class="normal"><a href="#__codelineno-21-112">112</a></span>
+<span class="normal"><a href="#__codelineno-21-113">113</a></span>
+<span class="normal"><a href="#__codelineno-21-114">114</a></span>
+<span class="normal"><a href="#__codelineno-21-115">115</a></span>
+<span class="normal"><a href="#__codelineno-21-116">116</a></span>
+<span class="normal"><a href="#__codelineno-21-117">117</a></span>
+<span class="normal"><a href="#__codelineno-21-118">118</a></span>
+<span class="normal"><a href="#__codelineno-21-119">119</a></span>
+<span class="normal"><a href="#__codelineno-21-120">120</a></span>
+<span class="normal"><a href="#__codelineno-21-121">121</a></span>
+<span class="normal"><a href="#__codelineno-21-122">122</a></span>
+<span class="normal"><a href="#__codelineno-21-123">123</a></span>
+<span class="normal"><a href="#__codelineno-21-124">124</a></span>
+<span class="normal"><a href="#__codelineno-21-125">125</a></span>
+<span class="normal"><a href="#__codelineno-21-126">126</a></span>
+<span class="normal"><a href="#__codelineno-21-127">127</a></span>
+<span class="normal"><a href="#__codelineno-21-128">128</a></span>
+<span class="normal"><a href="#__codelineno-21-129">129</a></span>
+<span class="normal"><a href="#__codelineno-21-130">130</a></span>
+<span class="normal"><a href="#__codelineno-21-131">131</a></span>
+<span class="normal"><a href="#__codelineno-21-132">132</a></span>
+<span class="normal"><a href="#__codelineno-21-133">133</a></span>
+<span class="normal"><a href="#__codelineno-21-134">134</a></span>
+<span class="normal"><a href="#__codelineno-21-135">135</a></span>
+<span class="normal"><a href="#__codelineno-21-136">136</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1"></a><span class="c1"># /// script</span>
+</span><span id="__span-21-2"><a id="__codelineno-21-2" name="__codelineno-21-2"></a><span class="c1"># requires-python = "&gt;=3.11"</span>
+</span><span id="__span-21-3"><a id="__codelineno-21-3" name="__codelineno-21-3"></a><span class="c1"># dependencies = ["openai&gt;=1.0"]</span>
+</span><span id="__span-21-4"><a id="__codelineno-21-4" name="__codelineno-21-4"></a><span class="c1"># ///</span>
+</span><span id="__span-21-5"><a id="__codelineno-21-5" name="__codelineno-21-5"></a><span class="sd">"""A minimal coding agent: an LLM plus a harness of about 130 lines.</span>
+</span><span id="__span-21-6"><a id="__codelineno-21-6" name="__codelineno-21-6"></a>
+</span><span id="__span-21-7"><a id="__codelineno-21-7" name="__codelineno-21-7"></a><span class="sd">Based on the blog post "The Emperor Has No Clothes" by Mihail Eric. The harness gives the model three tools (list,</span>
+</span><span id="__span-21-8"><a id="__codelineno-21-8" name="__codelineno-21-8"></a><span class="sd">read and edit files), runs the agent loop and keeps the conversation (the context) in a plain Python list. Unlike the</span>
+</span><span id="__span-21-9"><a id="__codelineno-21-9" name="__codelineno-21-9"></a><span class="sd">blog post, it uses the native tool calling of the model API instead of a text protocol, which free models follow more</span>
+</span><span id="__span-21-10"><a id="__codelineno-21-10" name="__codelineno-21-10"></a><span class="sd">reliably.</span>
+</span><span id="__span-21-11"><a id="__codelineno-21-11" name="__codelineno-21-11"></a>
+</span><span id="__span-21-12"><a id="__codelineno-21-12" name="__codelineno-21-12"></a><span class="sd">Run it from the folder you want the agent to work in, with a free OpenRouter API key in `OPENROUTER_API_KEY`:</span>
+</span><span id="__span-21-13"><a id="__codelineno-21-13" name="__codelineno-21-13"></a><span class="sd">`uv run tiny_agent.py` (add `--model &lt;id&gt;` to pick another model).</span>
+</span><span id="__span-21-14"><a id="__codelineno-21-14" name="__codelineno-21-14"></a><span class="sd">"""</span>
+</span><span id="__span-21-15"><a id="__codelineno-21-15" name="__codelineno-21-15"></a>
+</span><span id="__span-21-16"><a id="__codelineno-21-16" name="__codelineno-21-16"></a><span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>
+</span><span id="__span-21-17"><a id="__codelineno-21-17" name="__codelineno-21-17"></a><span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span>
+</span><span id="__span-21-18"><a id="__codelineno-21-18" name="__codelineno-21-18"></a><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+</span><span id="__span-21-19"><a id="__codelineno-21-19" name="__codelineno-21-19"></a><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+</span><span id="__span-21-20"><a id="__codelineno-21-20" name="__codelineno-21-20"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+</span><span id="__span-21-21"><a id="__codelineno-21-21" name="__codelineno-21-21"></a><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+</span><span id="__span-21-22"><a id="__codelineno-21-22" name="__codelineno-21-22"></a>
+</span><span id="__span-21-23"><a id="__codelineno-21-23" name="__codelineno-21-23"></a><span class="kn">from</span><span class="w"> </span><span class="nn">openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAI</span>
+</span><span id="__span-21-24"><a id="__codelineno-21-24" name="__codelineno-21-24"></a>
+</span><span id="__span-21-25"><a id="__codelineno-21-25" name="__codelineno-21-25"></a><span class="c1"># ---------------------------------------------------------------------------------------------------------------------</span>
+</span><span id="__span-21-26"><a id="__codelineno-21-26" name="__codelineno-21-26"></a><span class="c1"># Tools: plain Python functions. The model never touches the filesystem itself, it only asks the harness to call these.</span>
+</span><span id="__span-21-27"><a id="__codelineno-21-27" name="__codelineno-21-27"></a><span class="c1"># ---------------------------------------------------------------------------------------------------------------------</span>
+</span><span id="__span-21-28"><a id="__codelineno-21-28" name="__codelineno-21-28"></a>
+</span><span id="__span-21-29"><a id="__codelineno-21-29" name="__codelineno-21-29"></a>
+</span><span id="__span-21-30"><a id="__codelineno-21-30" name="__codelineno-21-30"></a><span class="k">def</span><span class="w"> </span><span class="nf">list_files</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"."</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+</span><span id="__span-21-31"><a id="__codelineno-21-31" name="__codelineno-21-31"></a><span class="w">    </span><span class="sd">"""List the files and folders in a directory."""</span>
+</span><span id="__span-21-32"><a id="__codelineno-21-32" name="__codelineno-21-32"></a>    <span class="n">entries</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">iterdir</span><span class="p">())</span>
+</span><span id="__span-21-33"><a id="__codelineno-21-33" name="__codelineno-21-33"></a>    <span class="k">return</span> <span class="p">{</span><span class="s2">"path"</span><span class="p">:</span> <span class="n">path</span><span class="p">,</span> <span class="s2">"files"</span><span class="p">:</span> <span class="p">[{</span><span class="s2">"name"</span><span class="p">:</span> <span class="n">p</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"dir"</span> <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">is_dir</span><span class="p">()</span> <span class="k">else</span> <span class="s2">"file"</span><span class="p">}</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">entries</span><span class="p">]}</span>
+</span><span id="__span-21-34"><a id="__codelineno-21-34" name="__codelineno-21-34"></a>
+</span><span id="__span-21-35"><a id="__codelineno-21-35" name="__codelineno-21-35"></a>
+</span><span id="__span-21-36"><a id="__codelineno-21-36" name="__codelineno-21-36"></a><span class="k">def</span><span class="w"> </span><span class="nf">read_file</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+</span><span id="__span-21-37"><a id="__codelineno-21-37" name="__codelineno-21-37"></a><span class="w">    </span><span class="sd">"""Read the full content of a text file."""</span>
+</span><span id="__span-21-38"><a id="__codelineno-21-38" name="__codelineno-21-38"></a>    <span class="k">return</span> <span class="p">{</span><span class="s2">"path"</span><span class="p">:</span> <span class="n">path</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">()}</span>
+</span><span id="__span-21-39"><a id="__codelineno-21-39" name="__codelineno-21-39"></a>
+</span><span id="__span-21-40"><a id="__codelineno-21-40" name="__codelineno-21-40"></a>
+</span><span id="__span-21-41"><a id="__codelineno-21-41" name="__codelineno-21-41"></a><span class="k">def</span><span class="w"> </span><span class="nf">edit_file</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">old_str</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">new_str</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+</span><span id="__span-21-42"><a id="__codelineno-21-42" name="__codelineno-21-42"></a><span class="w">    </span><span class="sd">"""Replace the first occurrence of old_str with new_str in a file. If old_str is empty, the file is overwritten."""</span>
+</span><span id="__span-21-43"><a id="__codelineno-21-43" name="__codelineno-21-43"></a>    <span class="n">file</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+</span><span id="__span-21-44"><a id="__codelineno-21-44" name="__codelineno-21-44"></a>    <span class="k">if</span> <span class="n">old_str</span> <span class="o">==</span> <span class="s2">""</span><span class="p">:</span>
+</span><span id="__span-21-45"><a id="__codelineno-21-45" name="__codelineno-21-45"></a>        <span class="n">file</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-21-46"><a id="__codelineno-21-46" name="__codelineno-21-46"></a>        <span class="n">file</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">new_str</span><span class="p">)</span>
+</span><span id="__span-21-47"><a id="__codelineno-21-47" name="__codelineno-21-47"></a>        <span class="k">return</span> <span class="p">{</span><span class="s2">"path"</span><span class="p">:</span> <span class="n">path</span><span class="p">,</span> <span class="s2">"action"</span><span class="p">:</span> <span class="s2">"written"</span><span class="p">}</span>
+</span><span id="__span-21-48"><a id="__codelineno-21-48" name="__codelineno-21-48"></a>    <span class="n">content</span> <span class="o">=</span> <span class="n">file</span><span class="o">.</span><span class="n">read_text</span><span class="p">()</span>
+</span><span id="__span-21-49"><a id="__codelineno-21-49" name="__codelineno-21-49"></a>    <span class="k">if</span> <span class="n">old_str</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">content</span><span class="p">:</span>
+</span><span id="__span-21-50"><a id="__codelineno-21-50" name="__codelineno-21-50"></a>        <span class="k">return</span> <span class="p">{</span><span class="s2">"path"</span><span class="p">:</span> <span class="n">path</span><span class="p">,</span> <span class="s2">"action"</span><span class="p">:</span> <span class="s2">"old_str not found"</span><span class="p">}</span>
+</span><span id="__span-21-51"><a id="__codelineno-21-51" name="__codelineno-21-51"></a>    <span class="n">file</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">content</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">old_str</span><span class="p">,</span> <span class="n">new_str</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+</span><span id="__span-21-52"><a id="__codelineno-21-52" name="__codelineno-21-52"></a>    <span class="k">return</span> <span class="p">{</span><span class="s2">"path"</span><span class="p">:</span> <span class="n">path</span><span class="p">,</span> <span class="s2">"action"</span><span class="p">:</span> <span class="s2">"edited"</span><span class="p">}</span>
+</span><span id="__span-21-53"><a id="__codelineno-21-53" name="__codelineno-21-53"></a>
+</span><span id="__span-21-54"><a id="__codelineno-21-54" name="__codelineno-21-54"></a>
+</span><span id="__span-21-55"><a id="__codelineno-21-55" name="__codelineno-21-55"></a><span class="n">TOOLS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"list_files"</span><span class="p">:</span> <span class="n">list_files</span><span class="p">,</span> <span class="s2">"read_file"</span><span class="p">:</span> <span class="n">read_file</span><span class="p">,</span> <span class="s2">"edit_file"</span><span class="p">:</span> <span class="n">edit_file</span><span class="p">}</span>
+</span><span id="__span-21-56"><a id="__codelineno-21-56" name="__codelineno-21-56"></a>
+</span><span id="__span-21-57"><a id="__codelineno-21-57" name="__codelineno-21-57"></a><span class="c1"># ---------------------------------------------------------------------------------------------------------------------</span>
+</span><span id="__span-21-58"><a id="__codelineno-21-58" name="__codelineno-21-58"></a><span class="c1"># Tool schemas: the harness describes every tool to the model as JSON, built from the signature and docstring.</span>
+</span><span id="__span-21-59"><a id="__codelineno-21-59" name="__codelineno-21-59"></a><span class="c1"># ---------------------------------------------------------------------------------------------------------------------</span>
+</span><span id="__span-21-60"><a id="__codelineno-21-60" name="__codelineno-21-60"></a>
+</span><span id="__span-21-61"><a id="__codelineno-21-61" name="__codelineno-21-61"></a>
+</span><span id="__span-21-62"><a id="__codelineno-21-62" name="__codelineno-21-62"></a><span class="k">def</span><span class="w"> </span><span class="nf">tool_schema</span><span class="p">(</span><span class="n">fn</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+</span><span id="__span-21-63"><a id="__codelineno-21-63" name="__codelineno-21-63"></a><span class="w">    </span><span class="sd">"""Describe a tool function in the JSON format the model API expects."""</span>
+</span><span id="__span-21-64"><a id="__codelineno-21-64" name="__codelineno-21-64"></a>    <span class="n">params</span> <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">signature</span><span class="p">(</span><span class="n">fn</span><span class="p">)</span><span class="o">.</span><span class="n">parameters</span>
+</span><span id="__span-21-65"><a id="__codelineno-21-65" name="__codelineno-21-65"></a>    <span class="k">return</span> <span class="p">{</span>
+</span><span id="__span-21-66"><a id="__codelineno-21-66" name="__codelineno-21-66"></a>        <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"function"</span><span class="p">,</span>
+</span><span id="__span-21-67"><a id="__codelineno-21-67" name="__codelineno-21-67"></a>        <span class="s2">"function"</span><span class="p">:</span> <span class="p">{</span>
+</span><span id="__span-21-68"><a id="__codelineno-21-68" name="__codelineno-21-68"></a>            <span class="s2">"name"</span><span class="p">:</span> <span class="n">fn</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span>
+</span><span id="__span-21-69"><a id="__codelineno-21-69" name="__codelineno-21-69"></a>            <span class="s2">"description"</span><span class="p">:</span> <span class="n">fn</span><span class="o">.</span><span class="vm">__doc__</span><span class="p">,</span>
+</span><span id="__span-21-70"><a id="__codelineno-21-70" name="__codelineno-21-70"></a>            <span class="s2">"parameters"</span><span class="p">:</span> <span class="p">{</span>
+</span><span id="__span-21-71"><a id="__codelineno-21-71" name="__codelineno-21-71"></a>                <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"object"</span><span class="p">,</span>
+</span><span id="__span-21-72"><a id="__codelineno-21-72" name="__codelineno-21-72"></a>                <span class="s2">"properties"</span><span class="p">:</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="p">{</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"string"</span><span class="p">}</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">params</span><span class="p">},</span>
+</span><span id="__span-21-73"><a id="__codelineno-21-73" name="__codelineno-21-73"></a>                <span class="s2">"required"</span><span class="p">:</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">params</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">default</span> <span class="ow">is</span> <span class="n">inspect</span><span class="o">.</span><span class="n">Parameter</span><span class="o">.</span><span class="n">empty</span><span class="p">],</span>
+</span><span id="__span-21-74"><a id="__codelineno-21-74" name="__codelineno-21-74"></a>            <span class="p">},</span>
+</span><span id="__span-21-75"><a id="__codelineno-21-75" name="__codelineno-21-75"></a>        <span class="p">},</span>
+</span><span id="__span-21-76"><a id="__codelineno-21-76" name="__codelineno-21-76"></a>    <span class="p">}</span>
+</span><span id="__span-21-77"><a id="__codelineno-21-77" name="__codelineno-21-77"></a>
+</span><span id="__span-21-78"><a id="__codelineno-21-78" name="__codelineno-21-78"></a>
+</span><span id="__span-21-79"><a id="__codelineno-21-79" name="__codelineno-21-79"></a><span class="n">SYSTEM_PROMPT</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"You are a coding assistant working in </span><span class="si">{</span><span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span><span class="si">}</span><span class="s2">. Use the tools to inspect and edit files."</span>
+</span><span id="__span-21-80"><a id="__codelineno-21-80" name="__codelineno-21-80"></a>
+</span><span id="__span-21-81"><a id="__codelineno-21-81" name="__codelineno-21-81"></a><span class="c1"># ---------------------------------------------------------------------------------------------------------------------</span>
+</span><span id="__span-21-82"><a id="__codelineno-21-82" name="__codelineno-21-82"></a><span class="c1"># The harness: run the tools the model asks for.</span>
+</span><span id="__span-21-83"><a id="__codelineno-21-83" name="__codelineno-21-83"></a><span class="c1"># ---------------------------------------------------------------------------------------------------------------------</span>
+</span><span id="__span-21-84"><a id="__codelineno-21-84" name="__codelineno-21-84"></a>
+</span><span id="__span-21-85"><a id="__codelineno-21-85" name="__codelineno-21-85"></a>
+</span><span id="__span-21-86"><a id="__codelineno-21-86" name="__codelineno-21-86"></a><span class="k">def</span><span class="w"> </span><span class="nf">run_tool</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">args</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+</span><span id="__span-21-87"><a id="__codelineno-21-87" name="__codelineno-21-87"></a><span class="w">    </span><span class="sd">"""Run a single tool and return its result, or the error if it fails."""</span>
+</span><span id="__span-21-88"><a id="__codelineno-21-88" name="__codelineno-21-88"></a>    <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">TOOLS</span><span class="p">:</span>
+</span><span id="__span-21-89"><a id="__codelineno-21-89" name="__codelineno-21-89"></a>        <span class="k">return</span> <span class="p">{</span><span class="s2">"error"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"unknown tool </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">}</span>
+</span><span id="__span-21-90"><a id="__codelineno-21-90" name="__codelineno-21-90"></a>    <span class="k">try</span><span class="p">:</span>
+</span><span id="__span-21-91"><a id="__codelineno-21-91" name="__codelineno-21-91"></a>        <span class="k">return</span> <span class="n">TOOLS</span><span class="p">[</span><span class="n">name</span><span class="p">](</span><span class="o">**</span><span class="n">args</span><span class="p">)</span>
+</span><span id="__span-21-92"><a id="__codelineno-21-92" name="__codelineno-21-92"></a>    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>  <span class="c1"># noqa: BLE001, the error is sent back to the model so it can recover</span>
+</span><span id="__span-21-93"><a id="__codelineno-21-93" name="__codelineno-21-93"></a>        <span class="k">return</span> <span class="p">{</span><span class="s2">"error"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">}</span>
+</span><span id="__span-21-94"><a id="__codelineno-21-94" name="__codelineno-21-94"></a>
+</span><span id="__span-21-95"><a id="__codelineno-21-95" name="__codelineno-21-95"></a>
+</span><span id="__span-21-96"><a id="__codelineno-21-96" name="__codelineno-21-96"></a><span class="c1"># ---------------------------------------------------------------------------------------------------------------------</span>
+</span><span id="__span-21-97"><a id="__codelineno-21-97" name="__codelineno-21-97"></a><span class="c1"># The agent loop: call the model, run the tools it asks for, append the results, repeat until it stops asking.</span>
+</span><span id="__span-21-98"><a id="__codelineno-21-98" name="__codelineno-21-98"></a><span class="c1"># ---------------------------------------------------------------------------------------------------------------------</span>
+</span><span id="__span-21-99"><a id="__codelineno-21-99" name="__codelineno-21-99"></a>
+</span><span id="__span-21-100"><a id="__codelineno-21-100" name="__codelineno-21-100"></a>
+</span><span id="__span-21-101"><a id="__codelineno-21-101" name="__codelineno-21-101"></a><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-21-102"><a id="__codelineno-21-102" name="__codelineno-21-102"></a><span class="w">    </span><span class="sd">"""Chat with the agent in the terminal."""</span>
+</span><span id="__span-21-103"><a id="__codelineno-21-103" name="__codelineno-21-103"></a>    <span class="n">parser</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"A minimal coding agent"</span><span class="p">)</span>
+</span><span id="__span-21-104"><a id="__codelineno-21-104" name="__codelineno-21-104"></a>    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--model"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">"openrouter/free"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"OpenRouter model id"</span><span class="p">)</span>
+</span><span id="__span-21-105"><a id="__codelineno-21-105" name="__codelineno-21-105"></a>    <span class="n">args</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">()</span>
+</span><span id="__span-21-106"><a id="__codelineno-21-106" name="__codelineno-21-106"></a>
+</span><span id="__span-21-107"><a id="__codelineno-21-107" name="__codelineno-21-107"></a>    <span class="n">client</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://openrouter.ai/api/v1"</span><span class="p">,</span> <span class="n">api_key</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"OPENROUTER_API_KEY"</span><span class="p">])</span>
+</span><span id="__span-21-108"><a id="__codelineno-21-108" name="__codelineno-21-108"></a>    <span class="n">tools</span> <span class="o">=</span> <span class="p">[</span><span class="n">tool_schema</span><span class="p">(</span><span class="n">fn</span><span class="p">)</span> <span class="k">for</span> <span class="n">fn</span> <span class="ow">in</span> <span class="n">TOOLS</span><span class="o">.</span><span class="n">values</span><span class="p">()]</span>
+</span><span id="__span-21-109"><a id="__codelineno-21-109" name="__codelineno-21-109"></a>    <span class="n">conversation</span> <span class="o">=</span> <span class="p">[{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"system"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">SYSTEM_PROMPT</span><span class="p">}]</span>  <span class="c1"># this list *is* the context window</span>
+</span><span id="__span-21-110"><a id="__codelineno-21-110" name="__codelineno-21-110"></a>
+</span><span id="__span-21-111"><a id="__codelineno-21-111" name="__codelineno-21-111"></a>    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+</span><span id="__span-21-112"><a id="__codelineno-21-112" name="__codelineno-21-112"></a>        <span class="k">try</span><span class="p">:</span>
+</span><span id="__span-21-113"><a id="__codelineno-21-113" name="__codelineno-21-113"></a>            <span class="n">user_input</span> <span class="o">=</span> <span class="nb">input</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">you&gt; "</span><span class="p">)</span>
+</span><span id="__span-21-114"><a id="__codelineno-21-114" name="__codelineno-21-114"></a>        <span class="k">except</span> <span class="p">(</span><span class="ne">EOFError</span><span class="p">,</span> <span class="ne">KeyboardInterrupt</span><span class="p">):</span>
+</span><span id="__span-21-115"><a id="__codelineno-21-115" name="__codelineno-21-115"></a>            <span class="k">break</span>
+</span><span id="__span-21-116"><a id="__codelineno-21-116" name="__codelineno-21-116"></a>        <span class="n">conversation</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">user_input</span><span class="p">})</span>
+</span><span id="__span-21-117"><a id="__codelineno-21-117" name="__codelineno-21-117"></a>
+</span><span id="__span-21-118"><a id="__codelineno-21-118" name="__codelineno-21-118"></a>        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>  <span class="c1"># inner loop: keep going as long as the model asks for tools</span>
+</span><span id="__span-21-119"><a id="__codelineno-21-119" name="__codelineno-21-119"></a>            <span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">model</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="n">conversation</span><span class="p">,</span> <span class="n">tools</span><span class="o">=</span><span class="n">tools</span><span class="p">)</span>
+</span><span id="__span-21-120"><a id="__codelineno-21-120" name="__codelineno-21-120"></a>            <span class="n">message</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">message</span>
+</span><span id="__span-21-121"><a id="__codelineno-21-121" name="__codelineno-21-121"></a>            <span class="n">conversation</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">message</span><span class="o">.</span><span class="n">model_dump</span><span class="p">(</span><span class="n">exclude_none</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+</span><span id="__span-21-122"><a id="__codelineno-21-122" name="__codelineno-21-122"></a>            <span class="k">if</span> <span class="n">response</span><span class="o">.</span><span class="n">usage</span><span class="p">:</span>
+</span><span id="__span-21-123"><a id="__codelineno-21-123" name="__codelineno-21-123"></a>                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"[tokens: </span><span class="si">{</span><span class="n">response</span><span class="o">.</span><span class="n">usage</span><span class="o">.</span><span class="n">prompt_tokens</span><span class="si">}</span><span class="s2"> in, </span><span class="si">{</span><span class="n">response</span><span class="o">.</span><span class="n">usage</span><span class="o">.</span><span class="n">completion_tokens</span><span class="si">}</span><span class="s2"> out]"</span><span class="p">)</span>
+</span><span id="__span-21-124"><a id="__codelineno-21-124" name="__codelineno-21-124"></a>
+</span><span id="__span-21-125"><a id="__codelineno-21-125" name="__codelineno-21-125"></a>            <span class="k">if</span> <span class="ow">not</span> <span class="n">message</span><span class="o">.</span><span class="n">tool_calls</span><span class="p">:</span>
+</span><span id="__span-21-126"><a id="__codelineno-21-126" name="__codelineno-21-126"></a>                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"agent&gt; </span><span class="si">{</span><span class="n">message</span><span class="o">.</span><span class="n">content</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="__span-21-127"><a id="__codelineno-21-127" name="__codelineno-21-127"></a>                <span class="k">break</span>
+</span><span id="__span-21-128"><a id="__codelineno-21-128" name="__codelineno-21-128"></a>            <span class="k">for</span> <span class="n">call</span> <span class="ow">in</span> <span class="n">message</span><span class="o">.</span><span class="n">tool_calls</span><span class="p">:</span>
+</span><span id="__span-21-129"><a id="__codelineno-21-129" name="__codelineno-21-129"></a>                <span class="n">tool_args</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">call</span><span class="o">.</span><span class="n">function</span><span class="o">.</span><span class="n">arguments</span> <span class="ow">or</span> <span class="s2">"</span><span class="si">{}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="__span-21-130"><a id="__codelineno-21-130" name="__codelineno-21-130"></a>                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  running </span><span class="si">{</span><span class="n">call</span><span class="o">.</span><span class="n">function</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">(</span><span class="si">{</span><span class="n">tool_args</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+</span><span id="__span-21-131"><a id="__codelineno-21-131" name="__codelineno-21-131"></a>                <span class="n">result</span> <span class="o">=</span> <span class="n">run_tool</span><span class="p">(</span><span class="n">call</span><span class="o">.</span><span class="n">function</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">tool_args</span><span class="p">)</span>
+</span><span id="__span-21-132"><a id="__codelineno-21-132" name="__codelineno-21-132"></a>                <span class="n">conversation</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"tool"</span><span class="p">,</span> <span class="s2">"tool_call_id"</span><span class="p">:</span> <span class="n">call</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">result</span><span class="p">)})</span>
+</span><span id="__span-21-133"><a id="__codelineno-21-133" name="__codelineno-21-133"></a>
+</span><span id="__span-21-134"><a id="__codelineno-21-134" name="__codelineno-21-134"></a>
+</span><span id="__span-21-135"><a id="__codelineno-21-135" name="__codelineno-21-135"></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+</span><span id="__span-21-136"><a id="__codelineno-21-136" name="__codelineno-21-136"></a>    <span class="n">main</span><span class="p">()</span>
 </span></code></pre></div></td></tr></table></div>
 </details>
 </li>
@@ -3481,7 +3546,7 @@ Most importantly, you have practiced checking its work yourself instead of trust
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 7, 2026 08:37:32">December 7, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 13, 2026 20:31:30">December 13, 2026</span>
   </span>
 
     

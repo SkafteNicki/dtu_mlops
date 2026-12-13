@@ -2460,18 +2460,21 @@ we keep updating. The full set of steps (as shown in the figure):</p>
 <p>Perform a <em>forward</em> pass in parallel.</p>
 </li>
 <li>
-<p>Do an all-reduce operation on the gradients. An all-reduce operation is a so called <em>all-to-all</em> operation meaning
-    that all processes send their own gradient to all other processes and also receive them from all other processes.</p>
+<p>Perform a <em>backward</em> pass in parallel. While the backward pass runs, the gradients are averaged across all
+    processes with an <em>all-reduce</em> operation: a collective operation that combines (here: averages) a tensor from every
+    process and gives every process the result. It is usually implemented with ring or tree algorithms, so each process
+    only exchanges data with a few neighbours instead of with everybody.</p>
 </li>
 <li>
-<p>Reduce the combined gradient signal from all processes and update the individual model in parallel. Since all
-    processes received the same gradient information, all models will still be in sync.</p>
+<p>Update the individual model in parallel. Since all processes received the same averaged gradients, all models will
+    still be in sync.</p>
 </li>
 </ul>
-<p>Thus, in distributed data parallel we here end up only doing a single communication call between all processes, compared
-to all the communication going on in data parallel. While all-reduce is a more expensive operation than many of the
-other communication operations that we can do, because we only have to do one we gain a huge performance boost.
-Empirically distributed data parallel tends to be 2-3 times faster than data parallel.</p>
+<p>Thus, in distributed data parallel the only communication is the all-reduce of the gradients. DDP groups the gradients
+into buckets and starts the all-reduce of a bucket as soon as its gradients are ready, so communication overlaps with
+the rest of the backward pass. Compared to all the copying of models, inputs and outputs going on in data parallel, this
+gives a large performance boost, and the PyTorch documentation recommends DDP over data parallel even on a single
+machine.</p>
 <p>However, this performance increase does not come for free. Where we could implement data parallel in a single line in
 PyTorch, distributed data parallel is much more involved.</p>
 <h3 id="exercises_1">❔ Exercises</h3>
@@ -2489,7 +2492,10 @@ PyTorch, distributed data parallel is much more involved.</p>
 <p>What is the function of the <code>DistributedSampler</code>?</p>
 </li>
 <li>
-<p>Why is it necessary to call <code>dist.barrier()</code> before starting a new epoch of training?</p>
+<p>What does <code>dist.barrier()</code> do, and is it strictly needed before starting a new epoch of training?</p>
+</li>
+<li>
+<p>Why does the <code>DistributedSampler</code> need <code>sampler.set_epoch(epoch)</code> to be called at the start of every epoch?</p>
 </li>
 <li>
 <p>What do the different environment variables do in the <code>.sh</code> file?</p>
@@ -2534,7 +2540,7 @@ PyTorch, distributed data parallel is much more involved.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 27, 2026 20:46:11">November 27, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 12, 2026 20:53:30">December 12, 2026</span>
   </span>
 
     
