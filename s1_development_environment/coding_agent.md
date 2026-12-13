@@ -174,6 +174,23 @@ sometimes from week to week, so we cannot tell you which one to use. Some things
     access to [GitHub Copilot](https://github.com/education) for free through the GitHub student program, which can be
     connected the same way.
 
+!!! tip "Running out of free usage? Consider a subscription"
+
+    The free models are enough for this module, but if you want to use agents a lot, for example in your project or to
+    run several agents at once, you will hit the free limits quickly. In that case we recommend a paid subscription. The
+    cheapest plans below are all around 10 to 20 dollars a month, and each comes with a harness of its own:
+
+    | Plan | Price per month | Comes with |
+    |------|-----------------|------------|
+    | [OpenCode Go](https://opencode.ai/go) | $10 | Open models in opencode |
+    | [Mistral Pro](https://mistral.ai/pricing) | $14.99 | Mistral models in Mistral Vibe |
+    | [ChatGPT Plus](https://chatgpt.com/pricing) | $20 | OpenAI models in Codex |
+    | [Claude Pro](https://claude.com/pricing) | $20 | Claude models in Claude Code |
+
+    Prices are in US dollars without VAT and were checked in December 2026. They change often, so check the pricing
+    pages before you buy. All four plans have usage limits, and the more expensive tiers of each mainly give you more
+    usage.
+
 ### ❔ Exercises
 
 1. Install opencode.
