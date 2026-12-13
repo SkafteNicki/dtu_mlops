@@ -329,6 +329,71 @@ sometimes from week to week, so we cannot tell you which one to use. Some things
     you can change it with `/effort` (or `/variants`). Try it on one of your models. What do you expect a higher effort
     to cost?
 
+10. (Optional, DTU students and staff) Connect opencode to [DTU CampusAI](https://campusai.compute.dtu.dk), DTU's own
+    model service. It runs open-weight models on GPUs at DTU, so your prompts are not sent to an outside company. That
+    makes it the model to use when you work with material you are not allowed to share with a commercial provider,
+    which you will need in the *Agent safety* module. It is not a place for everything, though: CampusAI is a research
+    project, and it keeps every prompt and response for 30 days (see its
+    [privacy statement](https://campusai.compute.dtu.dk/manual/privacy-statement/)), so work under an NDA or export
+    control does not belong there either. CampusAI is only reachable from DTU's network, so do this exercise on campus,
+    or try DTU's VPN if you are elsewhere.
+
+    1. Sign in at [api.campusai.compute.dtu.dk](https://api.campusai.compute.dtu.dk) with your DTU account and copy
+        your API key.
+
+    2. The key is a secret, so keep it out of your project folder, where you might share it or an agent might read it.
+        Save it in a file in your home folder that only you can read:
+
+        ```bash
+        mkdir -p ~/.config/campusai
+        nano ~/.config/campusai/api-key    # paste the key, save and exit
+        chmod 600 ~/.config/campusai/api-key
+        ```
+
+    3. CampusAI speaks the same API as OpenAI, so opencode can use it as a *custom provider*. Add the provider to your
+        global opencode config, `~/.config/opencode/opencode.json` (create the file if it does not exist), so that it
+        is available in every project. The `{file:...}` syntax makes opencode read the key from the file you just made:
+
+        ```json
+        {
+          "$schema": "https://opencode.ai/config.json",
+          "provider": {
+            "campusai": {
+              "npm": "@ai-sdk/openai-compatible",
+              "name": "DTU CampusAI",
+              "options": {
+                "baseURL": "https://api.campusai.compute.dtu.dk/v1",
+                "apiKey": "{file:~/.config/campusai/api-key}"
+              },
+              "models": {
+                "chat": { "limit": { "context": 262144, "output": 65536 } },
+                "chat:think": { "limit": { "context": 262144, "output": 65536 } }
+              }
+            }
+          }
+        }
+        ```
+
+        The `limit` of each model tells opencode how large its context window is, so it knows when to compact (more on
+        that in the next section). `chat` and `chat:think` are names for whatever model CampusAI currently serves for
+        chat, without and with thinking. The [CampusAI manual](https://campusai.compute.dtu.dk/manual/tools/) has the
+        current list and settings for other harnesses.
+
+    4. Check that it works, without asking the agent:
+
+        ```bash
+        opencode models | grep campusai
+        opencode run -m campusai/chat:think "Reply with only: ok"
+        ```
+
+        The first command should list `campusai/chat` and `campusai/chat:think`, and the second should print
+        `> build · chat:think` followed by `ok`.
+
+    5. Give the agent the task from exercise 4 again, on a fresh copy of the sandbox, using `campusai/chat:think`. How
+        does it compare to the free model you picked? Expect it to be weaker: the models CampusAI can run on its own GPUs
+        are much smaller than most of the free models opencode offers. If you change the effort, note that CampusAI
+        only accepts `none`, `low`, `medium` and `xhigh`; asking for `high` gives an error.
+
 ## Context engineering
 
 The model only knows what is in its context, so most of what makes an agent work well comes down to controlling what
