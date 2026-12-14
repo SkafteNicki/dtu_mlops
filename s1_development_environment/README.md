@@ -29,6 +29,12 @@
 
     [:octicons-arrow-right-24: M4: Deep Learning Software](deep_learning_software.md)
 
+- ![opencode icon](../figures/icons/opencode.png){align=right : style="height:100px;width:100px"}
+
+    Set up a coding agent and learn how models, sessions, the context window and `AGENTS.md` work.
+
+    [:octicons-arrow-right-24: A1: Set up a coding agent](coding_agent.md)
+
 </div>
 
 Today, we begin our exploration of machine learning operations (MLOps). Before diving in, we need to ensure a basic

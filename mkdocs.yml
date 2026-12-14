@@ -107,6 +107,7 @@ nav:
     - M2 - Package Manager: s1_development_environment/package_manager.md
     - M3 - Editor: s1_development_environment/editor.md
     - M4 - Deep Learning Software: s1_development_environment/deep_learning_software.md
+    - A1 - Set up a coding agent: s1_development_environment/coding_agent.md
   - S2 - Organisation and Version Control 📁:
     - s2_organisation_and_version_control/README.md
     - M5 - Git: s2_organisation_and_version_control/git.md
