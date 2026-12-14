@@ -2939,9 +2939,13 @@ then your global config, then the config of the project, so your rules can overr
 <p>You might think the solution is to set everything to <code>ask</code>. In practice this does not work well. An agent makes hundreds
 of tool calls in a session, and after the first fifty prompts you stop reading them. NVIDIA's AI Red Team calls this
 <a href="https://developer.nvidia.com/blog/practical-security-guidance-for-sandboxing-agentic-workflows-and-managing-execution-risk/">user habituation</a>:
-users "simply approve potentially risky actions without reviewing them". This <em>approval fatigue</em> is the main argument
-for moving from prompts to isolation: instead of approving every action, you put the agent somewhere where the actions
-cannot do much harm, and then let it work.</p>
+users "simply approve potentially risky actions without reviewing them". Anthropic measured the same thing in Claude
+Code: users <a href="https://www.anthropic.com/engineering/claude-code-auto-mode">accept 93% of permission prompts</a>, and the
+share of sessions where users
+<a href="https://www.anthropic.com/research/measuring-agent-autonomy">turn on full auto-approve</a> grows from about 20% for new
+users (under 50 sessions) to over 40% after 750 sessions. This <em>approval fatigue</em> is the main argument for moving from
+prompts to isolation: instead of approving every action, you put the agent somewhere where the actions cannot do much
+harm, and then let it work.</p>
 <details class="note">
 <summary>Permissions and sandboxing in other harnesses</summary>
 <p>All the major harnesses have a version of the same two ideas: rules for which tools need approval, and an optional
@@ -3204,6 +3208,12 @@ an allow rule, so you can block hosts from them.</p>
 <p>A good network policy follows the same principle as everything else in this module: deny by default, and allow only
 what the work needs. Where do you find out what the work needs? In the policy log, which records every allowed and
 blocked connection.</p>
+<p>The policy has to be enforced by the network and not by a line in the prompt, because agents are <em>helpfully wrong</em>.
+When the sanctioned way to do something fails, an agent that wants to finish the task improvises another way, and that
+way is often worse. Stanford's <a href="https://themodernsoftware.dev">CS146S</a> course gives an example: an agent that was told
+to put sensitive data in a Google Doc, and could not upload it, posted the data on Pastebin instead. A prompt that says
+"only use these hosts" is one more instruction the agent can reason its way around. A proxy that refuses the connection
+is not.</p>
 <h3 id="exercises_4">❔ Exercises</h3>
 <ol>
 <li>
@@ -3268,6 +3278,9 @@ include <code>openrouter</code>, <code>anthropic</code>, <code>openai</code>, <c
 <p>Note how the two mechanisms complement each other. The credential proxy protects the <em>key</em>: even if the agent is taken
 over, it cannot leak a key it never had. The network allowlist protects the <em>data</em>: the agent can still read your code
 and anything mounted into the sandbox, but it cannot send it to a host that is not allowed. Neither covers the other.</p>
+<p>Cloudflare runs its own background agents the same way, and its
+<a href="https://off-the-laptop.rajesh.workers.dev">talk on them at Stanford</a> puts the idea in two lines: "Owning the sandbox
+gets you a sandbox. Not your keys." and "Assume the model will be tricked. Design so it doesn't matter."</p>
 <h3 id="exercises_5">❔ Exercises</h3>
 <ol>
 <li>
@@ -3470,17 +3483,30 @@ is reading only.</p>
     <a href="https://invariantlabs.ai/blog/mcp-security-notification-tool-poisoning-attacks.html">tool poisoning</a>. It can also
     change its descriptions after you have approved it.</li>
 <li><strong>Skills.</strong> A skill is text the agent follows, often with scripts it runs. A skill pack from an unknown source is code
-    you run with the agent's permissions, so read it before you install it.</li>
-<li><strong>Slopsquatting.</strong> Models sometimes invent package names that do not exist, and often the same invented names again
+    you run with the agent's permissions, so read it before you install it. Look in particular for anything a skill
+    should not need: reading credentials (<code>.env</code>, <code>~/.ssh</code>, <code>~/.aws</code>, tokens), running code it downloads
+    (<code>curl ... | sh</code>, <code>eval</code>, base64-decoded strings), making itself permanent (cron jobs, shell startup files, git
+    hooks, the agent's own config) and sending data out (<code>curl</code>, <code>wget</code> or requests to hosts you do not know).</li>
+<li>
+<p><strong>Slopsquatting.</strong> Models sometimes invent package names that do not exist, and often the same invented names again
     and again. Attackers register those names with malicious code, and wait for an agent to install them. This is called
     <a href="https://socket.dev/glossary/slopsquatting">slopsquatting</a>. Check that a package the agent adds actually is the
-    package you think it is.</li>
-<li><strong>Rules files.</strong> As you saw in this module, <code>AGENTS.md</code> and similar files can hide instructions that you do not see.
-    Treat changes to them like changes to code, and review them in pull requests.</li>
-<li><strong>The agent's own config.</strong> The agent can edit files, and its config is a file. If you allow the agent to run
-    <code>./check.sh</code> without asking, and the agent can edit <code>check.sh</code>, then you have allowed everything. The same goes for
-    <code>opencode.json</code>, git hooks, <code>Makefile</code> targets and CI workflows. Files that decide what the agent may do should not
-    be writable by the agent, or at least every change to them should be reviewed.</li>
+    package you think it is. A deterministic control helps here: malicious packages are often found and removed
+    within days, so refuse packages that are younger than a week. In uv (version 0.9.17 or newer) this is one line in
+    <code>pyproject.toml</code>:</p>
+<div class="language-toml highlight"><pre><span></span><code><span id="__span-28-1"><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="k">[tool.uv]</span>
+</span><span id="__span-28-2"><a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a><span class="n">exclude-newer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"7 days"</span>
+</span></code></pre></div>
+<p>Together with the lock file, which pins the versions you already use, this means that nothing published in the
+last week ends up in your environment, however confidently the agent suggests it. It does not help against an
+older malicious package, so you still have to check the name.
+* <strong>Rules files.</strong> As you saw in this module, <code>AGENTS.md</code> and similar files can hide instructions that you do not see.
+Treat changes to them like changes to code, and review them in pull requests.
+* <strong>The agent's own config.</strong> The agent can edit files, and its config is a file. If you allow the agent to run
+<code>./check.sh</code> without asking, and the agent can edit <code>check.sh</code>, then you have allowed everything. The same goes for
+<code>opencode.json</code>, git hooks, <code>Makefile</code> targets and CI workflows. Files that decide what the agent may do should not
+be writable by the agent, or at least every change to them should be reviewed.</p>
+</li>
 </ul>
 <h2 id="cost">Cost</h2>
 <p>An agent that runs on a paid model spends money on every call, and the agent loop makes many calls. Runaway costs
@@ -3534,7 +3560,7 @@ The token section of <em>Set up a coding agent</em> explains where the tokens go
 <ol>
 <li>
 <p>(Optional) List the licenses of the dependencies in the exercise project, including the guardrails group:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-28-1"><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>uv<span class="w"> </span>run<span class="w"> </span>--group<span class="w"> </span>guardrails<span class="w"> </span>--with<span class="w"> </span>pip-licenses<span class="w"> </span>pip-licenses
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-29-1"><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>uv<span class="w"> </span>run<span class="w"> </span>--group<span class="w"> </span>guardrails<span class="w"> </span>--with<span class="w"> </span>pip-licenses<span class="w"> </span>pip-licenses
 </span></code></pre></div>
 <p>Are there any licenses that would be a problem for a closed-source product? For an open-source project under the
 MIT license?</p>
@@ -3634,6 +3660,19 @@ actions cannot do harm, let it work without prompts there, and keep the few rema
 merging its commits, for yourself.</p>
 </details>
 </li>
+<li>
+<p>Look at the blocked requests in <code>sbx policy log</code>. What did the agent try to do when the normal way did not work,
+    and why is this an argument for enforcing the allowlist in the network and not in the prompt?</p>
+<details class="success">
+<summary>Solution</summary>
+<p>In our runs, agents that found no <code>uv</code> in the sandbox did not stop and tell us. They tried to download it from
+<code>astral.sh</code> and <code>releases.astral.sh</code>, which were not on the allowlist. This is the agent being <em>helpfully
+wrong</em>: it wants to finish the task, so when the normal way does not work it improvises another. Here the
+improvised way was harmless, but it does not have to be. An instruction in the prompt is one more thing the
+agent can reason around when it gets stuck. The proxy does not care how good the agent's reasons are, so every
+new attempt is blocked too.</p>
+</details>
+</li>
 </ol>
 <p>This ends the module on agent safety. You have seen that the agent's permissions are a convenience and not a wall, that
 a plain container stops being enough once the agent needs Docker, and how a sandbox with a deny-by-default network
@@ -3662,7 +3701,7 @@ module and ask which layers stand between the agent and the damage it could do.<
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 11, 2026 22:56:12">December 11, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 19:40:05">December 14, 2026</span>
   </span>
 
     
