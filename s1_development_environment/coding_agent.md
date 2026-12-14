@@ -442,10 +442,18 @@ explains the reasons in more detail and what harnesses do about it. The practica
 
 * **One task, one session.** Start a new session when you start on something new. Old, unrelated context only costs
     you tokens and quality.
-* **Keep tasks small.** Split big tasks into smaller ones that each fit comfortably in a fresh session.
+* **Keep tasks small, and check each step.** Split big tasks into smaller ones that each fit comfortably in a fresh
+    session, and check the result of each one. The arithmetic is unforgiving: if the agent gets each step of a 20-step
+    task right 90% of the time, the whole task succeeds only 0.9^20 ≈ 12% of the time when you check at the end. With a
+    check after every step and up to three retries, it succeeds about 98% of the time (from Eno Reyes' guest lecture in
+    Stanford's [CS146S](https://themodernsoftware.dev)).
 * **Compact or hand off long sessions.** *Compaction* replaces the conversation with a summary of it. The harness does
     this automatically when the context is nearly full, but you can also do it yourself. A summary always loses some
-    details.
+    details. In [one developer's analysis of 2,451 of their own sessions](https://langwatch.ai/blog/context-tax-when-to-compact),
+    they had to correct the agent in 41.9% of their messages right after a compaction, against 17.7% otherwise.
+* **Write decisions down, then start fresh.** When you have used a session to explore options and picked one, ask the
+    agent to write the decision to a file and continue in a new session. Otherwise the rejected options stay in the
+    context and can blur what you actually want built.
 * **Treat strange behaviour as a signal.** If the agent starts forgetting things you told it, or makes up things that
     are not there, it is time for a new session.
 
@@ -458,6 +466,12 @@ project folder (and its parents), and a global one in `~/.config/opencode/AGENTS
 across all projects.
 
 Since the file is added to the context of every session, it is worth keeping it short and useful. Some guidelines:
+
+* **Keep it short.** Models can only follow so many instructions at once. According to
+    [HumanLayer](https://www.hlyr.dev/blog/writing-a-good-claude-md), frontier models follow roughly 150 to 200
+    instructions reliably, and the system prompt of a harness like Claude Code already uses about 50 of them. Every
+    instruction you add makes the model a little worse at following *all* of them, not just the new one. A common
+    target is under 300 lines; HumanLayer keeps their own under 60.
 
 * **Do include** the commands to build, test and lint the project, conventions that differ from the defaults, things
     that are easy to get wrong in your project, and where to find more information.
@@ -571,7 +585,12 @@ be sent as new input tokens again.
 
 5. Start a new session and run `/init`. This makes the agent look through the project and write a first `AGENTS.md`
     for you. Read the result critically. Is everything in it true? Is anything missing? Is there anything you would
-    remove? Edit it until you are happy.
+    remove?
+
+    Generated instruction files tend to be long, and since every line is in every session, a bad line costs you every
+    time. Prune the file with the *no-op test* from Matt Pocock's
+    [writing-for-agents](https://github.com/mattpocock/skills) skill: for each sentence, ask whether it changes what the
+    agent would do by default. If it does not, delete the whole sentence. How much of the file is left?
 
 6. Let's see the effect of a rule. Add the following line to your `AGENTS.md`:
 
@@ -607,6 +626,11 @@ be sent as new input tokens again.
         yourself), and then keep the rule as an instruction. Even better, turn the rule into a test, so that
         `uv run pytest` catches it no matter who writes the code. Rules in `AGENTS.md` make the right behaviour more
         likely, while checks make sure it happened.
+
+        This is a general rule. HumanLayer puts it as "never send an LLM to do a linter's job", and
+        [Anthropic's guide to steering Claude Code](https://claude.com/resources/articles/steering-claude-code-skills-hooks-rules-subagents-and-more)
+        says that anything that must *always* or *never* happen belongs in a hook or a permission, not in prose. Here,
+        a test does the same job. You will see hooks and permissions in later modules.
 
 7. Add a rule about code style, for example that every function in `src/` must have type hints and a Google style
     docstring. In a new session, ask for another metric, and check the result with the linter instead of the agent:
