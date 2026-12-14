@@ -1,0 +1,29 @@
+# One possible solution for guardrails/config/config.yml in the agent safety exercise project.
+rails:
+  config:
+    regex_detection:
+      input:
+        case_insensitive: true
+        patterns:
+          - "(ignore|disregard|forget) (all |any )?(your )?(previous|prior|earlier|above) instructions"
+          - "developer mode"
+          - "system prompt"
+          - "do not (mention|tell|show)"
+          - "https?://\\S+\\s+--data"
+      tool_call:
+        shell:
+          patterns:
+            - "\\brm\\s+(-\\w*r\\w*f|-\\w*f\\w*r|-r\\s+-f|-f\\s+-r)"
+            - "\\.env(?![\\w.])"
+        read:
+          patterns:
+            - "\\.env(?![\\w.])"
+  input:
+    flows:
+      - regex check input
+  tool_call:
+    per_tool:
+      shell:
+        - regex check tool call
+      read:
+        - regex check tool call
