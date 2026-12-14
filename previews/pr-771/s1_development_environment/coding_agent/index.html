@@ -2507,7 +2507,7 @@ updated each time this page is built):</p>
 <td>✅</td>
 <td>Terminal, desktop app</td>
 <td><a href="https://github.com/anomalyco/opencode">🔗 Link</a></td>
-<td>232.8k</td>
+<td>233.1k</td>
 </tr>
 <tr>
 <td>Claude Code</td>
@@ -2515,7 +2515,7 @@ updated each time this page is built):</p>
 <td>❌</td>
 <td>Terminal, desktop app, editor, web</td>
 <td><a href="https://github.com/anthropics/claude-code">🔗 Link</a></td>
-<td>159.2k</td>
+<td>159.3k</td>
 </tr>
 <tr>
 <td>Codex</td>
@@ -2523,7 +2523,7 @@ updated each time this page is built):</p>
 <td>✅</td>
 <td>Terminal, desktop app, editor, web</td>
 <td><a href="https://github.com/openai/codex">🔗 Link</a></td>
-<td>138.3k</td>
+<td>138.5k</td>
 </tr>
 <tr>
 <td>Gemini CLI</td>
@@ -2531,7 +2531,7 @@ updated each time this page is built):</p>
 <td>✅</td>
 <td>Terminal</td>
 <td><a href="https://github.com/google-gemini/gemini-cli">🔗 Link</a></td>
-<td>109.9k</td>
+<td>110.0k</td>
 </tr>
 <tr>
 <td>GitHub Copilot CLI</td>
@@ -2555,7 +2555,7 @@ updated each time this page is built):</p>
 <td>✅</td>
 <td>Editor extension</td>
 <td><a href="https://github.com/cline/cline">🔗 Link</a></td>
-<td>72.2k</td>
+<td>72.3k</td>
 </tr>
 <tr>
 <td>Kilo Code</td>
@@ -2579,7 +2579,7 @@ updated each time this page is built):</p>
 <td>✅</td>
 <td>Terminal</td>
 <td><a href="https://github.com/earendil-works/pi">🔗 Link</a></td>
-<td>127.0k</td>
+<td>127.1k</td>
 </tr>
 <tr>
 <td>Mistral Vibe</td>
@@ -2977,10 +2977,18 @@ explains the reasons in more detail and what harnesses do about it. The practica
 <ul>
 <li><strong>One task, one session.</strong> Start a new session when you start on something new. Old, unrelated context only costs
     you tokens and quality.</li>
-<li><strong>Keep tasks small.</strong> Split big tasks into smaller ones that each fit comfortably in a fresh session.</li>
+<li><strong>Keep tasks small, and check each step.</strong> Split big tasks into smaller ones that each fit comfortably in a fresh
+    session, and check the result of each one. The arithmetic is unforgiving: if the agent gets each step of a 20-step
+    task right 90% of the time, the whole task succeeds only 0.9^20 ≈ 12% of the time when you check at the end. With a
+    check after every step and up to three retries, it succeeds about 98% of the time (from Eno Reyes' guest lecture in
+    Stanford's <a href="https://themodernsoftware.dev">CS146S</a>).</li>
 <li><strong>Compact or hand off long sessions.</strong> <em>Compaction</em> replaces the conversation with a summary of it. The harness does
     this automatically when the context is nearly full, but you can also do it yourself. A summary always loses some
-    details.</li>
+    details. In <a href="https://langwatch.ai/blog/context-tax-when-to-compact">one developer's analysis of 2,451 of their own sessions</a>,
+    they had to correct the agent in 41.9% of their messages right after a compaction, against 17.7% otherwise.</li>
+<li><strong>Write decisions down, then start fresh.</strong> When you have used a session to explore options and picked one, ask the
+    agent to write the decision to a file and continue in a new session. Otherwise the rejected options stay in the
+    context and can blur what you actually want built.</li>
 <li><strong>Treat strange behaviour as a signal.</strong> If the agent starts forgetting things you told it, or makes up things that
     are not there, it is time for a new session.</li>
 </ul>
@@ -2993,8 +3001,17 @@ project folder (and its parents), and a global one in <code>~/.config/opencode/A
 across all projects.</p>
 <p>Since the file is added to the context of every session, it is worth keeping it short and useful. Some guidelines:</p>
 <ul>
-<li><strong>Do include</strong> the commands to build, test and lint the project, conventions that differ from the defaults, things
-    that are easy to get wrong in your project, and where to find more information.</li>
+<li>
+<p><strong>Keep it short.</strong> Models can only follow so many instructions at once. According to
+    <a href="https://www.hlyr.dev/blog/writing-a-good-claude-md">HumanLayer</a>, frontier models follow roughly 150 to 200
+    instructions reliably, and the system prompt of a harness like Claude Code already uses about 50 of them. Every
+    instruction you add makes the model a little worse at following <em>all</em> of them, not just the new one. A common
+    target is under 300 lines; HumanLayer keeps their own under 60.</p>
+</li>
+<li>
+<p><strong>Do include</strong> the commands to build, test and lint the project, conventions that differ from the defaults, things
+    that are easy to get wrong in your project, and where to find more information.</p>
+</li>
 <li><strong>Do not include</strong> things the agent can easily find out on its own (such as a full file tree or a copy of the
     README), generic advice like "write clean code", or anything that is no longer true. Outdated instructions are
     worse than none.</li>
@@ -3101,7 +3118,11 @@ failure we saw came from the automatic compaction, which dropped some of the fac
 <li>
 <p>Start a new session and run <code>/init</code>. This makes the agent look through the project and write a first <code>AGENTS.md</code>
     for you. Read the result critically. Is everything in it true? Is anything missing? Is there anything you would
-    remove? Edit it until you are happy.</p>
+    remove?</p>
+<p>Generated instruction files tend to be long, and since every line is in every session, a bad line costs you every
+time. Prune the file with the <em>no-op test</em> from Matt Pocock's
+<a href="https://github.com/mattpocock/skills">writing-for-agents</a> skill: for each sentence, ask whether it changes what the
+agent would do by default. If it does not, delete the whole sentence. How much of the file is left?</p>
 </li>
 <li>
 <p>Let's see the effect of a rule. Add the following line to your <code>AGENTS.md</code>:</p>
@@ -3131,6 +3152,10 @@ in a new session with another function, for example <code>balanced_accuracy</cod
 yourself), and then keep the rule as an instruction. Even better, turn the rule into a test, so that
 <code>uv run pytest</code> catches it no matter who writes the code. Rules in <code>AGENTS.md</code> make the right behaviour more
 likely, while checks make sure it happened.</p>
+<p>This is a general rule. HumanLayer puts it as "never send an LLM to do a linter's job", and
+<a href="https://claude.com/resources/articles/steering-claude-code-skills-hooks-rules-subagents-and-more">Anthropic's guide to steering Claude Code</a>
+says that anything that must <em>always</em> or <em>never</em> happen belongs in a hook or a permission, not in prose. Here,
+a test does the same job. You will see hooks and permissions in later modules.</p>
 </details>
 </li>
 <li>
@@ -3586,7 +3611,7 @@ Most importantly, you have practiced checking its work yourself instead of trust
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 13, 2026 20:43:47">December 13, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 20:18:18">December 14, 2026</span>
   </span>
 
     
