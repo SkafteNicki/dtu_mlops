@@ -151,9 +151,13 @@ There are three important caveats to permissions:
 You might think the solution is to set everything to `ask`. In practice this does not work well. An agent makes hundreds
 of tool calls in a session, and after the first fifty prompts you stop reading them. NVIDIA's AI Red Team calls this
 [user habituation](https://developer.nvidia.com/blog/practical-security-guidance-for-sandboxing-agentic-workflows-and-managing-execution-risk/):
-users "simply approve potentially risky actions without reviewing them". This *approval fatigue* is the main argument
-for moving from prompts to isolation: instead of approving every action, you put the agent somewhere where the actions
-cannot do much harm, and then let it work.
+users "simply approve potentially risky actions without reviewing them". Anthropic measured the same thing in Claude
+Code: users [accept 93% of permission prompts](https://www.anthropic.com/engineering/claude-code-auto-mode), and the
+share of sessions where users
+[turn on full auto-approve](https://www.anthropic.com/research/measuring-agent-autonomy) grows from about 20% for new
+users (under 50 sessions) to over 40% after 750 sessions. This *approval fatigue* is the main argument for moving from
+prompts to isolation: instead of approving every action, you put the agent somewhere where the actions cannot do much
+harm, and then let it work.
 
 ??? note "Permissions and sandboxing in other harnesses"
 
@@ -418,6 +422,13 @@ A good network policy follows the same principle as everything else in this modu
 what the work needs. Where do you find out what the work needs? In the policy log, which records every allowed and
 blocked connection.
 
+The policy has to be enforced by the network and not by a line in the prompt, because agents are *helpfully wrong*.
+When the sanctioned way to do something fails, an agent that wants to finish the task improvises another way, and that
+way is often worse. Stanford's [CS146S](https://themodernsoftware.dev) course gives an example: an agent that was told
+to put sensitive data in a Google Doc, and could not upload it, posted the data on Pastebin instead. A prompt that says
+"only use these hosts" is one more instruction the agent can reason its way around. A proxy that refuses the connection
+is not.
+
 ### ❔ Exercises
 
 1. List the rules that apply to your sandbox:
@@ -490,6 +501,10 @@ include `openrouter`, `anthropic`, `openai`, `google` and `github`; for other se
 Note how the two mechanisms complement each other. The credential proxy protects the *key*: even if the agent is taken
 over, it cannot leak a key it never had. The network allowlist protects the *data*: the agent can still read your code
 and anything mounted into the sandbox, but it cannot send it to a host that is not allowed. Neither covers the other.
+
+Cloudflare runs its own background agents the same way, and its
+[talk on them at Stanford](https://off-the-laptop.rajesh.workers.dev) puts the idea in two lines: "Owning the sandbox
+gets you a sandbox. Not your keys." and "Assume the model will be tricked. Design so it doesn't matter."
 
 ### ❔ Exercises
 
@@ -659,11 +674,25 @@ is reading only.
     [tool poisoning](https://invariantlabs.ai/blog/mcp-security-notification-tool-poisoning-attacks.html). It can also
     change its descriptions after you have approved it.
 * **Skills.** A skill is text the agent follows, often with scripts it runs. A skill pack from an unknown source is code
-    you run with the agent's permissions, so read it before you install it.
+    you run with the agent's permissions, so read it before you install it. Look in particular for anything a skill
+    should not need: reading credentials (`.env`, `~/.ssh`, `~/.aws`, tokens), running code it downloads
+    (`curl ... | sh`, `eval`, base64-decoded strings), making itself permanent (cron jobs, shell startup files, git
+    hooks, the agent's own config) and sending data out (`curl`, `wget` or requests to hosts you do not know).
 * **Slopsquatting.** Models sometimes invent package names that do not exist, and often the same invented names again
     and again. Attackers register those names with malicious code, and wait for an agent to install them. This is called
     [slopsquatting](https://socket.dev/glossary/slopsquatting). Check that a package the agent adds actually is the
-    package you think it is.
+    package you think it is. A deterministic control helps here: malicious packages are often found and removed
+    within days, so refuse packages that are younger than a week. In uv (version 0.9.17 or newer) this is one line in
+    `pyproject.toml`:
+
+    ```toml
+    [tool.uv]
+    exclude-newer = "7 days"
+    ```
+
+    Together with the lock file, which pins the versions you already use, this means that nothing published in the
+    last week ends up in your environment, however confidently the agent suggests it. It does not help against an
+    older malicious package, so you still have to check the name.
 * **Rules files.** As you saw in this module, `AGENTS.md` and similar files can hide instructions that you do not see.
     Treat changes to them like changes to code, and review them in pull requests.
 * **The agent's own config.** The agent can edit files, and its config is a file. If you allow the agent to run
@@ -820,6 +849,18 @@ Think about the following questions, and discuss them with your group:
         seconds, which pushes people to turn them off completely. It is safer to put the agent in a sandbox where most
         actions cannot do harm, let it work without prompts there, and keep the few remaining decisions, such as
         merging its commits, for yourself.
+
+6. Look at the blocked requests in `sbx policy log`. What did the agent try to do when the normal way did not work,
+    and why is this an argument for enforcing the allowlist in the network and not in the prompt?
+
+    ??? success "Solution"
+
+        In our runs, agents that found no `uv` in the sandbox did not stop and tell us. They tried to download it from
+        `astral.sh` and `releases.astral.sh`, which were not on the allowlist. This is the agent being *helpfully
+        wrong*: it wants to finish the task, so when the normal way does not work it improvises another. Here the
+        improvised way was harmless, but it does not have to be. An instruction in the prompt is one more thing the
+        agent can reason around when it gets stuck. The proxy does not care how good the agent's reasons are, so every
+        new attempt is blocked too.
 
 This ends the module on agent safety. You have seen that the agent's permissions are a convenience and not a wall, that
 a plain container stops being enough once the agent needs Docker, and how a sandbox with a deny-by-default network
