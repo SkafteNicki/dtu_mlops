@@ -262,7 +262,7 @@ and are already hosting your code through GitHub, then a good option is [GitHub 
 GitHub pages is free to use for your public projects.
 
 Before getting started with this set of exercises you should have completed
-[module M16 on GitHub actions](../s5_continuous_integration/github_actions.md) so you already know about workflow files.
+[module M17 on GitHub actions](../s5_continuous_integration/github_actions.md) so you already know about workflow files.
 
 ### Exercises
 

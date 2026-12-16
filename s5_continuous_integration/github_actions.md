@@ -356,7 +356,7 @@ Let's take a look at how a GitHub workflow file is organized:
     4. Finally, add the changes, commit, push and confirm that everything works as expected. You should now be able to
         run unit tests that depend on your input data.
 
-11. In [module M6 on good coding practices](../s2_organisation_and_version_control/good_coding_practice.md)
+11. In [module M7 on good coding practices](../s2_organisation_and_version_control/good_coding_practice.md)
     (optional module) of the course you were introduced to a couple of good coding practices such as being consistent
     with your coding style, how your Python packages are sorted and that your code follows certain standards. All this
     was done using the `ruff` framework. In this set of exercises, we will create GitHub workflows that will
@@ -396,7 +396,7 @@ Let's take a look at how a GitHub workflow file is organized:
     3. Try to make sure that all steps are passed on the repository. Especially `mypy` can be hard to get passing, so this
         exercise formally only requires you to get `ruff` passing.
 
-12. (Optional) As you have probably already experienced in module [M9 on docker](../s3_reproducibility/docker.md), it can
+12. (Optional) As you have probably already experienced in module [M10 on docker](../s3_reproducibility/docker.md), it can
     be cumbersome to build docker images, sometimes taking a couple of minutes to build each time we make changes to our
     code base. For this reason, we just want to build a new image every time we commit our code because that should mark
     that we believe the code to be working at that point. Thus, let's automate the process of building our docker images
@@ -626,7 +626,7 @@ have in your code.
             </figure>
 
 This ends the module on GitHub workflows. If you are more interested in this topic you can check out module
-[M32 on documentation](../s10_extra/documentation.md) which first includes locally building some documentation for your
+[M33 on documentation](../s10_extra/documentation.md) which first includes locally building some documentation for your
 project and afterward using GitHub actions for deploying it to GitHub Pages. Additionally, GitHub also has a lot of
 templates already for running different continuous integration tasks. If you try to create a workflow file directly in
 GitHub you may encounter the following page:

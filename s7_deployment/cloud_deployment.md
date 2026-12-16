@@ -237,25 +237,25 @@ deploying containers.
 
 !!! tip "Infrastructure as Code Connection"
 
-    If you completed the optional **Exercise 11** in [M22 Infrastructure as Code](../s6_the_cloud/infrastructure_as_code.md), 
-    you've already provisioned a dedicated service account for Cloud Run deployments with the necessary permissions to pull 
-    container images from Artifact Registry.
+    If you completed exercise 11 (part 3, the Cloud Run service account) in
+    [M22 Infrastructure as Code](../s6_the_cloud/infrastructure_as_code.md), you already have a dedicated service
+    account that your deployed application can run as. It is the identity your code uses when it calls other Google
+    APIs, e.g. to read model weights from your data bucket. Pulling the container image is not done by this service
+    account but by Google's own Cloud Run service agent, so the service account needs no Artifact Registry permissions.
 
-    You can retrieve the service account email with:
-
-    ```bash
-    cd infrastructure/  # Navigate to your OpenTofu directory
-    tofu output cloud_run_service_account_email
-    ```
-
-    When deploying Cloud Run services below, you can include this service account using the `--service-account` flag for 
-    better security and resource isolation:
+    You can retrieve the service account email from the `infrastructure/` folder in your project repository with:
 
     ```bash
-    --service-account=$(cd ../infrastructure && tofu output -raw cloud_run_service_account_email)
+    tofu -chdir=infrastructure output -raw cloud_run_service_account_email
     ```
 
-    If you didn't complete the IaC exercise, you can proceed with the default service account that GCP provides—the 
+    When deploying Cloud Run services below, you can add the service account with the `--service-account` flag:
+
+    ```bash
+    --service-account=$(tofu -chdir=infrastructure output -raw cloud_run_service_account_email)
+    ```
+
+    If you didn't complete the IaC exercise, you can proceed with the default service account that GCP provides, the
     commands below will work either way.
 
 1. We are going to start locally by developing a small app that we can deploy. We provide two small examples to choose

@@ -68,4 +68,4 @@ or going through the [general docs](https://cloud.google.com/docs).
     * Know how to implement continuous integration workflows for the building of docker images
     * Knowledge about how to store data and containers/artifacts in cloud buckets
     * Being able to train simple deep-learning models using a combination of cloud services
-    * Being able to orchestrate machine learning pipelines in the cloud using infrastructure as code (IaC)
+    * Being able to provision and manage cloud resources reproducibly using infrastructure as code (OpenTofu)

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="610" viewBox="0 0 1000 610">
+  <defs>
+    <style>
+      text { font-family: Helvetica, Arial, sans-serif; fill: #222; font-size: 13px; }
+      .b { font-weight: bold; }
+      .s { font-size: 11px; fill: #555; }
+      .m { font-family: "DejaVu Sans Mono", "Courier New", monospace; font-size: 12px; }
+      .lbl { font-size: 12px; fill: #333; font-style: italic; }
+      .dep { font-size: 12px; fill: #9a6a00; font-style: italic; font-family: "DejaVu Sans Mono", "Courier New", monospace; }
+    </style>
+    <marker id="ad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#444"/></marker>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d79b00"/></marker>
+  </defs>
+  <rect width="1000" height="610" fill="#ffffff"/>
+
+  <!-- step bands -->
+  <rect x="20" y="40" width="960" height="116" rx="10" fill="#f7f7f7"/>
+  <rect x="20" y="200" width="960" height="116" rx="10" fill="#f7f7f7"/>
+  <rect x="20" y="360" width="960" height="116" rx="10" fill="#f7f7f7"/>
+  <circle cx="52" cy="98" r="15" fill="#666"/><text x="52" y="103" text-anchor="middle" class="b" style="fill:#fff;font-size:15px">1</text>
+  <text x="52" y="130" text-anchor="middle" class="s">in parallel</text>
+  <circle cx="52" cy="258" r="15" fill="#666"/><text x="52" y="263" text-anchor="middle" class="b" style="fill:#fff;font-size:15px">2</text>
+  <text x="52" y="290" text-anchor="middle" class="s">after the API</text>
+  <circle cx="52" cy="418" r="15" fill="#666"/><text x="52" y="423" text-anchor="middle" class="b" style="fill:#fff;font-size:15px">3</text>
+  <text x="52" y="450" text-anchor="middle" class="s">last</text>
+
+  <!-- nodes -->
+  <rect x="120" y="70" width="370" height="56" rx="10" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.5"/>
+  <text x="305" y="94" text-anchor="middle" class="m" style="fill:#555">google_project_service.</text>
+  <text x="305" y="113" text-anchor="middle" class="m b">artifact_registry_api</text>
+
+  <rect x="120" y="230" width="370" height="56" rx="10" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+  <text x="305" y="254" text-anchor="middle" class="m" style="fill:#555">google_artifact_registry_repository.</text>
+  <text x="305" y="273" text-anchor="middle" class="m b">docker_repo</text>
+  <rect x="540" y="70" width="370" height="56" rx="10" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+  <text x="725" y="94" text-anchor="middle" class="m" style="fill:#555">google_service_account.</text>
+  <text x="725" y="113" text-anchor="middle" class="m b">cloud_build_sa</text>
+
+  <rect x="330" y="390" width="370" height="56" rx="10" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+  <text x="515" y="414" text-anchor="middle" class="m" style="fill:#555;font-size:11px">google_artifact_registry_repository_iam_member.</text>
+  <text x="515" y="433" text-anchor="middle" class="m b">cloud_build_push</text>
+
+  <!-- implicit (solid) -->
+  <line x1="440" y1="388" x2="340" y2="288" stroke="#444" stroke-width="1.8" marker-end="url(#ad)"/>
+  <text x="376" y="345" text-anchor="end" class="lbl">implicit (reference)</text>
+  <line x1="590" y1="388" x2="725" y2="128" stroke="#444" stroke-width="1.8" marker-end="url(#ad)"/>
+  <text x="680" y="270" class="lbl">implicit (reference)</text>
+
+  <!-- explicit (dashed) -->
+  <line x1="305" y1="228" x2="305" y2="128" stroke="#d79b00" stroke-width="1.8" stroke-dasharray="7 4" marker-end="url(#ao)"/>
+  <text x="315" y="183" class="dep">depends_on</text>
+
+  <!-- legend + note -->
+  <rect x="20" y="500" width="960" height="92" rx="10" fill="#fafafa" stroke="#bbb" stroke-width="1"/>
+  <line x1="40" y1="523" x2="100" y2="523" stroke="#444" stroke-width="1.8" marker-end="url(#ad)"/>
+  <text x="110" y="527">implicit dependency, created by a reference (arrow: &quot;depends on&quot;)</text>
+  <line x1="40" y1="548" x2="100" y2="548" stroke="#d79b00" stroke-width="1.8" stroke-dasharray="7 4" marker-end="url(#ao)"/>
+  <text x="110" y="552">explicit dependency, set with <tspan class="m" style="font-size:12px">depends_on</tspan></text>
+  <text x="40" y="578" class="b" style="font-size:12.5px">Note: explicit depends_on only needed when there is no reference, e.g. API enablement.</text>
+</svg>

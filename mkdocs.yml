@@ -74,7 +74,6 @@ plugins:
         - tools/*
         - reports/README.md
         - s10_extra/design.md
-        - s10_extra/infrastructure_as_code.md
         - s10_extra/kubernetes.md
         - s10_extra/orchestration.md
         - s10_extra/calibration.md

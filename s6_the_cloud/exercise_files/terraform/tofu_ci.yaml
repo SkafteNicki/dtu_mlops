@@ -1,0 +1,28 @@
+name: OpenTofu checks
+
+on:
+  pull_request:
+    paths:
+      - "infrastructure/**"
+
+jobs:
+  tofu:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infrastructure
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup OpenTofu
+        uses: opentofu/setup-opentofu@v2
+
+      - name: Format check
+        run: tofu fmt -check -recursive
+
+      - name: Initialize (without touching the remote state)
+        run: tofu init -backend=false
+
+      - name: Validate
+        run: tofu validate

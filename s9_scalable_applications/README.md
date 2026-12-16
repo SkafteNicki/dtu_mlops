@@ -40,7 +40,7 @@ design smaller/faster model architectures that run faster.
 
 It should be noted that this module is specific to working with PyTorch applications. In particular, we are going to see
 how we can both improve base PyTorch code and how to utilize PyTorch Lightning which we introduced in module
-[M14 on boilerplate](../s4_debugging_and_logging/boilerplate.md) to improve the scaling of our applications. If your
+[M15 on boilerplate](../s4_debugging_and_logging/boilerplate.md) to improve the scaling of our applications. If your
 application is written using another framework we can guarantee that the same techniques in these modules transfer to
 that framework, but may require you to seek out how to specifically do it.
 

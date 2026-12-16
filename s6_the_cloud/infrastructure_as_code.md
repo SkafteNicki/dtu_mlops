@@ -4,34 +4,37 @@
 
 ---
 
-If you have worked through the previous two module, [M20 on cloud setup](cloud_setup.md) and
+If you have worked through the previous two modules, [M20 on cloud setup](cloud_setup.md) and
 [M21 on using cloud services](using_the_cloud.md), you should now have a basic understanding of how to use different
 cloud services to support your machine learning pipeline. You will most likely have noticed that setting up and managing
-cloud resources manually either through the GCP web interface or CLI can both be time-consuming and error-prone. This is
-where Infrastructure as Code (IaC) comes into play. You can see it as the cloud version of what we did in module
-[M6 on coding structure](../s2_organisation_and_version_control/code_structure.md) for organizing and managing your
+cloud resources manually, either through the GCP web interface or the CLI, is both time-consuming and error-prone. This
+is where Infrastructure as Code (IaC) comes into play. You can see it as the cloud version of what we did in module
+[M6 on code structure](../s2_organisation_and_version_control/code_structure.md) for organizing and managing your
 codebase. In that module, we learned how to use `cookiecutter` to create a project from a template, which provided a
 standardized reusable structure. Similarly, IaC allows you to define and manage your cloud infrastructure using code,
 enabling you to automate the provisioning, configuration, and management of cloud resources which can be reused also
 in future projects.
 
-In this module, we will explore how to use [OpenTofu](https://opentofu.io/), an open-source IaC tool, to define and
+In this module, we will explore how to use [OpenTofu](https://opentofu.org/), an open-source IaC tool, to define and
 manage our cloud infrastructure. OpenTofu allows us to write declarative configuration files that describe the desired
 state of our cloud resources. By using OpenTofu, we can automate the deployment and management of our cloud
 infrastructure, making it easier to scale and maintain our machine learning pipelines.
 
 !!! note "OpenTofu vs Terraform"
 
-    If you ever encountered the concept of Infrastructure as Code before, you might have heard the mention of
-    [Terraform](https://www.terraform.io/). This has been the defacto standard for IaC for many years. However, due to
-    recent licensing changes from HashiCorp (the company behind Terraform), the open-source community has forked
-    Terraform and created OpenTofu as a fully open-source alternative. Because OpenTofu is a fork of Terraform, there
-    should be a very high degree of compatibility between the two tools, syntax should be the same and the core concepts
-    remain unchanged.
+    If you have encountered Infrastructure as Code before, you have probably heard of
+    [Terraform](https://www.terraform.io/), which has been the de facto standard for IaC for many years. In 2023,
+    HashiCorp (the company behind Terraform) moved Terraform from an open-source license to the Business Source License
+    (BSL), which restricts some commercial use. The community responded by forking Terraform into OpenTofu, which is
+    today a Linux Foundation project that has been accepted into the CNCF (Cloud Native Computing Foundation).
+    HashiCorp was later acquired by IBM (2025), but OpenTofu remains vendor neutral. OpenTofu also adds features that
+    Terraform does not have, for example client-side [state encryption](#12-remote-state), which we will use later.
+    Because OpenTofu is a fork, the syntax is compatible, the core concepts are unchanged, and most documentation and
+    tutorials written for Terraform also apply to OpenTofu.
 
 ## A short introduction
 
-The two core principles of Intfrastructure as Code are **idempotency** and **declarative configuration**.
+The two core principles of Infrastructure as Code are **idempotency** and **declarative configuration**.
 
 - **Idempotency**: This means that applying the same configuration multiple times will always result in the same
     infrastructure state. For example, if you define a compute instance in your configuration and apply it, running the
@@ -44,12 +47,12 @@ The two core principles of Intfrastructure as Code are **idempotency** and **dec
     `gcloud compute instances create ...`, you will instead be creating a `.tf` (tf=terraform) file that describes the
     desired state of your compute instance.
 
-Alright, then how does it work. Your job as the MLOps engineer is to write configuration files that describe the desired
-state of your cloud infrastructure. The files have the extension `.tf` and in general I would recommend organizing them
-in a `infrastructure` subfolder. A `.tf` file in general look something like this:
+Alright, then how does it work? Your job as the MLOps engineer is to write configuration files that describe the
+desired state of your cloud infrastructure. The files have the extension `.tf` and we will organize them in an
+`infrastructure/` folder in the root of your project repository. A `.tf` file in general looks something like this:
 
 ```hcl
-terraform  {
+terraform {
   ...
 }
 
@@ -64,37 +67,88 @@ resource "google_compute_instance" "my_instance" {
 data "google_compute_image" "my_image" {
   ...
 }
-
 ```
 
 In the beginning of the file, you define the `terraform` block which contains general settings for OpenTofu/Terraform.
 It often includes which plugins (providers) you want to use and their versions. After that, you define one or more
 `provider` blocks where you define which cloud provider you want to use (yes, you can define multiple providers).
-Then you define different resources that you want to create. Each resource has a type (e.g. `google_compute_instance`)
-and a name (e.g. `my_instance`). Inside the resource block, you define different parameters that describe how you want
-the resource to be configured. You can see this file as a way to structure all the `gcloud` commands you would have to
-run manually to create the same resource. Finally, you can also define data sources which are read-only references to
-existing resources.
+Then you define the resources that you want to create. Each resource has a type (e.g. `google_compute_instance`)
+and a name (e.g. `my_instance`). Inside the resource block, you define parameters that describe how you want the
+resource to be configured. You can see this file as a way to structure all the `gcloud` commands you would have to run
+manually to create the same resource. Finally, you can also define data sources which are read-only references to
+existing things.
 
-After writing your configuration files, you can use the OpenTofu CLI to apply the configuration and create the resources
+<figure markdown>
+![Image](../figures/iac_workflow.svg){ width="800" }
+<figcaption>
+The OpenTofu workflow: the configuration (desired state) is compared against the state file and the real cloud
+resources, which results in a plan that is then applied.
+</figcaption>
+</figure>
+
+After writing your configuration files, you use the OpenTofu CLI to create the resources in your cloud account
 
 ```bash
-tofu init  # first time setup
+tofu init  # first time setup, downloads the providers
 tofu plan  # see what changes will be made
 tofu apply  # apply the configuration
 ```
 
-in your cloud account. A side effect of applying the configuration is that OpenTofu creates a **state file** that keeps
-track of the current state of your infrastructure. Running `tofu apply` again will compare the desired state (your
-configuration files) with the current state (the state file) and apply any necessary changes to reach the desired state.
+A side effect of applying the configuration is that OpenTofu creates a **state file** that keeps track of the current
+state of your infrastructure. Running `tofu plan` again will compare the desired state (your configuration files) with
+the current state (the state file and the real resources) and show the changes necessary to reach the desired state.
+The plan uses a small set of symbols that you will see a lot:
+
+| Symbol | Meaning                                                   |
+| ------ | --------------------------------------------------------- |
+| `+`    | A resource will be created                                |
+| `~`    | A resource will be updated in-place                       |
+| `-/+`  | A resource will be destroyed and created again (replaced) |
+| `-`    | A resource will be destroyed                              |
+
+An annotated example of what a plan can look like:
+
+```text
+  # google_storage_bucket.a will be created
+  + resource "google_storage_bucket" "a" {            # + : new resource
+      + name     = "my-project-a"
+      + location = "EU"
+    }
+
+  # google_storage_bucket.b will be updated in-place
+  ~ resource "google_storage_bucket" "b" {            # ~ : change without recreating
+      ~ versioning {
+          ~ enabled = false -> true
+        }
+    }
+
+  # google_storage_bucket.c must be replaced
+-/+ resource "google_storage_bucket" "c" {            # -/+ : destroy, then create
+      ~ name = "my-project-c" -> "my-project-c2" # forces replacement
+    }
+
+  # google_storage_bucket.d will be destroyed
+  - resource "google_storage_bucket" "d" {            # - : removed from the cloud
+      - name = "my-project-d" -> null
+    }
+
+Plan: 2 to add, 1 to change, 2 to destroy.
+```
 
 !!! warning "Keep state file secure"
 
-    The state file contains sensitive information (such as database passwords) and should be kept secure. When working
-    in teams, it is recommended to store the state file in a remote backend (like Google Cloud Storage) rather than
-    locally on your machine.
+    The state file can contain sensitive information (such as database passwords) and should be kept secure. When
+    working in teams, it is recommended to store the state file in a remote backend (like Google Cloud Storage) rather
+    than locally on your machine. We will do exactly that at the end of this module.
 
 ## ❔ Exercises
+
+All commands in the exercises below should be run from the `infrastructure/` folder in your project repository unless
+stated otherwise. The complete solution files for some of the exercises can be found in the
+[exercise_files/terraform](https://github.com/SkafteNicki/dtu_mlops/tree/main/s6_the_cloud/exercise_files/terraform)
+folder.
+
+### 1. Install OpenTofu
 
 1. Start by installing OpenTofu on your local machine by following the instructions in the
     [official documentation](https://opentofu.org/docs/intro/install/). Verify the installation by running
@@ -103,21 +157,25 @@ configuration files) with the current state (the state file) and apply any neces
     tofu --version
     ```
 
-2. Then lets add a `main.tf` file in the root of your repository with the following content:
+### 2. Provider setup
+
+1. Create a folder called `infrastructure/` in the root of your project repository and add a `main.tf` file to it with
+    the following content (replace `<your-project-id>` with the ID of your GCP project, you can find it with
+    `gcloud config get-value project`):
 
     ```hcl
     terraform {
       required_providers {
         google = {
           source  = "hashicorp/google"
-          version = "~> 7.16.0"  # code
+          version = "~> 8.0"
         }
       }
-      required_version = ">= 1.5.0"
+      required_version = ">= 1.10.0"
     }
 
     provider "google" {
-      project = "dtu-mlops-2026"
+      project = "<your-project-id>"
       region  = "europe-west1"
     }
     ```
@@ -136,56 +194,56 @@ configuration files) with the current state (the state file) and apply any neces
     Initializing the backend...
 
     Initializing provider plugins...
-    - Finding hashicorp/google versions matching "~> 7.16.0"...
-    - Installing hashicorp/google v7.16.0...
-    - Installed hashicorp/google v7.16.0 (signed, key ID 0C0AF313E5FD9F80)
+    - Finding hashicorp/google versions matching "~> 8.0"...
+    - Installing hashicorp/google v8.7.0...
+    - Installed hashicorp/google v8.7.0 (signed, key ID 0C0AF313E5FD9F80)
     ...
     ```
 
-    !!! note "Add .terraform to .gitignore"
+    !!! note "Add OpenTofu files to .gitignore"
 
-        Running `tofu init` creates a `.terraform` directory that contains provider plugins and modules. This directory
-        can be large and should not be committed to version control. Add `.terraform/` to your `.gitignore` file. The
-        `.terraform.lock.hcl` file, however, **should** be committed as it locks provider versions for reproducibility.
+        Running `tofu init` creates a `.terraform` directory that contains the downloaded provider plugins. This
+        directory can be large and should not be committed to version control. Add the following to your `.gitignore`
+        file:
 
-        Make sure your `.gitignore` includes:
-
-        ```
+        ```text
         .terraform/
         *.tfstate
-        *.tfstate.backup
+        *.tfstate.*
         terraform.tfvars
         ```
 
-    look at the code in the `main.tf` file, can you find the relevant information/documentation on the internet to
+        The `.terraform.lock.hcl` file, however, **should** be committed as it locks provider versions for
+        reproducibility.
+
+    Look at the code in the `main.tf` file, can you find the relevant information/documentation on the internet to
     understand what it does? Additionally, running `tofu init` has created a file in your folder, what is the purpose of
     this file?
 
     ??? success "Solution"
 
-        Even though we are using OpenTofu, most information we need is still found in the Terraform documentation. For
-        example to read about the requirements block, you can go to this link:
+        Even though we are using OpenTofu, most information we need is still found in the Terraform documentation or the
+        provider documentation. For example, to read about the requirements block, you can go to this link:
 
-        <https://developer.hashicorp.com/terraform/language/providers/requirements>
+        <https://opentofu.org/docs/language/providers/requirements/>
 
-        The relevant documentation for google cloud provider can be found here:
-
-        <https://registry.terraform.io/providers/hashicorp/google/latest>
-
-        And the specific resources that is available for Google Cloud can be found here:
+        The relevant documentation for the Google Cloud provider, including all the resources it can create, can be
+        found here:
 
         <https://registry.terraform.io/providers/hashicorp/google/latest/docs>
 
         Finally, the `tofu init` command has created a `.terraform.lock.hcl` file that locks the *exact* version of the
-        provider plugins being used. This ensures that the same versions are used across different machines and this
-        file should therefore be committed to version control.
+        provider plugins being used (`~> 8.0` means "any 8.x version"). This ensures that the same versions are used
+        across different machines and this file should therefore be committed to version control.
 
-3. Let's begin the process of creating resources. To begin with lets create a simple GCP bucket.
-    Add the following code to your `main.tf` file:
+### 3. Your first resource
+
+1. Let's begin the process of creating resources. To begin with, let's create a simple GCP bucket. Add the following
+    code to your `main.tf` file (again replacing `<your-project-id>`):
 
     ```hcl
-    resource "google_storage_bucket" "my_bucket" {
-      name          = "dtu-mlops-2026-infra-as-code-bucket-<random-numbers>"
+    resource "google_storage_bucket" "data" {
+      name          = "<your-project-id>-iac-data"
       location      = "EU"
       force_destroy = true
 
@@ -197,9 +255,11 @@ configuration files) with the current state (the state file) and apply any neces
     }
     ```
 
-    and then run `tofu plan` to see what changes will be made. If everything looks good e.g. your plan should return
-    `Plan: 1 to add, 0 to change, 0 to destroy.` then run `tofu apply` to create the bucket. Run `gsutil ls` to verify
-    that the bucket was created. Also checkout the `*.tfstate` file that was created, what information does it contain?
+    Bucket names are global across all of Google Cloud, which is why we prefix it with the project ID (which is itself
+    globally unique). Run `tofu plan` to see what changes will be made. If everything looks good, e.g. your plan should
+    return `Plan: 1 to add, 0 to change, 0 to destroy.`, then run `tofu apply` to create the bucket. Run
+    `gcloud storage ls` to verify that the bucket was created. Also check out the `terraform.tfstate` file that was
+    created, what information does it contain?
 
     ??? success "Solution"
 
@@ -207,28 +267,24 @@ configuration files) with the current state (the state file) and apply any neces
 
         ```json
         {
-          "terraform_version": "1.11.4",
+          "version": 4,
+          "terraform_version": "1.13.1",
           "serial": 2,
-
           "resources": [
             {
               "type": "google_storage_bucket",
-              "name": "my_bucket",
-
+              "name": "data",
               "instances": [
                 {
-                  "id": "dtu-mlops-2026-infra-as-code-bucket-123940141",
-
                   "attributes": {
-                    "name": "dtu-mlops-2026-infra-as-code-bucket-123940141",
-                    "project": "dtu-mlops-2026",
+                    "id": "my-project-iac-data",
+                    "name": "my-project-iac-data",
+                    "project": "my-project",
                     "location": "EU",
                     "storage_class": "STANDARD",
-                    "versioning": {
-                      "enabled": true
-                    },
+                    "versioning": [{ "enabled": true }],
                     "force_destroy": true,
-                    "self_link": "https://www.googleapis.com/storage/v1/b/..."
+                    "self_link": "https://www.googleapis.com/storage/v1/b/my-project-iac-data"
                   }
                 }
               ]
@@ -237,19 +293,20 @@ configuration files) with the current state (the state file) and apply any neces
         }
         ```
 
-        in very simple terms it answers the question: "what did I create, where is it, and what does it look like right
-        now?". Importantly, you will see that when you run `tofu apply` again, a `terraform.tfstate.backup` file will be
-        created as a backup of the previous state before any changes are applied.
+        In very simple terms it answers the question: "what did I create, where is it, and what does it look like right
+        now?". Importantly, you will see that when you run `tofu apply` again after a change, a
+        `terraform.tfstate.backup` file will be created as a backup of the previous state.
 
-4. Next, let's make our file a little configurable. Instead of hardcoding everything in the `main.tf` file, we can use
-    variables to make it more flexible. Create a new file called `variables.tf` in the root of the repository and add
-    the following content:
+### 4. Variables
+
+1. Next, let's make our configuration a little more flexible. Instead of hardcoding everything in the `main.tf` file,
+    we can use variables. Create a new file called `variables.tf` in the `infrastructure/` folder with the following
+    content:
 
     ```hcl
     variable "gcp_project_id" {
       description = "The GCP project ID"
       type        = string
-      default     = "dtu-mlops-2026"
     }
 
     variable "region" {
@@ -258,14 +315,16 @@ configuration files) with the current state (the state file) and apply any neces
       default     = "europe-west1"
     }
 
-    variable "bucket_name" {
-      description = "The name of the storage bucket"
+    variable "bucket_suffix" {
+      description = "Suffix of the data bucket name (the project ID is prepended)"
       type        = string
-      default     = "dtu-mlops-2026-infra-as-code-bucket-<random-numbers>"
+      default     = "iac-data"
     }
     ```
 
-    Then update your `main.tf` file to use these variables:
+    Notice that `gcp_project_id` has **no default**: every student has their own project, so the value must be provided
+    by you. Update your `main.tf` file to use the variables. We use a `locals` block to derive the (globally unique)
+    bucket name from the project ID:
 
     ```hcl
     provider "google" {
@@ -273,8 +332,12 @@ configuration files) with the current state (the state file) and apply any neces
       region  = var.region
     }
 
-    resource "google_storage_bucket" "my_bucket" {
-      name          = var.bucket_name
+    locals {
+      bucket_name = "${var.gcp_project_id}-${var.bucket_suffix}"
+    }
+
+    resource "google_storage_bucket" "data" {
+      name          = local.bucket_name
       location      = "EU"
       force_destroy = true
 
@@ -286,61 +349,66 @@ configuration files) with the current state (the state file) and apply any neces
     }
     ```
 
-    Assuming you in `variables.tf` have set the default values to the same as before, you should see that no changes
-    are needed when running `tofu plan`. Let's try to change the bucket name to something else. This can either be done
-    using the command line:
-
-    ```bash
-    tofu plan -var="bucket_name=dtu-mlops-2026-infra-as-code-bucket-987654321"
-    ```
-
-    or by creating a `terraform.tfvars` file with the following content:
+    Provide the project ID by creating a `terraform.tfvars` file (this file is automatically loaded) with the content
 
     ```hcl
-    bucket_name = "dtu-mlops-2026-infra-as-code-bucket-987654321"
+    gcp_project_id = "<your-project-id>"
     ```
 
-    !!! note "Do not commit terraform.tfvars"
+    This file is already in your `.gitignore`. To help your team members (and your future self) it is common to commit
+    a template instead, `terraform.tfvars.example`, that shows which values need to be set:
 
-        The `terraform.tfvars` file often contains sensitive information. Add it to your `.gitignore` file to prevent
-        accidentally committing it to version control. Instead, you can use `terraform.tfvars.example` as a template
-        for team members.
+    ??? example "terraform.tfvars.example"
 
-    Try it out and run `tofu apply` to create the new bucket. Try changing the other variables as well. Can you explain
-    why only changing the bucket name results in a change when running `tofu plan`?
+        ```hcl linenums="1" title="infrastructure/terraform.tfvars.example"
+        --8<-- "s6_the_cloud/exercise_files/terraform/terraform.tfvars.example"
+        ```
+
+    Run `tofu plan` and verify that no changes are needed, because the configuration still describes the same bucket.
+    Then try the following two experiments (do **not** apply them):
+
+    1. Change the region without editing any file: `tofu plan -var="region=us-central1"`
+
+    2. Change the bucket name: `tofu plan -var="bucket_suffix=iac-data-v2"`
+
+    What do you see in the two cases, and can you explain why they behave differently?
 
     ??? success "Solution"
 
-        This part
+        1. Changing the region gives `No changes`. The `region` in the provider block is only a *default* for
+            resources that do not specify their own location. Our bucket has `location = "EU"` hard-coded, so the
+            region is never used by it. For a resource without an explicit location, changing the region would show up
+            in the plan.
 
-        ```hcl
-        provider "google" {
-          project = var.gcp_project_id
-          region  = var.region
-        }
-        ```
+            Changing the provider `project` would, on the other hand, affect the bucket, because the bucket lives in
+            a project (a new project would mean replacement or an error).
 
-        only affects new resources created by the provider, not the provider itself. Changing the provider configuration
-        does not automatically change existing resources.
+        2. Changing the bucket name results in a plan with the `-/+` symbol, saying that the bucket
+            `must be replaced`, with `name` marked `# forces replacement`. Some attributes (like the bucket name)
+            cannot be changed on an existing resource. The only way to "rename" is to delete the old bucket and create a
+            new one, which for a bucket with data would mean losing the data. This is why you should always read the
+            plan carefully before typing `yes`.
 
-5. Now that we have created a bucket, let's learn how OpenTofu can output information from our infrastructure.
+### 5. Outputs
+
+1. Now that we have created a bucket, let's learn how OpenTofu can output information from our infrastructure.
     Outputs are useful for extracting values from your created resources, such as URLs, IPs, or resource names.
-    Create a new file called `outputs.tf` in the root of your repository and add the following content:
+    Create a new file called `outputs.tf` in the `infrastructure/` folder and add the following content:
 
     ```hcl
     output "bucket_name" {
       description = "The name of the created storage bucket"
-      value       = google_storage_bucket.my_bucket.name
+      value       = google_storage_bucket.data.name
     }
 
     output "bucket_url" {
       description = "The GCS URL of the bucket"
-      value       = "gs://${google_storage_bucket.my_bucket.name}"
+      value       = "gs://${google_storage_bucket.data.name}"
     }
 
     output "bucket_location" {
       description = "The location of the bucket"
-      value       = google_storage_bucket.my_bucket.location
+      value       = google_storage_bucket.data.location
     }
     ```
 
@@ -348,13 +416,9 @@ configuration files) with the current state (the state file) and apply any neces
     the output values. You can also retrieve outputs later without applying changes by running:
 
     ```bash
-    tofu output
-    ```
-
-    or to get a specific output value:
-
-    ```bash
-    tofu output bucket_url
+    tofu output  # all outputs
+    tofu output bucket_url  # a specific output
+    tofu output -raw bucket_url  # without quotes, useful in scripts
     ```
 
     Try accessing a specific output value and verify that it matches the bucket you created.
@@ -363,662 +427,475 @@ configuration files) with the current state (the state file) and apply any neces
 
         After running `tofu apply`, you should see output similar to:
 
-        ```
+        ```text
         Apply complete! Resources: 0 added, 0 changed, 0 destroyed.
 
         Outputs:
 
         bucket_location = "EU"
-        bucket_name = "dtu-mlops-2026-infra-as-code-bucket-123940141"
-        bucket_url = "gs://dtu-mlops-2026-infra-as-code-bucket-123940141"
+        bucket_name = "my-project-iac-data"
+        bucket_url = "gs://my-project-iac-data"
         ```
 
-        Running `tofu output bucket_url` will return just the URL value, which is useful for scripting and automation.
-        You can use these outputs in other Terraform configurations, scripts, or CI/CD pipelines to reference the
-        created resources without hardcoding values.
+        The `-raw` flag is the one you want when using outputs in shell commands, e.g.
+        `gcloud storage ls $(tofu output -raw bucket_url)`. We will use this a lot in the following exercises.
 
-6. Next, try to figure out how to provision a virtual machine. The
+### 6. A virtual machine
+
+1. Next, try to figure out how to provision a virtual machine. The
     [precise configuration](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/compute_instance)
-    you can determine but you need to add it to your `main.tf` file, use variables where appropriate and create outputs to extract important information about the created instance (e.g. instance name, internal and external IP address).
+    you can determine yourself, but your VM should be a cheap `e2-medium` in the zone `europe-west1-b`. Add it to your
+    configuration, use variables where appropriate, and create outputs to extract important information about the
+    instance (e.g. name, internal and external IP address and a command for connecting to it). Apply the configuration
+    and connect to the VM with SSH to verify that it works.
+
+    !!! tip "Zones"
+
+        Resources like VMs are *zonal*, so they need a zone and not only a region. Be careful with the zone name:
+        `europe-west1` has the zones `b`, `c` and `d` but no zone `a`. List the zones with
+        `gcloud compute zones list --filter="region:europe-west1"`.
 
     ??? success "Solution"
 
-        Here is an example of how you can create a GCP Compute Instance:
+        The complete files after this exercise are shown below. New compared to the previous exercise are the
+        `zone`, `instance_name` and `machine_type` variables, the `google_compute_instance` resource and four new
+        outputs. Notice that we use an image *family* (`debian-cloud/debian-12`), which always resolves to the newest
+        image of that family. Pinning a dated image name would break the day that image is deprecated.
 
-        In `variables.tf`:
+        ??? example "main_ex06.tf"
 
-        ```hcl
-        variable "instance_name" {
-          description = "The name of the compute instance"
-          type        = string
-          default     = "mnist-training-instance"
-        }
+            ```hcl linenums="1" title="infrastructure/main.tf"
+            --8<-- "s6_the_cloud/exercise_files/terraform/main_ex06.tf"
+            ```
 
-        variable "machine_type" {
-          description = "The machine type for the compute instance"
-          type        = string
-          default     = "n1-standard-4"
-        }
-        ```
+        ??? example "variables_ex06.tf"
 
-        In `main.tf`:
+            ```hcl linenums="1" title="infrastructure/variables.tf"
+            --8<-- "s6_the_cloud/exercise_files/terraform/variables_ex06.tf"
+            ```
 
-        ```hcl
-        resource "google_compute_instance" "training_instance" {
-          name         = var.instance_name
-          machine_type = var.machine_type
-          zone         = "${var.region}-a"
+        ??? example "outputs_ex06.tf"
 
-          boot_disk {
-            initialize_params {
-              image = "projects/ml-images/global/images/common-cu128-ubuntu-2404-nvidia-570-v20260129"
-              size  = 50  # GB
-            }
-          }
+            ```hcl linenums="1" title="infrastructure/outputs.tf"
+            --8<-- "s6_the_cloud/exercise_files/terraform/outputs_ex06.tf"
+            ```
 
-          network_interface {
-            network = "default"
-            access_config {
-              // Ephemeral public IP
-            }
-          }
-
-          tags = ["mnist-training", "http-server"]
-
-          metadata = {
-            enable-oslogin = "TRUE"
-          }
-
-          service_account {
-            scopes = ["https://www.googleapis.com/auth/cloud-platform"]
-          }
-        }
-        ```
-
-        In `outputs.tf`:
-
-        ```hcl
-        output "instance_name" {
-          description = "The name of the created instance"
-          value       = google_compute_instance.training_instance.name
-        }
-
-        output "instance_internal_ip" {
-          description = "The internal IP of the created instance"
-          value       = google_compute_instance.training_instance.network_interface[0].network_ip
-        }
-
-        output "instance_external_ip" {
-          description = "The external IP of the created instance"
-          value       = google_compute_instance.training_instance.network_interface[0].access_config[0].nat_ip
-        }
-
-        output "ssh_command" {
-          description = "Command to SSH into the instance"
-          value       = "gcloud compute ssh ${google_compute_instance.training_instance.name} --zone=${google_compute_instance.training_instance.zone}"
-        }
-        ```
-
-        Run `tofu plan` to see the changes and then `tofu apply` to create the instance. Note that we are using the
-        ML-optimized image ``projects/ml-images/global/images/common-cu128-ubuntu-2404-nvidia-570-v20260129` which comes
-        pre-installed with NVIDIA drivers and CUDA 12.8.
-
-    1. After creating the instance, verify that it was created correctly by SSH-ing into it. Use the SSH command from
-        the outputs to connect to the instance:
+        Run `tofu plan` and `tofu apply` to create the instance, and then connect to it:
 
         ```bash
-        # Get the SSH command from outputs
-        tofu output ssh_command
-
-        # Or directly SSH using the command
         $(tofu output -raw ssh_command)
         ```
 
-        Try to connect to the instance to verify that it is running and accessible.
+    !!! note "What about GPUs?"
 
-7. At this point it is probably a good idea to get to know also how you can manage and destroy resources using OpenTofu.
-    Start by examining your state file by running:
+        This VM is CPU-only. A VM with a GPU additionally needs a `guest_accelerator` block, a `scheduling` block with
+        `on_host_maintenance = "TERMINATE"` (GPU VMs cannot be live-migrated) and a Deep Learning VM image family with
+        the drivers installed. See the
+        [GPU documentation](https://docs.cloud.google.com/compute/docs/gpus/create-vm-with-gpus) for details.
 
-    ```bash
-    tofu state list
-    ```
-
-    This shows all the resources currently managed by OpenTofu.
-    To see details of a specific resource:
-
-    ```bash
-    tofu state show google_compute_instance.training_instance
-    ```
-
-    What command would you use to destroy all resources created by your configuration?
+2. Now delete the VM again, but without running any `gcloud` command. Remove the `google_compute_instance` resource
+    block from `main.tf` (together with the outputs that reference it) and run `tofu apply`. What does the plan say?
 
     ??? success "Solution"
 
-        To destroy all resources managed by your configuration, you can run:
+        The plan says `Plan: 0 to add, 0 to change, 1 to destroy.` and after confirming, the VM is gone. This is
+        what *declarative* means: you do not tell OpenTofu to delete the VM, you change the desired state to "no VM",
+        and OpenTofu figures out what it needs to do. If you forget to remove the outputs, `tofu plan` fails with an
+        error because they refer to a resource that no longer exists, which is a nice demonstration that OpenTofu
+        understands the relations between your resources. You can also delete the now unused `zone`, `instance_name` and
+        `machine_type` variables.
 
-        ```bash
-        tofu destroy
+### 7. State and dependencies
+
+1. It is a good idea to get to know how you can inspect and manage what OpenTofu is tracking. Start by examining your
+    state by running:
+
+    ```bash
+    tofu state list  # all resources in the state
+    tofu state show google_storage_bucket.data  # details of a single resource
+    ```
+
+    OpenTofu also knows how your resources depend on each other. Whenever one resource *references* another one
+    (e.g. `google_storage_bucket.data.name`), OpenTofu automatically knows that the referenced resource must be
+    created first (and destroyed last). This is called an **implicit dependency**, and it is the reason why you almost
+    never need to specify the order yourself. You can visualize the dependencies with
+
+    ```bash
+    tofu graph
+    ```
+
+    which outputs the graph in the DOT format. If you have [Graphviz](https://graphviz.org/) installed you can render it
+    with `tofu graph | dot -Tsvg > graph.svg`. The figure below shows a simplified graph for the Artifact Registry and
+    Cloud Build resources that we will create in the next exercises. Can you tell from the graph in which order the
+    resources are created, and which dependencies had to be declared explicitly?
+
+    <figure markdown>
+    ![Image](../figures/iac_dependency_graph.svg){ width="800" }
+    <figcaption>
+    A dependency graph. Arrows point from a resource to what it depends on.
+    </figcaption>
+    </figure>
+
+    ??? success "Solution"
+
+        The API enablement and the service account are created first and in parallel (OpenTofu does this by default for
+        anything that does not depend on each other). Next comes the repository, which has to wait for the API, and the
+        IAM binding that lets the service account push to the repository is created last, because it references both of
+        them. When destroying, the order is reversed. The `depends_on` edge is the only explicit dependency: it is
+        needed because the repository does not reference the API resource, so OpenTofu cannot discover the relation by
+        itself. All the other edges are implicit and come from references.
+
+2. Accidentally destroying a bucket with data is painful. OpenTofu can protect you against this with the `lifecycle`
+    meta-argument. Add the following to your bucket resource and run `tofu apply` (it only changes the
+    configuration, so no changes to the cloud resources are expected):
+
+    ```hcl
+    resource "google_storage_bucket" "data" {
+      ...
+      lifecycle {
+        prevent_destroy = true
+      }
+    }
+    ```
+
+    Then run `tofu destroy`. This command destroys everything that is managed by your configuration. What happens?
+
+    ??? success "Solution"
+
+        OpenTofu refuses with an error saying that the instance cannot be destroyed because
+        `lifecycle.prevent_destroy` is set. `tofu destroy` is what you use at the end of this module to remove
+        everything, and it asks for confirmation before it does anything. The protection is only a seat belt however:
+        if you delete the whole resource block from your configuration the `lifecycle` setting is gone with it and
+        the bucket would be destroyed. We will leave `prevent_destroy` on until the clean-up exercise.
+
+### 8. Drift
+
+1. Infrastructure is not always only changed through code. Someone (maybe you, in a hurry) changes something in the
+    cloud console or with `gcloud`. The real infrastructure then no longer matches your configuration and state, which
+    is called **drift**. Let's create some. Disable versioning on the bucket outside of OpenTofu:
+
+    ```bash
+    gcloud storage buckets update $(tofu output -raw bucket_url) --no-versioning
+    ```
+
+    Now run `tofu plan`. What do you see? Then think about the two ways to resolve it: `tofu apply` and
+    `tofu apply -refresh-only`. What is the difference, and when would you choose each?
+
+    ??? success "Solution"
+
+        On every `plan`, OpenTofu first refreshes the state by reading the real resources. It will detect that
+        versioning is disabled and, since your configuration says `enabled = true`, show an update-in-place:
+
+        ```text
+        ~ resource "google_storage_bucket" "data" {
+            ~ versioning {
+                ~ enabled = false -> true
+              }
+          }
+
+        Plan: 0 to add, 1 to change, 0 to destroy.
         ```
 
-        OpenTofu will ask for confirmation before destroying resources. It goes without saying that you should be very
-        careful with this command, especially in production environments. After running `tofu destroy`, all resources
-        should be removed. You can verify this by checking the GCP Console or running:
+        - `tofu apply` makes reality match your **configuration**: versioning is turned on again. Choose this when the
+            change was a mistake or should not have been made by hand. The configuration is the source of truth.
+        - `tofu apply -refresh-only` makes the **state** match reality and does not change any cloud resources. Choose
+            this when the manual change is something you want to keep. Be aware that your configuration still says
+            `enabled = true`, so the next normal plan will want to revert it. To make the change permanent, you also
+            need to update the configuration.
 
-        ```bash
-        gcloud compute instances list
-        gsutil ls
-        ```
+        Run `tofu apply` to restore versioning before continuing.
 
-8. In [M21 Using the Cloud - Artifact Registry section](using_the_cloud.md#artifact-registry), you manually created
-    an Artifact Registry repository through the UI and gcloud commands for storing Docker container images. Now you'll
-    automate this entire process using OpenTofu, making it reproducible and version-controlled.
+### 9. Importing existing resources
 
-    1. First, you need to enable the Artifact Registry API. Just like with compute instances and storage buckets, GCP
-        requires APIs to be explicitly enabled before you can create resources. Add the following to your `main.tf`:
+1. In M21 you created resources by hand, e.g. the bucket you used for data version control. These resources are not in
+    your OpenTofu state, so OpenTofu does not know about them. Instead of deleting and recreating them (which would
+    destroy your data), we can **import** them. Find the name of your M21 data bucket with `gcloud storage ls`. Create
+    a new file `import.tf` in the `infrastructure/` folder:
+
+    ```hcl
+    import {
+      to = google_storage_bucket.dvc
+      id = "<name-of-your-m21-bucket>"
+    }
+    ```
+
+    and let OpenTofu write the matching configuration for you (the output file must not exist already):
+
+    ```bash
+    tofu plan -generate-config-out=generated.tf
+    ```
+
+    This creates `generated.tf` with a `google_storage_bucket.dvc` resource with the current values of the bucket.
+    Clean up the generated configuration: remove arguments that you do not care about or that are just defaults, and
+    keep the important ones such as `name`, `location`, `storage_class`, `uniform_bucket_level_access` and `versioning`.
+    Also add `lifecycle { prevent_destroy = true }`. Rerun `tofu plan` until it shows only
+    `Plan: 1 to import, 0 to add, 0 to change, 0 to destroy.` and then run `tofu apply`. Finally, move the resource
+    to `main.tf` and delete `generated.tf`. The `import` block can stay or be removed after a successful import.
+
+    !!! warning "Careful with `force_destroy` on imported buckets"
+
+        If you set `force_destroy = true` on a bucket that contains real data, `tofu destroy` (or removing the resource)
+        will delete the bucket **and all objects in it**. Leave it at the default (`false`) for data buckets and use
+        `prevent_destroy` as a second line of protection.
+
+    ??? success "Solution"
+
+        A cleaned up configuration can look like this (your values will differ):
 
         ```hcl
-        resource "google_project_service" "artifact_registry_api" {
-          service            = "artifactregistry.googleapis.com"
-          disable_on_destroy = false
+        resource "google_storage_bucket" "dvc" {
+          name                        = "<name-of-your-m21-bucket>"
+          location                    = "EUROPE-WEST1"
+          storage_class               = "STANDARD"
+          uniform_bucket_level_access = true
+
+          lifecycle {
+            prevent_destroy = true
+          }
         }
         ```
 
-        The `disable_on_destroy = false` setting means that even if you destroy this resource with `tofu destroy`,
-        the API will remain enabled in your project. This prevents accidentally breaking other services that might
-        depend on it.
+        If the plan shows `~` changes for the imported resource, your cleaned up configuration differs from what
+        exists in the cloud. Either adjust the configuration to match, or accept the change if it is intended. The goal
+        is that importing causes no changes to the existing resource. Importing works for most resources, the import ID
+        format is listed at the bottom of the provider documentation page of each resource.
 
-    2. Next, add the Artifact Registry repository resource. This will create a Docker repository in your specified
-        region:
+2. (Optional) Import also the Artifact Registry repository that you created in M21. The import ID has the format
+    `projects/<project-id>/locations/<region>/repositories/<repository-name>`.
 
-        ```hcl
-        resource "google_artifact_registry_repository" "docker_repo" {
-          depends_on = [google_project_service.artifact_registry_api]
+### 10. Artifact Registry
 
-          location      = var.region
-          repository_id = "${var.gcp_project_id}-docker-repo"
-          description   = "Docker repository for ML training images"
-          format        = "DOCKER"
-        }
-        ```
+In [M21 Using the Cloud - Artifact Registry section](using_the_cloud.md#artifact-registry), you manually created an
+Artifact Registry repository for storing Docker container images. Let's now create one with OpenTofu.
 
-        Notice the `depends_on` argument. This explicitly tells OpenTofu that the API must be enabled before creating
-        the repository.
+1. Resources in GCP require the API of their service to be enabled. OpenTofu can do this too with the
+    `google_project_service` resource. Add the following to your `main.tf` together with a repository resource. The
+    repository does not refer to the API resource in any way, so OpenTofu cannot discover that it needs to wait for
+    the API to be enabled. This is a case where you need an **explicit dependency** using `depends_on`:
 
-    3. Add a variable for the artifact registry ID to your `variables.tf`:
+    ```hcl
+    resource "google_project_service" "artifact_registry_api" {
+      service            = "artifactregistry.googleapis.com"
+      disable_on_destroy = false
+    }
 
-        ```hcl
-        variable "artifact_registry_id" {
-          description = "The ID of the artifact registry repository (will be prefixed with project ID)"
-          type        = string
-          default     = "docker-repo"
-        }
-        ```
+    resource "google_artifact_registry_repository" "docker_repo" {
+      location      = var.region
+      repository_id = var.repository_id
+      description   = "Docker repository for ML images"
+      format        = "DOCKER"
 
-        Then update the repository resource to use this variable:
+      depends_on = [google_project_service.artifact_registry_api]
+    }
+    ```
 
-        ```hcl
-        resource "google_artifact_registry_repository" "docker_repo" {
-          depends_on = [google_project_service.artifact_registry_api]
+    `disable_on_destroy = false` means that destroying the resource will not disable the API again, which could break
+    other things that use it. Add a `repository_id` variable (default `iac-docker-repo`) to your `variables.tf`, and
+    add outputs for the repository `location`, its `repository_id` and its URL. Check the
+    [provider documentation](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/artifact_registry_repository)
+    for a computed attribute that contains the URL you can use for pushing images.
 
-          location      = var.region
-          repository_id = "${var.gcp_project_id}-${var.artifact_registry_id}"
-          description   = "Docker repository for ML training images"
-          format        = "DOCKER"
-        }
-        ```
+    ??? success "Solution"
 
-    4. Add outputs to your `outputs.tf` to easily reference the repository:
+        The `registry_uri` attribute contains the full URL, e.g. `europe-west1-docker.pkg.dev/<project>/<repository>`:
 
         ```hcl
-        output "artifact_registry_repository_url" {
-          description = "The URL of the Artifact Registry repository for pushing/pulling images"
-          value       = "${var.region}-docker.pkg.dev/${var.gcp_project_id}/${google_artifact_registry_repository.docker_repo.repository_id}"
+        output "artifact_registry_location" {
+          description = "The location of the Artifact Registry repository"
+          value       = google_artifact_registry_repository.docker_repo.location
         }
 
-        output "artifact_registry_repository_id" {
+        output "artifact_registry_id" {
           description = "The ID of the Artifact Registry repository"
           value       = google_artifact_registry_repository.docker_repo.repository_id
         }
-        ```
 
-        This output will give you the full URL you need for pushing and pulling Docker images, such as:
-        `europe-west1-docker.pkg.dev/dtu-mlops-2026/dtu-mlops-2026-docker-repo`
-
-    5. Run `tofu plan` to preview the changes. You should see that OpenTofu plans to create 2 new resources:
-
-        ```bash
-        Plan: 2 to add, 0 to change, 0 to destroy.
-        ```
-
-        then apply the changes with `tofu apply` and verify that the repository was created successfully using `gcloud`:
-
-        ```bash
-        gcloud artifacts repositories list --location=europe-west1
-        ```
-
-        Confirm also that the repository URL is the same as the one generated by OpenTofu outputs.
-
-        ```bash
-        tofu output artifact_registry_repository_url
-        ```
-
-    6. (Optional) Test the registry by pushing an image. First, configure Docker to authenticate with GCP:
-
-        ```bash
-        gcloud auth configure-docker europe-west1-docker.pkg.dev
-        ```
-
-        Then tag and push an image (using the busybox image from earlier exercises):
-
-        ```bash
-        # Get the repository URL
-        REPO_URL=$(tofu output -raw artifact_registry_repository_url)
-
-        # Tag the image
-        docker tag busybox ${REPO_URL}/busybox:latest
-
-        # Push the image
-        docker push ${REPO_URL}/busybox:latest
-        ```
-
-        You can verify the image was pushed by checking the Artifact Registry in the GCP console or running:
-
-        ```bash
-        gcloud artifacts docker images list ${REPO_URL}
-        ```
-
-    7. (Optional) Can you figure out how to configure your OpenTofu setup to automatically clean up old images in the
-        Artifact Registry e.g. setting a cleanup policy?
-
-        ??? success "Solution"
-
-            You can add a cleanup policy resource to your `main.tf`:
-
-            ```hcl
-            resource "google_artifact_registry_repository" "docker_repo_cleanup" {
-              depends_on = [google_artifact_registry_repository.docker_repo]
-
-              location      = var.region
-              repository_id = google_artifact_registry_repository.docker_repo.repository_id
-
-              cleanup_policies {
-                action = "KEEP"
-                most_recent_versions {
-                  keep_count = 5
-                }
-              }
-            }
-            ```
-
-            This configuration will keep only the 5 most recent versions of each image in the repository, automatically
-            cleaning up older images. A good number of examples can be found
-            [in the documentation](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/artifact_registry_repository)
-
-    !!! note "Looking Ahead"
-
-        The Artifact Registry you just created will be used in Exercise 10 when we set up Vertex AI training
-        infrastructure. Training jobs will pull Docker images from this registry, so it's important to keep it
-        organized with cleanup policies!
-
-9. (Optional) One thing you may have probably encountered when working in GCP is service accounts and IAM permissions.
-    Let's see how we can setup a service account for Cloud Build using OpenTofu.
-
-    1. Since we have gone through this a couple of times now, can you figure out how to enable the Cloud Build API using
-        OpenTofu and then create a service account for Cloud Build?
-
-        ??? success "Solution"
-
-            First, enable the Cloud Build API by adding to your `main.tf`:
-
-            ```hcl
-            resource "google_project_service" "cloud_build_api" {
-              service            = "cloudbuild.googleapis.com"
-              disable_on_destroy = false
-            }
-            ```
-
-            Create a service account for Cloud Build:
-
-            ```hcl
-            resource "google_service_account" "cloud_build_sa" {
-              account_id   = "cloud-build-sa"
-              display_name = "Service Account for Cloud Build"
-
-              depends_on = [google_project_service.cloud_build_api]
-            }
-            ```
-
-            The `account_id` must be unique within your project and between 6-30 characters. The full email of this
-            service account will be `cloud-build-sa@<your-project-id>.iam.gserviceaccount.com`.
-
-    2. Grant the service account permission to push images to the Artifact Registry. This is done using an **IAM
-        (Identity and Access Management) binding**:
-
-        ```hcl
-        resource "google_artifact_registry_repository_iam_member" "cloud_build_push" {
-          project    = var.gcp_project_id
-          location   = google_artifact_registry_repository.docker_repo.location
-          repository = google_artifact_registry_repository.docker_repo.name
-          role       = "roles/artifactregistry.writer"
-          member     = "serviceAccount:${google_service_account.cloud_build_sa.email}"
-
-          depends_on = [
-            google_artifact_registry_repository.docker_repo,
-            google_service_account.cloud_build_sa
-          ]
+        output "artifact_registry_url" {
+          description = "The URL to use as image prefix when pushing and pulling images"
+          value       = google_artifact_registry_repository.docker_repo.registry_uri
         }
         ```
 
-        This resource grants the `roles/artifactregistry.writer` role to our Cloud Build service account on the
-        Artifact Registry repository. The writer role allows the service account to push (write) images to the
-        repository but not delete the repository itself.
+2. Run `tofu plan`, which should show 2 resources to add, then `tofu apply`, and verify with `gcloud` that the
+    repository exists and that its URL matches the output:
 
-    3. Add an output to expose the service account email:
+    ```bash
+    gcloud artifacts repositories list --location=$(tofu output -raw artifact_registry_location)
+    tofu output artifact_registry_url
+    ```
+
+3. (Optional) Test the registry by pushing an image. We will use it again later:
+
+    ```bash
+    gcloud auth configure-docker $(tofu output -raw artifact_registry_location)-docker.pkg.dev
+    REPO_URL=$(tofu output -raw artifact_registry_url)
+    docker tag busybox ${REPO_URL}/busybox:latest
+    docker push ${REPO_URL}/busybox:latest
+    gcloud artifacts docker images list ${REPO_URL}
+    ```
+
+4. Images pile up in a registry and cost storage. Can you figure out how to configure the repository with **cleanup
+    policies** that delete images older than 30 days, but always keep the 5 most recent versions? Look at the
+    `cleanup_policies` block in the provider documentation, and think about what happens if the two policies
+    conflict.
+
+    ??? success "Solution"
+
+        The policies are blocks inside the *existing* repository resource (declaring a second repository resource with
+        the same ID would fail). Each policy needs an `id`, and the policies are only enforced when
+        `cleanup_policy_dry_run = false`:
 
         ```hcl
-        output "cloud_build_service_account_email" {
-          description = "Email of the Cloud Build service account (use this in Cloud Build triggers)"
-          value       = google_service_account.cloud_build_sa.email
+        resource "google_artifact_registry_repository" "docker_repo" {
+          ...
+          cleanup_policy_dry_run = false
+
+          cleanup_policies {
+            id     = "delete-old-images"
+            action = "DELETE"
+            condition {
+              tag_state  = "ANY"
+              older_than = "2592000s" # 30 days
+            }
+          }
+
+          cleanup_policies {
+            id     = "keep-recent-images"
+            action = "KEEP"
+            most_recent_versions {
+              keep_count = 5
+            }
+          }
         }
         ```
 
-    4. Run `tofu plan` to see what will be created:
+        When a version matches both a DELETE and a KEEP policy, **KEEP wins**. The result is that images older than 30
+        days are deleted, except for the 5 most recent versions. Read more in the
+        [cleanup policy documentation](https://docs.cloud.google.com/artifact-registry/docs/repositories/cleanup-policy).
+        You can see the policies on the repository with `gcloud artifacts repositories describe`.
 
-        ```bash
-        tofu plan
-        ```
+        The files after this exercise are:
 
-        You should see 3 new resources: the API enablement, the service account, and the IAM binding. Afterwareds, run
-        `tofu apply` to create the resources and then verify everything was created correctly
+        ??? example "main_ex10.tf"
 
-        ```bash
-        gcloud iam service-accounts list
-        ```
+            ```hcl linenums="1" title="infrastructure/main.tf"
+            --8<-- "s6_the_cloud/exercise_files/terraform/main_ex10.tf"
+            ```
 
-        and that IAM permissions were set up correctly
+        ??? example "variables_ex10.tf"
 
-        ```bash
-        gcloud artifacts repositories get-iam-policy \
-            $(tofu output -raw artifact_registry_repository_id) \
-            --location=$(tofu output -raw artifact_registry_location)
-        ```
+            ```hcl linenums="1" title="infrastructure/variables.tf"
+            --8<-- "s6_the_cloud/exercise_files/terraform/variables_ex10.tf"
+            ```
 
-        You should see your service account listed with the `roles/artifactregistry.writer` role.
+        ??? example "outputs_ex10.tf"
 
-    9. (Optional) If you already have Cloud Build triggers set up from M21, you can update them to use this service
-        account. In your Cloud Build trigger configuration or `cloudbuild.yaml`, you can reference the service account:
+            ```hcl linenums="1" title="infrastructure/outputs.tf"
+            --8<-- "s6_the_cloud/exercise_files/terraform/outputs_ex10.tf"
+            ```
 
-        ```yaml
-        # In cloudbuild.yaml (optional configuration)
-        serviceAccount: 'projects/<project-id>/serviceAccounts/cloud-build-sa@<project-id>.iam.gserviceaccount.com'
-        ```
+### 11. Service accounts and IAM
 
-        Or when creating a trigger via `gcloud`:
+<figure markdown>
+![Image](../figures/iac_architecture.svg){ width="800" }
+<figcaption>
+The resources and identities we will create in this exercise and how they relate to each other.
+</figcaption>
+</figure>
 
-        ```bash
-        gcloud builds triggers create github \
-            --name="my-trigger" \
-            --repo-name="my-repo" \
-            --repo-owner="my-username" \
-            --branch-pattern="^main$" \
-            --build-config="cloudbuild.yaml" \
-            --service-account="projects/<project-id>/serviceAccounts/cloud-build-sa@<project-id>.iam.gserviceaccount.com"
-        ```
+Sooner or later you will run into permission errors in GCP. Before we create anything, we need a little theory about
+the three kinds of identities that are involved when running things in the cloud:
 
-10. We have now set up infrastructure for building and storing containers. The next critical piece is setting up
-    infrastructure for **training** our ML models in the cloud. In [M21 Using the Cloud - Training section](using_the_cloud.md#training),
-    you learned how to run custom training jobs on Vertex AI by manually executing `gcloud ai custom-jobs create`
-    commands with config files specifying machine types and container images.
+- **Runtime identity**: the service account (SA) that a workload *runs as*. Your code in a training job, a deployed
+    Cloud Run service or the steps of a build use this identity when they call other Google APIs. This is the identity
+    you control, and where least privilege matters: it should only be allowed to touch what the workload needs.
+- **Service agents**: Google-managed service accounts that look like
+    `service-<PROJECT_NUMBER>@serverless-robot-prod.iam.gserviceaccount.com`. Google services use these to do work on
+    your behalf, for example the Cloud Run service agent is what pulls your container image from Artifact Registry.
+    You do not create them and for images in the same project they already have the permissions they need.
+    See the [documentation on service agents](https://docs.cloud.google.com/iam/docs/service-agents).
+- **Submitter**: the human or CI system that creates the job or deploys the service. To start something that runs as
+    a service account, the submitter needs the permission `iam.serviceAccounts.actAs` on that account, which is
+    included in the role `roles/iam.serviceAccountUser`. Project owners (probably you) already have this.
 
-    Behind the scenes, those training jobs needed several permissions to work:
-    - Access to pull Docker images from Artifact Registry
-    - Access to read training data from Cloud Storage
-    - Access to write model checkpoints and logs
-    - Permission to create and run training jobs
+Permissions are granted with IAM bindings. They can be set on a single **resource** (e.g. one bucket, with
+`google_storage_bucket_iam_member`) or on the whole **project** (`google_project_iam_member`). Prefer the narrowest
+scope that works. Use the `_iam_member` resources, which are *additive*: they only add one member to one role and leave
+everything else alone. The `_iam_binding` (all members of one role) and `_iam_policy` (the entire policy) variants are
+*authoritative*: they remove everything that is not in your configuration, which can lock you (or Google's own
+services) out. Avoid them unless you really know that you need them.
 
-    In this exercise, you'll automate the provisioning of all these permissions using Infrastructure as Code, creating
-    a dedicated service account for Vertex AI training with precisely the access it needs.
+1. **Vertex AI (now Gemini Enterprise Agent Platform) training.** In [M21](using_the_cloud.md#training) you ran
+    custom training jobs on Vertex AI, using whatever default identity GCP gave to the job. We will now give the job a
+    dedicated runtime identity.
 
-    !!! info "What is Vertex AI?"
+    !!! note "Vertex AI is now Gemini Enterprise Agent Platform"
 
-        [Vertex AI](https://cloud.google.com/vertex-ai) is Google Cloud's unified ML platform that handles the entire
-        machine learning workflow. In this course, we focus specifically on **custom training jobs**, which allow you to:
+        Vertex AI was renamed to Gemini Enterprise Agent Platform in April 2026. The API (`aiplatform.googleapis.com`)
+        and the `gcloud ai custom-jobs` commands are unchanged, and the documentation and this course still often use
+        the old name.
 
-        - Run your own Docker containers with custom training code
-        - Automatically provision VMs with specified hardware (CPU/GPU)
-        - Scale experiments horizontally (run many jobs in parallel)
-        - Access data via mounted Cloud Storage filesystem
-        - Automatically clean up resources when jobs complete
-
-        This is more scalable than manually creating VMs (Compute Engine approach from M21) because Vertex AI handles
-        the infrastructure lifecycle automatically.
-
-    1. First, let's enable the Vertex AI API. Add the following to your `main.tf`:
+    1. Add the following to `main.tf`: enable the API, create the service account, and grant it what a training job
+        needs: read and write access to the data bucket (for data and for saving models via the mounted `/gcs/`
+        folder) and the right to write logs.
 
         ```hcl
         resource "google_project_service" "vertex_ai_api" {
           service            = "aiplatform.googleapis.com"
           disable_on_destroy = false
         }
-        ```
 
-        This enables the AI Platform API, which is the backend service for Vertex AI custom training jobs.
-
-    2. Create a dedicated service account for Vertex AI training. This service account will be used by all your
-        training jobs to access GCP resources:
-
-        ```hcl
-        resource "google_service_account" "vertex_ai_sa" {
+        resource "google_service_account" "vertex_training_sa" {
           account_id   = "vertex-ai-training-sa"
-          display_name = "Service Account for Vertex AI Training"
-
-          depends_on = [google_project_service.vertex_ai_api]
+          display_name = "Vertex AI training jobs"
         }
-        ```
 
-        The full email will be `vertex-ai-training-sa@<your-project-id>.iam.gserviceaccount.com`. You'll reference
-        this when submitting training jobs.
-
-    3. Now we need to grant this service account the necessary permissions. Let's start with **Artifact Registry access**.
-        In M21, your config files specified an `imageUri` pointing to a container in Artifact Registry. Vertex AI
-        needs permission to pull that container:
-
-        ```hcl
-        resource "google_artifact_registry_repository_iam_member" "vertex_ai_pull" {
-          project    = var.gcp_project_id
-          location   = google_artifact_registry_repository.docker_repo.location
-          repository = google_artifact_registry_repository.docker_repo.name
-          role       = "roles/artifactregistry.reader"
-          member     = "serviceAccount:${google_service_account.vertex_ai_sa.email}"
-
-          depends_on = [
-            google_artifact_registry_repository.docker_repo,
-            google_service_account.vertex_ai_sa
-          ]
-        }
-        ```
-
-        Notice we use the **reader** role (not writer like Cloud Build). Vertex AI only needs to *pull* images during
-        training, not push them. This follows the principle of least privilege.
-
-    4. Next, grant access to **Cloud Storage** for training data and outputs. In M21, you learned about the mounted
-        filesystem (`/gcs/<bucket-name>/`) that Vertex AI provides. This requires storage permissions:
-
-        ```hcl
-        resource "google_storage_bucket_iam_member" "vertex_ai_data_access" {
-          bucket = google_storage_bucket.my_bucket.name
+        resource "google_storage_bucket_iam_member" "vertex_training_data" {
+          bucket = google_storage_bucket.data.name
           role   = "roles/storage.objectAdmin"
-          member = "serviceAccount:${google_service_account.vertex_ai_sa.email}"
-
-          depends_on = [
-            google_storage_bucket.my_bucket,
-            google_service_account.vertex_ai_sa
-          ]
+          member = "serviceAccount:${google_service_account.vertex_training_sa.email}"
         }
-        ```
 
-        The **objectAdmin** role allows both reading data and writing outputs (model checkpoints, logs, etc.).
-
-        !!! tip "Storage Roles Explained"
-
-            - `storage.objectViewer` - Read-only access to objects
-            - `storage.objectAdmin` - Read/write access to objects (recommended for training)
-            - `storage.admin` - Full bucket control including deletion (too permissive!)
-
-            For training jobs, `objectAdmin` is the right balance: jobs can read data and write results, but can't
-            delete the bucket itself or change bucket-level settings.
-
-    5. Grant the **Vertex AI User** role, which allows the service account to actually run training jobs. This is a
-        project-level permission:
-
-        ```hcl
-        resource "google_project_iam_member" "vertex_ai_user" {
-          project = var.gcp_project_id
-          role    = "roles/aiplatform.user"
-          member  = "serviceAccount:${google_service_account.vertex_ai_sa.email}"
-
-          depends_on = [google_service_account.vertex_ai_sa]
-        }
-        ```
-
-        This is different from the previous IAM bindings because it's a **project-level** permission (using
-        `google_project_iam_member`) rather than a resource-specific permission. The `aiplatform.user` role allows
-        creating and managing custom training jobs.
-
-        !!! info "Project-Level vs Resource-Level Permissions"
-
-            **Resource-level permissions** (`google_artifact_registry_repository_iam_member`, `google_storage_bucket_iam_member`):
-            - Apply to a specific resource (e.g., one bucket, one repository)
-            - More granular and secure
-            - Preferred when possible
-
-            **Project-level permissions** (`google_project_iam_member`):
-            - Apply to all resources in the project
-            - Necessary for some roles like `aiplatform.user`
-            - Use when resource-level isn't available
-
-            Always prefer resource-level permissions when you have the choice!
-
-    6. Finally, grant permission to write logs. Training jobs produce stdout/stderr output and metrics that get written
-        to Cloud Logging:
-
-        ```hcl
-        resource "google_project_iam_member" "vertex_ai_logs" {
+        resource "google_project_iam_member" "vertex_training_logs" {
           project = var.gcp_project_id
           role    = "roles/logging.logWriter"
-          member  = "serviceAccount:${google_service_account.vertex_ai_sa.email}"
-
-          depends_on = [google_service_account.vertex_ai_sa]
+          member  = "serviceAccount:${google_service_account.vertex_training_sa.email}"
         }
         ```
 
-        Without this permission, you wouldn't be able to view logs from your training jobs in the GCP Console or via
-        `gcloud logging read` commands.
+        There is no `depends_on` in this snippet: the IAM bindings refer to the service account and the bucket, which
+        is enough for OpenTofu to order them. Notice that the SA does **not** get an `aiplatform` role: to *run as*
+        a service account it does not need any. The permission to create the job belongs to the submitter, i.e. you.
+        We also do not give it access to Artifact Registry. The container image is pulled by Vertex AI itself, and as
+        the Google documentation states, you
+        [cannot configure a custom service account to pull the image](https://docs.cloud.google.com/vertex-ai/docs/general/custom-service-account).
 
-    7. Create a dedicated bucket for training configurations and outputs. This is a best practice for organizing
-        your ML experiments:
+        !!! tip
+
+            If `tofu apply` fails with an error saying that the service account does not exist right after creating
+            it, wait a few seconds and run `tofu apply` again. IAM changes take a short while to propagate.
+
+    2. Add an output with the email of the service account:
 
         ```hcl
-        resource "google_storage_bucket" "training_configs" {
-          name          = "${var.bucket_name}-training-configs"
-          location      = "EU"
-          force_destroy = true
-
-          uniform_bucket_level_access = true
-
-          versioning {
-            enabled = true
-          }
+        output "vertex_training_service_account_email" {
+          description = "Use with --service-account in gcloud ai custom-jobs create"
+          value       = google_service_account.vertex_training_sa.email
         }
         ```
 
-        This bucket will store:
-        - Training configuration files (config.yaml)
-        - Model checkpoints during training
-        - Final trained models
-        - Training metrics and logs
-
-    8. Grant the service account access to this new bucket:
-
-        ```hcl
-        resource "google_storage_bucket_iam_member" "vertex_ai_configs_access" {
-          bucket = google_storage_bucket.training_configs.name
-          role   = "roles/storage.objectAdmin"
-          member = "serviceAccount:${google_service_account.vertex_ai_sa.email}"
-
-          depends_on = [
-            google_storage_bucket.training_configs,
-            google_service_account.vertex_ai_sa
-          ]
-        }
-        ```
-
-    9. Add outputs to expose the service account information:
-
-        ```hcl
-        output "vertex_ai_service_account_email" {
-          description = "Email of the Vertex AI training service account (use with --service-account flag)"
-          value       = google_service_account.vertex_ai_sa.email
-        }
-
-        output "training_configs_bucket_name" {
-          description = "Name of the bucket for storing training configurations and outputs"
-          value       = google_storage_bucket.training_configs.name
-        }
-
-        output "training_configs_bucket_url" {
-          description = "GCS URL of the training configs bucket"
-          value       = "gs://${google_storage_bucket.training_configs.name}"
-        }
-        ```
-
-    10. Run `tofu plan` to preview all the resources that will be created:
+        Run `tofu plan` (you should see 4 resources to add) and `tofu apply`. Verify the result:
 
         ```bash
-        tofu plan
+        gcloud iam service-accounts list
+        gcloud storage buckets get-iam-policy $(tofu output -raw bucket_url)
         ```
 
-        You should see approximately 7 new resources:
-        - 1 API enablement (Vertex AI)
-        - 1 service account
-        - 4 IAM bindings (Artifact Registry, Storage, Vertex AI User, Logging)
-        - 1 training configs bucket
-        - 1 IAM binding for training configs bucket
+        You should see the new service account with the role `roles/storage.objectAdmin` on your bucket.
 
-    11. Apply the configuration:
-
-        ```bash
-        tofu apply
-        ```
-
-    12. Verify the service account was created:
-
-        ```bash
-        gcloud iam service-accounts list | grep vertex-ai
-        ```
-
-        You should see `vertex-ai-training-sa@<your-project-id>.iam.gserviceaccount.com`
-
-    13. Verify the Artifact Registry permissions:
-
-        ```bash
-        gcloud artifacts repositories get-iam-policy \
-            $(tofu output -raw artifact_registry_repository_id) \
-            --location=$(tofu output -raw artifact_registry_location)
-        ```
-
-        You should see your Vertex AI service account listed with the `roles/artifactregistry.reader` role.
-
-    14. Verify the Cloud Storage permissions:
-
-        ```bash
-        gsutil iam get gs://$(tofu output -raw bucket_name)
-        ```
-
-        You should see the Vertex AI service account with `roles/storage.objectAdmin`.
-
-    15. Now comes the important test: **running an actual training job** using the infrastructure you just provisioned!
-        If you have a `config.yaml` file from your M21 exercises, you can use it. Here's an example config:
+    3. Now run an actual job as this service account. The job below uses the busybox image that you pushed in exercise
+        10 (push it now if you skipped that optional step), and simply writes a file to the bucket. Fill in the
+        placeholders; the format of the config file is the same as in M21:
 
         === "CPU"
 
@@ -1029,7 +906,9 @@ configuration files) with the current state (the state file) and apply any neces
                     machineType: n1-highmem-2
                 replicaCount: 1
                 containerSpec:
-                    imageUri: europe-west1-docker.pkg.dev/dtu-mlops-2026/dtu-mlops-2026-docker-repo/trainer:latest
+                    imageUri: <artifact_registry_url>/busybox:latest
+                    command: ["sh", "-c"]
+                    args: ["echo hello from vertex > /gcs/<bucket_name>/hello.txt"]
             ```
 
         === "GPU"
@@ -1043,493 +922,419 @@ configuration files) with the current state (the state file) and apply any neces
                     acceleratorCount: 1
                 replicaCount: 1
                 containerSpec:
-                    imageUri: europe-west1-docker.pkg.dev/dtu-mlops-2026/dtu-mlops-2026-docker-repo/trainer:latest
+                    imageUri: <artifact_registry_url>/<your-training-image>:latest
             ```
 
-        Update the `imageUri` to match your Artifact Registry repository (you can get this from `tofu output artifact_registry_repository_url`).
-
-    16. Submit a training job using your new service account:
+        Use the CPU config unless you have GPU quota (see [M21](using_the_cloud.md#training)); the GPU tab is the
+        format you would use for a real training image. Submit the job with the service account from the output:
 
         ```bash
         gcloud ai custom-jobs create \
             --region=europe-west1 \
             --display-name=iac-test-job \
-            --service-account=$(tofu output -raw vertex_ai_service_account_email) \
+            --service-account=$(tofu output -raw vertex_training_service_account_email) \
             --config=config_cpu.yaml
         ```
 
-        The key addition here is `--service-account=$(tofu output -raw vertex_ai_service_account_email)`, which tells
-        Vertex AI to use the service account you just created with OpenTofu.
+        Follow the progress with `gcloud ai custom-jobs list --region=europe-west1` (it can take a few minutes to
+        provision the machine). When the job has succeeded, how can you verify that it really ran as your service
+        account and had access to the bucket?
 
-    17. Monitor the job:
+        ??? success "Solution"
 
-        ```bash
-        gcloud ai custom-jobs list --region=europe-west1
-        ```
+            The file written by the job should be in your bucket, and the job description contains the service
+            account that it ran as:
 
-        You can also view the job in the GCP Console under Vertex AI → Training → Custom Jobs.
+            ```bash
+            gcloud storage ls $(tofu output -raw bucket_url)  # should list hello.txt
+            gcloud ai custom-jobs describe <job-id> --region=europe-west1 --format="value(jobSpec.serviceAccount)"
+            ```
 
-    18. If the job runs successfully, congratulations! You've successfully:
-        - Provisioned all necessary infrastructure for Vertex AI training using IaC
-        - Created a properly-scoped service account with minimal required permissions
-        - Tested the infrastructure with an actual training job
-        - Automated what you previously did manually in M21
+            If the job fails with a permission error on the bucket, check the IAM policy of the bucket again.
+
+2. **Cloud Build.** Builds triggered in M21 ran with a default build identity. Create a dedicated service account for
+    builds with OpenTofu. Enable the Cloud Build API, create a service account `cloud-build-sa`, and give it the
+    roles it needs to push images to your repository (on the repository only) and to write logs (project level).
+    Output its email. Then update a `cloudbuild.yaml` and a trigger to make use of it. Hint: when a build runs as
+    a user-specified service account, the build logs cannot go to the default logs bucket.
 
     ??? success "Solution"
 
-        The complete solution files are available in the `exercise_files/terraform/` directory. 
-        You can expand the sections below to see the full file contents and how they build upon previous exercises:
+        ```hcl
+        resource "google_project_service" "cloud_build_api" {
+          service            = "cloudbuild.googleapis.com"
+          disable_on_destroy = false
+        }
 
-        ??? example "main_v7.tf - Complete infrastructure with Vertex AI"
+        resource "google_service_account" "cloud_build_sa" {
+          account_id   = "cloud-build-sa"
+          display_name = "Cloud Build builds"
+        }
 
-            This file includes all resources from previous exercises plus the new Vertex AI infrastructure:
+        resource "google_artifact_registry_repository_iam_member" "cloud_build_push" {
+          location   = google_artifact_registry_repository.docker_repo.location
+          repository = google_artifact_registry_repository.docker_repo.name
+          role       = "roles/artifactregistry.writer"
+          member     = "serviceAccount:${google_service_account.cloud_build_sa.email}"
+        }
 
-            ```hcl linenums="1" title="terraform/main_v7.tf"
-            --8<-- "s6_the_cloud/exercise_files/terraform/main_v7.tf"
-            ```
+        resource "google_project_iam_member" "cloud_build_logs" {
+          project = var.gcp_project_id
+          role    = "roles/logging.logWriter"
+          member  = "serviceAccount:${google_service_account.cloud_build_sa.email}"
+        }
 
-        ??? example "variables_v7.tf - Variables for all exercises"
+        output "cloud_build_service_account_email" {
+          description = "Use with --service-account when creating Cloud Build triggers"
+          value       = google_service_account.cloud_build_sa.email
+        }
+        ```
 
-            The variables file includes all the variables used across exercises 1-10:
+        The `artifactregistry.writer` role lets builds push (but not delete the repository), and it is granted on
+        the repository only. Builds with a user-specified service account fail unless the `cloudbuild.yaml` sets where
+        logs go, e.g. to Cloud Logging only (the role `logging.logWriter` is needed for that):
 
-            ```hcl linenums="1" title="terraform/variables_v7.tf"
-            --8<-- "s6_the_cloud/exercise_files/terraform/variables_v7.tf"
-            ```
+        ```yaml
+        steps:
+          - name: "gcr.io/cloud-builders/docker"
+            args: ["build", "-t", "<artifact_registry_url>/my-image:latest", "."]
+        images:
+          - "<artifact_registry_url>/my-image:latest"
+        options:
+          logging: CLOUD_LOGGING_ONLY
+        ```
 
-        ??? example "outputs_v7.tf - All outputs including Vertex AI"
+        Finally, create the trigger with the `--service-account` flag (the person creating the trigger needs the
+        `actAs` permission on the service account, which you have as project owner):
 
-            This outputs file exposes all the important values from your infrastructure:
+        ```bash
+        gcloud builds triggers create github \
+            --name="iac-trigger" \
+            --repo-name="<my-repo>" \
+            --repo-owner="<my-username>" \
+            --branch-pattern="^main$" \
+            --build-config="cloudbuild.yaml" \
+            --service-account="projects/<project-id>/serviceAccounts/$(tofu output -raw cloud_build_service_account_email)"
+        ```
 
-            ```hcl linenums="1" title="terraform/outputs_v7.tf"
-            --8<-- "s6_the_cloud/exercise_files/terraform/outputs_v7.tf"
-            ```
+        See the [documentation](https://docs.cloud.google.com/build/docs/securing-builds/configure-user-specified-service-accounts)
+        for more on user-specified service accounts.
 
-        Key concepts demonstrated:
-        - **Multiple IAM binding types**: Resource-level and project-level permissions
-        - **Principle of least privilege**: Reader for images, objectAdmin for data, specific training role
-        - **Service account lifecycle**: Create SA, grant permissions, use in jobs
-        - **Infrastructure testing**: Verify with actual training job
-        - **Best practices**: Separate bucket for training artifacts, versioning enabled
+3. **Cloud Run.** In [M24](../s7_deployment/cloud_deployment.md#cloud-run) you will deploy an application to Cloud
+    Run. Prepare a runtime identity for it: enable the Cloud Run API (`run.googleapis.com`), create a service account
+    `cloud-run-sa` and let it read the objects in your data bucket (e.g. to load model weights). Add an output with
+    its email. Think about what it needs for pulling the container image.
 
-    !!! tip "Summary of Permissions"
-
-        Here's a table summarizing all the permissions granted to the Vertex AI service account:
-
-        | Permission | Type | Role | Purpose |
-        |------------|------|------|---------|
-        | Artifact Registry | Resource | `artifactregistry.reader` | Pull training container images |
-        | Cloud Storage (data) | Resource | `storage.objectAdmin` | Read training data, write outputs |
-        | Cloud Storage (configs) | Resource | `storage.objectAdmin` | Read/write training configs |
-        | Vertex AI | Project | `aiplatform.user` | Create and manage training jobs |
-        | Cloud Logging | Project | `logging.logWriter` | Write training logs |
-
-        Each permission serves a specific purpose and follows the principle of least privilege!
-
-    !!! info "Connecting Back to M21"
-
-        In [M21 Using the Cloud](using_the_cloud.md#training), you:
-        - Manually enabled the Vertex AI API through the console
-        - Used default service accounts or your own credentials
-        - Ran `gcloud ai custom-jobs create` commands
-        - Specified containers from Artifact Registry
-        - Accessed data via `/gcs/` mounted filesystem
-
-        All of those manual setup steps and implicit permissions are now:
-        - ✅ Explicitly defined in code
-        - ✅ Version controlled and reproducible
-        - ✅ Properly scoped with minimal permissions
-        - ✅ Easy to replicate across projects or teams
-
-        This is the power of Infrastructure as Code for ML workflows!
-
-11. (Optional Advanced) In the previous exercises, you've automated infrastructure for **training** ML models (Vertex AI), 
-    **building** containers (Cloud Build), and **storing** images (Artifact Registry). The final piece of a complete MLOps 
-    pipeline is **deployment**—making your trained models accessible to users via APIs. 
-    
-    In [M25 Cloud Deployment](../../s7_deployment/cloud_deployment.md#cloud-run), you'll learn how to manually deploy 
-    applications to Cloud Run using `gcloud run deploy`. But just like with training and building, we can automate the 
-    underlying infrastructure setup using Infrastructure as Code. In this optional exercise, you'll provision the service 
-    accounts and permissions needed to support Cloud Run deployments.
-
-    !!! info "What is Cloud Run?"
-
-        [Cloud Run](https://cloud.google.com/run/docs) is Google Cloud's serverless container platform that lets you 
-        deploy containerized applications without managing servers. Key features include:
-
-        - **Serverless**: No infrastructure to manage—just deploy your container
-        - **Auto-scaling**: Automatically scales from zero to handle traffic spikes
-        - **Pay-per-use**: Only pay for actual usage (CPU, memory, requests)
-        - **Perfect for ML APIs**: Ideal for inference endpoints that serve predictions
-
-        Cloud Run automatically:
-        - Creates and manages compute infrastructure
-        - Scales containers based on incoming requests
-        - Handles load balancing and traffic routing
-        - Provides HTTPS endpoints
-        - Cleans up idle containers to save costs
-
-        This makes it perfect for deploying ML inference APIs that have variable traffic patterns!
-
-    1. First, let's enable the Cloud Run API. Add the following to your `main.tf`:
+    ??? success "Solution"
 
         ```hcl
         resource "google_project_service" "cloud_run_api" {
           service            = "run.googleapis.com"
           disable_on_destroy = false
         }
-        ```
 
-        The Cloud Run API is required for deploying and managing serverless containers in Google Cloud.
-
-    2. Create a dedicated service account for Cloud Run deployments. This service account will be used by your deployed 
-        Cloud Run services to access other GCP resources:
-
-        ```hcl
         resource "google_service_account" "cloud_run_sa" {
           account_id   = "cloud-run-sa"
-          display_name = "Service Account for Cloud Run Deployments"
-
-          depends_on = [google_project_service.cloud_run_api]
+          display_name = "Cloud Run services"
         }
-        ```
 
-        The full email will be `cloud-run-sa@<your-project-id>.iam.gserviceaccount.com`. You'll use this when deploying 
-        services to Cloud Run in M25.
-
-        !!! tip "Service Account Comparison"
-
-            You've now created three different service accounts, each with a specific purpose:
-
-            | Service Account | Used During | Purpose | Artifact Registry Permission |
-            |----------------|-------------|---------|------------------------------|
-            | `cloud-build-sa` | **Build time** | Push newly built Docker images to Artifact Registry | `artifactregistry.writer` (push) |
-            | `vertex-ai-training-sa` | **Training time** | Pull containers and run ML training jobs | `artifactregistry.reader` (pull) |
-            | `cloud-run-sa` | **Deployment/Runtime** | Pull containers and serve ML inference APIs | `artifactregistry.reader` (pull) |
-
-            This separation follows the **principle of least privilege**: each service account has only the permissions 
-            it needs for its specific task. Build processes need to push images, while training and serving only need 
-            to pull them.
-
-    3. Grant the Cloud Run service account permission to pull Docker images from Artifact Registry. When you deploy a 
-        Cloud Run service, it needs to pull the container image from your registry:
-
-        ```hcl
-        resource "google_artifact_registry_repository_iam_member" "cloud_run_pull" {
-          project    = var.gcp_project_id
-          location   = google_artifact_registry_repository.docker_repo.location
-          repository = google_artifact_registry_repository.docker_repo.name
-          role       = "roles/artifactregistry.reader"
-          member     = "serviceAccount:${google_service_account.cloud_run_sa.email}"
-
-          depends_on = [
-            google_artifact_registry_repository.docker_repo,
-            google_service_account.cloud_run_sa
-          ]
+        resource "google_storage_bucket_iam_member" "cloud_run_data" {
+          bucket = google_storage_bucket.data.name
+          role   = "roles/storage.objectViewer"
+          member = "serviceAccount:${google_service_account.cloud_run_sa.email}"
         }
-        ```
 
-        Notice we use the **reader** role (not writer), just like with Vertex AI. Cloud Run only needs to pull images 
-        during deployment, not push them. This is a key security principle—only grant write permissions where absolutely 
-        necessary.
-
-    4. (Optional) If your deployed Cloud Run services need to access Cloud Storage (e.g., to load model weights or write 
-        prediction results), you can grant storage permissions. **Skip this step for now** unless you know your 
-        deployment will need storage access:
-
-        ```hcl
-        # Uncomment if your Cloud Run services need to read/write from Cloud Storage
-        # resource "google_storage_bucket_iam_member" "cloud_run_storage_access" {
-        #   bucket = google_storage_bucket.my_bucket.name
-        #   role   = "roles/storage.objectViewer"  # Read-only access
-        #   member = "serviceAccount:${google_service_account.cloud_run_sa.email}"
-        #
-        #   depends_on = [
-        #     google_storage_bucket.my_bucket,
-        #     google_service_account.cloud_run_sa
-        #   ]
-        # }
-        ```
-
-        If you need read-only access, use `storage.objectViewer`. For read-write access (e.g., writing prediction logs), 
-        use `storage.objectAdmin`.
-
-    5. Add outputs to expose the Cloud Run service account information. This will make it easy to reference when deploying 
-        in M25:
-
-        ```hcl
         output "cloud_run_service_account_email" {
-          description = "Email of the Cloud Run service account (use with --service-account flag in gcloud run deploy)"
+          description = "Use with --service-account in gcloud run deploy"
           value       = google_service_account.cloud_run_sa.email
         }
+        ```
 
-        output "cloud_run_deployment_command_example" {
-          description = "Example command for deploying to Cloud Run using this infrastructure (for M25)"
-          value       = "gcloud run deploy <service-name> --image=<image-url> --service-account=${google_service_account.cloud_run_sa.email} --region=${var.region} --allow-unauthenticated"
+        The service account needs nothing for pulling the image: that is done by the Cloud Run service agent. The SA is
+        only the identity that *your application code* runs as, so it only gets the read-only access to the bucket.
+        You will use it in M24 with the flag
+        `--service-account=$(tofu output -raw cloud_run_service_account_email)` of `gcloud run deploy` (as the
+        submitter you again need `actAs`, which project owners have).
+
+4. To summarize, these are the service accounts we have created:
+
+    | Service account | Runs | Roles | Why |
+    | --------------- | ---- | ----- | --- |
+    | `vertex-ai-training-sa` | Vertex AI training jobs | `storage.objectAdmin` (data bucket), `logging.logWriter` (project) | Read data, write models, write logs |
+    | `cloud-build-sa` | Cloud Build builds | `artifactregistry.writer` (repository), `logging.logWriter` (project) | Push images, write logs |
+    | `cloud-run-sa` | Cloud Run services | `storage.objectViewer` (data bucket) | Load model weights |
+
+    ??? example "The complete files after this exercise"
+
+        ??? example "main_ex11.tf"
+
+            ```hcl linenums="1" title="infrastructure/main.tf"
+            --8<-- "s6_the_cloud/exercise_files/terraform/main_ex11.tf"
+            ```
+
+        ??? example "variables_ex11.tf"
+
+            ```hcl linenums="1" title="infrastructure/variables.tf"
+            --8<-- "s6_the_cloud/exercise_files/terraform/variables_ex11.tf"
+            ```
+
+        ??? example "outputs_ex11.tf"
+
+            ```hcl linenums="1" title="infrastructure/outputs.tf"
+            --8<-- "s6_the_cloud/exercise_files/terraform/outputs_ex11.tf"
+            ```
+
+### 12. Remote state
+
+So far the state has been a local file. That is a problem when working in a team: everyone needs the same up-to-date
+state, and two people running `tofu apply` at the same time can corrupt it. The solution is a **remote backend**.
+For GCP the natural choice is the `gcs` backend, which stores the state in a bucket and supports **state locking**, so
+only one person can run `tofu apply` at a time. Everyone in your project group can then share the same state.
+
+1. The bucket for the state cannot be created by the configuration that uses it for its state (a chicken-and-egg
+    problem), so we create it out-of-band with `gcloud`. Versioning keeps old versions of the state around, which can
+    save you if the state is damaged:
+
+    ```bash
+    gcloud storage buckets create gs://<your-project-id>-tfstate --location=EU --uniform-bucket-level-access
+    gcloud storage buckets update gs://<your-project-id>-tfstate --versioning
+    ```
+
+    Then add a `backend` block to the `terraform` block in `main.tf`. Backend configuration cannot use variables, so the
+    bucket name is written out:
+
+    ```hcl
+    terraform {
+      backend "gcs" {
+        bucket = "<your-project-id>-tfstate"
+        prefix = "iac"
+      }
+      ...
+    }
+    ```
+
+    Run `tofu init -migrate-state` and answer `yes` to copy your existing state to the bucket. Verify that the state
+    is in the bucket with `gcloud storage ls gs://<your-project-id>-tfstate/iac/`, that `tofu plan` still reports no
+    changes, and then delete the local `terraform.tfstate*` files. Teammates only need access to the bucket and
+    to run `tofu init`.
+
+2. (Optional) State files contain everything about your resources, so you may want them encrypted. This is one of the
+    features OpenTofu has that Terraform does not. Add an `encryption` block to the `terraform` block, with the
+    passphrase coming from a variable (never write the passphrase in a file that is committed):
+
+    ```hcl
+    variable "state_passphrase" {
+      type      = string
+      sensitive = true
+    }
+
+    terraform {
+      encryption {
+        key_provider "pbkdf2" "main" {
+          passphrase = var.state_passphrase
         }
-        ```
+        method "aes_gcm" "main" {
+          keys = key_provider.pbkdf2.main
+        }
+        method "unencrypted" "migrate" {}
 
-        The example output provides a template command you can use in M25, with the service account already filled in.
+        state {
+          method = method.aes_gcm.main
+          fallback {
+            method = method.unencrypted.migrate # allows reading the existing, unencrypted state
+          }
+        }
+      }
+      ...
+    }
+    ```
 
-    6. Run `tofu plan` to preview the changes:
+    Provide a passphrase of at least 16 characters through the environment, e.g.
+    `export TF_VAR_state_passphrase="<a-long-random-passphrase>"`, and run `tofu apply`. The state in the bucket is
+    now encrypted. Remove the `fallback` block (and the `unencrypted` method) afterwards, and consider adding
+    `enforced = true` to the `state` block, so that unencrypted state is never accepted. See the
+    [documentation](https://opentofu.org/docs/language/state/encryption/) for the details.
 
-        ```bash
-        tofu plan
-        ```
+    !!! warning "Do not lose the passphrase"
 
-        You should see approximately 3 new resources:
-        - 1 API enablement (Cloud Run)
-        - 1 service account (cloud-run-sa)
-        - 1 IAM binding (Artifact Registry reader)
+        If you lose the passphrase, you lose the state: there is no way to recover it. Store the passphrase in a
+        password manager and share it with your team in a safe way.
 
-    7. Apply the configuration:
+### 13. Continuous integration
 
-        ```bash
-        tofu apply
-        ```
+Infrastructure is code, so it deserves the same checks as the rest of your code.
 
-    8. Verify the service account was created:
+1. Add local checks with pre-commit (see [M18 on pre-commit](../s5_continuous_integration/pre_commit.md)). Add the
+    following local hooks to your `.pre-commit-config.yaml`. They require `tofu` to be installed and `tofu init` to have
+    been run once in the folder:
 
-        ```bash
-        gcloud iam service-accounts list | grep cloud-run-sa
-        ```
+    ```yaml
+    repos:
+      - repo: local
+        hooks:
+          - id: tofu-fmt
+            name: tofu fmt
+            entry: tofu fmt -check -recursive infrastructure
+            language: system
+            pass_filenames: false
+            files: ^infrastructure/.*\.tf$
+          - id: tofu-validate
+            name: tofu validate
+            entry: tofu -chdir=infrastructure validate
+            language: system
+            pass_filenames: false
+            files: ^infrastructure/.*\.tf$
+    ```
 
-        You should see `cloud-run-sa@<your-project-id>.iam.gserviceaccount.com`
+    Try it by breaking the formatting of one of your `.tf` files and commit. You can fix the formatting with
+    `tofu fmt -recursive`.
 
-    9. Verify the Artifact Registry permissions:
-
-        ```bash
-        gcloud artifacts repositories get-iam-policy \
-            $(tofu output -raw artifact_registry_repository_id) \
-            --location=$(tofu output -raw artifact_registry_location)
-        ```
-
-        You should now see **three** service accounts with permissions:
-        - `cloud-build-sa` with `roles/artifactregistry.writer` (from Exercise 9)
-        - `vertex-ai-training-sa` with `roles/artifactregistry.reader` (from Exercise 10)
-        - `cloud-run-sa` with `roles/artifactregistry.reader` (new!)
-
-    10. Get the deployment command example for M25:
-
-        ```bash
-        tofu output cloud_run_deployment_command_example
-        ```
-
-        This will show you the exact command format you'll use in M25, with your service account and region already filled 
-        in. Save this for later!
-
-    !!! success "Infrastructure Complete!"
-
-        Congratulations! You've now provisioned the complete infrastructure needed for Cloud Run deployments. The 
-        service account you created has the minimal permissions required to:
-        
-        - ✅ Pull container images from Artifact Registry during deployment
-        - ✅ Run as the identity of deployed Cloud Run services
-        - ✅ (Optional) Access Cloud Storage if you uncommented that section
-
-    !!! info "Looking Ahead to M25"
-
-        In [M25 Cloud Deployment](../../s7_deployment/cloud_deployment.md#cloud-run), you'll use this infrastructure to:
-
-        - **Deploy ML inference APIs** as serverless containers
-        - **Automatically scale** based on incoming prediction requests
-        - **Pay only for actual usage** when serving predictions
-        - **Get HTTPS endpoints** automatically for your APIs
-        - **Monitor deployments** with Cloud Logging
-
-        Example deployment command you'll run in M25:
-
-        ```bash
-        gcloud run deploy mnist-inference-api \
-            --source . \
-            --region europe-west1 \
-            --allow-unauthenticated \
-            --service-account=$(tofu output -raw cloud_run_service_account_email)
-        ```
-
-        The `--service-account` flag uses the infrastructure you just created!
+2. Hooks can be skipped locally, so also run the same checks in GitHub Actions (see
+    [M17 on GitHub actions](../s5_continuous_integration/github_actions.md)). Create a workflow file
+    `.github/workflows/tofu.yaml` that runs on pull requests that touch the `infrastructure/` folder, sets up
+    OpenTofu with the [`opentofu/setup-opentofu`](https://github.com/opentofu/setup-opentofu) action, and runs
+    `tofu fmt -check`, `tofu init -backend=false` and `tofu validate`. The `-backend=false` flag means that the job does
+    not need any credentials to your state bucket.
 
     ??? success "Solution"
 
-        The complete solution files are available in the `exercise_files/terraform/` directory.
-        You can expand the sections below to see the full file contents:
+        ```yaml linenums="1" title=".github/workflows/tofu.yaml"
+        --8<-- "s6_the_cloud/exercise_files/terraform/tofu_ci.yaml"
+        ```
 
-        ??? example "main_v8.tf - Complete infrastructure with Cloud Run"
+        If you enabled state encryption in the previous exercise, also set `TF_VAR_state_passphrase` to a dummy value
+        in the job's environment, because the encryption block is evaluated by `tofu init` even without a backend.
 
-            This file includes all resources from exercises 1-10 plus the new Cloud Run infrastructure:
+    !!! info "Advanced: running tofu plan in CI"
 
-            ```hcl linenums="1" title="terraform/main_v8.tf"
-            --8<-- "s6_the_cloud/exercise_files/terraform/main_v8.tf"
-            ```
+        Running `tofu plan` in CI is useful for reviewing infrastructure changes in pull requests, but then the job
+        needs credentials to GCP. Do not store a service account key as a GitHub secret. The recommended way is
+        [Workload Identity Federation](https://docs.cloud.google.com/iam/docs/workload-identity-federation), which lets
+        GitHub Actions authenticate without long-lived keys, using the
+        [`google-github-actions/auth`](https://github.com/google-github-actions/auth) action.
 
-        ??? example "variables_v8.tf - Variables configuration"
+### 14. Clean up
 
-            The variables file (same as v7, no new variables needed for Cloud Run):
+1. Finally, let's clean up so that you do not get charged for anything. If you imported a resource that you want to
+    keep (e.g. your M21 data bucket), first tell OpenTofu to forget about it, without deleting it:
 
-            ```hcl linenums="1" title="terraform/variables_v8.tf"
-            --8<-- "s6_the_cloud/exercise_files/terraform/variables_v8.tf"
-            ```
+    ```bash
+    tofu state rm google_storage_bucket.dvc
+    ```
 
-        ??? example "outputs_v8.tf - All outputs including Cloud Run"
+    Then, for the bucket with `prevent_destroy`, change the setting to `false` (the value must be a literal) and run
 
-            This outputs file includes all previous outputs plus Cloud Run service account information:
+    ```bash
+    tofu destroy
+    ```
 
-            ```hcl linenums="1" title="terraform/outputs_v8.tf"
-            --8<-- "s6_the_cloud/exercise_files/terraform/outputs_v8.tf"
-            ```
+    Review the list of resources and confirm. The APIs stay enabled (we set `disable_on_destroy = false`). If you
+    created the state bucket in exercise 12, it was created manually, so remove it manually
+    with `gcloud storage rm --recursive gs://<your-project-id>-tfstate`. Verify that nothing is left running:
 
-        Key concepts demonstrated:
-        - **Minimal infrastructure approach**: Only service account + permissions, no actual Cloud Run service deployment
-        - **Separation of concerns**: Infrastructure (IaC in M22) vs. Deployment (runtime in M25)
-        - **Consistent patterns**: Same approach as Vertex AI (enable API, create SA, grant permissions)
-        - **Principle of least privilege**: Reader access to Artifact Registry (not writer)
-        - **Service account segregation**: Separate SAs for build, training, and deployment
+    ```bash
+    gcloud storage ls
+    gcloud compute instances list
+    gcloud artifacts repositories list
+    gcloud iam service-accounts list
+    ```
 
-    !!! tip "Summary of Service Accounts"
-
-        You've now created a complete set of service accounts for your MLOps pipeline:
-
-        | Service Account | Purpose | When Used | Key Permissions |
-        |----------------|---------|-----------|-----------------|
-        | `cloud-build-sa` | Build Docker images | CI/CD pipeline (M21) | `artifactregistry.writer` |
-        | `vertex-ai-training-sa` | Run ML training jobs | Training (M21, M22) | `artifactregistry.reader`, `storage.objectAdmin`, `aiplatform.user` |
-        | `cloud-run-sa` | Serve ML inference APIs | Deployment (M25) | `artifactregistry.reader` |
-
-        This separation ensures that a compromised deployment can't push malicious images, and a compromised build 
-        process can't access production training data!
+    The point of IaC is that you can now recreate everything with a single `tofu apply` whenever you need it again.
 
 ## 🧠 Knowledge check
 
-1. OpenTofu operates on two core principles: idempotency and declarative configuration. 
-   Explain what idempotency means in the context of Infrastructure as Code, and why it's 
-   important for managing cloud resources.
+1. OpenTofu operates on two core principles: idempotency and declarative configuration. Explain what idempotency means
+    in the context of Infrastructure as Code, and why it is important for managing cloud resources.
 
     ??? success "Solution"
 
-        **Idempotency** means that applying the same configuration multiple times will always 
-        result in the same infrastructure state. For example, if you define a compute instance 
-        in your configuration and apply it, running `tofu apply` again will not create a duplicate 
-        instance but will ensure that the existing instance matches the defined configuration.
+        **Idempotency** means that applying the same configuration multiple times will always result in the same
+        infrastructure state. For example, if you define a compute instance in your configuration and apply it,
+        running `tofu apply` again will not create a duplicate instance but will ensure that the existing instance
+        matches the defined configuration.
 
-        This is important because:
-        - It prevents accidental creation of duplicate resources
-        - It makes infrastructure changes predictable and safe
-        - It allows you to re-apply configurations without worrying about side effects
-        - It's essential for automation and CI/CD pipelines
+        This is important because it prevents accidental creation of duplicate resources, makes changes predictable and
+        safe, and is essential for automation and CI/CD pipelines where the same configuration may be applied many
+        times.
 
-2. After running `tofu apply`, OpenTofu creates a state file. What information does this 
-   file contain, and why is it important to keep it secure? What command would you use 
-   to list all resources currently tracked in the state?
+2. After running `tofu apply`, OpenTofu creates a state file. What information does this file contain, and why is it
+    important to keep it secure? What command would you use to list all resources currently tracked in the state?
 
     ??? success "Solution"
 
-        The **state file** (`terraform.tfstate`) contains:
-        - A mapping of resource names to their actual cloud resource IDs
-        - Current configuration values for all managed resources
-        - Metadata about dependencies between resources
-        - Sensitive information like database passwords or API keys (if stored in outputs)
+        The **state file** contains a mapping from the resources in your configuration to the real cloud resources
+        (their IDs), the current values of all their attributes, and metadata about dependencies between resources.
+        It can contain sensitive values (such as generated passwords), so it should be protected, e.g. with access
+        control on the bucket and state encryption. It is also the source of truth for what OpenTofu manages, so
+        losing or corrupting it can lead to orphaned resources or duplicates. To list all tracked resources:
 
-        It's important to keep it secure because:
-        - It may contain sensitive credentials
-        - It's the source of truth for what OpenTofu manages
-        - Loss or corruption can lead to orphaned resources or duplicate creations
-
-        To list all resources tracked in the state:
         ```bash
         tofu state list
         ```
 
-3. In this module, you created three different service accounts: one for Cloud Build, 
-   one for Vertex AI training, and one for Cloud Run. Why is it better to have separate 
-   service accounts rather than using a single service account for all three purposes?
+3. In this module you created separate service accounts for Vertex AI training, Cloud Build and Cloud Run. Why is it
+    better to have separate service accounts instead of one for everything?
 
     ??? success "Solution"
 
-        Using separate service accounts is better for several reasons:
+        - **Least privilege**: each runtime identity only gets the permissions its workload needs. The training job
+            can read and write the data bucket and write logs, while the web application can only read objects.
+        - **Blast radius**: if the credentials of one workload leak, or its code is compromised, the damage is limited
+            to what that one service account is allowed to do. A single shared account would give the attacker the
+            permissions of all workloads.
+        - **Auditability**: audit logs show which identity performed an action, which is only useful if the identities
+            map to distinct workloads.
 
-        - **Principle of Least Privilege**: Each service account only has the permissions 
-          it needs for its specific task. Cloud Build needs to push images (writer), while 
-          Vertex AI and Cloud Run only need to pull images (reader).
-
-        - **Security Isolation**: If one service is compromised, the damage is limited. 
-          For example, if Cloud Run is compromised, the attacker can't push malicious images 
-          because the Cloud Run SA doesn't have write access to Artifact Registry.
-
-        - **Auditability**: It's easier to track which service performed which action when 
-          they have separate identities.
-
-        - **Compliance**: Many security standards require separation of duties between 
-          build, training, and deployment processes.
-
-4. When granting IAM permissions, you used both `google_project_iam_member` (for Vertex AI User role) 
-   and `google_storage_bucket_iam_member` (for storage access). What's the difference between 
-   these two approaches, and when should you prefer one over the other?
+4. You used both `google_project_iam_member` and `google_storage_bucket_iam_member`. What is the difference, and when
+    should you prefer one over the other? And what is the danger of `google_storage_bucket_iam_binding`?
 
     ??? success "Solution"
 
-        **Resource-level permissions** (`google_storage_bucket_iam_member`, `google_artifact_registry_repository_iam_member`):
-        - Apply to a specific resource (e.g., one bucket, one repository)
-        - More granular and secure
-        - Preferred when possible
-        - Example: Granting access to only the training data bucket, not all buckets
+        `google_storage_bucket_iam_member` grants a role on a single resource (one bucket), whereas
+        `google_project_iam_member` grants it on everything in the project. Prefer the narrowest scope that works
+        (resource level), and use project level only for permissions that are not tied to one resource, like writing
+        logs. The `_iam_member` resources are additive. The `_iam_binding` resource is authoritative for a role: it
+        removes any members of that role that are not listed in your configuration, which can silently remove access
+        that others (or Google's own services) rely on.
 
-        **Project-level permissions** (`google_project_iam_member`):
-        - Apply to all resources of a certain type in the project
-        - Less granular but necessary for some roles
-        - Use when resource-level isn't available
-        - Example: The `aiplatform.user` role must be granted at project level
-
-        **Best practice**: Always prefer resource-level permissions when available! Only use 
-        project-level permissions when the role doesn't support resource-level binding.
-
-5. In your Terraform configuration, you used the `depends_on` argument in several places, 
-   such as when creating the Artifact Registry repository after enabling the API. What would 
-   happen if you removed these `depends_on` declarations and tried to apply the configuration?
+5. In this module we used `depends_on` only for enabling the Artifact Registry API, even though many resources depend on
+    each other. Why are the other dependencies not declared, and why is the API different? How can you inspect the
+    dependencies OpenTofu has found?
 
     ??? success "Solution"
 
-        Without `depends_on`, OpenTofu would try to create resources in parallel without 
-        respecting the dependency order. This could lead to:
+        When a resource *references* an attribute of another resource (e.g.
+        `google_service_account.vertex_training_sa.email`), OpenTofu creates an **implicit dependency** and orders
+        creation and destruction accordingly. Adding `depends_on` to such a resource is redundant. The API
+        enablement is different because the repository does not reference the `google_project_service` resource, so
+        there is nothing for OpenTofu to find. In this case you need an **explicit dependency** with `depends_on`.
+        You can inspect the dependencies with `tofu graph`.
 
-        - **API not enabled errors**: If the Artifact Registry repository was created before 
-          the API was enabled, the API call would fail with an error like "API not enabled".
+6. A colleague created a bucket by hand in the console last week and it now contains data. How do you bring it under
+    infrastructure as code without recreating it? What if someone later changes a setting of the bucket in the console?
 
-        - **Race conditions**: Resources might be created in the wrong order, causing failures.
+    ??? success "Solution"
 
-        - **Inconsistent state**: Some resources might be created while others fail, leaving 
-          the infrastructure in a partially working state.
+        Write an `import` block with the resource address and the bucket name and let OpenTofu generate the
+        configuration with `tofu plan -generate-config-out=generated.tf`. After cleaning up the configuration,
+        `tofu apply` adds the existing bucket to the state without changing it. If someone later changes the bucket by
+        hand, the next `tofu plan` shows the **drift**. You can then either revert it with `tofu apply`, or accept it
+        with `tofu apply -refresh-only` and update your configuration to match.
 
-        The `depends_on` argument ensures that:
-        - The Cloud Build API is enabled before creating the Cloud Build service account
-        - The Artifact Registry API is enabled before creating the repository
-        - Service accounts are created before IAM permissions are granted to them
+## Further exploration
 
-        This explicit ordering prevents these race conditions and ensures reliable deployments.
+You have now provisioned storage, compute, a container registry and the identities around them reproducibly with
+OpenTofu, and learned to inspect, protect, share and check that infrastructure. That is the foundation for managing
+the cloud side of an MLOps project. If you want to continue, here are some directions:
 
-## Further Exploration
-
-Congratulations! You've now automated the creation of a complete MLOps infrastructure stack using OpenTofu:
-
-- ✅ **Storage buckets** for data and training artifacts
-- ✅ **Compute instances** for development and experimentation
-- ✅ **Artifact Registry** for storing Docker images
-- ✅ **Cloud Build** service accounts for CI/CD
-- ✅ **Vertex AI** infrastructure for scalable training
-- ✅ **Cloud Run** service accounts for serverless deployment (if you completed Exercise 11)
-
-You've learned how to translate manual cloud operations from M21 into reproducible, version-controlled Infrastructure
-as Code. This is the foundation of production-ready MLOps!
-
-If you want to explore more advanced topics, consider these optional exercises:
-
-- **Remote State Backend**: Configure OpenTofu to store state files in Google Cloud Storage for team collaboration
-    and state locking. This is essential for working in teams where multiple people manage the same infrastructure.
-    [Learn more](https://opentofu.org/docs/language/settings/backends/gcs/)
-
-- **Modular Terraform Organization**: As your infrastructure grows, organize it into reusable modules instead of
-    keeping everything in one file. This makes it easier to share infrastructure patterns across projects.
-    [Learn more](https://opentofu.org/docs/language/modules/)
-
-- **Environment Separation**: Create separate configurations for dev, staging, and production environments using
-    workspaces or separate directories. This prevents accidental changes to production infrastructure.
-    [Learn more](https://opentofu.org/docs/cli/workspaces/)
-
+- Reuse configuration with **modules** and create several similar resources with `for_each`. See
+    the [documentation on modules](https://opentofu.org/docs/language/modules/).
+- Separate **environments** (e.g. dev and prod) with separate directories or
+    [workspaces](https://opentofu.org/docs/language/state/workspaces/).
+- Manage secrets with Secret Manager through IaC, and combine it with the secrets from
+    [M21](using_the_cloud.md#secrets-management). Remember that values you put in a configuration end up in the state.
+- Read Google's
+    [best practices for Terraform](https://docs.cloud.google.com/docs/terraform/best-practices/general-style-structure)
+    on style and structure.
+- There are also other IaC tools, such as Pulumi (infrastructure in general-purpose languages like Python) and
+    Crossplane (infrastructure managed from Kubernetes).

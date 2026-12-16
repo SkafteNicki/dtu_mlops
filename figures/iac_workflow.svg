@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="620" viewBox="0 0 1060 620">
+  <defs>
+    <style>
+      text { font-family: Helvetica, Arial, sans-serif; fill: #222; font-size: 13px; }
+      .b { font-weight: bold; }
+      .s { font-size: 11px; fill: #555; }
+      .m { font-family: "DejaVu Sans Mono", "Courier New", monospace; }
+      .lbl { font-size: 12px; fill: #333; font-style: italic; }
+      .red { fill: #b85450; }
+    </style>
+    <marker id="ad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#444"/></marker>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b85450"/></marker>
+  </defs>
+  <rect width="1060" height="620" fill="#ffffff"/>
+
+  <!-- git repo + config -->
+  <rect x="20" y="190" width="190" height="170" rx="10" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="32" y="210" class="s">Git repository</text>
+  <rect x="35" y="230" width="160" height="80" rx="10" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+  <text x="115" y="266" text-anchor="middle" class="b">Configuration</text>
+  <text x="115" y="285" text-anchor="middle" class="m">(.tf files)</text>
+
+  <!-- commands -->
+  <rect x="270" y="100" width="130" height="44" rx="10" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+  <text x="335" y="128" text-anchor="middle" class="b m">tofu init</text>
+  <rect x="450" y="100" width="130" height="44" rx="10" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+  <text x="515" y="128" text-anchor="middle" class="b m">tofu plan</text>
+  <rect x="630" y="100" width="130" height="44" rx="10" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+  <text x="695" y="128" text-anchor="middle" class="b m">tofu apply</text>
+  <text x="335" y="164" text-anchor="middle" class="s">download providers</text>
+  <line x1="400" y1="122" x2="448" y2="122" stroke="#444" stroke-width="1.8" marker-end="url(#ad)"/>
+  <line x1="580" y1="122" x2="628" y2="122" stroke="#444" stroke-width="1.8" marker-end="url(#ad)"/>
+  <path d="M115,190 V122 H268" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#ad)"/>
+
+  <!-- config -> plan -->
+  <path d="M195,270 H465 V146" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#ad)"/>
+  <text x="330" y="262" text-anchor="middle" class="lbl">desired state (config)</text>
+
+  <!-- state -->
+  <rect x="450" y="440" width="200" height="70" rx="10" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+  <text x="550" y="470" text-anchor="middle" class="b">State file</text>
+  <text x="550" y="490" text-anchor="middle" class="m">(terraform.tfstate)</text>
+  <path d="M515,440 V146" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#ad)"/>
+  <text x="523" y="330" class="lbl">recorded state</text>
+  <path d="M640,146 V438" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#ad)"/>
+  <text x="648" y="330" class="lbl">writes new state</text>
+
+  <!-- cloud -->
+  <rect x="820" y="200" width="220" height="130" rx="10" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.5"/>
+  <text x="930" y="244" text-anchor="middle" class="b">Cloud</text>
+  <text x="930" y="263" text-anchor="middle" class="b">(real resources)</text>
+  <text x="930" y="288" text-anchor="middle" class="s">buckets, service accounts,</text>
+  <text x="930" y="303" text-anchor="middle" class="s">Artifact Registry, ...</text>
+  <path d="M700,146 V265 H818" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#ad)"/>
+  <text x="708" y="180" class="lbl">create, update</text>
+  <text x="708" y="196" class="lbl">or delete</text>
+  <path d="M930,200 V60 H565 V98" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#ad)"/>
+  <text x="750" y="52" text-anchor="middle" class="lbl">refresh: read actual state</text>
+
+  <!-- drift -->
+  <rect x="850" y="440" width="180" height="60" rx="10" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+  <text x="940" y="465" text-anchor="middle" class="b">Manual change</text>
+  <text x="940" y="484" text-anchor="middle" class="m">console / gcloud</text>
+  <path d="M940,438 V332" fill="none" stroke="#b85450" stroke-width="1.8" stroke-dasharray="7 4" marker-end="url(#ar)"/>
+  <text x="930" y="384" text-anchor="end" class="lbl red">manual change in console/gcloud</text>
+  <text x="930" y="400" text-anchor="end" class="lbl red">= drift (next tofu plan detects it)</text>
+
+  <!-- legend -->
+  <rect x="20" y="540" width="1020" height="56" rx="10" fill="#fafafa" stroke="#bbb" stroke-width="1"/>
+  <text x="36" y="573" class="b">tofu plan symbols</text>
+  <text x="200" y="574" class="b m" fill="#82b366" style="fill:#4d8a3c;font-size:16px">+</text>
+  <text x="216" y="573">create</text>
+  <text x="330" y="574" class="b m" style="fill:#b07d00;font-size:16px">~</text>
+  <text x="346" y="573">update in-place</text>
+  <text x="520" y="574" class="b m" style="fill:#7a5a99;font-size:16px">-/+</text>
+  <text x="556" y="573">replace (destroy, then create)</text>
+  <text x="800" y="574" class="b m" style="fill:#b85450;font-size:16px">-</text>
+  <text x="816" y="573">destroy</text>
+</svg>
