@@ -98,11 +98,6 @@ SKIP_IMPORT: dict[str, str] = {
     "s2_organisation_and_version_control/exercise_files/my_logger_hydra.py": (
         "needs loguru and a hydra config, which the exercise tells students to add"
     ),
-    "s7_deployment/exercise_files/bentoml_client.py": "needs bentoml, which is not in the exercises group",
-    "s7_deployment/exercise_files/bentoml_service.py": "needs bentoml, which is not in the exercises group",
-    "s7_deployment/exercise_files/bentoml_service_adaptive_batching.py": (
-        "needs bentoml, which is not in the exercises group"
-    ),
     "s7_deployment/exercise_files/bentoml_service_composition_concurrent.py": (
         "needs bentoml, which is not in the exercises group"
     ),
@@ -113,6 +108,10 @@ SKIP_IMPORT: dict[str, str] = {
         "exports resnet18 to ONNX and opens an onnxruntime session at import time (needs onnx/onnxscript)"
     ),
     "s7_deployment/exercise_files/onnx_simple.py": "needs onnx, which the exercise tells students to add",
+    "s7_deployment/exercise_files/rayserve_service.py": "needs ray[serve], which is not in the exercises group",
+    "s7_deployment/exercise_files/rayserve_service_batching.py": (
+        "needs ray[serve], which is not in the exercises group"
+    ),
     "s7_deployment/exercise_files/sklearn_main_function.py": (
         "needs functions_framework (Google Cloud Functions), which is not in the exercises group"
     ),

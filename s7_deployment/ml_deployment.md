@@ -540,100 +540,111 @@ generated documentation can be found at `http://localhost:8010/docs`.
 
 ### ❔ Exercises
 
-In general, we recommend looking through the [docs](https://docs.bentoml.com/en/latest/index.html) for BentoML if you
-need help with any of the exercises. We are going to assume that you have done the exercises on ONNX and we are
-therefore going to be using `BentoML` to serve ONNX models. If you have not done that part, you can still follow along
-but you will need to use a PyTorch model instead of an ONNX model.
+In general, we recommend looking through the [docs](https://docs.ray.io/en/latest/serve/index.html) for Ray Serve if
+you need help with any of the exercises. We are going to assume that you have done the exercises on ONNX and we are
+therefore going to be using `Ray Serve` to serve ONNX models. If you have not done that part, you can still follow
+along but you will need to use a PyTorch model instead of an ONNX model.
 
-1. Install BentoML.
+1. Install Ray Serve. We pin the version, because Ray releases a new version every month or two and the exercises have
+    been tested with this one.
 
     ```bash
-    uv add bentoml
+    uv add "ray[serve]==2.61.0"
     ```
+
+    Ray on Windows is still in beta, so if you run into problems we recommend using
+    [WSL](https://learn.microsoft.com/en-us/windows/wsl/install) instead.
 
 2. You are in principle free to serve any model you like, but we recommend just using a
     [torchvision](https://pytorch.org/vision/stable/index.html) model as in the ONNX exercises. Write your first service
-    in `BentoML` that serves a model of your choice. We recommend experimenting with providing
-    [input/output as tensors](https://docs.bentoml.com/en/latest/build-with-bentoml/iotypes.html) because bentoml supports
-    this natively. Secondly, write a client that can send a request to the service and print the result. Here we recommend
-    using the built-in [bentoml.SyncHTTPClient](https://docs.bentoml.com/en/latest/reference/bentoml/client.html).
+    in `Ray Serve` that serves a model of your choice. Because the API is defined with FastAPI, the input and output
+    are sent as JSON, meaning that the image has to be converted to a nested list before it is sent. Secondly, write a
+    client that can send a request to the service and print the result. Here we recommend using the `requests` library,
+    as in the [FastAPI module](apis.md).
 
     ??? success "Solution"
 
-        The following implements a simple BentoML service that serves an ONNX resnet18 model. The service expects
-        both the input and output to be numpy arrays.
+        The following implements a simple Ray Serve service that serves an ONNX resnet18 model. The service expects the
+        input to be a nested list of shape `(batch, 3, 224, 224)` and returns the output of the model as a nested list.
 
-        ```python linenums="1" title="bentoml_service.py"
-        --8<-- "s7_deployment/exercise_files/bentoml_service.py"
+        ```python linenums="1" title="rayserve_service.py"
+        --8<-- "s7_deployment/exercise_files/rayserve_service.py"
         ```
 
-        The service can be served using the following command:
+        The service can be served using the following config file and command:
+
+        ```yaml title="rayserve_config.yaml"
+        --8<-- "s7_deployment/exercise_files/rayserve_config.yaml"
+        ```
 
         ```bash
-        bentoml serve bentoml_service:ImageClassifierService
+        serve run rayserve_config.yaml
         ```
 
         To test that the service works the following client can be used:
 
-        ```python linenums="1" title="bentoml_client.py"
-        --8<-- "s7_deployment/exercise_files/bentoml_client.py"
+        ```python linenums="1" title="rayserve_client.py"
+        --8<-- "s7_deployment/exercise_files/rayserve_client.py"
         ```
 
-3. We are now going to look at features where `BentoML` really sets itself apart from `FastAPI`. The first is
-    *adaptive batching*. As you are hopefully aware, modern machine learning models can process multiple samples at the
+3. We are now going to look at features where `Ray Serve` really sets itself apart from `FastAPI`. The first is
+    *dynamic batching*. As you are hopefully aware, modern machine learning models can process multiple samples at the
     same time and in doing so increase the throughput of the model. When we train a model we often set a fixed
     batch size, however we cannot do that when serving the model because that would mean that we would have to wait for
-    the batch to be full before we can process it. *Adaptive batching* simply refers to the process where we specify a
+    the batch to be full before we can process it. *Dynamic batching* simply refers to the process where we specify a
     *maximum batch size* and also a *timeout*. When either the batch is full or the timeout is reached, however many
     samples we have collected are sent to the model for processing. This can be a very powerful feature because it
     allows us to process samples as soon as they arrive, while still taking advantage of the increased throughput of
     batching.
 
     <figure markdown>
-    ![Image](../figures/bentoml_adaptive_batching.png){ width="700" }
+    ![Image](../figures/dynamic_batching.svg){ width="700" }
     <figcaption>
-    The overall architecture of the adaptive batching feature in BentoML. The feature is implemented on the server side
-    and mainly consists of a dispatcher that is in charge of collecting requests and sending them to the model server when
-    either the batch is full or a timeout is reached.
-    <a href="https://docs.bentoml.com/en/latest/get-started/adaptive-batching.html"> Image credit </a>
+    The overall idea of dynamic batching. Incoming requests are collected into batches, and a batch is sent to the model
+    when either it is full or a timeout is reached.
     </figcaption>
     </figure>
 
     1. Look through the
-        [documentation on adaptive batching](https://docs.bentoml.com/en/latest/get-started/adaptive-batching.html) and
-        add adaptive batching to your service from the previous exercise. Make sure your service works as expected by
+        [documentation on dynamic batching](https://docs.ray.io/en/latest/serve/advanced-guides/dyn-req-batch.html) and
+        add dynamic batching to your service from the previous exercise. Make sure your service works as expected by
         testing it with the client from the previous exercise.
 
         ??? success "Solution"
 
-            ```python linenums="1" title="bentoml_service_adaptive_batching.py"
-            --8<-- "s7_deployment/exercise_files/bentoml_service_adaptive_batching.py"
+            ```python linenums="1" title="rayserve_service_batching.py"
+            --8<-- "s7_deployment/exercise_files/rayserve_service_batching.py"
             ```
 
-    2. Try to measure the throughput of your model with and without adaptive batching. Assuming that you have completed
+            We use a maximum batch size of 5, because by default a deployment only handles 5 requests at the same time.
+            Remember to change the `import_path` in the config file to `rayserve_service_batching:app` before running
+            `serve run rayserve_config.yaml`.
+
+    2. Try to measure the throughput of your model with and without dynamic batching. Assuming that you have completed
         the [module on testing APIs](testing_apis.md) and therefore are familiar with the `locust` framework, we
         recommend that you write a simple locustfile and use the `locust` command to measure the throughput of your
         model.
 
         ??? success "Solution"
 
-            The following locust file can be used to measure the throughput of the model with and without adaptive batching
+            The following locust file can be used to measure the throughput of the model with and without dynamic
+            batching
 
-            ```python linenums="1" title="locustfile.py"
-            --8<-- "s7_deployment/exercise_files/locustfile_bentoml.py"
+            ```python linenums="1" title="locustfile_rayserve.py"
+            --8<-- "s7_deployment/exercise_files/locustfile_rayserve.py"
             ```
 
             and then the following command can be used to measure the throughput of the model
 
             ```bash
-            locust -f locustfile_bentoml.py --host http://localhost:3000 --headless -u 50 -t 60s
+            locust -f locustfile_rayserve.py --host http://localhost:8010 --headless -u 50 -t 60s
             ```
 
-            You should hopefully see that the throughput of the model is higher when adaptive batching is enabled, but
-            the speedup is largely dependent on the model you are running, the configuration of the adaptive batching
-            and the hardware you are running on.
+            You should hopefully see that the model responds faster when dynamic batching is enabled, but the speedup is
+            largely dependent on the model you are running, the configuration of the dynamic batching and the hardware
+            you are running on.
 
-            On my laptop I saw about a 1.5 - 2x speedup when adaptive batching was enabled.
+            On my machine the median response time went from about 230 ms to 160 ms when dynamic batching was enabled.
 
 4. (Optional, requires GPU) Look through the
     [documentation for inference on GPU](https://docs.bentoml.com/en/latest/build-with-bentoml/gpu-inference.html) and add
