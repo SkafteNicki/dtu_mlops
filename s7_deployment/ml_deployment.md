@@ -13,16 +13,11 @@ great framework, but it is a general framework meaning that it was not developed
 mind. This means that there are features which you may consider to be missing when considering running large scale
 machine learning models:
 
-* Dynamic-batching: if you have a large number of requests coming in, you may want to process them in batches to
-    reduce the overhead of loading the model and running the inference. This is especially true if you are running your
-    model on a GPU, where the overhead of loading the model is significant.
+* Dynamic-batching: if you have a large number of requests coming in, you may want to process them in batches to reduce the overhead of loading the model and running the inference. This is especially true if you are running your model on a GPU, where the overhead of loading the model is significant.
 
-* Async inference: FastAPI does support async requests but not a way to call the model asynchronously. This means that
-    if you have a large number of requests coming in, you will have to wait for the model to finish processing (because
-    the model is not async) before you can start processing the next request.
+* Async inference: FastAPI does support async requests but not a way to call the model asynchronously. This means that if you have a large number of requests coming in, you will have to wait for the model to finish processing (because the model is not async) before you can start processing the next request.
 
-* Native GPU support: you can definitely run part of your application in FastAPI if you want to. But again it was not
-    built with machine learning in mind, so you will have to do some extra work to get it to work.
+* Native GPU support: you can definitely run part of your application in FastAPI if you want to. But again it was not built with machine learning in mind, so you will have to do some extra work to get it to work.
 
 It should come as no surprise that multiple frameworks have therefore sprung up that better support deployment of
 machine learning algorithms (just listing a few here):
@@ -44,8 +39,8 @@ table =  "| 🌟 Framework | 🧩 Backend Agnostic | 🧠 Model Agnostic | 📂 
 table += "|--------------|---------------------|-------------------|---------------|----------------|\n"
 
 data = [
-    ("BentoML", "Yes", "Yes", "bentoml/bentoml"),
     ("Ray Serve", "Yes", "Yes", "ray-project/ray"),
+    ("BentoML", "Yes", "Yes", "bentoml/bentoml"),
     ("Triton Inference Server", "Yes", "Yes", "NVIDIA/triton-inference-server"),
     ("OpenVINO", "Yes", "Yes", "openvinotoolkit/openvino"),
     ("Seldon-core", "Yes", "Yes", "seldonio/seldon-core"),
@@ -85,10 +80,8 @@ framework to deploy your model, you should consider the following:
     actively maintained a framework is, since a stopped framework will not get bug fixes or new features. As an example,
     the `Torchserve` repository has been archived and is no longer maintained.
 
-In this module we are going to be looking at the `BentoML` framework because it strikes a good balance between ease of
-use and having a lot of features that can improve the performance of serving your models. However, before we dive into
-this serving framework, we are going to look at a general way to package our machine learning models that should work
-with most of the above frameworks.
+In this module we are going to be looking at the `Ray Serve` framework. It strikes a good balance between ease of use and having the features that matter when serving models under real load: batching incoming requests, running multiple replicas of a model, scaling the number of replicas up and down with the traffic, and combining multiple models into one application. It is also actively maintained, which, as mentioned above, is worth checking before adopting any framework. However, before we dive into this serving framework, we are going to look at a general way to package our
+machine learning models that should work with most of the above frameworks.
 
 ## Model Packaging
 
@@ -470,67 +463,80 @@ that the `.onnx` format is not enough for very large models. However, through th
 [external data](https://onnxruntime.ai/docs/tutorials/web/large-models.html) it is possible to circumvent this
 limitation.
 
-## BentoML
+## Ray Serve
 
-!!! note "BentoML cloud vs BentoML OSS"
+Ray Serve is a framework for serving machine learning models through APIs. It is both backend and model agnostic,
+meaning that it can serve PyTorch, TensorFlow and scikit-learn models, or even plain Python code. It is built on top of
+[Ray](https://docs.ray.io/en/latest/), a general framework for running Python code over many processes and machines,
+which is what allows Ray Serve to run multiple copies of a model and scale their number with the traffic.
 
-    We are only going to be looking at the open-source version of BentoML in this module. However, BentoML also has a
-    cloud version called BentoCloud that makes it very easy to deploy models that are coded in BentoML to the cloud.
-    If you are interested in this, you can check out the
-    [BentoCloud documentation](https://docs.bentoml.com/en/latest/get-started/cloud-deployment.html). This business strategy
-    of having an open-source product and a cloud product is very common in the machine learning space (HuggingFace,
-    LightningAI, Weights and Biases, etc.), because it allows companies to make money from the cloud product while still
-    providing a free product to the community.
+Ray was originally developed by the company [Anyscale](https://www.anyscale.com/), which also sells a managed cloud
+version of it. This business strategy of having an open-source product and a cloud product is very common in the
+machine learning space (HuggingFace, LightningAI, Weights and Biases, etc.), because it allows companies to make money
+from the cloud product while still providing a free product to the community. Since October 2025 the open-source
+project has been hosted by the
+[PyTorch Foundation](https://pytorch.org/blog/pytorch-foundation-welcomes-ray-to-deliver-a-unified-open-source-ai-compute-stack/),
+meaning that it is governed by a neutral foundation rather than by a single company.
 
-BentoML is a framework that is designed to make it easy to serve machine learning models. It is designed to be backend
-agnostic, meaning that it can be used with any computational backend. It is also model agnostic, meaning that it can be
-used with any machine learning model.
+Let's consider a simple example of how to serve a model using Ray Serve. The following code snippet shows how to serve
+a model that uses the `transformers` library to classify the sentiment of a text.
 
-Let's consider a simple example of how to serve a model using BentoML. The following
-[code snippet](https://docs.bentoml.com/en/latest/get-started/hello-world.html) shows how to serve a model that uses
-the `transformers` library to summarize text.
-
-```python
-import bentoml
+```python title="service.py"
+from fastapi import FastAPI
+from ray import serve
 from transformers import pipeline
 
-EXAMPLE_INPUT = (
-    "Breaking News: In an astonishing turn of events, the small town of Willow Creek has been taken by storm as "
-    "local resident Jerry Thompson's cat, Whiskers, performed what witnesses are calling a 'miraculous and gravity-"
-    "defying leap.' Eyewitnesses report that Whiskers, an otherwise unremarkable tabby cat, jumped a record-breaking "
-    "20 feet into the air to catch a fly. The event, which took place in Thompsons backyard, is now being investigated "
-    "by scientists for potential breaches in the laws of physics. Local authorities are considering a town festival to "
-    "celebrate what is being hailed as 'The Leap of the Century.'"
-)
+EXAMPLE_INPUT = "Luckily the Butlerian Jihad hasn't happened yet, so we are still allowed to deploy thinking machines."
 
-@bentoml.service(resources={"cpu": "2"}, traffic={"timeout": 10})
-class Summarization:
+api = FastAPI()
+
+
+@serve.deployment(ray_actor_options={"num_cpus": 2})
+@serve.ingress(api)
+class SentimentAnalysis:
     def __init__(self) -> None:
-        self.pipeline = pipeline('summarization')
+        self.pipeline = pipeline(
+            "text-classification", model="distilbert/distilbert-base-uncased-finetuned-sst-2-english"
+        )
 
-    @bentoml.api
-    def summarize(self, text: str = EXAMPLE_INPUT) -> str:
-        result = self.pipeline(text)
-        return result[0]['summary_text']
+    @api.get("/classify")
+    def classify(self, text: str = EXAMPLE_INPUT) -> dict:
+        return self.pipeline(text)[0]
 
+
+app = SentimentAnalysis.bind()
 ```
 
-In `BentoML` we organize our services in classes, where each class is a service that we want to serve. The two important
-parts of the code snippet are the `@bentoml.service` and `@bentoml.api` decorators.
+In `Ray Serve` we organize our services in classes, where each class is a *deployment* that we want to serve. The two
+important parts of the code snippet are the `@serve.deployment` and `@serve.ingress` decorators.
 
-* The `@bentoml.service` decorator is used to specify the resources that the service should use and in general how the
-    service should be run. In this case we are specifying that the service should use 2 CPU cores and that the timeout
-    for the service should be 10 seconds.
+* The `@serve.deployment` decorator is used to specify the resources that the service should use and in general how the
+    service should be run. In this case we are specifying that Ray should reserve 2 CPU cores for the service.
 
-* The `@bentoml.api` decorator is used to specify the API that the service should expose. In this case we are specifying
-    that the service should have an API called `summarize` that takes a string as input and returns a string as output.
+* The `@serve.ingress` decorator connects a FastAPI application to the deployment, meaning that we can define the API
+    exactly as we did in the [FastAPI module](apis.md). In this case we are specifying that the service should have an
+    endpoint called `classify` that takes a string as input and returns the predicted label and score.
 
-To serve the model using `BentoML` we can execute the following command, which is very similar to the command we used
-to serve the model using FastAPI.
+The last line turns the class into an application that Ray Serve can run. Because `serve run` has no flag for the
+port, we put the port and a 10 second request timeout in a small config file:
+
+```yaml title="config.yaml"
+http_options:
+  port: 8010
+  request_timeout_s: 10
+
+applications:
+  - import_path: service:app
+```
+
+and then start the service with the following command:
 
 ```bash
-bentoml serve service:Summarization
+serve run config.yaml
 ```
+
+The endpoint is then available at `http://localhost:8010/classify`, and just like in FastAPI the automatically
+generated documentation can be found at `http://localhost:8010/docs`.
 
 ### ❔ Exercises
 
