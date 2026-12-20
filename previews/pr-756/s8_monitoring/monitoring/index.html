@@ -2674,6 +2674,9 @@ files are:</p>
 </span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>uv<span class="w"> </span>add<span class="w"> </span>-r<span class="w"> </span>requirements.txt<span class="w"> </span>torch<span class="w"> </span>torchvision<span class="w"> </span>requests
 </span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>uv<span class="w"> </span>add<span class="w"> </span>--dev<span class="w"> </span>pytest<span class="w"> </span>httpx
 </span></code></pre></div>
+<p>On Linux this installs torch with the CUDA libraries, which takes several GB. See
+<a href="../../s1_development_environment/deep_learning_software/#a-note-on-installing-pytorch">the note on installing PyTorch</a>
+if you want the much smaller CPU-only build instead.</p>
 </li>
 <li>
 <p>Get the data and a model. If you still have <code>data/rps</code> from the
@@ -3086,11 +3089,12 @@ data</em>, not zero. Dashboards show an empty panel, and alerts have to be told 
 <p><strong>Why are there many more metrics on <code>/metrics</code> than the three you added? Which monitoring layer do they belong to?</strong></p>
 <details class="success">
 <summary>Solution</summary>
-<p><code>prometheus_client</code> registers some collectors in its default registry by itself: <code>process_*</code> (resident memory,
-CPU seconds, open file descriptors, start time) and <code>python_*</code> (garbage collector, interpreter version). They
-describe the process, not the requests, so they belong to the <strong>system</strong> layer. The three metrics you added
-are the <strong>service</strong> layer. (If you only want your own metrics, you can create your own <code>CollectorRegistry</code>
-and expose that instead.)</p>
+<p><code>prometheus_client</code> registers some collectors in its default registry by itself: <code>python_*</code> (garbage collector,
+interpreter version) and, on Linux only, <code>process_*</code> (resident memory, CPU seconds, open file descriptors, start
+time). On macOS and Windows you will see the <code>process_*</code> metrics once the API runs in a Linux container, in the
+next section. They describe the process, not the requests, so they belong to the <strong>system</strong> layer. The three
+metrics you added are the <strong>service</strong> layer. (If you only want your own metrics, you can create your own
+<code>CollectorRegistry</code> and expose that instead.)</p>
 </details>
 </li>
 <li>
@@ -3182,7 +3186,9 @@ counter, where would you have noticed them?</strong></p>
 <span class="normal"><a href="#__codelineno-8-77">77</a></span>
 <span class="normal"><a href="#__codelineno-8-78">78</a></span>
 <span class="normal"><a href="#__codelineno-8-79">79</a></span>
-<span class="normal"><a href="#__codelineno-8-80">80</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1"></a><span class="sd">"""Replay a folder of images through the API, as production traffic: images only, no labels.</span>
+<span class="normal"><a href="#__codelineno-8-80">80</a></span>
+<span class="normal"><a href="#__codelineno-8-81">81</a></span>
+<span class="normal"><a href="#__codelineno-8-82">82</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1"></a><span class="sd">"""Replay a folder of images through the API, as production traffic: images only, no labels.</span>
 </span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2"></a>
 </span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3"></a><span class="sd">    uv run python traffic.py data/rps/test                       # the local API</span>
 </span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4"></a><span class="sd">    uv run python traffic.py data/rps/test --repeat 5 --delay 0.05</span>
@@ -3232,36 +3238,38 @@ counter, where would you have noticed them?</strong></p>
 </span><span id="__span-8-48"><a id="__codelineno-8-48" name="__codelineno-8-48"></a>    <span class="n">rng</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">seed</span><span class="p">)</span>
 </span><span id="__span-8-49"><a id="__codelineno-8-49" name="__codelineno-8-49"></a>    <span class="n">session</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">Session</span><span class="p">()</span>
 </span><span id="__span-8-50"><a id="__codelineno-8-50" name="__codelineno-8-50"></a>    <span class="k">try</span><span class="p">:</span>
-</span><span id="__span-8-51"><a id="__codelineno-8-51" name="__codelineno-8-51"></a>        <span class="n">version</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">url</span><span class="si">}</span><span class="s2">/health"</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span><span class="o">.</span><span class="n">json</span><span class="p">()[</span><span class="s2">"model_version"</span><span class="p">]</span>
-</span><span id="__span-8-52"><a id="__codelineno-8-52" name="__codelineno-8-52"></a>    <span class="k">except</span> <span class="n">requests</span><span class="o">.</span><span class="n">ConnectionError</span><span class="p">:</span>
-</span><span id="__span-8-53"><a id="__codelineno-8-53" name="__codelineno-8-53"></a>        <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"no API at </span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">url</span><span class="si">}</span><span class="s2">: is it running?"</span>
-</span><span id="__span-8-54"><a id="__codelineno-8-54" name="__codelineno-8-54"></a>        <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
-</span><span id="__span-8-55"><a id="__codelineno-8-55" name="__codelineno-8-55"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"sending </span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">repeat</span><span class="si">}</span><span class="s2"> x </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">paths</span><span class="p">)</span><span class="si">}</span><span class="s2"> images to </span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">url</span><span class="si">}</span><span class="s2"> (model version </span><span class="si">{</span><span class="n">version</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
-</span><span id="__span-8-56"><a id="__codelineno-8-56" name="__codelineno-8-56"></a>
-</span><span id="__span-8-57"><a id="__codelineno-8-57" name="__codelineno-8-57"></a>    <span class="n">answered</span><span class="p">,</span> <span class="n">rejected</span><span class="p">,</span> <span class="n">sent</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span>
-</span><span id="__span-8-58"><a id="__codelineno-8-58" name="__codelineno-8-58"></a>    <span class="n">started</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
-</span><span id="__span-8-59"><a id="__codelineno-8-59" name="__codelineno-8-59"></a>    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">repeat</span><span class="p">):</span>
-</span><span id="__span-8-60"><a id="__codelineno-8-60" name="__codelineno-8-60"></a>        <span class="n">rng</span><span class="o">.</span><span class="n">shuffle</span><span class="p">(</span><span class="n">paths</span><span class="p">)</span>
-</span><span id="__span-8-61"><a id="__codelineno-8-61" name="__codelineno-8-61"></a>        <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">paths</span><span class="p">:</span>
-</span><span id="__span-8-62"><a id="__codelineno-8-62" name="__codelineno-8-62"></a>            <span class="n">sent</span> <span class="o">+=</span> <span class="mi">1</span>
-</span><span id="__span-8-63"><a id="__codelineno-8-63" name="__codelineno-8-63"></a>            <span class="k">if</span> <span class="n">sent</span> <span class="o">%</span> <span class="n">args</span><span class="o">.</span><span class="n">malformed_every</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-</span><span id="__span-8-64"><a id="__codelineno-8-64" name="__codelineno-8-64"></a>                <span class="n">r</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">url</span><span class="si">}</span><span class="s2">/predict"</span><span class="p">,</span> <span class="n">files</span><span class="o">=</span><span class="p">{</span><span class="s2">"file"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"image.jpg"</span><span class="p">,</span> <span class="n">malformed</span><span class="p">(</span><span class="n">rng</span><span class="p">))},</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
-</span><span id="__span-8-65"><a id="__codelineno-8-65" name="__codelineno-8-65"></a>                <span class="n">rejected</span> <span class="o">+=</span> <span class="n">r</span><span class="o">.</span><span class="n">status_code</span> <span class="o">!=</span> <span class="mi">200</span>
-</span><span id="__span-8-66"><a id="__codelineno-8-66" name="__codelineno-8-66"></a>            <span class="c1"># A neutral file name: the API must not be able to read the class from it.</span>
-</span><span id="__span-8-67"><a id="__codelineno-8-67" name="__codelineno-8-67"></a>            <span class="n">files</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"file"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"image"</span> <span class="o">+</span> <span class="n">path</span><span class="o">.</span><span class="n">suffix</span><span class="p">,</span> <span class="n">path</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">())}</span>
-</span><span id="__span-8-68"><a id="__codelineno-8-68" name="__codelineno-8-68"></a>            <span class="n">r</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">url</span><span class="si">}</span><span class="s2">/predict"</span><span class="p">,</span> <span class="n">files</span><span class="o">=</span><span class="n">files</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
-</span><span id="__span-8-69"><a id="__codelineno-8-69" name="__codelineno-8-69"></a>            <span class="k">if</span> <span class="n">r</span><span class="o">.</span><span class="n">status_code</span> <span class="o">==</span> <span class="mi">200</span><span class="p">:</span>
-</span><span id="__span-8-70"><a id="__codelineno-8-70" name="__codelineno-8-70"></a>                <span class="n">answered</span> <span class="o">+=</span> <span class="mi">1</span>
-</span><span id="__span-8-71"><a id="__codelineno-8-71" name="__codelineno-8-71"></a>            <span class="k">else</span><span class="p">:</span>
-</span><span id="__span-8-72"><a id="__codelineno-8-72" name="__codelineno-8-72"></a>                <span class="n">rejected</span> <span class="o">+=</span> <span class="mi">1</span>
-</span><span id="__span-8-73"><a id="__codelineno-8-73" name="__codelineno-8-73"></a>            <span class="k">if</span> <span class="n">sent</span> <span class="o">%</span> <span class="mi">200</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-</span><span id="__span-8-74"><a id="__codelineno-8-74" name="__codelineno-8-74"></a>                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">sent</span><span class="si">}</span><span class="s2"> images sent, </span><span class="si">{</span><span class="n">answered</span><span class="si">}</span><span class="s2"> answered, </span><span class="si">{</span><span class="n">rejected</span><span class="si">}</span><span class="s2"> rejected"</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span id="__span-8-75"><a id="__codelineno-8-75" name="__codelineno-8-75"></a>            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">delay</span><span class="p">)</span>
-</span><span id="__span-8-76"><a id="__codelineno-8-76" name="__codelineno-8-76"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"done in </span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">started</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> s: </span><span class="si">{</span><span class="n">answered</span><span class="si">}</span><span class="s2"> answered, </span><span class="si">{</span><span class="n">rejected</span><span class="si">}</span><span class="s2"> rejected"</span><span class="p">)</span>
-</span><span id="__span-8-77"><a id="__codelineno-8-77" name="__codelineno-8-77"></a>
-</span><span id="__span-8-78"><a id="__codelineno-8-78" name="__codelineno-8-78"></a>
-</span><span id="__span-8-79"><a id="__codelineno-8-79" name="__codelineno-8-79"></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-</span><span id="__span-8-80"><a id="__codelineno-8-80" name="__codelineno-8-80"></a>    <span class="n">main</span><span class="p">()</span>
+</span><span id="__span-8-51"><a id="__codelineno-8-51" name="__codelineno-8-51"></a>        <span class="n">health</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">url</span><span class="si">}</span><span class="s2">/health"</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+</span><span id="__span-8-52"><a id="__codelineno-8-52" name="__codelineno-8-52"></a>        <span class="n">health</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
+</span><span id="__span-8-53"><a id="__codelineno-8-53" name="__codelineno-8-53"></a>        <span class="n">version</span> <span class="o">=</span> <span class="n">health</span><span class="o">.</span><span class="n">json</span><span class="p">()[</span><span class="s2">"model_version"</span><span class="p">]</span>
+</span><span id="__span-8-54"><a id="__codelineno-8-54" name="__codelineno-8-54"></a>    <span class="k">except</span> <span class="n">requests</span><span class="o">.</span><span class="n">RequestException</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
+</span><span id="__span-8-55"><a id="__codelineno-8-55" name="__codelineno-8-55"></a>        <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"no API at </span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">url</span><span class="si">}</span><span class="s2">: is it running? (</span><span class="si">{</span><span class="n">err</span><span class="si">}</span><span class="s2">)"</span>
+</span><span id="__span-8-56"><a id="__codelineno-8-56" name="__codelineno-8-56"></a>        <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+</span><span id="__span-8-57"><a id="__codelineno-8-57" name="__codelineno-8-57"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"sending </span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">repeat</span><span class="si">}</span><span class="s2"> x </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">paths</span><span class="p">)</span><span class="si">}</span><span class="s2"> images to </span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">url</span><span class="si">}</span><span class="s2"> (model version </span><span class="si">{</span><span class="n">version</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+</span><span id="__span-8-58"><a id="__codelineno-8-58" name="__codelineno-8-58"></a>
+</span><span id="__span-8-59"><a id="__codelineno-8-59" name="__codelineno-8-59"></a>    <span class="n">answered</span><span class="p">,</span> <span class="n">rejected</span><span class="p">,</span> <span class="n">sent</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span>
+</span><span id="__span-8-60"><a id="__codelineno-8-60" name="__codelineno-8-60"></a>    <span class="n">started</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+</span><span id="__span-8-61"><a id="__codelineno-8-61" name="__codelineno-8-61"></a>    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">repeat</span><span class="p">):</span>
+</span><span id="__span-8-62"><a id="__codelineno-8-62" name="__codelineno-8-62"></a>        <span class="n">rng</span><span class="o">.</span><span class="n">shuffle</span><span class="p">(</span><span class="n">paths</span><span class="p">)</span>
+</span><span id="__span-8-63"><a id="__codelineno-8-63" name="__codelineno-8-63"></a>        <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">paths</span><span class="p">:</span>
+</span><span id="__span-8-64"><a id="__codelineno-8-64" name="__codelineno-8-64"></a>            <span class="n">sent</span> <span class="o">+=</span> <span class="mi">1</span>
+</span><span id="__span-8-65"><a id="__codelineno-8-65" name="__codelineno-8-65"></a>            <span class="k">if</span> <span class="n">sent</span> <span class="o">%</span> <span class="n">args</span><span class="o">.</span><span class="n">malformed_every</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+</span><span id="__span-8-66"><a id="__codelineno-8-66" name="__codelineno-8-66"></a>                <span class="n">r</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">url</span><span class="si">}</span><span class="s2">/predict"</span><span class="p">,</span> <span class="n">files</span><span class="o">=</span><span class="p">{</span><span class="s2">"file"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"image.jpg"</span><span class="p">,</span> <span class="n">malformed</span><span class="p">(</span><span class="n">rng</span><span class="p">))},</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+</span><span id="__span-8-67"><a id="__codelineno-8-67" name="__codelineno-8-67"></a>                <span class="n">rejected</span> <span class="o">+=</span> <span class="n">r</span><span class="o">.</span><span class="n">status_code</span> <span class="o">!=</span> <span class="mi">200</span>
+</span><span id="__span-8-68"><a id="__codelineno-8-68" name="__codelineno-8-68"></a>            <span class="c1"># A neutral file name: the API must not be able to read the class from it.</span>
+</span><span id="__span-8-69"><a id="__codelineno-8-69" name="__codelineno-8-69"></a>            <span class="n">files</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"file"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"image"</span> <span class="o">+</span> <span class="n">path</span><span class="o">.</span><span class="n">suffix</span><span class="p">,</span> <span class="n">path</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">())}</span>
+</span><span id="__span-8-70"><a id="__codelineno-8-70" name="__codelineno-8-70"></a>            <span class="n">r</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">url</span><span class="si">}</span><span class="s2">/predict"</span><span class="p">,</span> <span class="n">files</span><span class="o">=</span><span class="n">files</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+</span><span id="__span-8-71"><a id="__codelineno-8-71" name="__codelineno-8-71"></a>            <span class="k">if</span> <span class="n">r</span><span class="o">.</span><span class="n">status_code</span> <span class="o">==</span> <span class="mi">200</span><span class="p">:</span>
+</span><span id="__span-8-72"><a id="__codelineno-8-72" name="__codelineno-8-72"></a>                <span class="n">answered</span> <span class="o">+=</span> <span class="mi">1</span>
+</span><span id="__span-8-73"><a id="__codelineno-8-73" name="__codelineno-8-73"></a>            <span class="k">else</span><span class="p">:</span>
+</span><span id="__span-8-74"><a id="__codelineno-8-74" name="__codelineno-8-74"></a>                <span class="n">rejected</span> <span class="o">+=</span> <span class="mi">1</span>
+</span><span id="__span-8-75"><a id="__codelineno-8-75" name="__codelineno-8-75"></a>            <span class="k">if</span> <span class="n">sent</span> <span class="o">%</span> <span class="mi">200</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+</span><span id="__span-8-76"><a id="__codelineno-8-76" name="__codelineno-8-76"></a>                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">sent</span><span class="si">}</span><span class="s2"> images sent, </span><span class="si">{</span><span class="n">answered</span><span class="si">}</span><span class="s2"> answered, </span><span class="si">{</span><span class="n">rejected</span><span class="si">}</span><span class="s2"> rejected"</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-8-77"><a id="__codelineno-8-77" name="__codelineno-8-77"></a>            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">delay</span><span class="p">)</span>
+</span><span id="__span-8-78"><a id="__codelineno-8-78" name="__codelineno-8-78"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"done in </span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">started</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> s: </span><span class="si">{</span><span class="n">answered</span><span class="si">}</span><span class="s2"> answered, </span><span class="si">{</span><span class="n">rejected</span><span class="si">}</span><span class="s2"> rejected"</span><span class="p">)</span>
+</span><span id="__span-8-79"><a id="__codelineno-8-79" name="__codelineno-8-79"></a>
+</span><span id="__span-8-80"><a id="__codelineno-8-80" name="__codelineno-8-80"></a>
+</span><span id="__span-8-81"><a id="__codelineno-8-81" name="__codelineno-8-81"></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+</span><span id="__span-8-82"><a id="__codelineno-8-82" name="__codelineno-8-82"></a>    <span class="n">main</span><span class="p">()</span>
 </span></code></pre></div></td></tr></table></div>
 </details>
 <details class="success">
@@ -4408,8 +4416,8 @@ them or not. The next modules reuse both, so keep them until the end of the day,
 <li>
 <p>Build the API image for <code>linux/amd64</code> (needed on Apple Silicon, harmless elsewhere) and push it to Artifact Registry.
     The upload is about 300 MB, so this takes from under a minute to about 10 minutes, depending on your connection.
-    The first command enables the three APIs this module uses; in a project where they are already on, it does
-    nothing.</p>
+    <code>gcloud services enable</code> turns on the three APIs this module uses; in a project where they are already on, it
+    does nothing.</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">PROJECT</span><span class="o">=</span><span class="k">$(</span>gcloud<span class="w"> </span>config<span class="w"> </span>get-value<span class="w"> </span>project<span class="k">)</span><span class="w"> </span><span class="nv">REGION</span><span class="o">=</span>europe-west1<span class="w"> </span><span class="nv">ZONE</span><span class="o">=</span>europe-west1-b
 </span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>gcloud<span class="w"> </span>services<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>run.googleapis.com<span class="w"> </span>compute.googleapis.com<span class="w"> </span>artifactregistry.googleapis.com
 </span><span id="__span-18-3"><a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>gcloud<span class="w"> </span>artifacts<span class="w"> </span>repositories<span class="w"> </span>create<span class="w"> </span>monitoring<span class="w"> </span>--repository-format<span class="o">=</span>docker<span class="w"> </span>--location<span class="o">=</span><span class="nv">$REGION</span>
@@ -4434,13 +4442,14 @@ traffic against the URL <code>gcloud</code> printed, and look at its <code>/metr
 <p><strong>Why do we pin the service to exactly one instance, and why instance-based billing?</strong></p>
 <details class="success">
 <summary>Solution</summary>
-<p>The metrics live in the memory of the instance that counted them. With exactly one instance, every scrape of
-the URL reaches the same counters, so the numbers Prometheus stores are right. <code>--min-instances=1</code> keeps that
+<p>The metrics live in the memory of the instance that counted them. With exactly one instance, every scrape of the
+URL reaches the same counters, so the numbers Prometheus stores are right. <code>--min-instances=1</code> keeps that
 instance from scaling to zero (which would reset every counter), <code>--max-instances=1</code> keeps a second one from
-appearing. With request-based billing Cloud Run throttles the CPU outside of requests; with instance-based
-billing the instance keeps its CPU between requests, which the next module needs when the API writes the
-production window in the background. You pay for the instance all the time in both models: at one rate
-with instance-based billing, and at a lower rate while it is idle with request-based billing.</p>
+appearing, apart from a short overlap when you deploy a new version. With request-based billing Cloud Run
+throttles the CPU outside of requests; with instance-based billing the instance keeps its CPU between requests,
+which the next module needs when the API writes the production window in the background. You pay for the
+instance all the time in both models: at one rate with instance-based billing, and at a lower rate while it is
+idle with request-based billing.</p>
 </details>
 </li>
 </ol>
@@ -4562,12 +4571,17 @@ file on the VM after starting, restart Prometheus:
 </details>
 </li>
 <li>
-<p>Reach Grafana through an <strong>SSH tunnel</strong>. Stop your local stack first (<code>docker compose down</code> on your laptop), because
-    the tunnel uses the same ports:</p>
+<p>Leave the VM (<code>exit</code>) and reach Grafana through an <strong>SSH tunnel</strong> from your laptop. Stop your local stack first
+    (<code>docker compose down</code>), because the tunnel uses the same ports:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-27-1"><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>gcloud<span class="w"> </span>compute<span class="w"> </span>ssh<span class="w"> </span>monitoring-vm<span class="w"> </span>--zone<span class="o">=</span><span class="nv">$ZONE</span><span class="w"> </span>--<span class="w"> </span>-N<span class="w"> </span>-L<span class="w"> </span><span class="m">3000</span>:localhost:3000<span class="w"> </span>-L<span class="w"> </span><span class="m">9090</span>:localhost:9090
 </span></code></pre></div>
-<p>While this runs, <a href="http://localhost:3000">http://localhost:3000</a> on your laptop is Grafana on the VM, and <a href="http://localhost:9090">http://localhost:9090</a> is its
-Prometheus. Check that the <code>api</code> target is up and that your provisioned dashboard is there, then replay traffic
+<p>The command prints nothing and has to keep running, so use a <strong>second terminal</strong> on your laptop, in the same
+folder, for everything that follows. It does not know your variables yet, so set them again:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-28-1"><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">REGION</span><span class="o">=</span>europe-west1<span class="w"> </span><span class="nv">ZONE</span><span class="o">=</span>europe-west1-b
+</span><span id="__span-28-2"><a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">API_URL</span><span class="o">=</span><span class="k">$(</span>gcloud<span class="w"> </span>run<span class="w"> </span>services<span class="w"> </span>describe<span class="w"> </span>classifier-api<span class="w"> </span>--region<span class="o">=</span><span class="nv">$REGION</span><span class="w"> </span>--format<span class="o">=</span><span class="s1">'value(status.url)'</span><span class="k">)</span>
+</span></code></pre></div>
+<p>While the tunnel runs, <a href="http://localhost:3000">http://localhost:3000</a> on your laptop is Grafana on the VM, and <a href="http://localhost:9090">http://localhost:9090</a> is
+its Prometheus. Check that the <code>api</code> target is up and that your provisioned dashboard is there, then replay traffic
 against Cloud Run and watch it arrive. <strong>Who on the internet can reach Grafana now? What happens to the monitoring
 when you close the tunnel?</strong></p>
 <details class="success">
@@ -4580,12 +4594,13 @@ Prometheus keeps scraping and Grafana keeps evaluating alerts on the VM.</p>
 <p>For an even stricter setup, let SSH in only through Google's
 <a href="https://cloud.google.com/iap/docs/using-tcp-forwarding">Identity-Aware Proxy</a>: add a firewall rule that allows
 port 22 from the proxy's range <code>35.235.240.0/20</code>, then delete <code>default-allow-ssh</code> and connect with
-<code>--tunnel-through-iap</code>. The VM then has no port open to the internet at all.</p>
+<code>--tunnel-through-iap</code>. The VM's SSH port is then no longer open to the internet.</p>
 </details>
-</li>
-<li>
-<p>Check your sizing: on the VM, run <code>docker stats --no-stream</code> and <code>free -m</code> while you replay traffic and use the
-    dashboard. <strong>Was your estimate right?</strong></p>
+<ol>
+<li>Check your sizing: log in to the VM (<code>gcloud compute ssh monitoring-vm --zone=$ZONE</code>) and run <code>docker stats
+--no-stream</code> and <code>free -m</code> there, while you replay traffic from your laptop and use the dashboard. <strong>Was your
+estimate right?</strong></li>
+</ol>
 </li>
 </ol>
 <h2 id="alerting">Alerting</h2>
@@ -4620,8 +4635,8 @@ them.</p>
 <ul>
 <li>
 <p>Query (data source Prometheus):</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-28-1"><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>sum(rate(predict_errors_total[1m]))
-</span><span id="__span-28-2"><a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>  / ((sum(rate(predict_requests_total[1m])) or vector(0)) + sum(rate(predict_errors_total[1m])))
+<div class="language-text highlight"><pre><span></span><code><span id="__span-29-1"><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>sum(rate(predict_errors_total[1m]))
+</span><span id="__span-29-2"><a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>  / ((sum(rate(predict_requests_total[1m])) or vector(0)) + sum(rate(predict_errors_total[1m])))
 </span></code></pre></div>
 <p>The <code>or vector(0)</code> matters when <em>every</em> request fails after a restart. Then <code>predict_requests_total</code> has
 no series yet, and without it the whole expression returns no data: the alert would stay silent during a
@@ -4634,9 +4649,9 @@ total outage. With it, the share is <code>1</code>.</p>
 <li>Folder and evaluation group: any, evaluated every <code>1m</code>, with a pending period of <code>1m</code>.</li>
 <li><em>Configure no data and error handling</em>: set <strong>Alert state if no data</strong> to <strong>Normal</strong>. Until the first error
     the error counter has no series at all (the <code># HELP</code>/<code># TYPE</code> exercise), so the query returns no data,
-    which here means that nothing has failed. Without traffic the share is <code>0/0 = NaN</code>, which is not above
-    the threshold either. If the API itself is down, this rule sees nothing: <code>up{job="api"} == 0</code> is the
-    signal for that, and would be a good second alert.</li>
+    which here means that nothing has failed. When the traffic stops after some errors, the share becomes
+    <code>0/0 = NaN</code>, which is not above the threshold either. If the API itself is down, this rule sees nothing.
+    The signal for that is <code>up{job="api"}</code>, and a good second alert fires when it is below <code>1</code>.</li>
 <li>Contact point: your Discord contact point. Add a summary, for example <em>More than 5% of /predict requests
     fail</em>.</li>
 </ul>
@@ -4648,18 +4663,18 @@ middleware or with the platform's own request metrics (on the <em>Metrics</em> t
 </details>
 </li>
 <li>
-<p>Trigger it on purpose, with one malformed request for every second image:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-29-1"><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>traffic.py<span class="w"> </span>data/rps/test<span class="w"> </span>--url<span class="w"> </span><span class="nv">$API_URL</span><span class="w"> </span>--malformed-every<span class="w"> </span><span class="m">2</span><span class="w"> </span>--repeat<span class="w"> </span><span class="m">3</span><span class="w"> </span>--delay<span class="w"> </span><span class="m">0</span>.1
+<p>Trigger it on purpose from your laptop, with one malformed request for every second image:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-30-1"><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>traffic.py<span class="w"> </span>data/rps/test<span class="w"> </span>--url<span class="w"> </span><span class="nv">$API_URL</span><span class="w"> </span>--malformed-every<span class="w"> </span><span class="m">2</span><span class="w"> </span>--repeat<span class="w"> </span><span class="m">3</span><span class="w"> </span>--delay<span class="w"> </span><span class="m">0</span>.1
 </span></code></pre></div>
 <p>Watch the rule go from <em>Normal</em> to <em>Pending</em> to <em>Firing</em> under <em>Alerting</em> → <em>Alert rules</em>, and the message arrive
 in Discord. A few minutes after the traffic stops, a <em>Resolved</em> message follows. <strong>How long did it take from the
 first bad request to the message? Which settings add up to that delay?</strong></p>
 <details class="success">
 <summary>Solution</summary>
-<p>Usually two to four minutes. The delay adds up from the scrape interval (15 s on the VM), the <code>[1m]</code> window of
-<code>rate()</code> that has to fill with errors, the evaluation interval (1 min), the pending period (1 min) and the
-notification policy's group wait (30 s by default). Each of them trades speed against false alarms: a shorter
-pending period pages you for every short blip.</p>
+<p>Usually two to four minutes. The delay adds up from the scrape interval (15 s on the VM), the time until errors
+make up more than 5% of the <code>[1m]</code> window of <code>rate()</code>, the evaluation interval (1 min), the pending period (1
+min) and the notification policy's group wait (30 s by default). Each of them trades speed against false alarms:
+a shorter pending period pages you for every short blip.</p>
 </details>
 </li>
 </ol>
@@ -4682,17 +4697,17 @@ the simplest to see and reason about, but in a new production system OTel is a g
 </ol>
 <h2 id="stop-what-is-billed">Stop what is billed</h2>
 <p>The next module, <a href="../data_drifting/">Data drifting</a>, adds to the same VM and service. When you are done for the day:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-30-1"><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">REGION</span><span class="o">=</span>europe-west1<span class="w"> </span><span class="nv">ZONE</span><span class="o">=</span>europe-west1-b<span class="w">     </span><span class="c1"># again, if you opened a new terminal</span>
-</span><span id="__span-30-2"><a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a><span class="c1"># The API: allow it to scale to zero (it then costs nothing while idle) ...</span>
-</span><span id="__span-30-3"><a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a>gcloud<span class="w"> </span>run<span class="w"> </span>services<span class="w"> </span>update<span class="w"> </span>classifier-api<span class="w"> </span>--region<span class="o">=</span><span class="nv">$REGION</span><span class="w"> </span>--min-instances<span class="o">=</span><span class="m">0</span>
-</span><span id="__span-30-4"><a id="__codelineno-30-4" name="__codelineno-30-4" href="#__codelineno-30-4"></a><span class="c1"># ... and stop the VM (you still pay a little for its disk, and for the image in Artifact Registry).</span>
-</span><span id="__span-30-5"><a id="__codelineno-30-5" name="__codelineno-30-5" href="#__codelineno-30-5"></a>gcloud<span class="w"> </span>compute<span class="w"> </span>instances<span class="w"> </span>stop<span class="w"> </span>monitoring-vm<span class="w"> </span>--zone<span class="o">=</span><span class="nv">$ZONE</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-31-1"><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">REGION</span><span class="o">=</span>europe-west1<span class="w"> </span><span class="nv">ZONE</span><span class="o">=</span>europe-west1-b<span class="w">     </span><span class="c1"># again, if you opened a new terminal</span>
+</span><span id="__span-31-2"><a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a><span class="c1"># The API: allow it to scale to zero (it then costs nothing while idle) ...</span>
+</span><span id="__span-31-3"><a id="__codelineno-31-3" name="__codelineno-31-3" href="#__codelineno-31-3"></a>gcloud<span class="w"> </span>run<span class="w"> </span>services<span class="w"> </span>update<span class="w"> </span>classifier-api<span class="w"> </span>--region<span class="o">=</span><span class="nv">$REGION</span><span class="w"> </span>--min-instances<span class="o">=</span><span class="m">0</span>
+</span><span id="__span-31-4"><a id="__codelineno-31-4" name="__codelineno-31-4" href="#__codelineno-31-4"></a><span class="c1"># ... and stop the VM (you still pay a little for its disk, and for the image in Artifact Registry).</span>
+</span><span id="__span-31-5"><a id="__codelineno-31-5" name="__codelineno-31-5" href="#__codelineno-31-5"></a>gcloud<span class="w"> </span>compute<span class="w"> </span>instances<span class="w"> </span>stop<span class="w"> </span>monitoring-vm<span class="w"> </span>--zone<span class="o">=</span><span class="nv">$ZONE</span>
 </span></code></pre></div>
 <p>To continue, <code>gcloud compute instances start monitoring-vm --zone=$ZONE</code> (the containers start by themselves) and set
 <code>--min-instances=1</code> again. When you are done with the session for good, delete everything:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-31-1"><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>gcloud<span class="w"> </span>run<span class="w"> </span>services<span class="w"> </span>delete<span class="w"> </span>classifier-api<span class="w"> </span>--region<span class="o">=</span><span class="nv">$REGION</span>
-</span><span id="__span-31-2"><a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a>gcloud<span class="w"> </span>compute<span class="w"> </span>instances<span class="w"> </span>delete<span class="w"> </span>monitoring-vm<span class="w"> </span>--zone<span class="o">=</span><span class="nv">$ZONE</span>
-</span><span id="__span-31-3"><a id="__codelineno-31-3" name="__codelineno-31-3" href="#__codelineno-31-3"></a>gcloud<span class="w"> </span>artifacts<span class="w"> </span>repositories<span class="w"> </span>delete<span class="w"> </span>monitoring<span class="w"> </span>--location<span class="o">=</span><span class="nv">$REGION</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-32-1"><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a>gcloud<span class="w"> </span>run<span class="w"> </span>services<span class="w"> </span>delete<span class="w"> </span>classifier-api<span class="w"> </span>--region<span class="o">=</span><span class="nv">$REGION</span>
+</span><span id="__span-32-2"><a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a>gcloud<span class="w"> </span>compute<span class="w"> </span>instances<span class="w"> </span>delete<span class="w"> </span>monitoring-vm<span class="w"> </span>--zone<span class="o">=</span><span class="nv">$ZONE</span>
+</span><span id="__span-32-3"><a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a>gcloud<span class="w"> </span>artifacts<span class="w"> </span>repositories<span class="w"> </span>delete<span class="w"> </span>monitoring<span class="w"> </span>--location<span class="o">=</span><span class="nv">$REGION</span>
 </span></code></pre></div>
 
 
@@ -4716,7 +4731,7 @@ the simplest to see and reason about, but in a new production system OTel is a g
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 20, 2026 08:45:13">December 20, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 20, 2026 09:07:49">December 20, 2026</span>
   </span>
 
     
