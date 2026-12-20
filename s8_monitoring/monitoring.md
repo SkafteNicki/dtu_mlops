@@ -574,8 +574,8 @@ VM**, which you size yourself.
         port 22 from the proxy's range `35.235.240.0/20`, then delete `default-allow-ssh` and connect with
         `--tunnel-through-iap`. The VM's SSH port is then no longer open to the internet.
 
-    5. Check your sizing: log in to the VM (`gcloud compute ssh monitoring-vm --zone=$ZONE`) and run `docker stats
-    --no-stream` and `free -m` there, while you replay traffic from your laptop and use the dashboard. **Was your
+5. Check your sizing: log in to the VM (`gcloud compute ssh monitoring-vm --zone=$ZONE`) and run
+    `docker stats --no-stream` and `free -m` there, while you replay traffic from your laptop and use the dashboard. **Was your
     estimate right?**
 
 ## Alerting
