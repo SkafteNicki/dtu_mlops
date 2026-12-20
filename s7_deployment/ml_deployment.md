@@ -1,5 +1,5 @@
 ![Logo](../figures/icons/onnx.png){ align=right width="130"}
-![Logo](../figures/icons/bentoml.png){ align=right width="130"}
+![Logo](../figures/icons/ray.png){ align=right width="130"}
 
 # Deployment of Machine Learning Models
 
@@ -647,40 +647,62 @@ along but you will need to use a PyTorch model instead of an ONNX model.
             On my machine the median response time went from about 230 ms to 160 ms when dynamic batching was enabled.
 
 4. (Optional, requires GPU) Look through the
-    [documentation for inference on GPU](https://docs.bentoml.com/en/latest/build-with-bentoml/gpu-inference.html) and add
-    this to your service. Check that your service works as expected by testing it with the client from the previous
+    [documentation on resource allocation](https://docs.ray.io/en/latest/serve/resource-allocation.html) and add a GPU
+    to your service. Check that your service works as expected by testing it with the client from the previous
     exercise and make sure you are seeing a speedup when running on the GPU.
 
     ??? success "Solution"
 
-        A simple change to the `bentoml.service` decorator is all that is needed to run the model on the GPU.
+        A simple change to the `serve.deployment` decorator is all that is needed to reserve a GPU for the service.
+        Because we are serving an ONNX model, we also need to replace `onnxruntime` with `onnxruntime-gpu` and tell
+        the `InferenceSession` to run on the GPU.
 
-        ```python
-        @bentoml.service(resources={"gpu": 1})
-        class MyService:
-            def __init__(self):
-                self.model = torch.load('model.pth').to('cuda:0')
+        ```bash
+        uv remove onnxruntime && uv add "onnxruntime-gpu[cuda,cudnn]"
         ```
 
-5. Another way to speed up the inference is to just use multiple workers. This duplicates the server over multiple
-    processes taking advantage of modern multi-core CPUs. This is similar to running the `uvicorn` command with the
-    `--workers` flag for FastAPI applications. Implement multiple workers in your service and test that it works as
+        ```python
+        @serve.deployment(ray_actor_options={"num_gpus": 1})
+        @serve.ingress(api)
+        class ImageClassifier:
+            def __init__(self) -> None:
+                onnxruntime.preload_dlls()
+                self.model = onnxruntime.InferenceSession("model.onnx", providers=["CUDAExecutionProvider"])
+        ```
+
+        Without `onnxruntime.preload_dlls()` the CUDA libraries are not found and `onnxruntime` silently falls back to
+        the CPU, which you can check with `self.model.get_providers()`.
+
+5. Another way to speed up the inference is to run multiple copies of the model. In `Ray Serve` each copy is called a
+    *replica*, and Ray takes care of starting the replicas in separate processes and spreading the requests between
+    them, taking advantage of modern multi-core CPUs. This is similar to running the `uvicorn` command with the
+    `--workers` flag for FastAPI applications. Implement multiple replicas in your service and test that it works as
     expected by testing it with the client from the previous exercise. Also test that you are seeing a speedup when
-    running with multiple workers.
+    running with multiple replicas. You can use the `serve status` command to see how many replicas are running.
 
     ??? success "Solution"
 
-        Multiple workers can be added to the `bentoml.service` decorator as shown below.
+        Multiple replicas can be added to the `serve.deployment` decorator as shown below. By default `onnxruntime`
+        uses all CPU cores for a single prediction, meaning that the replicas would fight over the same cores. We
+        therefore also limit the number of threads in each replica, such that 4 replicas with 3 threads each use the
+        12 cores of the machine.
 
         ```python
-        @bentoml.service(workers=4)
-        class MyService:
-            # Service implementation
+        @serve.deployment(num_replicas=4)
+        @serve.ingress(api)
+        class ImageClassifier:
+            def __init__(self) -> None:
+                options = SessionOptions()
+                options.intra_op_num_threads = 3
+                self.model = InferenceSession("model.onnx", options)
         ```
 
-        Alternatively, you can set `workers="cpu_count"` to use all available CPU cores. The speedup depends on the
-        model you are serving, the hardware you are running on and the number of workers you are using, but it should be
-        higher than using a single worker.
+        Note that `ray_actor_options={"num_cpus": 3}` does not do the same, because it only tells Ray how many cores
+        to reserve for each replica and not how many the replica is allowed to use. Alternatively, you can set
+        `autoscaling_config={"min_replicas": 1, "max_replicas": 4, "upscale_delay_s": 5}` to let Ray add and remove
+        replicas depending on the traffic, which you can follow with `serve status`. The speedup depends on the model
+        you are serving, the hardware you are running on and the number of replicas you are using, but it should be
+        higher than using a single replica.
 
 6. In addition to increasing the throughput of your deployments `BentoML` can also help with ML applications that
     require some kind of composition of multiple models. It is very normal in production setups to have multiple models
