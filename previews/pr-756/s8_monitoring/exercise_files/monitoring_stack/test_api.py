@@ -6,6 +6,8 @@ No data download, network, Docker or credentials are needed.
 """
 
 import io
+import struct
+import zlib
 
 import numpy as np
 import pytest
@@ -22,6 +24,13 @@ def synthetic_image(seed: int, size: tuple[int, int] = (120, 90), fmt: str = "PN
     buf = io.BytesIO()
     Image.fromarray(pixels).save(buf, format=fmt)
     return buf.getvalue()
+
+
+def oversized_png() -> bytes:
+    """A tiny PNG file whose header claims 60000 x 60000 pixels; Pillow refuses to decode it."""
+    png = synthetic_image(3)
+    header = b"IHDR" + struct.pack(">II", 60000, 60000) + png[24:29]
+    return png[:12] + header + struct.pack(">I", zlib.crc32(header)) + png[33:]
 
 
 def metric_value(client: TestClient, sample_name: str, **labels: str) -> float:
@@ -81,8 +90,13 @@ def test_answered_request_is_counted_by_class_and_timed(client: TestClient) -> N
 
 @pytest.mark.parametrize(
     ("data", "reason"),
-    [(b"this is not an image", "not_an_image"), (synthetic_image(2, fmt="JPEG")[:300], "not_an_image"), (b"", "empty")],
-    ids=["text", "truncated", "empty"],
+    [
+        (b"this is not an image", "not_an_image"),
+        (synthetic_image(2, fmt="JPEG")[:300], "not_an_image"),
+        (oversized_png(), "not_an_image"),
+        (b"", "empty"),
+    ],
+    ids=["text", "truncated", "oversized", "empty"],
 )
 def test_malformed_request_is_counted_as_an_error(client: TestClient, data: bytes, reason: str) -> None:
     """A malformed request gets a 400, counts as an error with its reason, and is not timed."""

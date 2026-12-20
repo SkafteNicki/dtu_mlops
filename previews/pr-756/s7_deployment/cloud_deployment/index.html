@@ -2820,8 +2820,9 @@ deploying containers.</p>
 there are two common reasons for this:</p>
 <ol>
 <li>
-<p>You need to make sure that your application is listening on the port of the container, e.g. by adding an
-    <code>EXPOSE</code> statement in your docker container:</p>
+<p>You need to make sure that your application listens on the port that Cloud Run sends traffic to (the
+    <code>PORT</code> environment variable, 8080 by default). <code>EXPOSE</code> only documents the port; the important part is the
+    <code>--port</code> argument in the <code>CMD</code>:</p>
 <div class="language-dockerfile highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="k">EXPOSE</span><span class="w"> </span><span class="s">8080</span>
 </span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="k">CMD</span><span class="w"> </span><span class="nb">exec</span><span class="w"> </span>uvicorn<span class="w"> </span>main:app<span class="w"> </span>--port<span class="w"> </span><span class="m">8080</span><span class="w"> </span>--host<span class="w"> </span><span class="m">0</span>.0.0.0<span class="w"> </span>--workers<span class="w"> </span><span class="m">1</span>
 </span></code></pre></div>
@@ -3046,7 +3047,7 @@ the application is updated continuously.</p>
 </span><span id="__span-25-25"><a id="__codelineno-25-25" name="__codelineno-25-25"></a><span class="w">    </span><span class="sd">"""Upload a file."""</span>
 </span><span id="__span-25-26"><a id="__codelineno-25-26" name="__codelineno-25-26"></a>    <span class="n">file_location</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">FOLDER</span><span class="p">,</span> <span class="n">file</span><span class="o">.</span><span class="n">filename</span><span class="p">)</span>
 </span><span id="__span-25-27"><a id="__codelineno-25-27" name="__codelineno-25-27"></a>    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">file_location</span><span class="p">,</span> <span class="s2">"wb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-</span><span id="__span-25-28"><a id="__codelineno-25-28" name="__codelineno-25-28"></a>        <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">file</span><span class="o">.</span><span class="n">read</span><span class="p">())</span>
+</span><span id="__span-25-28"><a id="__codelineno-25-28" name="__codelineno-25-28"></a>        <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">file</span><span class="o">.</span><span class="n">file</span><span class="o">.</span><span class="n">read</span><span class="p">())</span>
 </span><span id="__span-25-29"><a id="__codelineno-25-29" name="__codelineno-25-29"></a>    <span class="k">return</span> <span class="p">{</span><span class="s2">"info"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"file '</span><span class="si">{</span><span class="n">file</span><span class="o">.</span><span class="n">filename</span><span class="si">}</span><span class="s2">' saved at '</span><span class="si">{</span><span class="n">file_location</span><span class="si">}</span><span class="s2">'"</span><span class="p">}</span>
 </span><span id="__span-25-30"><a id="__codelineno-25-30" name="__codelineno-25-30"></a>
 </span><span id="__span-25-31"><a id="__codelineno-25-31" name="__codelineno-25-31"></a>
@@ -3153,9 +3154,10 @@ application.</p>
 both sections, we have explicitly chosen to work with <em>serverless</em> deployments. But what if you wanted to do the
 opposite, i.e., being the one in charge of the management of the cluster that handles the deployed services? If you are
 interested in taking deployment to the next level, you should get started on <em>Kubernetes</em> which is the de-facto
-open-source container orchestration platform that is used in production environments. If you want to deep dive we
-recommend starting <a href="https://cloud.google.com/vertex-ai/docs/pipelines/introduction">with the Vertex AI Pipelines documentation</a>,
-and when you want full control of the infrastructure you can follow the GKE quickstart to
+open-source container orchestration platform that is used in production environments. If you want to run ML workflows
+on Kubernetes without managing a cluster yourself, a gentle start is
+<a href="https://cloud.google.com/vertex-ai/docs/pipelines/introduction">Vertex AI Pipelines</a>, which runs Kubeflow Pipelines as
+a managed service, and when you want full control of the infrastructure you can follow the GKE quickstart to
 <a href="https://cloud.google.com/kubernetes-engine/docs/quickstarts/create-cluster">create</a> your own Kubernetes cluster.</p>
 
 
@@ -3179,7 +3181,7 @@ and when you want full control of the infrastructure you can follow the GKE quic
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 27, 2026 20:46:11">November 27, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 12, 2026 20:53:30">December 12, 2026</span>
   </span>
 
     
