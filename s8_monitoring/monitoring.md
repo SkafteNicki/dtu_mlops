@@ -239,7 +239,7 @@ anywhere; it only counts.
 
     ??? success "Solution"
 
-        `test_metrics_expose_the_three_service_metrics` (no `predict_errors` family on `/metrics`) and all three cases
+        `test_metrics_expose_the_three_service_metrics` (no `predict_errors` family on `/metrics`) and all four cases
         of `test_malformed_request_is_counted_as_an_error`.
 
 ## The local stack: Prometheus and Grafana
@@ -604,6 +604,10 @@ them.
             itself is down, `up{job="api"} == 0` is the signal for that, and would be a good second alert.)
         * Contact point: your Discord contact point. Add a summary, for example *More than 5% of /predict requests
             fail*.
+
+        The rule only sees the failures your code counts. If the model itself raises an exception, FastAPI answers
+        with a `500` and neither counter moves. A real service therefore also counts responses by status code, in a
+        middleware or with the platform's own request metrics (on the *Metrics* tab of a Cloud Run service).
 
         A p95 latency rule works the same way, with
         `histogram_quantile(0.95, sum by (le) (rate(predict_latency_seconds_bucket[1m])))` and a threshold in seconds.

@@ -15,7 +15,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from PIL import Image, ImageOps, UnidentifiedImageError
+from PIL import Image, ImageOps
 
 # Class names, in the order of the model's outputs.
 CLASSES = ("paper", "rock", "scissors")
@@ -43,7 +43,7 @@ def decode(data: bytes) -> Image.Image:
     try:
         img = Image.open(io.BytesIO(data))
         img.load()  # decode now, so a truncated file fails here and not later
-    except (UnidentifiedImageError, OSError) as err:
+    except (OSError, SyntaxError, ValueError, Image.DecompressionBombError) as err:  # what Pillow raises on bad files
         reason, detail = "not_an_image", f"not a readable image: {err}"
         raise BadImageError(reason, detail) from None
     return img
