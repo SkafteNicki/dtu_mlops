@@ -22,8 +22,9 @@ class ImageClassifier:
     @serve.batch(max_batch_size=5, batch_wait_timeout_s=0.05)
     async def predict_batch(self, images: list[np.ndarray]) -> list[list[list[float]]]:
         """Predict the class of a batch of images, collected from multiple requests."""
-        output = self.model.run(None, {"input": np.concatenate(images)})
-        return [row[None].tolist() for row in output[0]]
+        sizes = [len(image) for image in images]
+        output = self.model.run(None, {"input": np.concatenate(images)})[0]
+        return [o.tolist() for o in np.split(output, np.cumsum(sizes)[:-1])]
 
 
 app = ImageClassifier.bind()

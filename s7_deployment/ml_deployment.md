@@ -662,16 +662,18 @@ along but you will need to use a PyTorch model instead of an ONNX model.
         ```
 
         ```python
+        from onnxruntime import InferenceSession, preload_dlls
+
         @serve.deployment(ray_actor_options={"num_gpus": 1})
         @serve.ingress(api)
         class ImageClassifier:
             def __init__(self) -> None:
-                onnxruntime.preload_dlls()
-                self.model = onnxruntime.InferenceSession("model.onnx", providers=["CUDAExecutionProvider"])
+                preload_dlls()
+                self.model = InferenceSession("model.onnx", providers=["CUDAExecutionProvider"])
         ```
 
-        Without `onnxruntime.preload_dlls()` the CUDA libraries are not found and `onnxruntime` silently falls back to
-        the CPU, which you can check with `self.model.get_providers()`.
+        Without `preload_dlls()` the CUDA libraries are not found and `onnxruntime` falls back to the CPU, which you
+        can see from a `Failed to create CUDAExecutionProvider` warning in the log.
 
 5. Another way to speed up the inference is to just use multiple replicas. This duplicates the server over multiple
     processes taking advantage of modern multi-core CPUs. This is similar to running the `uvicorn` command with the
@@ -681,29 +683,25 @@ along but you will need to use a PyTorch model instead of an ONNX model.
 
     ??? success "Solution"
 
-        Multiple replicas can be added to the `serve.deployment` decorator as shown below. By default `onnxruntime`
-        uses all CPU cores for a single prediction, meaning that the replicas would fight over the same cores. We
-        therefore also limit the number of threads in each replica, such that 4 replicas with 3 threads each use the
-        12 cores of the machine.
+        Multiple replicas can be added to the `serve.deployment` decorator as shown below.
 
         ```python
         @serve.deployment(num_replicas=4)
-        @serve.ingress(api)
-        class ImageClassifier:
-            def __init__(self) -> None:
-                options = SessionOptions()
-                options.intra_op_num_threads = 3
-                self.model = InferenceSession("model.onnx", options)
+        class MyService:
+            # Service implementation
         ```
 
-        Note that `ray_actor_options={"num_cpus": 3}` does not do the same, because it only tells Ray how many cores
-        to reserve for each replica and not how many the replica is allowed to use. Alternatively, you can set
+        By default `onnxruntime` uses all CPU cores for a single prediction, meaning that the replicas fight over the
+        same cores, so limit the threads of each replica with `SessionOptions().intra_op_num_threads`, e.g., to the
+        number of cores divided by the number of replicas. Note that `ray_actor_options={"num_cpus": 3}` does not do
+        the same for `onnxruntime`, because it tells Ray how many cores to reserve for each replica and not how many the
+        replica is allowed to use. Alternatively, you can set
         `autoscaling_config={"min_replicas": 1, "max_replicas": 4, "upscale_delay_s": 5}` to let Ray add and remove
-        replicas depending on the traffic, which you can follow with `serve status`. The speedup depends on the model
-        you are serving, the hardware you are running on and the number of replicas you are using, but it should be
-        higher than using a single replica.
+        replicas depending on the traffic, which you can follow with `serve status`. By default replicas are only
+        removed 10 minutes after the traffic drops. The speedup depends on the model you are serving, the hardware you
+        are running on and the number of replicas you are using, but it should be higher than using a single replica.
 
-6. In addition to increasing the throughput of your deployments `BentoML` can also help with ML applications that
+6. In addition to increasing the throughput of your deployments `Ray Serve` can also help with ML applications that
     require some kind of composition of multiple models. It is very normal in production setups to have multiple models
     that either
 
@@ -712,8 +710,8 @@ along but you will need to use a PyTorch model instead of an ONNX model.
     * Run concurrently, e.g., you have multiple models that are run at the same time and the outputs of all the models
         are combined to make a prediction. Ensemble models are a good example of this.
 
-    `BentoML` makes it easy to
-    [compose multiple models together](https://docs.bentoml.com/en/latest/get-started/model-composition.html).
+    `Ray Serve` makes it easy to
+    [compose multiple models together](https://docs.ray.io/en/latest/serve/model-composition.html).
 
     1. Implement two services that run in a sequence, e.g., the output of one service is used as the input to another
         service. As an example you can implement either some pre- or post-processing service that is used in conjunction
@@ -721,11 +719,17 @@ along but you will need to use a PyTorch model instead of an ONNX model.
 
         ??? success "Solution"
 
-            The following code snippet shows how to implement two services that run in sequence.
+            The following code snippet shows how to implement two services that run in sequence. The `UploadFile` input
+            requires the `python-multipart` package, which can be installed with `uv add python-multipart`.
 
-            ```python linenums="1" title="bentoml_service_composition.py"
-            --8<-- "s7_deployment/exercise_files/bentoml_service_composition_sequential.py"
+            ```python linenums="1" title="rayserve_service_composition_sequential.py"
+            --8<-- "s7_deployment/exercise_files/rayserve_service_composition_sequential.py"
             ```
+
+            Because the service takes an image file instead of a list, it can be tested with
+            `curl -F "image_file=@my_cat.jpg" http://localhost:8010/predict`. Each service can be scaled independently,
+            e.g., `ImagePreprocessor.options(num_replicas=2).bind()` would run two replicas of the preprocessing service
+            but still only one replica of the model.
 
     2. Implement three services, where two of them run concurrently and the outputs of both services are combined in the
         third service to make a prediction. As an example you can expand your previous service to serve two different
@@ -736,119 +740,65 @@ along but you will need to use a PyTorch model instead of an ONNX model.
             The following code snippet shows how to implement a service that consists of two concurrent services. The
             example assumes that two models called `model_a.onnx` and `model_b.onnx` are available.
 
-            ```python linenums="1" title="bentoml_service_composition.py"
-            --8<-- "s7_deployment/exercise_files/bentoml_service_composition_concurrent.py"
+            ```python linenums="1" title="rayserve_service_composition_concurrent.py"
+            --8<-- "s7_deployment/exercise_files/rayserve_service_composition_concurrent.py"
             ```
 
     3. (Optional) Implement a server that consists of both sequential and concurrent services.
 
-7. Similar to deploying a FastAPI application to the cloud, deploying a `BentoML` framework to the cloud
-    often requires you to first containerize the application. Because `BentoML` is designed to be easy to use for even
-    users not that familiar with Docker, it introduces the concept of a `bentofile`. A `bentofile` is a file that
-    specifies how the container should be built. Below is an example of how a `bentofile` could look.
+7. Similar to deploying a FastAPI application to the cloud, deploying a `Ray Serve` application to the cloud
+    often requires you to first containerize the application.
 
-    ```yaml
-    service: 'service:Summarization'
-    labels:
-      owner: bentoml-team
-      project: gallery
-    include:
-      - '*.py'
-    python:
-      packages:
-        - torch
-        - transformers
-    ```
-
-    This can then be used to build a `bento` using the following command:
-
-    ```bash
-    bentoml build
-    ```
-
-    A `bento` is not a docker image, but it can be used to build a docker image with the following command:
-
-    ```bash
-    bentoml containerize summarization:latest
-    ```
-
-    1. Can you figure out how the different parts of the `bentofile` are used to build the docker image? Additionally,
-        can you figure out from the [source repository](https://github.com/bentoml/BentoML) how the `bentofile` is
-        used to build the docker image?
+    1. Take any service from the previous exercises and try to containerize it by writing a `dockerfile`.
 
         ??? success "Solution"
 
-            The `service` part specifies both what the container should be called and also what service it should
-            serve, e.g., the last statement in the corresponding dockerfile is
-            `CMD ["bentoml", "serve", "service:Summarization"]`. The `labels` part is used to specify labels about the
-            container, see this [link](https://docs.docker.com/reference/dockerfile/#label) for more info. The `include`
-            part corresponds to `COPY` statements in the dockerfile and finally the `python` part is used to specify
-            what python packages should be installed in the container which corresponds to `RUN uv add ...` in
-            the dockerfile.
+            The following `dockerfile` can be used to containerize the very first service we implemented in this set of
+            exercises. The `model.onnx*` pattern makes sure that `model.onnx.data` is also copied, if your model was
+            exported with one.
 
-            Regarding how the `bentofile` is used to build the docker image, the `bentoml` package contains a number
-            of templates (written using the [jinja2](https://jinja.palletsprojects.com/en/stable/) templating language)
-            that are used to generate the dockerfiles. The templates can be found
-            [here](https://github.com/bentoml/BentoML/tree/main/src/bentoml/_internal/container/frontend/dockerfile).
-
-    2. Take any service from the previous exercises and try to containerize it. You are free to either write a
-        `bentofile` or a `dockerfile` to do this.
-
-        ??? success "Solution"
-
-            The following `bentofile` can be used to containerize the very first service we implemented in this set of
-            exercises.
-
-            ```yaml
-            service: 'bentoml_service:ImageClassifierService'
-            labels:
-              owner: bentoml-team
-              project: gallery
-            include:
-            - 'bentoml_service.py'
-            - 'model.onnx'
-            python:
-              packages:
-                - onnxruntime
-                - numpy
-            ```
-
-            The corresponding dockerfile would look something like this:
-
-            ```dockerfile
+            ```dockerfile title="rayserve_service.dockerfile"
             FROM ghcr.io/astral-sh/uv:python3.11-trixie-slim
-            WORKDIR /bento
-            COPY bentoml_service.py .
-            COPY model.onnx .
-            RUN uv pip install --system onnxruntime numpy bentoml
-            CMD ["bentoml", "serve", "bentoml_service:ImageClassifierService"]
+            WORKDIR /app
+            COPY rayserve_service.py .
+            COPY rayserve_config.yaml .
+            COPY model.onnx* .
+            RUN uv pip install --system onnxruntime numpy "ray[serve]==2.61.0"
+            CMD ["serve", "run", "rayserve_config.yaml"]
             ```
 
-    3. Deploy the container to Google Cloud Run and test that it works.
+            The container can then be built and started with the following commands, after which the service can be
+            tested with the client from the previous exercises.
+
+            ```bash
+            docker build . -t rayserve_service:latest -f rayserve_service.dockerfile
+            docker run -p 8010:8010 rayserve_service:latest
+            ```
+
+    2. Deploy the container to Google Cloud Run and test that it works.
 
         ??? success "Solution"
 
             The following command can be used to deploy the container to Google Cloud Run. We assume that you have
-            already built the container and called it `bentoml_service:latest`
+            already built the container and called it `rayserve_service:latest`
 
             ```bash
-            docker tag bentoml_service:latest \
-                <region>-docker.pkg.dev/<project-id>/<repository-name>/bentoml_service:latest
-            docker push <region>-docker.pkg.dev/<project-id>/<repository-name>/bentoml_service:latest
-            gcloud run deploy bentoml-service \
-                --image=<region>-docker.pkg.dev/<project-id>/<repository-name>/bentoml_service:latest \
+            docker tag rayserve_service:latest \
+                <region>-docker.pkg.dev/<project-id>/<repository-name>/rayserve_service:latest
+            docker push <region>-docker.pkg.dev/<project-id>/<repository-name>/rayserve_service:latest
+            gcloud run deploy rayserve-service \
+                --image=<region>-docker.pkg.dev/<project-id>/<repository-name>/rayserve_service:latest \
                 --platform managed \
-                --port 3000  # default used by BentoML
+                --port 8010 \
+                --memory 4Gi  # Ray needs more than the default 512 MiB
             ```
 
             where `<project-id>` should be replaced with the id of the project you are deploying to. The service should
             now be available at the URL that is printed in the terminal.
 
-This completes the exercises on the `BentoML` framework. If you want to deep dive more into this we recommend
-looking into their [task queues feature](https://docs.bentoml.com/en/latest/get-started/async-task-queues.html) for use
-cases that have a very long running time and built-in
-[model management feature](https://docs.bentoml.com/en/latest/build-with-bentoml/model-loading-and-management.html) to
-unify the way models are loaded, managed and served.
+This completes the exercises on the `Ray Serve` framework. Two things we did not cover are task queues, for use cases
+that have a very long running time, and loading the served model from a model registry instead of a local file. For the
+latter, have a look at the W&B Registry from the [logging module](../s3_reproducibility/logging.md).
 
 ## 🧠 Knowledge check
 
