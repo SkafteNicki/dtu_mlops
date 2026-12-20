@@ -647,13 +647,13 @@ along but you will need to use a PyTorch model instead of an ONNX model.
             On my machine the median response time went from about 230 ms to 160 ms when dynamic batching was enabled.
 
 4. (Optional, requires GPU) Look through the
-    [documentation on resource allocation](https://docs.ray.io/en/latest/serve/resource-allocation.html) and add a GPU
+    [documentation for inference on GPU](https://docs.ray.io/en/latest/serve/resource-allocation.html) and add this
     to your service. Check that your service works as expected by testing it with the client from the previous
     exercise and make sure you are seeing a speedup when running on the GPU.
 
     ??? success "Solution"
 
-        A simple change to the `serve.deployment` decorator is all that is needed to reserve a GPU for the service.
+        A simple change to the `serve.deployment` decorator is all that is needed to run the model on the GPU.
         Because we are serving an ONNX model, we also need to replace `onnxruntime` with `onnxruntime-gpu` and tell
         the `InferenceSession` to run on the GPU.
 
@@ -673,12 +673,11 @@ along but you will need to use a PyTorch model instead of an ONNX model.
         Without `onnxruntime.preload_dlls()` the CUDA libraries are not found and `onnxruntime` silently falls back to
         the CPU, which you can check with `self.model.get_providers()`.
 
-5. Another way to speed up the inference is to run multiple copies of the model. In `Ray Serve` each copy is called a
-    *replica*, and Ray takes care of starting the replicas in separate processes and spreading the requests between
-    them, taking advantage of modern multi-core CPUs. This is similar to running the `uvicorn` command with the
+5. Another way to speed up the inference is to just use multiple replicas. This duplicates the server over multiple
+    processes taking advantage of modern multi-core CPUs. This is similar to running the `uvicorn` command with the
     `--workers` flag for FastAPI applications. Implement multiple replicas in your service and test that it works as
     expected by testing it with the client from the previous exercise. Also test that you are seeing a speedup when
-    running with multiple replicas. You can use the `serve status` command to see how many replicas are running.
+    running with multiple replicas.
 
     ??? success "Solution"
 
