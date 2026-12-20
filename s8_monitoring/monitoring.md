@@ -42,7 +42,8 @@ The module takes about 2.5 hours. Steps that take a while say so, so you can pla
         from files
     * Understand why scraping a serverless service only works while it runs one instance, and what production systems
         do instead
-    * Be able to run a monitoring stack on a VM you sized yourself, with no open ports, and send an alert to a channel
+    * Be able to run a monitoring stack on a VM you sized yourself, with no monitoring ports open to the
+        internet, and send an alert to a channel
 
 ## The API we monitor
 
@@ -245,7 +246,7 @@ anywhere; it only counts.
 
     ??? success "Solution"
 
-        All four cases of `test_malformed_request_is_counted_as_an_error`. If you define the counter but never
+        All five cases of `test_malformed_request_is_counted_as_an_error`. If you define the counter but never
         increment it, `test_metrics_expose_the_three_service_metrics` still passes, because `/metrics` shows the
         `# HELP` and `# TYPE` lines anyway. Only if you never define the counter does that test fail too.
 
@@ -342,7 +343,7 @@ file. All three ports are published on `127.0.0.1` only, so nothing is reachable
 
 4. Your dashboard lives only in Grafana's database, inside the `grafana-data` volume. Make it reproducible: save it,
     leave edit mode, and export it with the *Export* icon in the right-hand sidebar → *Export as code* → *Download
-    file*, with *Share dashboard with another instance* left **off**. Save the file as
+    file*, with the default format and *Share dashboard with another instance* left **off**. Save the file as
     `grafana/dashboards/monitoring.json`, then throw away everything and start again:
 
     ```bash
@@ -494,7 +495,7 @@ VM**, which you size yourself.
     `gcloud compute ssh` also creates an SSH key for you and asks for a passphrase.
 
     ```bash
-    gcloud compute instances create monitoring-vm --zone=$ZONE --machine-type=<your choice> \
+    gcloud compute instances create monitoring-vm --zone=$ZONE --machine-type=YOUR_MACHINE_TYPE \
         --image-family=ubuntu-2404-lts-amd64 --image-project=ubuntu-os-cloud --boot-disk-size=20GB
     gcloud compute ssh monitoring-vm --zone=$ZONE --command \
         "sudo apt-get update && sudo apt-get install -y docker.io docker-compose-v2 && sudo usermod -aG docker \$USER"
@@ -574,8 +575,20 @@ VM**, which you size yourself.
         port 22 from the proxy's range `35.235.240.0/20`, then delete `default-allow-ssh` and connect with
         `--tunnel-through-iap`. The VM's SSH port is then no longer open to the internet.
 
-5. Check your sizing: log in to the VM (`gcloud compute ssh monitoring-vm --zone=$ZONE`) and run
-    `docker stats --no-stream` and `free -m` there, while you replay traffic from your laptop and use the dashboard.
+5. Check your sizing. Replay traffic in the second terminal and click around the dashboard:
+
+    ```bash
+    uv run python traffic.py data/rps/test --url $API_URL --repeat 3 --delay 0.03
+    ```
+
+    Meanwhile, log in to the VM from a **third terminal**, look at what the stack uses, and leave again with `exit`:
+
+    ```bash
+    gcloud compute ssh monitoring-vm --zone=europe-west1-b
+    docker stats --no-stream
+    free -m
+    ```
+
     **Was your estimate right?**
 
 ## Alerting
@@ -598,9 +611,9 @@ them.
     → *Webhooks* → *New Webhook* → *Copy Webhook URL*. Treat the URL as a secret: anyone who has it can post to your
     channel. Don't commit it.
 
-2. In Grafana, add a **contact point**: *Alerting* → *Contact points* → *Create contact point*, integration
-    **Discord**, paste the webhook URL. Use *Test* to check that a message arrives. The contact point is stored in the
-    `grafana-data` volume on the VM, not in your files.
+2. In the VM's Grafana, through the tunnel, add a **contact point**: *Alerting* → *Contact points* → *Create contact
+    point*, integration **Discord**, paste the webhook URL. Use *Test* to check that a message
+    arrives. The contact point is stored in the `grafana-data` volume on the VM, not in your files.
 
 3. Create an **alert rule** on the share of failing requests (*Alerting* → *Alert rules* → *New alert rule*). Fire
     when more than 5% of requests fail for a minute, and send it to your Discord contact point. **What do you set for
@@ -637,7 +650,7 @@ them.
         A p95 latency rule works the same way, with
         `histogram_quantile(0.95, sum by (le) (rate(predict_latency_seconds_bucket[1m])))` and a threshold in seconds.
 
-4. Trigger it on purpose from your laptop, with one malformed request for every second image:
+4. Trigger it on purpose from the second terminal, with one malformed request for every second image:
 
     ```bash
     uv run python traffic.py data/rps/test --url $API_URL --malformed-every 2 --repeat 3 --delay 0.1
