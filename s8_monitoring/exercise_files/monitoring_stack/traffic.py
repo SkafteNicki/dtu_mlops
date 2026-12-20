@@ -37,7 +37,7 @@ def main() -> None:
     parser.add_argument("--url", default="http://localhost:8000")
     parser.add_argument("--repeat", type=int, default=1, help="replay the folder this many times")
     parser.add_argument("--delay", type=float, default=0.0, help="seconds to wait between requests")
-    parser.add_argument("--malformed-every", type=int, default=50, help="one malformed request per N images")
+    parser.add_argument("--malformed-every", type=int, default=50, help="one malformed request per N images (0: none)")
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
 
@@ -62,7 +62,7 @@ def main() -> None:
         rng.shuffle(paths)
         for path in paths:
             sent += 1
-            if sent % args.malformed_every == 0:
+            if args.malformed_every and sent % args.malformed_every == 0:
                 r = session.post(f"{args.url}/predict", files={"file": ("image.jpg", malformed(rng))}, timeout=30)
                 rejected += r.status_code != 200
             # A neutral file name: the API must not be able to read the class from it.

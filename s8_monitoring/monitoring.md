@@ -449,15 +449,16 @@ VM**, which you size yourself.
 
 !!! danger "Everything is public, `/metrics` included"
 
-    `--allow-unauthenticated` makes every endpoint public. Anyone with the URL can read how much
-    traffic you get and what your model predicts, and Cloud Run serves a container on a single port, so you can't hide
-    `/metrics` on a second one. That is acceptable for these exercises. In a real service you would require
-    authentication on the endpoint, or use the sidecar or push setups above, which don't expose metrics on the public
-    URL at all.
+    `--allow-unauthenticated` makes every endpoint public. Anyone with the URL can read how much traffic you get and
+    what your model predicts, and Cloud Run serves a container on a single port, so you can't hide `/metrics` on a
+    second one. That is acceptable for these exercises. In a real service you would require authentication on the
+    endpoint, or use the sidecar or push setups above, which don't expose metrics on the public URL at all.
 
     Anyone can also send anything to `/predict`. A file of a few hundred kB can unpack to gigabytes, and older versions
     of the packages that parse uploads have known vulnerabilities. That is why `decode` in `dataset.py` only accepts
     JPEG and PNG images of up to 25 megapixels, and why you should keep the versions in `requirements.txt` up to date.
+    The limit is per request: many large images at once can still use up the memory and restart the instance, which is
+    one more reason to require authentication in a real service.
 
 ### ❔ Exercises
 
