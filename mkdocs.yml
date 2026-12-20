@@ -5,6 +5,7 @@ exclude_docs: |
   docs/agents/
   docs/adr/
   GLOSSARY.md
+  s3_reproducibility/exercise_files/agent_safety/
 repo_url: https://github.com/SkafteNicki/dtu_mlops
 edit_uri: edit/main/
 copyright: Copyright &copy; 2021 - 2026 Nicki Skafte Detlefsen
