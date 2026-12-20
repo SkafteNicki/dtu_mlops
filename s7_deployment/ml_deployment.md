@@ -13,36 +13,41 @@ great framework, but it is a general framework meaning that it was not developed
 mind. This means that there are features which you may consider to be missing when considering running large scale
 machine learning models:
 
-* Dynamic-batching: if you have a large number of requests coming in, you may want to process them in batches to reduce the overhead of loading the model and running the inference. This is especially true if you are running your model on a GPU, where the overhead of loading the model is significant.
+* Dynamic-batching: if you have a large number of requests coming in, you may want to process them in batches to
+    reduce the overhead of loading the model and running the inference. This is especially true if you are running your
+    model on a GPU, where the overhead of loading the model is significant.
 
-* Async inference: FastAPI does support async requests but not a way to call the model asynchronously. This means that if you have a large number of requests coming in, you will have to wait for the model to finish processing (because the model is not async) before you can start processing the next request.
+* Async inference: FastAPI does support async requests but not a way to call the model asynchronously. This means that
+    if you have a large number of requests coming in, you will have to wait for the model to finish processing (because
+    the model is not async) before you can start processing the next request.
 
-* Native GPU support: you can definitely run part of your application in FastAPI if you want to. But again it was not built with machine learning in mind, so you will have to do some extra work to get it to work.
+* Native GPU support: you can definitely run part of your application in FastAPI if you want to. But again it was not
+    built with machine learning in mind, so you will have to do some extra work to get it to work.
 
 It should come as no surprise that multiple frameworks have therefore sprung up that better support deployment of
 machine learning algorithms (just listing a few here):
 
 ```python exec="1"
-# this code is being executed at build time to get the latest number of stars
+# this code is being executed at build time to get the latest number of stars and the date of the last push
 import requests
 
-def get_github_stars(owner_repo):
+def get_github_info(owner_repo):
     url = f"https://api.github.com/repos/{owner_repo}"
     response = requests.get(url)
     if response.status_code == 200:
         data = response.json()
-        return data.get("stargazers_count", 0)
+        return data.get("stargazers_count", 0), data.get("pushed_at", "")[:10]
     else:
-        return None
+        return None, "N/A"
 
-table =  "| 🌟 Framework | 🧩 Backend Agnostic | 🧠 Model Agnostic | 📂 Repository | ⭐ GitHub Stars |\n"
-table += "|--------------|---------------------|-------------------|---------------|----------------|\n"
+table =  "| 🌟 Framework | 🧩 Backend Agnostic | 🧠 Model Agnostic | 📂 Repository | ⭐ GitHub Stars | 🕒 Last Push |\n"
+table += "|--------------|---------------------|-------------------|---------------|----------------|--------------|\n"
 
 data = [
     ("Ray Serve", "Yes", "Yes", "ray-project/ray"),
     ("BentoML", "Yes", "Yes", "bentoml/bentoml"),
-    ("Triton Inference Server", "Yes", "Yes", "NVIDIA/triton-inference-server"),
-    ("OpenVINO", "Yes", "Yes", "openvinotoolkit/openvino"),
+    ("Triton Inference Server", "Yes", "Yes", "triton-inference-server/server"),
+    ("OpenVINO", "Yes", "Yes", "openvinotoolkit/model_server"),
     ("Seldon-core", "Yes", "Yes", "seldonio/seldon-core"),
     ("Litserve", "Yes", "Yes", "Lightning-AI/LitServe"),
     ("Torchserve", "No", "Yes", "pytorch/serve"),
@@ -51,11 +56,11 @@ data = [
 ]
 
 for framework, backend_agnostic, model_agnostic, repo in data:
-    stars_count = get_github_stars(repo)
+    stars_count, last_push = get_github_info(repo)
     stars = f"{stars_count / 1000:.1f}k" if stars_count is not None else "⭐ N/A"
-    backend_emoji = "✅" if backend_agnostic == "Yes" else "❌"
-    model_emoji = "✅" if model_agnostic == "Yes" else "❌"
-    table += f"| {framework} | {backend_emoji} | {model_emoji} | [🔗 Link](https://github.com/{repo}) | {stars} |\n"
+    backend = "✅" if backend_agnostic == "Yes" else "❌"
+    model = "✅" if model_agnostic == "Yes" else "❌"
+    table += f"| {framework} | {backend} | {model} | [🔗 Link](https://github.com/{repo}) | {stars} | {last_push} |\n"
 
 print(table)
 ```
@@ -78,10 +83,22 @@ framework to deploy your model, you should consider the following:
     from the list above, `Triton Inference Server` was developed by Nvidia and has a large community of users. As a good
     rule of thumb, the more stars a repository has on GitHub, the larger the community. It is also worth checking how
     actively maintained a framework is, since a stopped framework will not get bug fixes or new features. As an example,
-    the `Torchserve` repository has been archived and is no longer maintained.
+    the `Torchserve` repository has been archived and is no longer maintained, and the `Seldon-core` repository has
+    not been updated since March 2026.
 
-In this module we are going to be looking at the `Ray Serve` framework. It strikes a good balance between ease of use and having the features that matter when serving models under real load: batching incoming requests, running multiple replicas of a model, scaling the number of replicas up and down with the traffic, and combining multiple models into one application. It is also actively maintained, which, as mentioned above, is worth checking before adopting any framework. However, before we dive into this serving framework, we are going to look at a general way to package our
-machine learning models that should work with most of the above frameworks.
+* **Ownership and license**. A framework is only as stable as the company or community behind it, and the owner,
+    the license and even the documentation of a framework can change over time. As an example from the list above,
+    `BentoML` was acquired by Modular in February 2026, which was then acquired by Qualcomm in July 2026, and the
+    `BentoML` documentation has been offline since November 2026. Similarly, `Seldon-core` changed its license in 2024
+    to the Business Source License, which does not allow free use in production. It is therefore worth checking who
+    owns a framework and under which license it is released before adopting it.
+
+In this module we are going to be looking at the `Ray Serve` framework. It strikes a good balance between ease of use
+and having the features that matter when serving models under real load: batching incoming requests, running multiple
+replicas of a model, scaling the number of replicas up and down with the traffic, and combining multiple models into one
+application. It is also actively maintained, which, as mentioned above, is worth checking before adopting any framework.
+However, before we dive into this serving framework, we are going to look at a general way to package our machine
+learning models that should work with most of the above frameworks.
 
 ## Model Packaging
 
