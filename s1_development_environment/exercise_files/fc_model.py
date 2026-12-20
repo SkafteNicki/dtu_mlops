@@ -26,7 +26,7 @@ class Network(nn.Module):
         self.dropout = nn.Dropout(p=drop_p)
 
     def forward(self, x):
-        """Forward pass through the network, returns the output logits."""
+        """Forward pass through the network, returns the log-probabilities (log-softmax) of the classes."""
         for each in self.hidden_layers:
             x = nn.functional.relu(each(x))
             x = self.dropout(x)

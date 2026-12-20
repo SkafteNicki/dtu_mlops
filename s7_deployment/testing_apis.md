@@ -147,8 +147,9 @@ your API then you can get the endpoint by going to the UI and looking at the ser
 
 <figure markdown>
 ![Image](../figures/gcp_run_monitoring.png){ width="600" }
-<figcaption> The endpoint can be seen in the top center. It always starts with `https://<my-service-name>` followed by
-a random string and then `.a.run.app`</figcaption>
+<figcaption> The endpoint can be seen in the top center. It starts with `https://<my-service-name>` and looks either
+like `https://<my-service-name>-<random-string>.a.run.app` or like
+`https://<my-service-name>-<project-number>.<region>.run.app`</figcaption>
 </figure>
 
 However, we can also use the `gcloud` command to get the endpoint:
