@@ -94,9 +94,10 @@ def test_answered_request_is_counted_by_class_and_timed(client: TestClient) -> N
         (b"this is not an image", "not_an_image"),
         (synthetic_image(2, fmt="JPEG")[:300], "not_an_image"),
         (oversized_png(), "not_an_image"),
+        (synthetic_image(4, fmt="BMP"), "not_an_image"),
         (b"", "empty"),
     ],
-    ids=["text", "truncated", "oversized", "empty"],
+    ids=["text", "truncated", "oversized", "unsupported", "empty"],
 )
 def test_malformed_request_is_counted_as_an_error(client: TestClient, data: bytes, reason: str) -> None:
     """A malformed request gets a 400, counts as an error with its reason, and is not timed."""

@@ -25,6 +25,7 @@ CHANNELS = 3
 
 DATA_DIR = Path("data/rps")
 IMAGE_SUFFIXES = (".png", ".jpg", ".jpeg")
+IMAGE_FORMATS = ("PNG", "JPEG")
 
 
 class BadImageError(ValueError):
@@ -36,14 +37,17 @@ class BadImageError(ValueError):
 
 
 def decode(data: bytes) -> Image.Image:
-    """Turn the bytes of an uploaded file into an image, or raise ``BadImageError``."""
+    """Turn the bytes of an uploaded JPEG or PNG file into an upright RGB image, or raise ``BadImageError``."""
     if not data:
         reason, detail = "empty", "the file is empty"
         raise BadImageError(reason, detail)
     try:
-        img = Image.open(io.BytesIO(data))
-        img.load()  # decode now, so a truncated file fails here and not later
-    except (OSError, SyntaxError, ValueError, Image.DecompressionBombError) as err:  # what Pillow raises on bad files
+        # Anyone can upload anything, so only the formats we need are tried, not the dozens Pillow knows.
+        img = Image.open(io.BytesIO(data), formats=IMAGE_FORMATS)
+        # This decodes the whole file, so a broken one fails here and not later.
+        img = ImageOps.exif_transpose(img).convert("RGB")
+        img.info.clear()  # the rotation is applied; broken metadata can't cause trouble later
+    except Exception as err:  # noqa: BLE001  (Pillow raises many kinds of exceptions on broken files)
         reason, detail = "not_an_image", f"not a readable image: {err}"
         raise BadImageError(reason, detail) from None
     return img
