@@ -61,4 +61,4 @@ also how to deploy services in the cloud.
         serverless containers
     * Can create basic continuouss deployment pipelines for your models
     * Understand the basics of frontend development and how to create a frontend for your application using Streamlit
-    * Know how to use more advanced frameworks like onnx and bentoml to deploy your machine learning models
+    * Know how to use more advanced frameworks like onnx and Ray Serve to deploy your machine learning models
