@@ -79,7 +79,7 @@ def _load(paths: list[Path], labels: list[int]) -> tuple[torch.Tensor, torch.Ten
 def load_batch(batch: str = "batch-000", data_dir: Path = DATA_DIR) -> tuple[torch.Tensor, torch.Tensor]:
     """A labelled batch, ``images/<batch>/`` with ``labels/<batch>/labels.csv``: (images N x 3 x H x W, labels N)."""
     labels_csv = Path(data_dir) / "labels" / batch / "labels.csv"
-    rows = list(csv.DictReader(labels_csv.open())) if labels_csv.exists() else []
+    rows = list(csv.DictReader(labels_csv.read_text().splitlines())) if labels_csv.exists() else []
     paths = [Path(data_dir) / "images" / batch / Path(row["image"]).name for row in rows]
     return _load(paths, [CLASSES.index(row["label"]) for row in rows])
 

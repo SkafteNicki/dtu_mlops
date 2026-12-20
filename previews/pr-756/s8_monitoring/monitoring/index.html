@@ -2705,7 +2705,7 @@ the model inputs that look nothing like what it was trained on. This <em>trainin
 answers, not errors. With one function in one place (<code>CLASSES</code>, <code>IMAGE_SIZE</code> and <code>CHANNELS</code> live there too),
 both sides do the same thing by construction. The API answers with the predicted class, its confidence
 (the softmax probability of that class) and the model version. The version is the start of the checkpoint
-file's SHA-256 hash (<code>sha-1a2b3c4d</code>), so two different models can never report the same version. In the
+file's SHA-256 hash (<code>sha-1a2b3c4d</code>), so two different models practically never report the same version. In the
 Closing the loop module the model comes from the W&amp;B model registry instead, and the version with it.</p>
 </details>
 </li>
@@ -3073,7 +3073,8 @@ value already? Why does one of them show only its <code># HELP</code> and <code>
 <details class="success">
 <summary>Solution</summary>
 <p><code>predict_requests_total</code> has one sample, for the class that was predicted, and <code>predict_latency_seconds</code> has
-its buckets, <code>_count</code> and <code>_sum</code>. <code>predict_errors_total</code> shows only <code># HELP</code> and <code># TYPE</code>: it has a label,
+its buckets, <code>_count</code> and <code>_sum</code>. (The extra <code>_created</code> lines say when each series was created.)
+<code>predict_errors_total</code> shows only <code># HELP</code> and <code># TYPE</code>: it has a label,
 <code>reason</code>, and a labelled metric has one time series per label value. Nothing has been rejected yet, so no
 label value exists and there is no series to show. The series for <code>reason="not_an_image"</code> appears the first
 time that reason is counted. A metric without labels would show <code>0</code> right away.</p>
@@ -3280,8 +3281,9 @@ accuracy will never show.</p>
 Which tests fail if you forget to count the errors?</strong></p>
 <details class="success">
 <summary>Solution</summary>
-<p><code>test_metrics_expose_the_three_service_metrics</code> (no <code>predict_errors</code> family on <code>/metrics</code>) and all four cases
-of <code>test_malformed_request_is_counted_as_an_error</code>.</p>
+<p>All four cases of <code>test_malformed_request_is_counted_as_an_error</code>. If you define the counter but never
+increment it, <code>test_metrics_expose_the_three_service_metrics</code> still passes, because <code>/metrics</code> shows the
+<code># HELP</code> and <code># TYPE</code> lines anyway. Only if you never define the counter does that test fail too.</p>
 </details>
 </li>
 </ol>
@@ -4437,8 +4439,8 @@ the URL reaches the same counters, so the numbers Prometheus stores are right. <
 instance from scaling to zero (which would reset every counter), <code>--max-instances=1</code> keeps a second one from
 appearing. With request-based billing Cloud Run throttles the CPU outside of requests; with instance-based
 billing the instance keeps its CPU between requests, which the next module needs when the API writes the
-production window in the background. Since the instance runs all the time anyway, you pay for it all the time
-in both models.</p>
+production window in the background. You pay for the instance all the time in both models: at one rate
+with instance-based billing, and at a lower rate while it is idle with request-based billing.</p>
 </details>
 </li>
 </ol>
@@ -4513,34 +4515,34 @@ default network (the default network also allows RDP on port 3389, but nothing l
 Prometheus and Grafana listen on the VM's <code>127.0.0.1</code> only.</p>
 </li>
 <li>
-<p>Copy the configuration to the VM (the API stays on Cloud Run, so the VM needs no code, data or model) and fill in
-    the <code>TODO</code> in <code>prometheus.cloud.yml</code> with the host name of your Cloud Run service:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-23-1"><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>gcloud<span class="w"> </span>compute<span class="w"> </span>ssh<span class="w"> </span>monitoring-vm<span class="w"> </span>--zone<span class="o">=</span><span class="nv">$ZONE</span><span class="w"> </span>--command<span class="w"> </span><span class="s2">"mkdir -p ~/monitoring_stack"</span>
-</span><span id="__span-23-2"><a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>gcloud<span class="w"> </span>compute<span class="w"> </span>scp<span class="w"> </span>--zone<span class="o">=</span><span class="nv">$ZONE</span><span class="w"> </span>--recurse<span class="w"> </span>compose.yaml<span class="w"> </span>prometheus.cloud.yml<span class="w"> </span>grafana<span class="w"> </span>monitoring-vm:~/monitoring_stack/
-</span></code></pre></div>
-<div class="language-yaml highlight"><table class="highlighttable"><tr><th colspan="2" class="filename"><span class="filename">prometheus.cloud.yml</span></th></tr><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-24-1"> 1</a></span>
-<span class="normal"><a href="#__codelineno-24-2"> 2</a></span>
-<span class="normal"><a href="#__codelineno-24-3"> 3</a></span>
-<span class="normal"><a href="#__codelineno-24-4"> 4</a></span>
-<span class="normal"><a href="#__codelineno-24-5"> 5</a></span>
-<span class="normal"><a href="#__codelineno-24-6"> 6</a></span>
-<span class="normal"><a href="#__codelineno-24-7"> 7</a></span>
-<span class="normal"><a href="#__codelineno-24-8"> 8</a></span>
-<span class="normal"><a href="#__codelineno-24-9"> 9</a></span>
-<span class="normal"><a href="#__codelineno-24-10">10</a></span>
-<span class="normal"><a href="#__codelineno-24-11">11</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-24-1"><a id="__codelineno-24-1" name="__codelineno-24-1"></a><span class="c1"># Prometheus on the VM scrapes the API on Cloud Run, over HTTPS.</span>
-</span><span id="__span-24-2"><a id="__codelineno-24-2" name="__codelineno-24-2"></a><span class="c1"># This is only correct while the service runs exactly one instance (min = max = 1).</span>
-</span><span id="__span-24-3"><a id="__codelineno-24-3" name="__codelineno-24-3"></a><span class="nt">global</span><span class="p">:</span>
-</span><span id="__span-24-4"><a id="__codelineno-24-4" name="__codelineno-24-4"></a><span class="w">  </span><span class="nt">scrape_interval</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">15s</span>
-</span><span id="__span-24-5"><a id="__codelineno-24-5" name="__codelineno-24-5"></a>
-</span><span id="__span-24-6"><a id="__codelineno-24-6" name="__codelineno-24-6"></a><span class="nt">scrape_configs</span><span class="p">:</span>
-</span><span id="__span-24-7"><a id="__codelineno-24-7" name="__codelineno-24-7"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">job_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">api</span>
-</span><span id="__span-24-8"><a id="__codelineno-24-8" name="__codelineno-24-8"></a><span class="w">    </span><span class="nt">scheme</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https</span>
-</span><span id="__span-24-9"><a id="__codelineno-24-9" name="__codelineno-24-9"></a><span class="w">    </span><span class="nt">static_configs</span><span class="p">:</span>
-</span><span id="__span-24-10"><a id="__codelineno-24-10" name="__codelineno-24-10"></a><span class="w">      </span><span class="c1"># TODO: the host name of your Cloud Run service, without https:// (gcloud run services describe ...)</span>
-</span><span id="__span-24-11"><a id="__codelineno-24-11" name="__codelineno-24-11"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">targets</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"&lt;your-service&gt;.run.app"</span><span class="p p-Indicator">]</span>
+<p>On your laptop, fill in the <code>TODO</code> in <code>prometheus.cloud.yml</code> with the host name of your Cloud Run service:</p>
+<div class="language-yaml highlight"><table class="highlighttable"><tr><th colspan="2" class="filename"><span class="filename">prometheus.cloud.yml</span></th></tr><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-23-1"> 1</a></span>
+<span class="normal"><a href="#__codelineno-23-2"> 2</a></span>
+<span class="normal"><a href="#__codelineno-23-3"> 3</a></span>
+<span class="normal"><a href="#__codelineno-23-4"> 4</a></span>
+<span class="normal"><a href="#__codelineno-23-5"> 5</a></span>
+<span class="normal"><a href="#__codelineno-23-6"> 6</a></span>
+<span class="normal"><a href="#__codelineno-23-7"> 7</a></span>
+<span class="normal"><a href="#__codelineno-23-8"> 8</a></span>
+<span class="normal"><a href="#__codelineno-23-9"> 9</a></span>
+<span class="normal"><a href="#__codelineno-23-10">10</a></span>
+<span class="normal"><a href="#__codelineno-23-11">11</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-23-1"><a id="__codelineno-23-1" name="__codelineno-23-1"></a><span class="c1"># Prometheus on the VM scrapes the API on Cloud Run, over HTTPS.</span>
+</span><span id="__span-23-2"><a id="__codelineno-23-2" name="__codelineno-23-2"></a><span class="c1"># This is only correct while the service runs exactly one instance (min = max = 1).</span>
+</span><span id="__span-23-3"><a id="__codelineno-23-3" name="__codelineno-23-3"></a><span class="nt">global</span><span class="p">:</span>
+</span><span id="__span-23-4"><a id="__codelineno-23-4" name="__codelineno-23-4"></a><span class="w">  </span><span class="nt">scrape_interval</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">15s</span>
+</span><span id="__span-23-5"><a id="__codelineno-23-5" name="__codelineno-23-5"></a>
+</span><span id="__span-23-6"><a id="__codelineno-23-6" name="__codelineno-23-6"></a><span class="nt">scrape_configs</span><span class="p">:</span>
+</span><span id="__span-23-7"><a id="__codelineno-23-7" name="__codelineno-23-7"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">job_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">api</span>
+</span><span id="__span-23-8"><a id="__codelineno-23-8" name="__codelineno-23-8"></a><span class="w">    </span><span class="nt">scheme</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https</span>
+</span><span id="__span-23-9"><a id="__codelineno-23-9" name="__codelineno-23-9"></a><span class="w">    </span><span class="nt">static_configs</span><span class="p">:</span>
+</span><span id="__span-23-10"><a id="__codelineno-23-10" name="__codelineno-23-10"></a><span class="w">      </span><span class="c1"># TODO: the host name of your Cloud Run service, without https:// (gcloud run services describe ...)</span>
+</span><span id="__span-23-11"><a id="__codelineno-23-11" name="__codelineno-23-11"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">targets</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"&lt;your-service&gt;.run.app"</span><span class="p p-Indicator">]</span>
 </span></code></pre></div></td></tr></table></div>
-<p>Then start Prometheus and Grafana on the VM (pulling the images takes a minute or two):</p>
+<p>Then copy the configuration to the VM. The API stays on Cloud Run, so the VM needs no code, data or model:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-24-1"><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>gcloud<span class="w"> </span>compute<span class="w"> </span>ssh<span class="w"> </span>monitoring-vm<span class="w"> </span>--zone<span class="o">=</span><span class="nv">$ZONE</span><span class="w"> </span>--command<span class="w"> </span><span class="s2">"mkdir -p ~/monitoring_stack"</span>
+</span><span id="__span-24-2"><a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>gcloud<span class="w"> </span>compute<span class="w"> </span>scp<span class="w"> </span>--zone<span class="o">=</span><span class="nv">$ZONE</span><span class="w"> </span>--recurse<span class="w"> </span>compose.yaml<span class="w"> </span>prometheus.cloud.yml<span class="w"> </span>grafana<span class="w"> </span>monitoring-vm:~/monitoring_stack/
+</span></code></pre></div>
+<p>Finally, start Prometheus and Grafana on the VM (pulling the images takes a minute or two):</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-25-1"><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>gcloud<span class="w"> </span>compute<span class="w"> </span>ssh<span class="w"> </span>monitoring-vm<span class="w"> </span>--zone<span class="o">=</span><span class="nv">$ZONE</span>
 </span><span id="__span-25-2"><a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a><span class="nb">cd</span><span class="w"> </span>~/monitoring_stack
 </span><span id="__span-25-3"><a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a><span class="nv">PROMETHEUS_CONFIG</span><span class="o">=</span>./prometheus.cloud.yml<span class="w"> </span>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>prometheus<span class="w"> </span>grafana
@@ -4554,8 +4556,8 @@ HTTPS on port 443, and <code>/metrics</code> is the default path.</p>
 </span><span id="__span-26-2"><a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">targets</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"classifier-api-abc123xyz-ew.a.run.app"</span><span class="p p-Indicator">]</span>
 </span></code></pre></div>
 <p><code>echo $API_URL | sed 's#https://##'</code> gives you the host name. <code>gcloud run deploy</code> may print a second URL of
-the form <code>classifier-api-&lt;project number&gt;.&lt;region&gt;.run.app</code>; both reach the same service. If you changed the
-file after starting, restart Prometheus:
+the form <code>classifier-api-&lt;project number&gt;.&lt;region&gt;.run.app</code>; both reach the same service. If you change the
+file on the VM after starting, restart Prometheus:
 <code>PROMETHEUS_CONFIG=./prometheus.cloud.yml docker compose up -d --force-recreate prometheus</code>.</p>
 </details>
 </li>
@@ -4575,8 +4577,10 @@ right IAM role. Nothing listens on a public port: there is no firewall rule for 
 containers publish on <code>127.0.0.1</code> only, so even a firewall mistake would not expose them. That matters here,
 because this Grafana makes every visitor an admin. Closing the tunnel only closes your window into it:
 Prometheus keeps scraping and Grafana keeps evaluating alerts on the VM.</p>
-<p>For an even stricter setup, delete the <code>default-allow-ssh</code> rule and connect with <code>--tunnel-through-iap</code>: SSH
-then goes through Google's Identity-Aware Proxy and the VM needs no rule open to the internet at all.</p>
+<p>For an even stricter setup, let SSH in only through Google's
+<a href="https://cloud.google.com/iap/docs/using-tcp-forwarding">Identity-Aware Proxy</a>: add a firewall rule that allows
+port 22 from the proxy's range <code>35.235.240.0/20</code>, then delete <code>default-allow-ssh</code> and connect with
+<code>--tunnel-through-iap</code>. The VM then has no port open to the internet at all.</p>
 </details>
 </li>
 <li>
@@ -4617,8 +4621,11 @@ them.</p>
 <li>
 <p>Query (data source Prometheus):</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-28-1"><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>sum(rate(predict_errors_total[1m]))
-</span><span id="__span-28-2"><a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>  / (sum(rate(predict_requests_total[1m])) + sum(rate(predict_errors_total[1m])))
+</span><span id="__span-28-2"><a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>  / ((sum(rate(predict_requests_total[1m])) or vector(0)) + sum(rate(predict_errors_total[1m])))
 </span></code></pre></div>
+<p>The <code>or vector(0)</code> matters when <em>every</em> request fails after a restart. Then <code>predict_requests_total</code> has
+no series yet, and without it the whole expression returns no data: the alert would stay silent during a
+total outage. With it, the share is <code>1</code>.</p>
 </li>
 <li>
 <p>Alert condition: the query is above <code>0.05</code> (in the advanced options: <em>Reduce</em> with <em>Last</em>, then
@@ -4626,9 +4633,10 @@ them.</p>
 </li>
 <li>Folder and evaluation group: any, evaluated every <code>1m</code>, with a pending period of <code>1m</code>.</li>
 <li><em>Configure no data and error handling</em>: set <strong>Alert state if no data</strong> to <strong>Normal</strong>. Until the first error
-    the error counter has no series at all (the <code># HELP</code>/<code># TYPE</code> exercise), so the query returns no data, and
-    without traffic the division has nothing to divide. Neither means the service is failing. (If the API
-    itself is down, <code>up{job="api"} == 0</code> is the signal for that, and would be a good second alert.)</li>
+    the error counter has no series at all (the <code># HELP</code>/<code># TYPE</code> exercise), so the query returns no data,
+    which here means that nothing has failed. Without traffic the share is <code>0/0 = NaN</code>, which is not above
+    the threshold either. If the API itself is down, this rule sees nothing: <code>up{job="api"} == 0</code> is the
+    signal for that, and would be a good second alert.</li>
 <li>Contact point: your Discord contact point. Add a summary, for example <em>More than 5% of /predict requests
     fail</em>.</li>
 </ul>
@@ -4674,10 +4682,11 @@ the simplest to see and reason about, but in a new production system OTel is a g
 </ol>
 <h2 id="stop-what-is-billed">Stop what is billed</h2>
 <p>The next module, <a href="../data_drifting/">Data drifting</a>, adds to the same VM and service. When you are done for the day:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-30-1"><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a><span class="c1"># The API: allow it to scale to zero (it then costs nothing while idle) ...</span>
-</span><span id="__span-30-2"><a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a>gcloud<span class="w"> </span>run<span class="w"> </span>services<span class="w"> </span>update<span class="w"> </span>classifier-api<span class="w"> </span>--region<span class="o">=</span><span class="nv">$REGION</span><span class="w"> </span>--min-instances<span class="o">=</span><span class="m">0</span>
-</span><span id="__span-30-3"><a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a><span class="c1"># ... and stop the VM (you still pay a little for its disk while it is stopped).</span>
-</span><span id="__span-30-4"><a id="__codelineno-30-4" name="__codelineno-30-4" href="#__codelineno-30-4"></a>gcloud<span class="w"> </span>compute<span class="w"> </span>instances<span class="w"> </span>stop<span class="w"> </span>monitoring-vm<span class="w"> </span>--zone<span class="o">=</span><span class="nv">$ZONE</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-30-1"><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">REGION</span><span class="o">=</span>europe-west1<span class="w"> </span><span class="nv">ZONE</span><span class="o">=</span>europe-west1-b<span class="w">     </span><span class="c1"># again, if you opened a new terminal</span>
+</span><span id="__span-30-2"><a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a><span class="c1"># The API: allow it to scale to zero (it then costs nothing while idle) ...</span>
+</span><span id="__span-30-3"><a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a>gcloud<span class="w"> </span>run<span class="w"> </span>services<span class="w"> </span>update<span class="w"> </span>classifier-api<span class="w"> </span>--region<span class="o">=</span><span class="nv">$REGION</span><span class="w"> </span>--min-instances<span class="o">=</span><span class="m">0</span>
+</span><span id="__span-30-4"><a id="__codelineno-30-4" name="__codelineno-30-4" href="#__codelineno-30-4"></a><span class="c1"># ... and stop the VM (you still pay a little for its disk, and for the image in Artifact Registry).</span>
+</span><span id="__span-30-5"><a id="__codelineno-30-5" name="__codelineno-30-5" href="#__codelineno-30-5"></a>gcloud<span class="w"> </span>compute<span class="w"> </span>instances<span class="w"> </span>stop<span class="w"> </span>monitoring-vm<span class="w"> </span>--zone<span class="o">=</span><span class="nv">$ZONE</span>
 </span></code></pre></div>
 <p>To continue, <code>gcloud compute instances start monitoring-vm --zone=$ZONE</code> (the containers start by themselves) and set
 <code>--min-instances=1</code> again. When you are done with the session for good, delete everything:</p>
@@ -4707,7 +4716,7 @@ the simplest to see and reason about, but in a new production system OTel is a g
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 20, 2026 08:26:20">December 20, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 20, 2026 08:45:13">December 20, 2026</span>
   </span>
 
     

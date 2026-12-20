@@ -41,7 +41,7 @@ def save_checkpoint(model: MyAwesomeModel, path: Path) -> None:
 def load_checkpoint(path: Path) -> tuple[MyAwesomeModel, str]:
     """Load a checkpoint. Returns the model in eval mode and its version.
 
-    The version is the start of the file's SHA-256 hash: two different models never report the same version.
+    The version is the start of the file's SHA-256 hash: two different models practically never share a version.
     """
     path = Path(path)
     if not path.exists():

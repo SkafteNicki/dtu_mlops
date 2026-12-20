@@ -9,4 +9,4 @@ datasources:
     access: proxy
     isDefault: true
     jsonData:
-      timeInterval: 5s
+      timeInterval: 15s  # the longest scrape interval we use (5 s locally, 15 s on the VM)
