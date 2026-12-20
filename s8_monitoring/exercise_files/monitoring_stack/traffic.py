@@ -48,9 +48,11 @@ def main() -> None:
     rng = random.Random(args.seed)
     session = requests.Session()
     try:
-        version = session.get(f"{args.url}/health", timeout=30).json()["model_version"]
-    except requests.ConnectionError:
-        msg = f"no API at {args.url}: is it running?"
+        health = session.get(f"{args.url}/health", timeout=30)
+        health.raise_for_status()
+        version = health.json()["model_version"]
+    except requests.RequestException as err:
+        msg = f"no API at {args.url}: is it running? ({err})"
         raise SystemExit(msg) from None
     print(f"sending {args.repeat} x {len(paths)} images to {args.url} (model version {version})")
 

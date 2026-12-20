@@ -78,6 +78,10 @@ files are:
     uv add --dev pytest httpx
     ```
 
+    On Linux this installs torch with the CUDA libraries, which takes several GB. See
+    [the note on installing PyTorch](../s1_development_environment/deep_learning_software.md#a-note-on-installing-pytorch)
+    if you want the much smaller CPU-only build instead.
+
 2. Get the data and a model. If you still have `data/rps` from the
     [Deep Learning Software](../s1_development_environment/deep_learning_software.md) final exercise, copy it into the
     folder; otherwise download it again from the course's copy on the Hugging Face Hub (about 5 minutes, many small
@@ -198,11 +202,12 @@ anywhere; it only counts.
 
     ??? success "Solution"
 
-        `prometheus_client` registers some collectors in its default registry by itself: `process_*` (resident memory,
-        CPU seconds, open file descriptors, start time) and `python_*` (garbage collector, interpreter version). They
-        describe the process, not the requests, so they belong to the **system** layer. The three metrics you added
-        are the **service** layer. (If you only want your own metrics, you can create your own `CollectorRegistry`
-        and expose that instead.)
+        `prometheus_client` registers some collectors in its default registry by itself: `python_*` (garbage collector,
+        interpreter version) and, on Linux only, `process_*` (resident memory, CPU seconds, open file descriptors, start
+        time). On macOS and Windows you will see the `process_*` metrics once the API runs in a Linux container, in the
+        next section. They describe the process, not the requests, so they belong to the **system** layer. The three
+        metrics you added are the **service** layer. (If you only want your own metrics, you can create your own
+        `CollectorRegistry` and expose that instead.)
 
 5. Replay the RPS test set through the API, in a second terminal:
 
@@ -383,8 +388,8 @@ VM**, which you size yourself.
 
 1. Build the API image for `linux/amd64` (needed on Apple Silicon, harmless elsewhere) and push it to Artifact Registry.
     The upload is about 300 MB, so this takes from under a minute to about 10 minutes, depending on your connection.
-    The first command enables the three APIs this module uses; in a project where they are already on, it does
-    nothing.
+    `gcloud services enable` turns on the three APIs this module uses; in a project where they are already on, it
+    does nothing.
 
     ```bash
     export PROJECT=$(gcloud config get-value project) REGION=europe-west1 ZONE=europe-west1-b
@@ -417,13 +422,14 @@ VM**, which you size yourself.
 
     ??? success "Solution"
 
-        The metrics live in the memory of the instance that counted them. With exactly one instance, every scrape of
-        the URL reaches the same counters, so the numbers Prometheus stores are right. `--min-instances=1` keeps that
+        The metrics live in the memory of the instance that counted them. With exactly one instance, every scrape of the
+        URL reaches the same counters, so the numbers Prometheus stores are right. `--min-instances=1` keeps that
         instance from scaling to zero (which would reset every counter), `--max-instances=1` keeps a second one from
-        appearing. With request-based billing Cloud Run throttles the CPU outside of requests; with instance-based
-        billing the instance keeps its CPU between requests, which the next module needs when the API writes the
-        production window in the background. You pay for the instance all the time in both models: at one rate
-        with instance-based billing, and at a lower rate while it is idle with request-based billing.
+        appearing, apart from a short overlap when you deploy a new version. With request-based billing Cloud Run
+        throttles the CPU outside of requests; with instance-based billing the instance keeps its CPU between requests,
+        which the next module needs when the API writes the production window in the background. You pay for the
+        instance all the time in both models: at one rate with instance-based billing, and at a lower rate while it is
+        idle with request-based billing.
 
 !!! warning "Why scraping a Cloud Run URL breaks once the service autoscales"
 
@@ -535,15 +541,23 @@ VM**, which you size yourself.
         file on the VM after starting, restart Prometheus:
         `PROMETHEUS_CONFIG=./prometheus.cloud.yml docker compose up -d --force-recreate prometheus`.
 
-4. Reach Grafana through an **SSH tunnel**. Stop your local stack first (`docker compose down` on your laptop), because
-    the tunnel uses the same ports:
+4. Leave the VM (`exit`) and reach Grafana through an **SSH tunnel** from your laptop. Stop your local stack first
+    (`docker compose down`), because the tunnel uses the same ports:
 
     ```bash
     gcloud compute ssh monitoring-vm --zone=$ZONE -- -N -L 3000:localhost:3000 -L 9090:localhost:9090
     ```
 
-    While this runs, <http://localhost:3000> on your laptop is Grafana on the VM, and <http://localhost:9090> is its
-    Prometheus. Check that the `api` target is up and that your provisioned dashboard is there, then replay traffic
+    The command prints nothing and has to keep running, so use a **second terminal** on your laptop, in the same
+    folder, for everything that follows. It does not know your variables yet, so set them again:
+
+    ```bash
+    export REGION=europe-west1 ZONE=europe-west1-b
+    export API_URL=$(gcloud run services describe classifier-api --region=$REGION --format='value(status.url)')
+    ```
+
+    While the tunnel runs, <http://localhost:3000> on your laptop is Grafana on the VM, and <http://localhost:9090> is
+    its Prometheus. Check that the `api` target is up and that your provisioned dashboard is there, then replay traffic
     against Cloud Run and watch it arrive. **Who on the internet can reach Grafana now? What happens to the monitoring
     when you close the tunnel?**
 
@@ -558,10 +572,11 @@ VM**, which you size yourself.
         For an even stricter setup, let SSH in only through Google's
         [Identity-Aware Proxy](https://cloud.google.com/iap/docs/using-tcp-forwarding): add a firewall rule that allows
         port 22 from the proxy's range `35.235.240.0/20`, then delete `default-allow-ssh` and connect with
-        `--tunnel-through-iap`. The VM then has no port open to the internet at all.
+        `--tunnel-through-iap`. The VM's SSH port is then no longer open to the internet.
 
-5. Check your sizing: on the VM, run `docker stats --no-stream` and `free -m` while you replay traffic and use the
-    dashboard. **Was your estimate right?**
+    5. Check your sizing: log in to the VM (`gcloud compute ssh monitoring-vm --zone=$ZONE`) and run `docker stats
+    --no-stream` and `free -m` there, while you replay traffic from your laptop and use the dashboard. **Was your
+    estimate right?**
 
 ## Alerting
 
@@ -609,9 +624,9 @@ them.
         * Folder and evaluation group: any, evaluated every `1m`, with a pending period of `1m`.
         * *Configure no data and error handling*: set **Alert state if no data** to **Normal**. Until the first error
             the error counter has no series at all (the `# HELP`/`# TYPE` exercise), so the query returns no data,
-            which here means that nothing has failed. Without traffic the share is `0/0 = NaN`, which is not above
-            the threshold either. If the API itself is down, this rule sees nothing: `up{job="api"} == 0` is the
-            signal for that, and would be a good second alert.
+            which here means that nothing has failed. When the traffic stops after some errors, the share becomes
+            `0/0 = NaN`, which is not above the threshold either. If the API itself is down, this rule sees nothing.
+            The signal for that is `up{job="api"}`, and a good second alert fires when it is below `1`.
         * Contact point: your Discord contact point. Add a summary, for example *More than 5% of /predict requests
             fail*.
 
@@ -622,7 +637,7 @@ them.
         A p95 latency rule works the same way, with
         `histogram_quantile(0.95, sum by (le) (rate(predict_latency_seconds_bucket[1m])))` and a threshold in seconds.
 
-4. Trigger it on purpose, with one malformed request for every second image:
+4. Trigger it on purpose from your laptop, with one malformed request for every second image:
 
     ```bash
     uv run python traffic.py data/rps/test --url $API_URL --malformed-every 2 --repeat 3 --delay 0.1
@@ -634,10 +649,10 @@ them.
 
     ??? success "Solution"
 
-        Usually two to four minutes. The delay adds up from the scrape interval (15 s on the VM), the `[1m]` window of
-        `rate()` that has to fill with errors, the evaluation interval (1 min), the pending period (1 min) and the
-        notification policy's group wait (30 s by default). Each of them trades speed against false alarms: a shorter
-        pending period pages you for every short blip.
+        Usually two to four minutes. The delay adds up from the scrape interval (15 s on the VM), the time until errors
+        make up more than 5% of the `[1m]` window of `rate()`, the evaluation interval (1 min), the pending period (1
+        min) and the notification policy's group wait (30 s by default). Each of them trades speed against false alarms:
+        a shorter pending period pages you for every short blip.
 
 ## OpenTelemetry
 
