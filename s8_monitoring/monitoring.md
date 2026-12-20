@@ -113,7 +113,7 @@ files are:
         answers, not errors. With one function in one place (`CLASSES`, `IMAGE_SIZE` and `CHANNELS` live there too),
         both sides do the same thing by construction. The API answers with the predicted class, its confidence
         (the softmax probability of that class) and the model version. The version is the start of the checkpoint
-        file's SHA-256 hash (`sha-1a2b3c4d`), so two different models can never report the same version. In the
+        file's SHA-256 hash (`sha-1a2b3c4d`), so two different models practically never report the same version. In the
         Closing the loop module the model comes from the W&B model registry instead, and the version with it.
 
 ## Instrumenting the API with Prometheus
@@ -185,7 +185,8 @@ anywhere; it only counts.
     ??? success "Solution"
 
         `predict_requests_total` has one sample, for the class that was predicted, and `predict_latency_seconds` has
-        its buckets, `_count` and `_sum`. `predict_errors_total` shows only `# HELP` and `# TYPE`: it has a label,
+        its buckets, `_count` and `_sum`. (The extra `_created` lines say when each series was created.)
+        `predict_errors_total` shows only `# HELP` and `# TYPE`: it has a label,
         `reason`, and a labelled metric has one time series per label value. Nothing has been rejected yet, so no
         label value exists and there is no series to show. The series for `reason="not_an_image"` appears the first
         time that reason is counted. A metric without labels would show `0` right away.
@@ -239,8 +240,9 @@ anywhere; it only counts.
 
     ??? success "Solution"
 
-        `test_metrics_expose_the_three_service_metrics` (no `predict_errors` family on `/metrics`) and all four cases
-        of `test_malformed_request_is_counted_as_an_error`.
+        All four cases of `test_malformed_request_is_counted_as_an_error`. If you define the counter but never
+        increment it, `test_metrics_expose_the_three_service_metrics` still passes, because `/metrics` shows the
+        `# HELP` and `# TYPE` lines anyway. Only if you never define the counter does that test fail too.
 
 ## The local stack: Prometheus and Grafana
 
@@ -420,8 +422,8 @@ VM**, which you size yourself.
         instance from scaling to zero (which would reset every counter), `--max-instances=1` keeps a second one from
         appearing. With request-based billing Cloud Run throttles the CPU outside of requests; with instance-based
         billing the instance keeps its CPU between requests, which the next module needs when the API writes the
-        production window in the background. Since the instance runs all the time anyway, you pay for it all the time
-        in both models.
+        production window in the background. You pay for the instance all the time in both models: at one rate
+        with instance-based billing, and at a lower rate while it is idle with request-based billing.
 
 !!! warning "Why scraping a Cloud Run URL breaks once the service autoscales"
 
@@ -496,19 +498,20 @@ VM**, which you size yourself.
     default network (the default network also allows RDP on port 3389, but nothing listens on it on Ubuntu), and
     Prometheus and Grafana listen on the VM's `127.0.0.1` only.
 
-3. Copy the configuration to the VM (the API stays on Cloud Run, so the VM needs no code, data or model) and fill in
-    the `TODO` in `prometheus.cloud.yml` with the host name of your Cloud Run service:
+3. On your laptop, fill in the `TODO` in `prometheus.cloud.yml` with the host name of your Cloud Run service:
+
+    ```yaml linenums="1" title="prometheus.cloud.yml"
+    --8<-- "s8_monitoring/exercise_files/monitoring_stack/prometheus.cloud.yml"
+    ```
+
+    Then copy the configuration to the VM. The API stays on Cloud Run, so the VM needs no code, data or model:
 
     ```bash
     gcloud compute ssh monitoring-vm --zone=$ZONE --command "mkdir -p ~/monitoring_stack"
     gcloud compute scp --zone=$ZONE --recurse compose.yaml prometheus.cloud.yml grafana monitoring-vm:~/monitoring_stack/
     ```
 
-    ```yaml linenums="1" title="prometheus.cloud.yml"
-    --8<-- "s8_monitoring/exercise_files/monitoring_stack/prometheus.cloud.yml"
-    ```
-
-    Then start Prometheus and Grafana on the VM (pulling the images takes a minute or two):
+    Finally, start Prometheus and Grafana on the VM (pulling the images takes a minute or two):
 
     ```bash
     gcloud compute ssh monitoring-vm --zone=$ZONE
@@ -528,8 +531,8 @@ VM**, which you size yourself.
         ```
 
         `echo $API_URL | sed 's#https://##'` gives you the host name. `gcloud run deploy` may print a second URL of
-        the form `classifier-api-<project number>.<region>.run.app`; both reach the same service. If you changed the
-        file after starting, restart Prometheus:
+        the form `classifier-api-<project number>.<region>.run.app`; both reach the same service. If you change the
+        file on the VM after starting, restart Prometheus:
         `PROMETHEUS_CONFIG=./prometheus.cloud.yml docker compose up -d --force-recreate prometheus`.
 
 4. Reach Grafana through an **SSH tunnel**. Stop your local stack first (`docker compose down` on your laptop), because
@@ -552,8 +555,10 @@ VM**, which you size yourself.
         because this Grafana makes every visitor an admin. Closing the tunnel only closes your window into it:
         Prometheus keeps scraping and Grafana keeps evaluating alerts on the VM.
 
-        For an even stricter setup, delete the `default-allow-ssh` rule and connect with `--tunnel-through-iap`: SSH
-        then goes through Google's Identity-Aware Proxy and the VM needs no rule open to the internet at all.
+        For an even stricter setup, let SSH in only through Google's
+        [Identity-Aware Proxy](https://cloud.google.com/iap/docs/using-tcp-forwarding): add a firewall rule that allows
+        port 22 from the proxy's range `35.235.240.0/20`, then delete `default-allow-ssh` and connect with
+        `--tunnel-through-iap`. The VM then has no port open to the internet at all.
 
 5. Check your sizing: on the VM, run `docker stats --no-stream` and `free -m` while you replay traffic and use the
     dashboard. **Was your estimate right?**
@@ -592,16 +597,21 @@ them.
 
             ```txt
             sum(rate(predict_errors_total[1m]))
-              / (sum(rate(predict_requests_total[1m])) + sum(rate(predict_errors_total[1m])))
+              / ((sum(rate(predict_requests_total[1m])) or vector(0)) + sum(rate(predict_errors_total[1m])))
             ```
+
+            The `or vector(0)` matters when *every* request fails after a restart. Then `predict_requests_total` has
+            no series yet, and without it the whole expression returns no data: the alert would stay silent during a
+            total outage. With it, the share is `1`.
 
         * Alert condition: the query is above `0.05` (in the advanced options: *Reduce* with *Last*, then
             *Threshold* is above `0.05`).
         * Folder and evaluation group: any, evaluated every `1m`, with a pending period of `1m`.
         * *Configure no data and error handling*: set **Alert state if no data** to **Normal**. Until the first error
-            the error counter has no series at all (the `# HELP`/`# TYPE` exercise), so the query returns no data, and
-            without traffic the division has nothing to divide. Neither means the service is failing. (If the API
-            itself is down, `up{job="api"} == 0` is the signal for that, and would be a good second alert.)
+            the error counter has no series at all (the `# HELP`/`# TYPE` exercise), so the query returns no data,
+            which here means that nothing has failed. Without traffic the share is `0/0 = NaN`, which is not above
+            the threshold either. If the API itself is down, this rule sees nothing: `up{job="api"} == 0` is the
+            signal for that, and would be a good second alert.
         * Contact point: your Discord contact point. Add a summary, for example *More than 5% of /predict requests
             fail*.
 
@@ -654,9 +664,10 @@ Do these in project time, not during the module:
 The next module, [Data drifting](data_drifting.md), adds to the same VM and service. When you are done for the day:
 
 ```bash
+export REGION=europe-west1 ZONE=europe-west1-b     # again, if you opened a new terminal
 # The API: allow it to scale to zero (it then costs nothing while idle) ...
 gcloud run services update classifier-api --region=$REGION --min-instances=0
-# ... and stop the VM (you still pay a little for its disk while it is stopped).
+# ... and stop the VM (you still pay a little for its disk, and for the image in Artifact Registry).
 gcloud compute instances stop monitoring-vm --zone=$ZONE
 ```
 
