@@ -26,6 +26,8 @@ CHANNELS = 3
 DATA_DIR = Path("data/rps")
 IMAGE_SUFFIXES = (".png", ".jpg", ".jpeg")
 IMAGE_FORMATS = ("PNG", "JPEG")
+# A tiny file can hold an enormous image. Decoding one of 25 megapixels already takes about 300 MB of memory.
+MAX_PIXELS = 25_000_000
 
 
 class BadImageError(ValueError):
@@ -44,6 +46,9 @@ def decode(data: bytes) -> Image.Image:
     try:
         # Anyone can upload anything, so only the formats we need are tried, not the dozens Pillow knows.
         img = Image.open(io.BytesIO(data), formats=IMAGE_FORMATS)
+        if img.width * img.height > MAX_PIXELS:  # known from the file's header, before anything is decoded
+            detail = f"more than {MAX_PIXELS:,} pixels"
+            raise ValueError(detail)
         # This decodes the whole file, so a broken one fails here and not later.
         img = ImageOps.exif_transpose(img).convert("RGB")
         img.info.clear()  # the rotation is applied; broken metadata can't cause trouble later

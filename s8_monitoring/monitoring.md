@@ -447,13 +447,17 @@ VM**, which you size yourself.
     * **push** instead of being pulled: each instance sends its metrics with OTLP (see [OpenTelemetry](#opentelemetry)
         below) to a collector or to Prometheus' OTLP receiver.
 
-!!! danger "`/metrics` is public"
+!!! danger "Everything is public, `/metrics` included"
 
-    `--allow-unauthenticated` makes every endpoint public, `/metrics` included. Anyone with the URL can read how much
+    `--allow-unauthenticated` makes every endpoint public. Anyone with the URL can read how much
     traffic you get and what your model predicts, and Cloud Run serves a container on a single port, so you can't hide
     `/metrics` on a second one. That is acceptable for these exercises. In a real service you would require
     authentication on the endpoint, or use the sidecar or push setups above, which don't expose metrics on the public
     URL at all.
+
+    Anyone can also send anything to `/predict`. A file of a few hundred kB can unpack to gigabytes, and older versions
+    of the packages that parse uploads have known vulnerabilities. That is why `decode` in `dataset.py` only accepts
+    JPEG and PNG images of up to 25 megapixels, and why you should keep the versions in `requirements.txt` up to date.
 
 ### ❔ Exercises
 
@@ -501,9 +505,9 @@ VM**, which you size yourself.
         "sudo apt-get update && sudo apt-get install -y docker.io docker-compose-v2 && sudo usermod -aG docker \$USER"
     ```
 
-    We create **no firewall rules**. The only way into the VM is SSH, through the `default-allow-ssh` rule of the
-    default network (the default network also allows RDP on port 3389, but nothing listens on it on Ubuntu), and
-    Prometheus and Grafana listen on the VM's `127.0.0.1` only.
+    We create **no firewall rules**. The only way into the VM from the internet is SSH, through the
+    `default-allow-ssh` rule of the default network (which also allows RDP on port 3389, but nothing listens on it on
+    Ubuntu), and Prometheus and Grafana listen on the VM's `127.0.0.1` only.
 
 3. On your laptop, fill in the `TODO` in `prometheus.cloud.yml` with the host name of your Cloud Run service:
 
@@ -584,7 +588,7 @@ VM**, which you size yourself.
     Meanwhile, log in to the VM from a **third terminal**, look at what the stack uses, and leave again with `exit`:
 
     ```bash
-    gcloud compute ssh monitoring-vm --zone=europe-west1-b
+    gcloud compute ssh monitoring-vm --zone=europe-west1-b     # or the zone you chose
     docker stats --no-stream
     free -m
     ```
@@ -612,8 +616,8 @@ them.
     channel. Don't commit it.
 
 2. In the VM's Grafana, through the tunnel, add a **contact point**: *Alerting* → *Contact points* → *Create contact
-    point*, integration **Discord**, paste the webhook URL. Use *Test* to check that a message
-    arrives. The contact point is stored in the `grafana-data` volume on the VM, not in your files.
+    point*, integration **Discord**, paste the webhook URL. Use *Test* to check that a message arrives. The contact
+    point is stored in the `grafana-data` volume on the VM, not in your files.
 
 3. Create an **alert rule** on the share of failing requests (*Alerting* → *Alert rules* → *New alert rule*). Fire
     when more than 5% of requests fail for a minute, and send it to your Discord contact point. **What do you set for

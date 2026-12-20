@@ -51,7 +51,7 @@ def main() -> None:
         health = session.get(f"{args.url}/health", timeout=30)
         health.raise_for_status()
         version = health.json()["model_version"]
-    except (requests.RequestException, KeyError) as err:
+    except (requests.RequestException, KeyError, TypeError) as err:
         msg = f"no API at {args.url}: is it running? ({err})"
         raise SystemExit(msg) from None
     print(f"sending {args.repeat} x {len(paths)} images to {args.url} (model version {version})")

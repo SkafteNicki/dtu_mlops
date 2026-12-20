@@ -6,12 +6,10 @@ No data download, network, Docker or credentials are needed.
 """
 
 import io
-import struct
-import zlib
 
 import numpy as np
 import pytest
-from dataset import CLASSES
+from dataset import CLASSES, decode
 from fastapi.testclient import TestClient
 from model import MyAwesomeModel, save_checkpoint
 from PIL import Image
@@ -27,10 +25,10 @@ def synthetic_image(seed: int, size: tuple[int, int] = (120, 90), fmt: str = "PN
 
 
 def oversized_png() -> bytes:
-    """A tiny PNG file whose header claims 60000 x 60000 pixels; Pillow refuses to decode it."""
-    png = synthetic_image(3)
-    header = b"IHDR" + struct.pack(">II", 60000, 60000) + png[24:29]
-    return png[:12] + header + struct.pack(">I", zlib.crc32(header)) + png[33:]
+    """A valid PNG of 30 megapixels that is only about 90 KB as a file."""
+    buf = io.BytesIO()
+    Image.new("RGB", (6000, 5000)).save(buf, format="PNG")
+    return buf.getvalue()
 
 
 def metric_value(client: TestClient, sample_name: str, **labels: str) -> float:
@@ -109,3 +107,12 @@ def test_malformed_request_is_counted_as_an_error(client: TestClient, data: byte
     assert response.status_code == 400
     assert metric_value(client, "predict_errors_total", reason=reason) == errors_before + 1
     assert metric_value(client, "predict_latency_seconds_count") == answered_before
+
+
+def test_decode_applies_the_rotation_of_a_phone_photo() -> None:
+    """A photo taken in portrait is stored sideways with an EXIF rotation tag; ``decode`` returns it upright."""
+    exif = Image.Exif()
+    exif[274] = 6  # the Orientation tag: rotate by 90 degrees to show the photo upright
+    buf = io.BytesIO()
+    Image.new("RGB", (120, 90)).save(buf, format="JPEG", exif=exif)
+    assert decode(buf.getvalue()).size == (90, 120)
