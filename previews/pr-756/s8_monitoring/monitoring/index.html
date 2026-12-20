@@ -4596,11 +4596,11 @@ Prometheus keeps scraping and Grafana keeps evaluating alerts on the VM.</p>
 port 22 from the proxy's range <code>35.235.240.0/20</code>, then delete <code>default-allow-ssh</code> and connect with
 <code>--tunnel-through-iap</code>. The VM's SSH port is then no longer open to the internet.</p>
 </details>
-<ol>
-<li>Check your sizing: log in to the VM (<code>gcloud compute ssh monitoring-vm --zone=$ZONE</code>) and run <code>docker stats
---no-stream</code> and <code>free -m</code> there, while you replay traffic from your laptop and use the dashboard. <strong>Was your
-estimate right?</strong></li>
-</ol>
+</li>
+<li>
+<p>Check your sizing: log in to the VM (<code>gcloud compute ssh monitoring-vm --zone=$ZONE</code>) and run
+    <code>docker stats --no-stream</code> and <code>free -m</code> there, while you replay traffic from your laptop and use the dashboard.
+    <strong>Was your estimate right?</strong></p>
 </li>
 </ol>
 <h2 id="alerting">Alerting</h2>
@@ -4731,7 +4731,7 @@ the simplest to see and reason about, but in a new production system OTel is a g
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 20, 2026 09:07:49">December 20, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 20, 2026 09:08:33">December 20, 2026</span>
   </span>
 
     
