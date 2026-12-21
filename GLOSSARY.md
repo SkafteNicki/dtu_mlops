@@ -20,6 +20,11 @@ _Avoid_: production data, request log, live data, inference log
 The data the live model was trained on, found through the model's lineage; drift is measured against it.
 _Avoid_: baseline, training distribution, reference dataset
 
+**Drift job**:
+The scheduled batch job that compares a production window with the reference data of the model version that answered
+it, and pushes the result to a Prometheus Pushgateway.
+_Avoid_: drift detector, drift service, drift API
+
 **Holdout set**:
 A fixed set of real photos used only to compare a candidate model with the live model; it never enters `bronze/`.
 _Avoid_: test set, validation set, evaluation set

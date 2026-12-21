@@ -1365,7 +1365,7 @@ exercises = [
     { name = "dvc", specifier = "<=3.64" },
     { name = "dvc-gdrive", specifier = "<=3.0.1" },
     { name = "dvc-gs", specifier = "<=3.0.2" },
-    { name = "evidently", specifier = "<=0.7.23" },
+    { name = "evidently", specifier = "==0.7.23" },
     { name = "fastapi", specifier = "<=0.121.2" },
     { name = "google-cloud-storage", specifier = "<=3.6" },
     { name = "httpx", specifier = "<=0.28.1" },

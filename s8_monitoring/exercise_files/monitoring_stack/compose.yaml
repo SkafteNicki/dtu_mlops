@@ -1,10 +1,12 @@
-# The local monitoring stack: the API, Prometheus and Grafana.
+# The local monitoring stack: the API, Prometheus and Grafana, and (Data drifting) the Pushgateway and the drift job.
 #   docker compose up -d --build     start everything (the first build takes several minutes: torch is big)
 #   docker compose down              stop everything (the data of Prometheus and Grafana is kept in volumes)
+#   docker compose run --rm drift    run the drift job once (it is not started by `up`)
 #   http://localhost:8000/docs       the API
 #   http://localhost:9090            Prometheus
 #   http://localhost:3000            Grafana
-# On the VM, only Prometheus and Grafana run, and Prometheus scrapes the API on Cloud Run:
+#   http://localhost:9091            the Pushgateway
+# On the VM, the API is on Cloud Run. Prometheus scrapes it there, and the drift job reads the window from the bucket:
 #   PROMETHEUS_CONFIG=./prometheus.cloud.yml docker compose up -d prometheus grafana
 # Every port is published on 127.0.0.1 only: nothing here is reachable from another machine.
 name: monitoring-stack
@@ -16,6 +18,11 @@ services:
       dockerfile: api.dockerfile
     image: classifier-api
     ports: ["127.0.0.1:8000:8000"]
+    environment:
+      # The production window goes to /storage in the container, which is ./storage on your machine.
+      STORAGE_URI: /storage
+    volumes:
+      - ./storage:/storage
     restart: unless-stopped
 
   prometheus:
@@ -43,6 +50,24 @@ services:
       # Everything you click together in the UI (alert rules, contact points) lives here.
       - grafana-data:/var/lib/grafana
     restart: unless-stopped
+
+  # Batch jobs push their results here, and Prometheus scrapes them from here.
+  pushgateway:
+    image: prom/pushgateway:v1.11.5
+    ports: ["127.0.0.1:9091:9091"]
+    restart: unless-stopped
+
+  # The drift job, in the API's image: the same code computes the features of the window and of the reference data.
+  # `up` does not start it (profiles); `docker compose run --rm drift` runs it once, as the timer on the VM does.
+  drift:
+    image: ${DRIFT_IMAGE:-classifier-api}
+    profiles: [drift]
+    command: ["python", "drift.py"]
+    environment:
+      STORAGE_URI: ${STORAGE_URI:-/storage}  # on the VM: gs://<bucket>, read with the VM's service account
+      PUSHGATEWAY: pushgateway:9091
+    volumes:
+      - ./storage:/storage:ro
 
 volumes:
   prometheus-data:

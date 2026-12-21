@@ -9,3 +9,10 @@ scrape_configs:
     static_configs:
       # TODO: the host name of your Cloud Run service, without https:// (gcloud run services describe ...)
       - targets: ["<your-service>.run.app"]
+
+  # Data drifting: the drift job pushes its result to the Pushgateway, and Prometheus scrapes it from there.
+  # honor_labels keeps the label job="drift" that the job pushed, instead of replacing it with job="pushgateway".
+  - job_name: pushgateway
+    honor_labels: true
+    static_configs:
+      - targets: ["pushgateway:9091"]
