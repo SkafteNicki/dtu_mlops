@@ -65,6 +65,7 @@ files are:
 | `api.dockerfile`, `compose.yaml` | The API as a container, and the local stack: API, Prometheus and Grafana |
 | `prometheus.yml`, `prometheus.cloud.yml`, `grafana/` | Configuration for Prometheus and Grafana |
 | `test_api.py` | Tests for the solution API |
+| `window.py`, `drift.py`, `reference.py` and the rest | The production window and the drift job of [Data drifting](data_drifting.md) |
 
 ### ❔ Exercises
 
@@ -150,8 +151,9 @@ anywhere; it only counts.
 
         The number of requests is a counter, the time per request a histogram, the queue length a gauge.
 
-2. Open `api.py` and fill in the three `TODO`s with the
-    [`prometheus_client`](https://prometheus.github.io/client_python/instrumenting/) library:
+2. Open `api.py` and fill in `TODO` 1 to 3 with the
+    [`prometheus_client`](https://prometheus.github.io/client_python/instrumenting/) library (`TODO` 4 belongs to
+    [Data drifting](data_drifting.md)):
 
     1. a **counter** `predict_requests_total` of answered requests, labelled with the predicted class;
     2. a **histogram** `predict_latency_seconds` of how long each answer takes;
@@ -171,7 +173,7 @@ anywhere; it only counts.
 
         The lines that define and update the metrics are highlighted.
 
-        ```python linenums="1" title="api_solution.py" hl_lines="23-33 64 71-72"
+        ```python linenums="1" title="api_solution.py" hl_lines="28-38 83 90-91"
         --8<-- "s8_monitoring/exercise_files/monitoring_stack/api_solution.py"
         ```
 
@@ -254,7 +256,8 @@ anywhere; it only counts.
 
 Prometheus stores the metrics and lets you query them with **PromQL**. [Grafana](https://grafana.com/oss/grafana/)
 draws dashboards from those queries and sends alerts. Both run as containers next to the API, started by one compose
-file. All three ports are published on `127.0.0.1` only, so nothing is reachable from another machine.
+file. Every port is published on `127.0.0.1` only, so nothing is reachable from another machine. (The compose file
+also starts a Pushgateway, and has a drift service that `up` leaves out: both belong to [Data drifting](data_drifting.md).)
 
 ??? example "The stack: `compose.yaml`, `api.dockerfile` and `prometheus.yml`"
 
@@ -563,9 +566,9 @@ VM**, which you size yourself.
     ```
 
     While the tunnel runs, <http://localhost:3000> on your laptop is Grafana on the VM, and <http://localhost:9090> is
-    its Prometheus. Check that the `api` target is up and that your provisioned dashboard is there, then replay traffic
-    against Cloud Run and watch it arrive. **Who on the internet can reach Grafana now? What happens to the monitoring
-    when you close the tunnel?**
+    its Prometheus. Check that the `api` target is up (the `pushgateway` target stays down until the next module) and
+    that your provisioned dashboard is there, then replay traffic against Cloud Run and watch it arrive. **Who on the
+    internet can reach Grafana now? What happens to the monitoring when you close the tunnel?**
 
     ??? success "Solution"
 

@@ -1,5 +1,5 @@
-
-![Logo](../figures/icons/evidentlyai.png){align=right width="130"}
+![Logo](../figures/icons/evidentlyai.png){ align=right width="130"}
+![Logo](../figures/icons/monitoring.png){ align=right width="130"}
 
 # Data drifting
 
@@ -7,718 +7,835 @@
 
 !!! info "Core Module"
 
-Data drifting is one of the core reasons why model accuracy degrades over time in production. For machine learning
-models, data drift is the change in model input data that leads to model performance degradation. In practical terms,
-this means that the model is receiving input that is outside the scope that it was trained on, as seen in the figure
-below. This shows that the underlying distribution of a particular feature has slowly been increasing in value over
-two years.
-
-<figure markdown>
-![Image](../figures/data_drift.png){ width="700" }
-<figcaption>
-<a href="https://www.picsellia.com/post/what-is-data-drift-and-how-to-detect-it-with-mlops"> Image credit </a>
-</figcaption>
-</figure>
-
-In some cases, it may be that if you normalize some feature in a better way that you are able to generalize your model
-better, but this is not always the case. The reason for such a drift is commonly some external factor that you
-essentially have no control over. That really only leaves you with one option: retrain your model on the newly received
-input features and deploy that model to production. This process is probably going to repeat over the lifetime of your
-application if you want to keep it up-to-date with the real world.
-
-<figure markdown>
-![Image](../figures/retrain_model.png){ width="700" }
-<figcaption>
-<a href="https://www.evidentlyai.com/blog/machine-learning-monitoring-data-and-concept-drift"> Image credit </a>
-</figcaption>
-</figure>
-
-We have now come up with a solution to the data drift problem, but there is one important detail that we have not taken
-care of: When we should actually trigger the retraining? We do not want to wait around for our model performance to
-degrade, thus we need tools that can detect when we are seeing a drift in our data.
-
-## ❔ Exercises
-
-For these exercises we are going to use the framework [Evidently](https://github.com/evidentlyai/evidently), developed
-by [EvidentlyAI](https://www.evidentlyai.com). Evidently currently supports detection for both regression and
-classification models. The exercises are in large part taken from
-[the Evidently getting started guide](https://docs.evidentlyai.com/quickstart_ml) and in general we recommend
-if you are in doubt about an exercise to look at the [docs](https://docs.evidentlyai.com/) for the API and examples
-(their documentation can be a bit lacking sometimes, so you may also have to dive into the source code).
-
-!!! warning "Old Evidently API"
-
-    Evidently rewrote its API in version `0.7`. The exercises use the new API (`from evidently import Report`,
-    `from evidently.presets import ...`). Many blog posts, tutorials and LLM answers still use the old API with classes
-    such as `TestSuite`, `ColumnMapping`, `DataQualityPreset` and `TargetDriftPreset`. That API now lives in the
-    `evidently.legacy` namespace and is documented at [docs-old.evidentlyai.com](https://docs-old.evidentlyai.com/).
-    Do not mix the two.
-
-Additionally, we want to stress that data drift detection, concept drift detection, etc. is still an active field of
-research and so there exist multiple frameworks for doing this kind of detection. In addition to Evidently,
-we can also mention [NannyML](https://github.com/NannyML/nannyml), [WhyLogs](https://github.com/whylabs/whylogs) and
-[Deepchecks](https://github.com/deepchecks/deepchecks).
-
-1. Start by installing Evidently.
-
-    ```bash
-    uv add evidently "pandas<3" scikit-learn
-    ```
-
-    The `pandas<3` pin is needed because the current version of Evidently cannot be imported together with pandas 3
-    (see [this issue](https://github.com/evidentlyai/evidently/issues/1974)). If `import evidently` fails with an
-    `ImportError` mentioning `infer_dtype_from_object`, then you have pandas 3 installed.
-
-2. Hopefully you have already gone through session [S7 on deployment](../s7_deployment/README.md). As part of the
-    deployment exercises about GCP functions you should have developed an application that can classify the
-    [iris dataset](https://archive.ics.uci.edu/ml/datasets/iris). Your solution should look something like the script
-    below:
-
-    ??? example "Example GCP function for iris classification"
-
-        ```python linenums="1" title="sklearn_main_function.py"
-        --8<-- "s7_deployment/exercise_files/sklearn_main_function.py"
-        ```
-
-    Start by converting your GCP function into a FastAPI application. The appropriate `curl` command should look
-    something like this:
-
-    ```bash
-    curl -X 'POST' \
-        'http://127.0.0.1:8000/predict?sepal_length=1.0&sepal_width=1.0&petal_length=1.0&petal_width=1.0' \
-        -H 'accept: application/json' \
-        -d ''
-    ```
-
-    and the response body should look like this:
-
-    ```json
-    { "prediction": "Iris-Setosa", "prediction_int": 0 }
-    ```
-
-    ??? success "Solution"
-
-        ```python linenums="1" title="iris_fastapi_solution.py"
-        --8<-- "s8_monitoring/exercise_files/iris_fastapi_solution.py"
-        ```
-
-    1. Next we are going to add some functionality to our application. We need to add that the input for the user is
-        saved to a database whenever our application is called. However, to not slow down the response to our user we
-        want to implement this as a *background task*. A background task is a function that should be executed after
-        the user has gotten their response. Implement a background task that saves the user input to a database
-        implemented as a simple `.csv` file. You can read more about background tasks
-        [in the FastAPI background tasks tutorial](https://fastapi.tiangolo.com/tutorial/background-tasks/). The header
-        of the database should look something like this:
-
-        ```csv
-        time,sepal_length,sepal_width,petal_length,petal_width,prediction
-        2022-12-28 17:24:34.045649,1.0,1.0,1.0,1.0,1
-        2022-12-28 17:24:44.026432,2.0,2.0,2.0,2.0,1
-        ...
-        ```
-
-        Thus both input, timestamp and predicted value should be saved.
-
-        ??? success "Solution"
-
-            ```python linenums="1" title="iris_fastapi_solution_2.py"
-            --8<-- "s8_monitoring/exercise_files/iris_fastapi_solution_2.py"
-            ```
-
-    2. Call your API a number of times to generate some dummy data in the database.
-
-3. Create a new `data_drift.py` file where we are going to implement the data drifting detection and reporting. Start
-    by adding both the real iris data and your generated dummy data as pandas dataframes.
-
-    ```python
-    import pandas as pd
-    from sklearn import datasets
-    reference_data = datasets.load_iris(as_frame=True).frame
-    current_data = pd.read_csv('prediction_database.csv')
-    ```
-
-    If done correctly you will most likely end up with two dataframes that look like
-
-    ```txt
-    # reference_data
-    sepal length (cm)  sepal width (cm)  petal length (cm)  petal width (cm)  target
-    0                  5.1               3.5                1.4               0.2       0
-    1                  4.9               3.0                1.4               0.2       0
-    ...
-    148                6.2               3.4                5.4               2.3       2
-    149                5.9               3.0                5.1               1.8       2
-    [150 rows x 5 columns]
-
-    # current_data
-    time                         sepal_length   sepal_width   petal_length   petal_width   prediction
-    2022-12-28 17:24:34.045649   1.0            1.0            1.0           1.0           1
-    ...
-    2022-12-28 17:24:34.045649   1.0            1.0            1.0           1.0           1
-    [10 rows x 6 columns]
-    ```
-
-    Standardize the dataframes such that they have the same column names and drop the time column from the
-    `current_data` dataframe. Since our API logs the predicted class, rename the `prediction` column in `current_data`
-    to `target` so it matches the `target` column in `reference_data`.
-
-    ??? success "Solution"
-
-        ```python
-        import pandas as pd
-        from sklearn import datasets
-        reference_data = datasets.load_iris(as_frame=True).frame
-        reference_data = reference_data.rename(
-            columns={
-                'sepal length (cm)': 'sepal_length',
-                'sepal width (cm)': 'sepal_width',
-                'petal length (cm)': 'petal_length',
-                'petal width (cm)': 'petal_width'
-            }
-        )
-
-        current_data = pd.read_csv('prediction_database.csv')
-        current_data = current_data.drop(columns=['time'])
-        current_data = current_data.rename(columns={'prediction': 'target'})  # standardize the column names
-        ```
-
-    1. Evidently can run directly on dataframes, but internally it works with a `Dataset` object, which combines a
-        dataframe with a `DataDefinition`. The data definition tells Evidently how to interpret each column, e.g.
-        which columns are numerical, which are categorical, which contain text etc. If you pass a plain dataframe,
-        Evidently will try to guess the column types, which works for simple cases like this one but is not always
-        correct.
-        Look through the [data definition docs](https://docs.evidentlyai.com/docs/library/data_definition) and
-        convert both dataframes to `Dataset` objects, where the four features are numerical and the `target` column
-        is categorical.
-
-        ??? success "Solution"
-
-            ```python
-            from evidently import DataDefinition, Dataset
-            feature_columns = ['sepal_length', 'sepal_width', 'petal_length', 'petal_width']
-            data_definition = DataDefinition(numerical_columns=feature_columns, categorical_columns=['target'])
-            reference_dataset = Dataset.from_pandas(reference_data, data_definition=data_definition)
-            current_dataset = Dataset.from_pandas(current_data, data_definition=data_definition)
-            ```
-
-    2. Add the following code to the `data_drift.py` file to create a report on the data drift:
-
-        ```python
-        from evidently import Report
-        from evidently.presets import DataDriftPreset
-        report = Report(metrics=[DataDriftPreset()])
-        snapshot = report.run(current_data=current_dataset, reference_data=reference_dataset)
-        snapshot.save_html('report.html')
-        ```
-
-        Note that the `Report` object only holds the configuration of what we want to compute, and `report.run(...)`
-        returns a new `Snapshot` object that contains the actual results. Open the generated `.html` page. What does
-        it say about your data? Has it drifted? Make sure to poke around to understand what the different plots are
-        actually showing.
-
-    3. Data drifting is not the only kind of reporting evidently can make. We can also get reports on data quality.
-        Look through the [list of presets](https://docs.evidentlyai.com/metrics/all_presets) in evidently's
-        documentation and add the preset that has to do with data quality to the report. Try adding a few `NaN` values
-        to your `current_data` dataframe, re-create `current_dataset` from it (the `Dataset` does not see changes made
-        to the dataframe after it was created) and re-run the report. Check out the report and go over the generated
-        plots and make sure that it picked up on the missing values you just added.
-
-        ??? success "Solution"
-
-            The `DataSummaryPreset` computes statistics on the data quality (missing values, duplicated rows, constant
-            columns, value ranges etc.):
-
-            ```python
-            from evidently.presets import DataDriftPreset, DataSummaryPreset
-            report = Report(metrics=[DataDriftPreset(), DataSummaryPreset()])
-            ```
-
-    4. Another important kind of drift is called *target drift*, where the distribution of the target values has
-        changed. If your training data was balanced, and you are now seeing a lot of one class being predicted this may
-        indicate that your model is not performing as expected or that external factors have changed, which means that
-        you should retrain your model. Evidently does not have a dedicated preset for target drift; instead you can
-        compute the drift of any single column. Look through the
-        [list of metrics](https://docs.evidentlyai.com/metrics/all_metrics), find the metric that computes the drift of
-        a single column and add it to the report for the `target` column. Restrict the `DataDriftPreset` to only the
-        four features (hint: `columns` argument), such that feature drift and target drift are reported separately.
-
-        ??? success "Solution"
-
-            The `ValueDrift` metric computes the drift of a single column:
-
-            ```python
-            from evidently.metrics import ValueDrift
-            from evidently.presets import DataDriftPreset, DataSummaryPreset
-            report = Report(
-                metrics=[
-                    DataDriftPreset(columns=feature_columns),
-                    DataSummaryPreset(),
-                    ValueDrift(column='target'),
-                ]
-            )
-            ```
-
-            If we do not restrict the `DataDriftPreset`, it will compute drift for all columns, including the `target`
-            column.
-
-4. Evidently reports are meant for debugging, exploration and reporting of results. However, if we want to integrate
-    evidently functionality into our already developed pipelines, either as a simple script, as part of a GitHub action
-    workflow or something else, we need to be able to extract the results in a more programmatic way. This is done
-    using *tests*. In Evidently a test is a condition attached to a metric, e.g. "the number of missing values should
-    be equal to 0", which is added through the `tests` argument of the metric together with the conditions from
-    `evidently.tests` (`eq`, `lt`, `lte`, `gt`, `gte`, `is_in`, ...). The result of each test is stored in the
-    snapshot. Implement a simple test that checks if there are any missing values in our dataset and print the results
-    to the console.
-
-    ??? success "Solution"
-
-        Using the `.json()` (or `.dict()`) method on a snapshot we can programmatically extract the results. The returned
-        dictionary contains a key `tests` with a list of all test results. Each test result has a `name`, a
-        `description` and a `status` that is either `SUCCESS`, `FAIL`, `WARNING` or `ERROR`.
-
-        ```python
-        import json
-        from evidently import Report
-        from evidently.metrics import DatasetMissingValueCount
-        from evidently.tests import eq
-        report = Report(metrics=[DatasetMissingValueCount(tests=[eq(0)])])
-        snapshot = report.run(current_data=current_dataset, reference_data=reference_dataset)
-        test_results = json.loads(snapshot.json())['tests']
-        for test in test_results:
-            print(test['status'], test['description'])
-        print("All tests passed: ", all(test['status'] == 'SUCCESS' for test in test_results))
-        ```
-
-    1. Presets come with a set of default tests that can be enabled with `#!python Report(..., include_tests=True)`.
-        Some default conditions are derived from the reference dataset (e.g. the `DataSummaryPreset` compares the
-        number of rows and missing values to the reference), while others are fixed (e.g. the `DataDriftPreset`
-        tests if the share of drifted columns is below 50%). Enable the default tests for the `DataDriftPreset` and
-        the `DataSummaryPreset` and look at the generated report. Which tests fail?
-
-    2. Take a look at the [list of metrics](https://docs.evidentlyai.com/metrics/all_metrics) and the
-        [tests documentation](https://docs.evidentlyai.com/docs/library/tests) and pick 5 metrics of your choice. Add a
-        test to each of them, where at least 1 fails on your data. Then try changing the conditions of the tests so they
-        better fit your use case and get them all passing.
-
-    ??? example "Full `data_drift.py` script"
-
-        Below is a full script, that runs on the iris dataset (using part of the data as the reference and the rest as
-        the current data) and combines the report and tests from the exercises above.
-
-        ```python linenums="1" title="data_drift.py"
-        --8<-- "s8_monitoring/exercise_files/data_drift.py"
-        ```
-
-5. (Optional) When doing monitoring in practice, we are not always interested in running on all the data collected from
-    our API, maybe only the last `N` entries or maybe just from the last hour of observations. Since we are already
-    logging the timestamps of when our API is called we can use that for filtering. Implement a simple filter that
-
-    * Takes an integer `n` and returns the last `n` entries in our database
-    * Takes an integer `t` that filters out observations older than `t` hours
-
-    ??? success "Solution"
-
-        ```python
-        import pandas as pd
-        def filter_data(data: pd.DataFrame, n: int | None = None, t: int | None = None) -> pd.DataFrame:
-            if n is not None:
-                return data.tail(n)
-            if t is not None:
-                data['time'] = pd.to_datetime(data['time'], utc=True)  # Ensure the 'time' column is a datetime object
-                t_hours_ago = pd.Timestamp.now(tz='UTC') - pd.Timedelta(hours=t)
-                return data[data['time'] > t_hours_ago]
-            return data
-        ```
-
-6. Drift detection is mainly designed for structured data, e.g., tabular data (this holds for Evidently and nearly every
-    other framework). Thus, the question then becomes how we can extend unstructured data such as images or text? The
-    general solution is to extract structured features from the data which we can then run the analysis on.
-
-    1. For images the simple solution would be to flatten the images and consider each pixel a feature,
-        however this does not work in practice because changes in the individual pixels do not really tell us anything
-        about the image. Instead, we should derive some features such as:
-
-        * Average brightness
-        * Contrast of an image
-        * Image sharpness
-        * ...
-
-        These are all numbers that can make up a feature vector for a given image. Try doing this yourself, for
-        example by extracting such features from the MNIST and FashionMNIST datasets, and check if you can detect a
-        drift between the two sets.
-
-        ??? success "Solution"
-
-            ```python linenums="1" title="image_drift.py"
-            --8<-- "s8_monitoring/exercise_files/image_drift.py"
-            ```
-
-    2. (Optional) For text a common approach is to extract some higher-level embedding such as the very classical
-        [GLOVE](https://github.com/stanfordnlp/GloVe) embedding. Evidently also has built-in support for text: if a
-        column is marked as a text column in the `DataDefinition`, the `DataDriftPreset` will train a small classifier
-        to tell the reference and current text apart, and if it can do that, the text has drifted. Additionally, we
-        can extract simple features from the text using
-        [descriptors](https://docs.evidentlyai.com/docs/library/descriptors) such as `TextLength`, `WordCount` and
-        `Sentiment`, which are added when creating the dataset. Try running drift detection on a small text dataset
-        of your choice using both approaches.
-
-        ??? success "Solution"
-
-            ```python
-            from evidently import DataDefinition, Dataset, Report
-            from evidently.descriptors import Sentiment, TextLength
-            from evidently.presets import DataDriftPreset, TextEvals
-            data_definition = DataDefinition(text_columns=['review'])
-            descriptors = [TextLength('review', alias='Length'), Sentiment('review', alias='Sentiment')]
-            reference = Dataset.from_pandas(reference_df, data_definition=data_definition, descriptors=descriptors)
-            current = Dataset.from_pandas(current_df, data_definition=data_definition, descriptors=descriptors)
-            # DataDriftPreset checks drift of the raw text and of the descriptors, TextEvals summarizes the descriptors
-            report = Report(metrics=[DataDriftPreset(), TextEvals()])
-            snapshot = report.run(current_data=current, reference_data=reference)
-            snapshot.save_html('text_drift.html')
-            ```
-
-    3. Instead of manually specifying the features, let's take a deep learning-based approach to getting features from
-        unstructured data. To do this let's consider the [CLIP](https://arxiv.org/abs/2103.00020) model, which is a
-        state-of-the-art model for connecting text to images, i.e., image captioning. For our purpose this is perfect
-        because we can use the model to get abstract feature embeddings for both images and text. Implement a simple
-        script that extracts features from an image and a text using CLIP. We recommend using the
-        [Huggingface implementation](https://huggingface.co/docs/transformers/model_doc/clip) for doing this. What is
-        the size of the feature vector?
-
-        ??? success "Solution"
-
-            Both `img_features` and `text_features` for the standard CLIP model are a `(512,)` abstract feature
-            embedding. We cannot interpret these features directly, but they should be able to tell us something about
-            our data distribution.
-
-            ```python linenums="1" title="clip_features.py"
-            --8<-- "s8_monitoring/exercise_files/clip_features.py"
-            ```
-
-    4. Run your CLIP script on two different datasets, for example
-        [CIFAR10](https://pytorch.org/vision/main/generated/torchvision.datasets.CIFAR10.html) and
-        [SVHN](https://pytorch.org/vision/main/generated/torchvision.datasets.SVHN.html#torchvision.datasets.SVHN)
-        for images or
-        [IMDB movie review](https://www.kaggle.com/code/lakshmi25npathi/sentiment-analysis-of-imdb-movie-reviews) and
-        [Amazon review](https://www.kaggle.com/datasets/PromptCloudHQ/amazon-echo-dot-2-reviews-dataset) for text.
-        Then run the data drift detection on the extracted features. What do you see? Does the data drift?
-
-7. (Optional) If we have multiple applications and want to run monitoring for each application we often also want the
-    monitoring to be a deployed application (that only we can access). Implement a `/monitoring` endpoint that does
-    all the reporting we just went through such that you have two endpoints:
-
-    ```bash
-    http://127.0.0.1:8000/predict?sepal_length=1.0&sepal_width=1.0&petal_length=1.0&petal_width=1.0  # user endpoint
-    http://127.0.0.1:8000/monitoring  # monitoring endpoint
-    ```
-
-    Our monitoring endpoint should return an HTML page showing an Evidently report (with or without tests). Try
-    implementing this endpoint.
-
-    ??? success "Solution"
-
-        ```python linenums="1" title="iris_fastapi_solution_3.py"
-        --8<-- "s8_monitoring/exercise_files/iris_fastapi_solution_3.py"
-        ```
-
-8. (Optional) A single report only shows us the state of our data at one point in time. In practice we want to run
-    the monitoring regularly (e.g. every hour or every day) and see how the metrics evolve over time. For this
-    Evidently has a self-hosted monitoring UI, where snapshots are stored in a *workspace* and grouped into *projects*.
-    Read the [self-hosting guide](https://docs.evidentlyai.com/docs/setup/self-hosting) and try the following:
-
-    1. Create a local workspace and a project, then run a report a couple of times on different subsets of your data
-        and add each snapshot to the project.
-
-        ??? success "Solution"
-
-            ```python
-            from evidently import Report
-            from evidently.presets import DataDriftPreset
-            from evidently.ui.workspace import Workspace
-
-            ws = Workspace.create("workspace")  # creates a local folder called workspace
-            project = ws.create_project("Iris monitoring")
-            project.description = "Data drift of the iris API"
-            project.save()
-
-            report = Report(metrics=[DataDriftPreset()], include_tests=True)
-            for i in range(3):
-                snapshot = report.run(
-                    current_data=reference_data.sample(50, random_state=i), reference_data=reference_data
-                )
-                ws.add_run(project.id, snapshot, include_data=False)
-            ```
-
-    2. Start the UI with
-
-        ```bash
-        evidently ui --workspace ./workspace
-        ```
-
-        and open <http://localhost:8000> in your browser. Find your project and look at the stored reports. Try to
-        add a [dashboard panel](https://docs.evidentlyai.com/docs/platform/dashboard_overview) that shows how the
-        share of drifted columns evolves over the runs.
-
-## Data drift in the Cloud
-
-In the next section we are going to look at how we can incorporate the data drifting in our cloud environment. In
-particular, we are going to be looking at how we can deploy a monitoring application that will run on a schedule and
-then report those statistics directly back into GCP for us to study.
+In [System monitoring](monitoring.md) you watched the system and service layers: the API is up, it answers fast and
+it rejects few requests. None of that says whether the answers are *right*. A model can answer every request in 5 ms
+and still be wrong about most of them, because the photos people send no longer look like the ones it was trained on:
+another camera, another room, other light. That is **data drift**, and the service layer can't see it.
+
+The honest way to know whether the answers are right is to label some requests and measure accuracy. Labels arrive
+late, though, and you will do that in Closing the loop. Until then, two **monitoring layers** need no labels at all:
+
+* the **data** layer: do the inputs still look like the **reference data**, the data the live model was trained on?
+* the **model** layer: does the model still answer the way it did on the reference data, with the same mix of classes
+    and the same confidence?
+
+In this module the API stores a **production window**: every image it answered, with a record of the answer. A
+scheduled **drift job** on your monitoring VM compares that window with the reference data, and pushes the result to
+Prometheus, so your Grafana dashboard gets its data and model rows.
+
+```txt
+traffic.py ──▶ /predict (API on Cloud Run) ──▶ production window (bucket: production/)
+                                                       │
+W&B: production alias ─▶ lineage ─▶ reference data ─▶ reference.py ─▶ bucket: reference-features/
+                                                       │
+                                          drift job (container on the VM, every 5 minutes)
+                                                       │ push
+                                  Pushgateway ◀── scrapes ── Prometheus ◀── queries ── Grafana
+```
+
+The module takes about 1.5 hours. Steps that take a while say so.
+
+!!! tip "Learning objectives"
+
+    The learning objectives of this module are:
+
+    * Know what data drift is measured against, and find the reference data of the live model through its lineage
+    * Be able to store a production window from an API without slowing down its answers
+    * Be able to hand-roll image features, a two-sample KS test and the PSI, and choose drift thresholds by the size
+        of a change and the size of the sample, not by p < 0.05 alone
+    * Be able to run a drift job as a scheduled container that reads a bucket through a service account and pushes its
+        result to a Pushgateway
+    * Understand why drift belongs on a dashboard and not in an alert, and what mean confidence can and cannot tell you
+
+## The production window
+
+You keep working in the `monitoring_stack` folder from [System monitoring](monitoring.md). It already contains the
+files of this module:
+
+| File | What it is |
+| --- | --- |
+| `window.py` | Where the production window is stored and how it is read back: a local folder or a bucket |
+| `api.py` | `TODO` 4 stores every answered request in the window. `api_solution.py` is the filled-in version. |
+| `reference.py` | Finds the reference data of the live model through its lineage, and stores what the drift job needs |
+| `drift.py` | The drift job, with gaps for you to fill. `drift_solution.py` is the filled-in version. |
+| `drift.service`, `drift.timer` | The schedule of the drift job on the VM |
+| `evidently_report.py`, `embedding_drift.py` | The two optional exercises at the end |
+| `test_drift.py` | Tests for the window and the drift job |
+
+For each answered request, the API stores two things under `production/<day>/` in one place, which one setting,
+`STORAGE_URI`, chooses: a local folder on your laptop, or a bucket, `gs://<bucket>`, in the cloud.
+
+* The **image**, as the API decoded it: upright, RGB, at most 512 pixels per side, as PNG.
+* A JSON **record** with five fields: `time`, `id`, `model_version`, `predicted` and `confidence`.
+
+The API computes no features and runs no statistics. That is the drift job's work, later and elsewhere. Serving stays
+fast, and when you change the features next month, you can compute them again from the stored images.
 
 ### ❔ Exercises
 
-In this set of exercises we are going to deploy a machine learning model for sentiment analysis trained on
-[Google Play Store Reviews](https://www.kaggle.com/datasets/prakharrathi25/google-play-store-reviews). The model's task
-is to predict if a user's review is positive, neutral or negative in sentiment. We are then going to deploy a monitoring
-service that will check if the distribution of the reviews has drifted over time. This may be useful if we are seeing
-a decrease in the number of positive reviews over time, which may indicate that our application is not performing as
-expected.
+1. Get the control traffic. `batch-001` holds 150 images that were held back from the same collection as the training
+    images in `batch-000`, so they should look just like the reference data. It downloads in a few seconds:
 
-We have already downloaded the training data, created a training script and trained a model for you.
-The training data and the trained model are available to download from the following
-[Google Drive folder](https://drive.google.com/drive/folders/19rZSGk4A4O7kDqPQiomgV0TiZkRpZ1Rs?usp=sharing), which can
-be quickly downloaded by running the following commands (which uses the [gdown](https://github.com/wkentaro/gdown)
-Python package):
+    ```bash
+    uvx --from huggingface_hub hf download skaftenicki/rock-paper-scissors --repo-type dataset --revision v1 \
+        --local-dir data/rps --include "images/batch-001/*"
+    ```
+
+2. Read `Window.save` in `window.py`. **Why does the API store the image it decoded and not the bytes it received?
+    Why does it make the id itself, instead of using the file name the client sent?**
+
+    ??? example "The production window: `window.py`"
+
+        ```python linenums="1" title="window.py"
+        --8<-- "s8_monitoring/exercise_files/monitoring_stack/window.py"
+        ```
+
+    ??? success "Solution"
+
+        Everything a client sends is untrusted. The uploaded bytes can contain far more than pixels: EXIF metadata
+        with the GPS position of the person who took the photo, data appended after the image, or a file built to
+        attack whatever opens it next. The image `decode` returned has been parsed, rotated upright and stripped of
+        its metadata, and re-encoding it as PNG writes only pixels. Shrinking it to 512 pixels also caps what one
+        request can cost in storage. (It still contains the photo itself, so the window holds personal data: keep the
+        bucket private.)
+
+        The id becomes an object name. A file name chosen by the client, such as `../../reference-features/x.npz`,
+        could put files where they don't belong or overwrite other requests. `uuid4().hex` is 32 random hexadecimal
+        characters, and `save` refuses anything that isn't letters and digits. `Storage.write` also never replaces an
+        object that exists.
+
+3. Fill in `TODO` 4 in `api.py`: build the record and store it with a FastAPI
+    [background task](https://fastapi.tiangolo.com/tutorial/background-tasks/), which runs after the answer has been
+    sent. **Why after, and not before the `return`?**
+
+    ??? success "Solution"
+
+        The window lines are highlighted.
+
+        ```python linenums="1" title="api_solution.py" hl_lines="94-102"
+        --8<-- "s8_monitoring/exercise_files/monitoring_stack/api_solution.py"
+        ```
+
+        Writing two objects to a bucket takes tens of milliseconds, several times as long as the prediction itself.
+        In a background task, the client has its answer before the write starts, and a bucket that is slow or down
+        never fails a request: `store_in_window` counts the failure in `window_write_errors_total` and logs it. On
+        Cloud Run this needs instance-based billing, which you chose in System monitoring: with request-based
+        billing, the CPU is throttled as soon as the answer has been sent, and background work crawls.
+
+4. Start the API with a local window and replay the control traffic:
+
+    ```bash
+    mkdir -p storage
+    STORAGE_URI=storage uv run uvicorn api:app --port 8000
+    ```
+
+    ```bash
+    uv run python traffic.py data/rps/images/batch-001     # in a second terminal
+    ls storage/production/*/ | head
+    cat "$(ls storage/production/*/*.json | head -1)"
+    ```
+
+    **How many records and images are in the window, and why not one for every request that `traffic.py` sent?**
+
+    ??? success "Solution"
+
+        150 of each, one per answered request. `traffic.py` also sent 3 malformed requests, which got a `400` and are
+        counted in `predict_errors_total`, but there is no image to store for them. A record looks like this:
+
+        ```json
+        {"time": "2026-12-21T10:15:03.123+00:00", "id": "01bc7c14001544faac504ebe0ebff286",
+         "model_version": "sha-1dcf1ae5", "predicted": "rock", "confidence": 0.9731}
+        ```
+
+        The window is a sample of what the model saw, not a log of everything that happened. Errors belong to the
+        service layer, which already counts them.
+
+## Detecting drift
+
+The drift job compares the window with the reference data in two layers.
+
+**Data layer: image features.** An image is 12,288 numbers, far too many to compare one by one. Instead, the job
+reduces every image to six numbers: the **brightness** (mean pixel value) and the **contrast** (standard deviation of
+the pixels) of each colour channel. They are cheap, easy to interpret, and they move when the light, the camera or the
+background changes, which is how images most often drift. They miss a lot as well: a hand held at a new angle has the
+same brightness. (The optional embedding drift exercise at the end covers that.)
+
+Each feature is compared with the **two-sample Kolmogorov-Smirnov (KS) test**. Take the empirical cumulative
+distribution function (ECDF) of the feature in each sample: for every value x, the share of the sample that is at most
+x. The KS statistic is the largest vertical gap between the two ECDFs: 0 when the samples are distributed alike, 1 when
+they don't overlap at all. Its p-value says how likely a gap that large is when both samples come from the same
+distribution.
+
+**Model layer: the predictions.** The **population stability index (PSI)** compares the share of each predicted class
+in the window, $p_i$, with the share on the reference data, $q_i$:
+
+$$
+\text{PSI} = \sum_i (p_i - q_i) \ln \frac{p_i}{q_i}
+$$
+
+By a rule of thumb from credit scoring, a PSI below 0.1 is stable, 0.1 to 0.25 is worth watching, and above 0.25
+something has changed enough to act on. Next to it, the job reports the **mean confidence** of the answers.
+
+### ❔ Exercises
+
+1. Fill in the three gaps in `drift.py`: (a) the image features, (b) the KS statistic and (c) the PSI. Use numpy only;
+    the point is to see what a library would hide. The p-value of the KS test is given (`ks_p_value`). Then change
+    the import at the top of `test_drift.py` from `drift_solution` to `drift`, and run the tests:
+
+    ```bash
+    uv run pytest test_drift.py
+    ```
+
+    `test_ks_test_matches_scipy` compares your KS test with the one in scipy.
+
+    ??? example "The drift job with gaps: `drift.py`"
+
+        ```python linenums="1" title="drift.py"
+        --8<-- "s8_monitoring/exercise_files/monitoring_stack/drift.py"
+        ```
+
+    ??? success "Solution"
+
+        The three gaps are highlighted.
+
+        ```python linenums="1" title="drift_solution.py" hl_lines="46 56-61 80-83"
+        --8<-- "s8_monitoring/exercise_files/monitoring_stack/drift_solution.py"
+        ```
+
+        The largest gap between two step functions is always at one of the steps, so it is enough to evaluate both
+        ECDFs at the values of the two samples. `np.searchsorted` on a sorted array counts, for every value, how many
+        elements are at most that value (`side="right"`). In the PSI, a class that never occurs in one sample would
+        divide by zero, or take the log of zero, so very small shares are replaced by `eps`.
+
+2. Look at the job's three parts: it *reads* the window and the reference data (`read_window`, `read_reference`),
+    *computes* the result (`compute_drift`) and *pushes* it (`push`). **Why keep them apart? Which part do the tests
+    exercise?**
+
+    ??? success "Solution"
+
+        `compute_drift` takes arrays and records and returns numbers: no files, no network, no Prometheus. The
+        integration test in `test_drift.py` runs the solution API in-process with the window in a temporary folder,
+        posts control and brightened images and one malformed request, reads the window back and calls
+        `compute_drift` on it. It needs no bucket, no W&B and no Pushgateway, and runs in seconds. Only `push` talks to
+        Prometheus, so the test replaces the one function it calls. The same split lets you swap a part: read from
+        another store, or send the result somewhere other than Prometheus, without touching the statistics.
+
+3. The p-value is not enough by itself. Run your KS test on made-up brightness values: a reference of 30,000 images,
+    and windows of 30 to 30,000 requests that are either unchanged or brighter by 0.01 (about 1%):
+
+    ```bash
+    uv run python - <<'EOF'
+    import numpy as np
+    from drift import ks_test
+
+    rng = np.random.default_rng(0)
+    for shift in (0.0, 0.01):
+        for n in (30, 300, 3_000, 30_000):
+            reference = rng.normal(0.80, 0.05, 30_000)  # brightness of 30,000 reference images
+            window = rng.normal(0.80 + shift, 0.05, n)  # a window of n requests, brighter by `shift`
+            statistic, p = ks_test(reference, window)
+            print(f"shift {shift:4}  n {n:6}  KS {statistic:.3f}  p {p:.2g}")
+    EOF
+    ```
+
+    **Which of the eight windows would "p < 0.05" call drift? Which would `KS_THRESHOLD` alone? Why does `drift.py`
+    require both a large statistic and a small p-value? And why is `KS_ALPHA` 0.01 / 6 and not 0.01?**
+
+    ??? success "Solution"
+
+        ```txt
+        shift  0.0  n     30  KS 0.134  p 0.63
+        shift  0.0  n    300  KS 0.064  p 0.18
+        shift  0.0  n   3000  KS 0.014  p 0.64
+        shift  0.0  n  30000  KS 0.004  p 0.95
+        shift 0.01  n     30  KS 0.294  p 0.0085
+        shift 0.01  n    300  KS 0.072  p 0.088
+        shift 0.01  n   3000  KS 0.078  p 6.8e-15
+        shift 0.01  n  30000  KS 0.076  p 1.3e-76
+        ```
+
+        * **p < 0.05** calls the brighter window drift at 30, 3,000 and 30,000 requests. The size of the change is
+            the same each time (a KS statistic of about 0.08), but the more requests, the more certain the test is
+            that it is not zero, so the p-value drops towards nothing. With a busy service, p < 0.05 alarms on every
+            change, however small. A 1% change in brightness is rarely worth anyone's time.
+        * **`KS_THRESHOLD` (0.15) alone** calls only the window of 30 brighter requests drift, with a statistic of
+            0.29. That is mostly chance: with 30 requests, unchanged windows reach 0.13 as well, and the true change is
+            0.08. Small windows have noisy statistics.
+        * **Both together** ask two questions: is the change large enough to care about (the statistic), and is it
+            unlikely to be chance (the p-value)? None of these eight windows passes both, which is right: the true
+            change is too small to matter. The threshold has to be chosen for your data and your number of requests.
+            We chose 0.15 for windows of about 150 requests: when we drew 150 random images from the reference data
+            300 times, the largest of the six statistics was above 0.15 only once. With tens of thousands of requests
+            a window, you could go lower.
+        * **Multiple testing:** the job runs six tests on every window. If each has a 1% chance of a false alarm, the
+            chance that at least one of six does is up to 1 − 0.99⁶ ≈ 6%, and with p < 0.05 up to 26%. Dividing the
+            1% by the number of tests (the Bonferroni correction) keeps the chance of any false alarm in a run at about
+            1%. On a schedule, there are many runs a day, so even that adds up: another reason not to page anyone on
+            drift.
+
+## The reference data, through lineage
+
+Drift is always drift *from* something. That something is the **reference data**: the data the live model was
+trained on. Not last week's traffic, and not the test set, but what this model learned "normal" from. When the live
+model changes, its reference data changes with it.
+
+Which data is that? You can't tell from the model file. It has to be recorded when the model is trained, as
+**lineage**: in W&B, the training run *uses* a dataset artifact and *logs* a model artifact, and the
+[registry](../s3_reproducibility/logging.md) points the alias `production` at the model that is live. From the alias
+you can follow the graph back: the model, the run that logged it, and the dataset that run used. In your project, that
+dataset is the versioned output of your [Data foundations](../s4_data_foundations/README.md) pipeline. Here,
+`train.py --wandb` records the same chain for the model you serve.
+
+### ❔ Exercises
+
+1. Train again, this time with the lineage recorded in W&B. You need to be logged in (`uv run wandb login`), and the
+    model has to be logged to a team entity, because a model in your personal entity can't be linked to the registry
+    (see [Logging](../s3_reproducibility/logging.md)). Set `WANDB_ENTITY` to your team if it isn't your default. This
+    takes as long as before, plus a few seconds to upload about 30 MB:
+
+    ```bash
+    uv run python train.py --wandb
+    ```
+
+    The new checkpoint is a new model version, so restart the API to serve it: ++ctrl+c++ in its terminal, then the
+    same command as before. In W&B, open the [Registry](https://wandb.ai/registry), then *Model* → `rps-classifier`,
+    the version with the alias `production`, and its lineage. **What does the graph show? Which question about the
+    model can you answer from it that you couldn't answer from the checkpoint file?**
+
+    ??? success "Solution"
+
+        Three nodes and two edges: the dataset `rps-training-data` → the training run → the model `rps-classifier`,
+        linked into the registry with the alias `production`. From the graph you can say which data the live model was
+        trained on, exactly (the dataset version has a content digest), and which run, with which code and settings,
+        produced it. The checkpoint only holds weights.
+
+        The training data is stored the way the model sees it: 2,370 images of 64 x 64 pixels in `train.pt`, the same
+        form as the training split of the Data foundations pipeline.
+
+2. Find the reference data of the live model, and store what the drift job needs to know about it next to the window
+    (about 30 seconds):
+
+    ```bash
+    uv run python reference.py --storage storage
+    ```
+
+    **What does `reference.py` store, and why not simply the reference images?**
+
+    ??? example "Finding the reference data: `reference.py`"
+
+        ```python linenums="1" title="reference.py"
+        --8<-- "s8_monitoring/exercise_files/monitoring_stack/reference.py"
+        ```
+
+    ??? success "Solution"
+
+        For every reference image: its six image features, the class the live model predicts for it, and the
+        confidence. It stores them in `storage/reference-features/<model version>.npz`, about 100 kB. The drift job
+        runs every few minutes, and the reference data only changes when the live model does, so it would be wasteful
+        to download 30 MB of images and run the model over them every time. It also means the drift job on the VM
+        needs no W&B login: it only reads the bucket. The price is that you must run `reference.py` again when the
+        alias moves to another model, or when you change the features. The drift job tells you if you forgot: it finds
+        no reference for the model version in the window. `reference.py` computes the features with `image_features`
+        from your `drift.py`, so the reference and the window are described by the same function.
+
+## Control and drift traffic
+
+Now the drift job gets something to compare. **Control traffic** looks like the reference data and should not alarm:
+`batch-001`. **Drift traffic** doesn't: first the RPS test set, then photos of your own hand.
+
+### ❔ Exercises
+
+1. Replay the control traffic again: the API now serves the model you just trained, and the drift job compares one
+    model version at a time, the one that answered the latest request. Then run the job. `--minutes 1` limits the
+    window to the last minute:
+
+    ```bash
+    uv run python traffic.py data/rps/images/batch-001
+    uv run python drift.py --storage storage --minutes 1
+    ```
+
+    **Does any feature drift? What are the PSI and the mean confidence?**
+
+    ??? success "Solution"
+
+        Nothing drifts. With the model we trained (93.3% on the test set) we got:
+
+        ```txt
+        last 1 minutes: 150 requests, 150 answered by model version sha-1dcf1ae5
+        feature            KS   p-value
+        brightness_r    0.101      0.11
+        brightness_g    0.103     0.097
+        brightness_b    0.092      0.17
+        contrast_r      0.074      0.41
+        contrast_g      0.095      0.15
+        contrast_b      0.099      0.12
+        PSI of the predicted classes: 0.000 (stable)
+        mean confidence: 0.871 (reference 0.879)
+        ```
+
+        Your model gives slightly different numbers. The KS statistics are around 0.1, which is how large they get by
+        chance alone with 150 requests (exercise 3 of [Detecting drift](#detecting-drift)), and the p-values say so.
+
+2. Now wait a minute, replay the test set, and run the job again:
+
+    ```bash
+    uv run python traffic.py data/rps/test
+    uv run python drift.py --storage storage --minutes 1
+    ```
+
+    **Which features drift? Did the PSI or the mean confidence move? The model is about 93% accurate on exactly these
+    images: is this drift a problem?**
+
+    ??? success "Solution"
+
+        All six features drift, with KS statistics from 0.39 to 0.62 and p-values below 1e-40. The test set was
+        rendered separately from the training images, with brighter backgrounds and less contrast: its mean
+        `brightness_r` is 0.905 against 0.849, its mean `contrast_r` 0.140 against 0.221. The PSI stays stable (0.02)
+        and the mean confidence drops only a little (0.845 against 0.879).
+
+        And the model is still 93% accurate. The inputs changed in a way the model doesn't care about: the
+        augmentation during training (random colour changes) taught it to ignore brightness and contrast, more or
+        less. That is the most important thing to know about drift: **drift is a change in the data, not a failure of
+        the model.** It is a reason to look, not proof that something is broken. It is also why the test set is no
+        good as control traffic for this check.
+
+3. Now the real thing. Take at least 30 photos of your own hand with your phone, about 10 each of rock, paper and
+    scissors, in different places and light. Copy them into a folder `my_photos/` in `monitoring_stack`, replay them,
+    and run the job. The API accepts JPEG and PNG and applies the rotation stored in the photo. iPhones save HEIC by
+    default: choose *Most Compatible* under *Settings* → *Camera* → *Formats*, or convert the photos to JPEG first.
+
+    ```bash
+    uv run python traffic.py my_photos --malformed-every 0
+    uv run python drift.py --storage storage --minutes 1
+    ```
+
+    Then open a few of the images under `storage/production/` and their records. **What drifts now? What happens to
+    the PSI and the mean confidence? Is the model right about your photos?**
+
+    ??? success "Solution"
+
+        Expect most or all features to drift, by more than the test set did. Real photos are nothing like the
+        computer-generated hands on white backgrounds that the model was trained on: darker, busier backgrounds, and
+        other skin tones and light. The PSI usually moves into *watch* or *act*, because the model piles most photos
+        into one or two classes, and the mean confidence often drops. Look at the photos and the records: many
+        answers are wrong. The confidence may still be high for some of them, which is what makes it a weak signal
+        on its own (see [What drift can and cannot tell you](#what-drift-can-and-cannot-tell-you)).
+
+        These photos stay in your window, which is the point: in Closing the loop you label them and train on them.
+        `storage/` is ignored by git, so they don't end up in your repository by accident.
+
+## Drift on the dashboard
+
+Prometheus pulls: it scrapes a target that is always there. The drift job is the opposite: it starts, works for a few
+seconds and exits, so there is nothing left to scrape. The **Pushgateway** fills that gap. A batch job *pushes* its
+result to it, the Pushgateway keeps the last value of each metric, and Prometheus scrapes the Pushgateway. This is
+what it is meant for: the [Prometheus documentation](https://prometheus.io/docs/practices/pushing/) recommends it only
+for the outcome of batch jobs, not for anything a long-running service can expose itself.
+
+The flip side is that the Pushgateway never forgets. If a job stops running, its last numbers stay there, looking
+current. That is why `push` replaces everything the job pushed before, and pushes only the window size when there were
+too few requests to judge, and why it pushes `drift_last_success_timestamp_seconds`: `time() -
+drift_last_success_timestamp_seconds` tells you how old the numbers are.
+
+The drift job runs from the API's image, with another command: the same code and the same package versions compute
+the features of the window as computed those of the reference data. In `compose.yaml`, the `drift` service has a
+profile, so `docker compose up` doesn't start it; `docker compose run --rm drift` runs it once.
+
+### ❔ Exercises
+
+1. Stop the `uvicorn` from before (++ctrl+c++). Make sure `api.py` has `TODO` 4 filled in, then rebuild and start the
+    stack. The rebuild takes seconds, because only the code changed. Then replay the control traffic, and run the drift
+    job once in a container (pulling the Pushgateway image takes a few seconds):
+
+    ```bash
+    docker compose up -d --build
+    uv run python traffic.py data/rps/images/batch-001
+    docker compose run --rm drift
+    ```
+
+    The API in the container writes the window to `./storage`, the same folder as before. On Linux, the files it
+    writes may belong to root, because the container runs as root; delete them with `sudo rm -r storage/production`
+    if you need to.
+
+    Open the Pushgateway at <http://localhost:9091>, and query `drift_ks_statistic` in Prometheus at
+    <http://localhost:9090>. Then run the job once more after 10 minutes without traffic (`docker compose run --rm
+    drift`), or right away on an empty window with `docker compose run --rm drift python drift.py --minutes 0.05`.
+    **What does the Pushgateway show after each run? What would go wrong if the job only ever pushed the drift
+    numbers?**
+
+    ??? example "The stack: `compose.yaml` and `prometheus.yml`"
+
+        ```yaml linenums="1" title="compose.yaml"
+        --8<-- "s8_monitoring/exercise_files/monitoring_stack/compose.yaml"
+        ```
+
+        ```yaml linenums="1" title="prometheus.yml"
+        --8<-- "s8_monitoring/exercise_files/monitoring_stack/prometheus.yml"
+        ```
+
+    ??? success "Solution"
+
+        After the first run, the group `job="drift"` holds the six KS statistics and p-values, the PSI, the mean
+        confidence of the window and of the reference data, the window size and the time of the run. After the run on
+        an empty window, only `drift_window_size` (0) and the time are left: every push replaces the group. If the job
+        only pushed when it had a result, an hour without traffic would leave the last drift numbers on the dashboard,
+        looking as if they had just been measured. In Prometheus, the series carry the label `job="drift"`, not
+        `job="pushgateway"`, because the scrape job sets `honor_labels: true`.
+
+2. Fill in the data and model rows of your Grafana dashboard (<http://localhost:3000>), which were placeholders until
+    now. Use the queries below; add the thresholds as dashed lines (*Thresholds* → *Show thresholds* → *As lines
+    (dashed)*). Then export the dashboard over `grafana/dashboards/monitoring.json`, as in System monitoring.
+
+    | Row | Panel | Query |
+    | --- | --- | --- |
+    | Data | KS statistic per feature, threshold 0.15 | `drift_ks_statistic{job="drift"}` |
+    | Data | KS p-value per feature, log scale, threshold 0.0017 | `drift_ks_pvalue{job="drift"}` |
+    | Data | Requests in the drift window | `drift_window_size{job="drift"}` |
+    | Model | PSI, thresholds 0.1 and 0.25 | `drift_psi{job="drift"}` |
+    | Model | Mean confidence, window and reference | `drift_mean_confidence{job="drift"}` |
+
+    Replay the test set, run the job, and watch the dashboard. **Why do the drift panels move in steps, while the
+    service panels move all the time? Which panels go empty when the window has too few requests?**
+
+    ??? success "Solution"
+
+        The service metrics are counted on every request and scraped every few seconds. The drift numbers change only
+        when the job runs and pushes a new result; in between, Prometheus scrapes the same value from the Pushgateway
+        again and again. With too few requests, the KS, PSI and confidence panels show no data, and only the window
+        size remains: there is nothing to judge, and the dashboard says so instead of showing stale numbers.
+
+        The solution dashboard of [System monitoring](monitoring.md) (`grafana/dashboard_solution.json`) has these
+        panels, plus a *Share of predicted classes* panel computed live from the request counter.
+
+## Running it in the cloud
+
+In the cloud, the API on Cloud Run writes the window to a bucket, and the drift job runs on your monitoring VM every
+5 minutes, started by a systemd timer, the scheduler built into the VM's Linux. (Cron would work as well; a timer
+writes each run's output to the journal and never starts a run while the last one is still busy.) Both reach the
+bucket through their **service accounts**, the identities Google Cloud gives to services and VMs: no key file is
+created or copied anywhere. Each gets its own service account, with only the access it needs:
+
+| Who | Service account | Role | What it allows |
+| --- | --- | --- | --- |
+| The API on Cloud Run | `classifier-api` | `roles/storage.objectCreator` on the bucket | Create objects; not read, list, replace or delete them |
+| The drift job on the VM | `monitoring-vm` | `roles/storage.objectViewer` on the bucket | Read and list objects |
+| The VM, to pull the image | `monitoring-vm` | `roles/artifactregistry.reader` on the repository | Pull images |
+
+!!! warning "This part costs money"
+
+    The bucket costs cents. The VM and the Cloud Run service from System monitoring are what you pay for; Closing the
+    loop reuses all three, so keep them until the end of the day, but stop them as described in
+    [Stop what is billed](#stop-what-is-billed) when you are done.
+
+### ❔ Exercises
+
+1. Create the bucket and the two service accounts, and give each its roles (about a minute). Bucket names are
+    global, so `$PROJECT-monitoring` is used to make yours unique:
+
+    ```bash
+    export PROJECT=$(gcloud config get-value project) REGION=europe-west1 ZONE=europe-west1-b
+    export BUCKET=$PROJECT-monitoring
+    gcloud services enable iam.googleapis.com storage.googleapis.com
+    gcloud storage buckets create gs://$BUCKET --location=$REGION \
+        --uniform-bucket-level-access --public-access-prevention
+    gcloud iam service-accounts create classifier-api --display-name="Classifier API"
+    gcloud iam service-accounts create monitoring-vm --display-name="Monitoring VM"
+    gcloud storage buckets add-iam-policy-binding gs://$BUCKET --role=roles/storage.objectCreator \
+        --member=serviceAccount:classifier-api@$PROJECT.iam.gserviceaccount.com
+    gcloud storage buckets add-iam-policy-binding gs://$BUCKET --role=roles/storage.objectViewer \
+        --member=serviceAccount:monitoring-vm@$PROJECT.iam.gserviceaccount.com
+    gcloud artifacts repositories add-iam-policy-binding monitoring --location=$REGION \
+        --role=roles/artifactregistry.reader --member=serviceAccount:monitoring-vm@$PROJECT.iam.gserviceaccount.com
+    ```
+
+    If a binding fails because the service account does not exist yet, wait a few seconds and run it again: a new
+    service account takes a moment to become visible.
+
+2. Store the reference features in the bucket. `reference.py` runs on your laptop and writes with your own Google
+    login; if you haven't set that up for code in [Using the cloud](../s6_the_cloud/using_the_cloud.md), do it first:
+
+    ```bash
+    gcloud auth application-default login     # only if you haven't before
+    uv run python reference.py --storage gs://$BUCKET
+    ```
+
+3. Build and push the new image, and deploy it with the bucket and its service account (a few minutes: the upload
+    only contains the layers that changed):
+
+    ```bash
+    export IMAGE=$REGION-docker.pkg.dev/$PROJECT/monitoring/classifier-api:v2
+    docker build --platform linux/amd64 -f api.dockerfile -t $IMAGE .
+    docker push $IMAGE
+    gcloud run deploy classifier-api --image=$IMAGE --region=$REGION \
+        --min-instances=1 --max-instances=1 --no-cpu-throttling --memory=1Gi --allow-unauthenticated \
+        --service-account=classifier-api@$PROJECT.iam.gserviceaccount.com --set-env-vars=STORAGE_URI=gs://$BUCKET
+    export API_URL=$(gcloud run services describe classifier-api --region=$REGION --format='value(status.url)')
+    uv run python traffic.py data/rps/images/batch-001 --url $API_URL
+    gcloud storage ls gs://$BUCKET/production/
+    curl -s $API_URL/metrics | grep window_write_errors_total
+    ```
+
+    **The API's service account can create objects in the bucket but not read them. Why is that a good idea?**
+
+    ??? success "Solution"
+
+        The API is the part on the internet. If someone found a way to make it do things it shouldn't, a write-only
+        identity can't be used to read the photos other people sent, list them, or delete the window. The drift job,
+        which needs to read, runs on the VM, which has no open ports. `window_write_errors_total` should be 0; if it
+        grows, the API's log (*Logs* tab of the service) says why, usually a missing role.
+
+4. Give the VM its own service account. The VM has to be stopped for that, which takes about a minute:
+
+    ```bash
+    gcloud compute instances stop monitoring-vm --zone=$ZONE
+    gcloud compute instances set-service-account monitoring-vm --zone=$ZONE \
+        --service-account=monitoring-vm@$PROJECT.iam.gserviceaccount.com --scopes=cloud-platform
+    gcloud compute instances start monitoring-vm --zone=$ZONE
+    ```
+
+    `--scopes=cloud-platform` lets the VM ask for any Google API; what it may actually do is decided by the roles
+    above.
+
+5. Prepare the files for the VM on your laptop. Your `prometheus.cloud.yml` from System monitoring needs the
+    Pushgateway job: copy the last block of the course's file below into yours, below the `api` job. Then write the
+    VM's settings into a file, `vm.env`, and copy everything to the VM:
+
+    ```yaml linenums="1" title="prometheus.cloud.yml"
+    --8<-- "s8_monitoring/exercise_files/monitoring_stack/prometheus.cloud.yml"
+    ```
+
+    ```bash
+    cat > vm.env <<EOF
+    PROMETHEUS_CONFIG=./prometheus.cloud.yml
+    STORAGE_URI=gs://$BUCKET
+    DRIFT_IMAGE=$IMAGE
+    EOF
+    gcloud compute scp --zone=$ZONE --recurse compose.yaml prometheus.cloud.yml grafana drift.service drift.timer \
+        monitoring-vm:~/monitoring_stack/
+    gcloud compute scp --zone=$ZONE vm.env monitoring-vm:~/monitoring_stack/.env
+    ```
+
+    Compose reads `.env` in the project folder by itself, so on the VM `docker compose` now knows which Prometheus
+    configuration, bucket and image to use. If you exported your dashboard with the drift panels, it is in
+    `grafana/dashboards/` and goes along.
+
+6. Log in to the VM, start the Pushgateway, restart Prometheus with the new configuration, and run the drift job once
+    by hand. The first run pulls the image (about 1.4 GB, a minute or two). Docker on the VM logs in to Artifact
+    Registry with a short-lived token of the VM's service account:
+
+    ```bash
+    gcloud compute ssh monitoring-vm --zone=$ZONE
+    cd ~/monitoring_stack
+    docker compose up -d prometheus grafana pushgateway
+    docker compose restart prometheus
+    gcloud auth print-access-token | docker login -u oauth2accesstoken --password-stdin https://europe-west1-docker.pkg.dev
+    docker compose run --rm drift
+    ```
+
+    (Use the region of your repository in the `docker login` line.) The job should report the 150 control requests
+    you replayed in exercise 3, if that was less than 10 minutes ago, or too few requests otherwise. Then install the
+    timer, still on the VM, and check when it runs next:
+
+    ```bash
+    sed "s/YOUR_USER/$USER/g" drift.service | sudo tee /etc/systemd/system/drift.service
+    sudo cp drift.timer /etc/systemd/system/
+    sudo systemctl daemon-reload
+    sudo systemctl enable --now drift.timer
+    systemctl list-timers drift.timer
+    ```
+
+    ??? example "The schedule: `drift.service` and `drift.timer`"
+
+        ```ini linenums="1" title="drift.service"
+        --8<-- "s8_monitoring/exercise_files/monitoring_stack/drift.service"
+        ```
+
+        ```ini linenums="1" title="drift.timer"
+        --8<-- "s8_monitoring/exercise_files/monitoring_stack/drift.timer"
+        ```
+
+    Leave the VM (`exit`).
+
+7. Open the SSH tunnel again, now with the Pushgateway's port too, and keep it running:
+
+    ```bash
+    gcloud compute ssh monitoring-vm --zone=$ZONE -- -N -L 3000:localhost:3000 -L 9090:localhost:9090 \
+        -L 9091:localhost:9091
+    ```
+
+    In a **second terminal** on your laptop, in the same folder, set the variables again and replay first the control
+    traffic and, at least 10 minutes later, your photos:
+
+    ```bash
+    export REGION=europe-west1 ZONE=europe-west1-b
+    export API_URL=$(gcloud run services describe classifier-api --region=$REGION --format='value(status.url)')
+    uv run python traffic.py data/rps/images/batch-001 --url $API_URL
+    uv run python traffic.py my_photos --url $API_URL --malformed-every 0     # 10 minutes later
+    ```
+
+    Watch your dashboard at <http://localhost:3000> and the job's log on the VM (`gcloud compute ssh monitoring-vm
+    --zone=$ZONE --command "journalctl -u drift.service -n 30"`). **How long does it take from the replay until the
+    dashboard shows it? Which layer notices your photos: system, service, data or model? Who can see the window and
+    the drift numbers?**
+
+    ??? success "Solution"
+
+        Up to 5 minutes until the next run of the timer, plus up to 15 seconds until Prometheus scrapes the
+        Pushgateway. Each request stays in the 10-minute window for two runs. Your photos show up in the data layer
+        (the KS statistics) and the model layer (the PSI and usually the confidence). The system and service layers
+        don't notice anything: the API answered every photo, fast and without errors. That is the whole reason for
+        this module.
+
+        The window is in a bucket without public access, readable by the VM's service account and by members of your
+        project. The drift numbers are on the Pushgateway, which listens on the VM's `127.0.0.1` only, like Prometheus
+        and Grafana. What is public is the API's `/metrics`, as before, which now also shows
+        `window_write_errors_total`, and `/predict`, through which anyone can add images to your window. A real service
+        would require authentication on both.
+
+## What drift can and cannot tell you
+
+**Drift goes on the dashboard, not in an alert.** In System monitoring you set an alert on the share of failing
+requests, because that is a symptom users feel, now. Drift is different. As the test set showed, inputs can drift
+while the model stays accurate, and when drift does matter, the response is to look at the data, collect labels and
+retrain: days of work, not a fix at 3 a.m. Put drift where people look during the working day, and decide in advance
+who looks at it and what they do when it moves.
+
+**Mean confidence is a label-free signal, and a weak one.** When the inputs move away from the training data, the
+model often becomes less sure, and the mean confidence drops before any label arrives. It works only as far as the
+model's confidence means something: neural networks are often confidently wrong on inputs unlike anything they saw in
+training, and then the confidence stays high while the accuracy falls. The idea can be taken further: if a model is
+*calibrated*, so that answers given with 80% confidence are right 80% of the time, the mean confidence estimates the
+accuracy itself. NannyML's confidence-based performance estimation (CBPE) is built on this idea, and it stands or
+falls with the calibration.
+
+**Which tools?** The statistics in this module are the same ones the libraries use, which is why you wrote them
+yourself. Of the open-source drift libraries, Evidently is the one still actively maintained, and you can try it
+below. We don't teach NannyML or WhyLabs: WhyLabs has shut down (its platform was open-sourced), and NannyML has had no
+release since it was acquired in 2025. The managed services, such as Vertex AI Model Monitoring and SageMaker Model
+Monitor, compute similar statistics for models served on their own platforms.
+
+## Optional: a second opinion with Evidently
+
+[Evidently](https://www.evidentlyai.com/) is an open-source library that runs many drift tests at once and writes an
+HTML report. Its API has changed a lot between versions (0.7.0 broke most code written for 0.6), so the course pins it
+in `pyproject.toml` to the exact version the script is written for, 0.7.23.
+
+### ❔ Exercises
+
+1. Run Evidently on the same windows as your drift job: replay the control traffic, run the report, then the same for
+    the test set. Each run takes about 10 seconds, most of it to import Evidently. Open the HTML files in a browser.
+
+    ```bash
+    uv run python traffic.py data/rps/images/batch-001
+    uv run python evidently_report.py --storage storage --minutes 1 --out control.html
+    ```
+
+    **Which test and which threshold does Evidently use for the image features, and which for the predicted class?
+    Does it agree with your drift job on the control traffic? Why or why not?**
+
+    ??? example "The report: `evidently_report.py`"
+
+        ```python linenums="1" title="evidently_report.py"
+        --8<-- "s8_monitoring/exercise_files/monitoring_stack/evidently_report.py"
+        ```
+
+    ??? success "Solution"
+
+        With more than 1,000 reference rows, Evidently uses the **normalised Wasserstein distance** for numerical
+        columns (how far the distribution moved, in units of the reference's standard deviation) and the
+        **Jensen-Shannon distance** for categorical ones, each with a threshold of 0.1. With 1,000 rows or fewer it
+        would use KS and chi-squared instead. The whole dataset counts as drifted when at least half of the columns
+        drift.
+
+        On the test set, both agree: everything drifts except the predicted class. On the control traffic they
+        disagree. We got Wasserstein distances of 0.12 to 0.15 on all six features, so Evidently reported six of seven
+        columns as drifted, while our KS tests said nothing changed. Both are right about different things: batch-001
+        is very slightly brighter than batch-000 (mean brightness 0.858 against 0.849), about a seventh of a standard
+        deviation. Evidently's threshold asks only "did it move by a tenth of a standard deviation?", whatever the
+        number of requests, and doesn't ask whether 150 requests can show that reliably. Neither tool knows whether
+        the change matters: the model's confidence (0.871 against 0.879) says it doesn't. Defaults are choices; write
+        down yours, with the reason.
+
+## Optional: embedding drift
+
+Brightness and contrast are features we chose, and they can miss changes the model cares about, as well as flag
+changes it ignores, as the test set showed. The model has its own description of every image: the 128 numbers its
+penultimate layer passes to the last one, the **embedding**. Comparing the embeddings of the window with those of the
+reference data asks whether the inputs changed *as the model sees them*. For images, this is what current research
+recommends.
+
+A KS test compares one number at a time; embeddings have 128. The **maximum mean discrepancy (MMD)** compares whole
+distributions of vectors through a kernel $k$, a similarity between two points:
+
+$$
+\text{MMD}^2 = \overline{k(x, x')} + \overline{k(y, y')} - 2\,\overline{k(x, y)}
+$$
+
+the mean similarity within the reference sample $x$, plus that within the window $y$, minus twice that across them.
+It is about 0 when both come from the same distribution. Whether it is larger than chance is found by a **permutation
+test**: shuffle which points belong to which sample many times, and see how often the shuffled MMD² is as large as
+the real one.
+
+### ❔ Exercises
+
+1. Before you open the solution, write the two functions yourself: `mmd2`, and `mmd_test` with a Gaussian kernel
+    $k(a, b) = e^{-\lVert a - b \rVert^2 / \sigma^2}$ whose width $\sigma^2$ is the median squared distance between the
+    points. The embeddings are the input of the model's last layer, `fc1`, which a
+    [forward hook](https://docs.pytorch.org/docs/stable/generated/torch.nn.Module.html#torch.nn.Module.register_forward_hook)
+    catches. Then run `embedding_drift.py` (yours or ours) on the control traffic and on the test set, replayed as in
+    [Control and drift traffic](#control-and-drift-traffic). Each run takes about 15 seconds:
+
+    ```bash
+    uv run python embedding_drift.py --storage storage --minutes 1
+    ```
+
+    **Does embedding drift agree with the image features on the control traffic and the test set? What would you
+    expect for your phone photos?**
+
+    ??? success "Solution"
+
+        ```python linenums="1" title="embedding_drift.py"
+        --8<-- "s8_monitoring/exercise_files/monitoring_stack/embedding_drift.py"
+        ```
+
+        We got MMD² 0.002 with a p-value of 0.94 for the control traffic, and MMD² 0.09 with a p-value of 0.005 for
+        the test set. With 200 permutations, 0.005 (1/201) is the smallest p-value the test can give: none of the
+        shuffles came close. So the embeddings agree with the image features here: the test set looks different to
+        the model too, even though the model still classifies it well. Your phone photos should be far from the
+        reference data in embedding space. Embeddings catch changes in shape and content that brightness and contrast
+        can't see, but they are harder to explain: they say *that* the inputs changed for the model, not *how*.
+
+## Apply it to your project
+
+Do these in project time, not during the module:
+
+1. Store a production window from your project's API in a bucket, written with a service account that can only create
+    objects.
+2. Find your live model's reference data through its lineage: the `production` alias, the run that logged the model,
+    and the versioned output of your Data foundations pipeline that the run used.
+3. Run a scheduled drift check that reports to your monitoring stack, with thresholds you can explain, and show it on
+    your dashboard next to the service panels.
+
+## Stop what is billed
+
+Closing the loop reuses the bucket, the window in it, the VM and the service. When you are done for the day, stop the
+VM and let the API scale to zero, as in [System monitoring](monitoring.md#stop-what-is-billed); the timer starts again
+with the VM. The bucket costs cents per month and can stay.
 
 ```bash
-uvx gdown --folder https://drive.google.com/drive/folders/19rZSGk4A4O7kDqPQiomgV0TiZkRpZ1Rs?usp=sharing
+export REGION=europe-west1 ZONE=europe-west1-b     # again, if you opened a new terminal
+gcloud run services update classifier-api --region=$REGION --min-instances=0
+gcloud compute instances stop monitoring-vm --zone=$ZONE
 ```
 
-And the training script can be seen below. You are free to retrain the model yourself, but it takes about 30 mins to
-train using a GPU. Overall the model achieves around 74% accuracy on a held-out test set. We recommend that you scroll
-through the files to get an understanding of what is going on.
-
-??? example "Training script for sentiment analysis model"
-
-    ```python linenums="1" title="sentiment_classifier.py"
-    --8<-- "s8_monitoring/exercise_files/sentiment_classifier.py"
-    ```
-
-1. To begin let's start by uploading the training data and model to a GCP bucket. Upload to a new GCP bucket
-    called `gcp_monitoring_exercise` (or something similar). Upload the training data and the trained model to the
-    bucket.
-
-    ??? success "Solution"
-
-        This can be done by running the following commands or by manually uploading the files to the bucket using the
-        GCP console.
-
-        ```
-        gcloud storage buckets create gs://gcp_monitoring_exercise
-        gcloud storage cp reviews.csv gs://gcp_monitoring_exercise/reviews.csv
-        gcloud storage cp bert_sentiment_model.pt gs://gcp_monitoring_exercise/bert_sentiment_model.pt
-        ```
-
-2. Next we need to create a FastAPI application that takes a review as input and returns the predicted sentiment of
-    the review. We provide a starting point for the application in the file below that should be able to run as is.
-
-    ??? example "Starting point for sentiment analysis API"
-
-        ```python linenums="1" title="sentiment_api_starter.py"
-        --8<-- "s8_monitoring/exercise_files/sentiment_api_starter.py"
-        ```
-
-    1. Confirm that you can run the application by running the following command in the terminal
-
-        ```bash
-        uvicorn sentiment_api_starter:app --reload
-        ```
-
-        You need the model file saved in the same directory as the application to run it. Write a small
-        `client.py` script that calls the application with a review and prints the predicted sentiment. Try executing
-        the script in another terminal (while the `uvicorn` server is running) to confirm that the application is
-        working.
-
-        ??? success "Solution"
-
-            ```python
-            import requests
-
-            url = "http://localhost:8000/predict"
-            review = "This is a great app, I love it!"
-            response = requests.post(url, json={"review": review})
-            print(response.json())
-            ```
-
-    2. Next, we need to extend the application in two ways. First, instead of loading the model from our local computer,
-        it should load from the bucket we just uploaded the model to. Second, we need to save the request data and the
-        predicted label to the cloud. Normally this would best be suited in a database, but we are going to just save
-        to the same bucket as the model. We just need to make sure each request is saved under a unique name (e.g., the
-        time and date of the request). Implement both of these functionalities in the application. To interact with
-        GCP buckets in Python you should install the `google-cloud-storage` package if you have not already done so.
-
-        ```bash
-        uv add google-cloud-storage
-        ```
-
-        ??? success "Solution"
-
-            ```python linenums="1" title="sentiment_api.py"
-            --8<-- "s8_monitoring/exercise_files/sentiment_api.py"
-            ```
-
-    3. You should confirm that the application is working locally before moving on. You can do this by running the
-        following command in the terminal
-
-        ```bash
-        uvicorn sentiment_api:app --reload
-        ```
-
-        And use the same `client.py` script as before to confirm that the application is working. You should also check
-        that the data is saved to the bucket.
-
-    4. Write a small Dockerfile that containerizes the application
-
-        ??? success "Solution"
-
-            ```docker linenums="1" title="sentiment_api.dockerfile"
-            --8<-- "s8_monitoring/exercise_files/sentiment_api.dockerfile"
-            ```
-
-            which can be built by running the following command
-
-            ```bash
-            docker build -f sentiment_api.dockerfile -t sentiment_api:latest .
-            ```
-
-    5. Deploy the container to cloud run and confirm that the application still runs as expected.
-
-        ??? success "Solution"
-
-            The following four commands should be able to deploy the application to GCP cloud run. Make sure to replace
-            `<location>`, `<project-id>` and `<repo-name>` with the appropriate values.
-
-            ```bash
-            gcloud artifacts repositories create <repo-name> --repository-format=docker --location=<location>
-            docker tag sentiment_api:latest <location>-docker.pkg.dev/<project-id>/<repo-name>/sentiment_api:latest
-            docker push <location>-docker.pkg.dev/<project-id>/<repo-name>/sentiment_api:latest
-            gcloud run deploy sentiment-api \
-                --image <location>-docker.pkg.dev/<project-id>/<repo-name>/sentiment_api:latest \
-                --region <region> --allow-unauthenticated
-            ```
-
-    6. Make sure that the application still works by trying to send a couple of requests to the deployed application and
-        make sure that the request/response data is correctly saved to the bucket.
-
-        ??? success "Solution"
-
-            To get the URL of the deployed service you can run the following command
-
-            ```bash
-            gcloud run services describe sentiment-api --format 'value(status.url)'
-            ```
-
-            which can then be used in the `client.py` script to call the deployed service.
-
-3. We now have a working application that we are ready to monitor for data drift in real time. We therefore now need to
-    write a FastAPI application that takes in the training data and the predicted data and runs evidently to check if
-    the data or the labels have drifted. Furthermore, we again provide a starting point for the application below.
-
-    ```python linenums="1" title="sentiment_monitoring_starter.py"
-    --8<-- "s8_monitoring/exercise_files/sentiment_monitoring_starter.py"
-    ```
-
-    Look over the script and make sure you know what kind of features we are going to monitor.
-
-    ??? success "Solution"
-
-        The provided starting script first uses three
-        [descriptors](https://docs.evidentlyai.com/metrics/all_descriptors) to extract descriptive statistics from the
-        review text: the length of the text (`TextLength`), the share of words that are not in the English vocabulary
-        (`OOVWordsPercentage`) and the sentiment score of the text (`Sentiment`). It then creates a report with:
-
-        * The [TextEvals](https://docs.evidentlyai.com/metrics/preset_text_evals) preset, which summarizes the
-            descriptors and compares them to the reference data
-        * The [DataDriftPreset](https://docs.evidentlyai.com/metrics/preset_data_drift), which runs data drift
-            detection on the three descriptors
-        * The `ValueDrift` metric on the `sentiment` column, which runs target drift detection on the predicted labels
-
-    1. The script is missing two functions to work: `#!python download_files(n: int)` which should download the latest
-        `n` predictions from the bucket and `#!python load_latest_files(directory: Path, n: int)` which should load
-        them into a dataframe with a `content` and a `sentiment` column. Implement these functions in the script.
-
-        ??? success "Solution"
-
-            ```python linenums="1" title="sentiment_monitoring.py"
-            --8<-- "s8_monitoring/exercise_files/sentiment_monitoring.py"
-            ```
-
-    2. Test out the script locally. This can be done by downloading a couple of the request/response data points from
-        the bucket and running the script on this data.
-
-    3. Write a Dockerfile that containerizes the monitoring application.
-
-        ??? success "Solution"
-
-            ```docker linenums="1" title="sentiment_monitoring.dockerfile"
-            --8<-- "s8_monitoring/exercise_files/sentiment_monitoring.dockerfile"
-            ```
-
-    4. Deploy the monitoring application to cloud run and confirm that the application returns a monitoring report when
-        asked for it.
-
-        ??? success "Solution"
-
-            ```bash
-            docker tag sentiment_monitoring:latest \
-                <location>-docker.pkg.dev/<project-id>/<repo-name>/sentiment_monitoring:latest
-            docker push <location>-docker.pkg.dev/<project-id>/<repo-name>/sentiment_monitoring:latest
-            gcloud run deploy sentiment-monitoring \
-                --image <location>-docker.pkg.dev/<project-id>/<repo-name>/sentiment_monitoring:latest \
-                --region <region> --allow-unauthenticated
-            ```
-
-4. We are now finally ready to test our services. Since we need to observe some long-term behavior this part may take
-    some time to run depending on how exactly you have configured things. Below we have implemented a client script that
-    is meant to call our service.
-
-    !!! example "Client script for sentiment analysis model"
-
-        ```python linenums="1" title="sentiment_client.py"
-        --8<-- "s8_monitoring/exercise_files/sentiment_client.py"
-        ```
-
-    1. What does the client script do?
-
-        ??? success "Solution"
-
-            The client script will iteratively call our deployed sentiment analysis service every `wait_time` seconds.
-            In each iteration it:
-
-            * Randomly samples a review from a list of positive, neutral and negative reviews
-            * Randomly adds negative phrases to the review. Each phrase is added if a random number is lower
-                than the probability `negativity_probability = min(count / args.max_iterations, 1.0)`, meaning that it
-                becomes more and more likely that the negative phrases are added as the number of iterations increases.
-            * Sends the review to the sentiment analysis service and prints the response.
-
-    2. Run the client script for 1,000 iterations. What happens to the distribution of the reviews over time? Does the
-        data drift?
-
-That ends the module on detection of data drifting, data quality, etc. We have a couple of final points to make before
-we end the module:
-
-* Monitoring of machine learning applications is an extremely hard discipline because it is not clear-cut when we should
-    actually respond to feature/targets beginning to drift and when it is probably fine to let the system run as is.
-    It comes down to the individual application what kinds of rules should be implemented.
-
-* The cloud setup we have developed is very simple and not meant for production. In a real-world scenario we would not
-    have deployed our monitoring application on an endpoint that generates a report, but rather have it return the test
-    results in a JSON format that can be ingested into more complex monitoring systems where we can show how drift
-    scores evolve over time. You can learn more about this in the [module on system monitoring](monitoring.md).
-
-* The tools presented here are in no way comprehensive and are especially limited in one way: they only consider the
-    marginal data distribution. Every analysis that we've done has been on the distribution per feature (the
-    marginal distribution), however as the image below shows it is possible for data to have drifted to another
-    distribution with the marginal being approximately the same.
-
-    <figure markdown>
-    ![Image](../figures/data_drift_marginals.png){width="500"}
-    </figure>
-
-    There are methods such as [Maximum Mean Discrepancy (MMD) tests](https://jmlr.org/papers/v13/gretton12a.html) that
-    are able to do testing on multivariate distributions, which you are free to dive into. The general recommendation is
-    to just always consider multiple features when making decisions. In this course we will just always recommend
-    considering multiple features when making decisions regarding your deployed applications.
-
-Finally, we want to stress that monitoring is a very active field of research and that there are many more tools and
-frameworks that can be used for monitoring.
+When you are done with the session for good, delete everything both modules created:
+
+```bash
+export PROJECT=$(gcloud config get-value project) BUCKET=$(gcloud config get-value project)-monitoring
+gcloud run services delete classifier-api --region=$REGION
+gcloud compute instances delete monitoring-vm --zone=$ZONE
+gcloud storage rm --recursive gs://$BUCKET
+gcloud iam service-accounts delete classifier-api@$PROJECT.iam.gserviceaccount.com
+gcloud iam service-accounts delete monitoring-vm@$PROJECT.iam.gserviceaccount.com
+gcloud artifacts repositories delete monitoring --location=$REGION
+```
