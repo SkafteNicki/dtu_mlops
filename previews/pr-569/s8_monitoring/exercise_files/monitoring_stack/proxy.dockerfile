@@ -5,7 +5,7 @@ FROM python:3.12-slim
 COPY --from=ghcr.io/astral-sh/uv:0.11.27 /uv /bin/uv
 
 WORKDIR /app
-RUN uv pip install --system --no-cache fastapi==0.121.2 httpx==0.28.1 uvicorn==0.38.0
+RUN uv pip install --system --no-cache fastapi==0.163.0 starlette==1.11.2 httpx==0.28.1 uvicorn==0.38.0
 
 COPY router.py shadow_proxy.py ./
 

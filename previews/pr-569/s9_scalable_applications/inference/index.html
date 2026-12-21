@@ -2502,12 +2502,14 @@ the swin v2 transformer tiny (28.4M parameters) models.</p>
 </span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
 </span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">n_reps</span> <span class="o">=</span> <span class="mi">10</span>
 </span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">m</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">model_list</span><span class="p">):</span>
-</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="n">model</span> <span class="o">=</span> <span class="n">models</span><span class="o">.</span><span class="n">get_model</span><span class="p">(</span><span class="n">m</span><span class="p">)</span>
-</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="n">tic</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
-</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_reps</span><span class="p">):</span>
-</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>        <span class="n">_</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">image</span><span class="p">)</span>
-</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="n">toc</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
-</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Model </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2"> took: </span><span class="si">{</span><span class="p">(</span><span class="n">toc</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">tic</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">n_reps</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="n">model</span> <span class="o">=</span> <span class="n">models</span><span class="o">.</span><span class="n">get_model</span><span class="p">(</span><span class="n">m</span><span class="p">)</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>  <span class="c1"># inference mode for dropout and batch norm</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>  <span class="c1"># no need to build the autograd graph for inference</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>        <span class="n">_</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">image</span><span class="p">)</span>  <span class="c1"># warm-up run, not timed</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>        <span class="n">tic</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_reps</span><span class="p">):</span>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>            <span class="n">_</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">image</span><span class="p">)</span>
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>        <span class="n">toc</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Model </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2"> took: </span><span class="si">{</span><span class="p">(</span><span class="n">toc</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">tic</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">n_reps</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </span></code></pre></div>
 </details>
 </li>
@@ -2520,7 +2522,9 @@ the swin v2 transformer tiny (28.4M parameters) models.</p>
     perform for inference. An operation here we can define as a
     <a href="https://en.wikipedia.org/wiki/FLOPS">FLOP (floating point operation)</a> which is any mathematical operation (such as
     +, -, *, /) or assignment that involves floating-point numbers. Luckily for us someone has already created a python
-    package for calculating this in pytorch: <a href="https://github.com/sovrasov/flops-counter.pytorch">ptflops</a></p>
+    package for calculating this in pytorch: <a href="https://github.com/sovrasov/flops-counter.pytorch">ptflops</a>. Note that
+    <code>ptflops</code> reports MACs (multiply-accumulate operations, shown as <code>GMac</code>), where one MAC is a multiplication followed
+    by an addition, so the number of FLOPs is roughly twice the number of MACs.</p>
 <ol>
 <li>
 <p>Install the package.</p>
@@ -2628,8 +2632,9 @@ actually do computations in quantized format.</p>
 <p>Let's move on to quantization of our model. Note that the old eager mode quantization APIs in <code>torch.ao.quantization</code>
     are deprecated in favor of the <a href="https://docs.pytorch.org/ao/stable/index.html">torchao</a> package, so instead follow
     this <a href="https://docs.pytorch.org/ao/stable/eager_tutorials/first_quantization_example.html">tutorial</a> on how to do
-    quantization with torchao. The goal is to construct a model <code>model_fp32</code> that works on normal floats and a
-    quantized version <code>model_int8</code>. For simplicity you can just use one of the models from the tutorial.</p>
+    quantization with torchao. The goal is to construct a model that works on full-precision floats and a quantized
+    version of it with 8-bit integer weights. For simplicity you can just use the model from the tutorial (note that
+    the tutorial uses its own names for the two models).</p>
 </li>
 <li>
 <p>Let's try to benchmark our quantized model and see if all the trouble that we went through actually paid off. Also
@@ -2673,8 +2678,8 @@ difference and what the connection is to the <code>module_1.weight</code> attrib
 </li>
 <li>
 <p>Try pruning the bias of the same module this time using the <code>l1_unstructured</code> function from the pruning module. Again
-    check the <code>named_parameters</code> and <code>named_buffers</code> arguments to make sure you understand the difference between L1 pruning
-    and unstructured pruning.</p>
+    check the <code>named_parameters</code> and <code>named_buffers</code> arguments to make sure you understand the difference between L1
+    (magnitude-based) pruning and the random pruning from the previous exercise.</p>
 </li>
 <li>
 <p>Instead of pruning only a single module in the model let's try pruning the whole model. To do this we just need to
@@ -2725,6 +2730,10 @@ works for arbitrary-size networks?</p>
 </span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>    <span class="n">sparsity_level</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="nb">float</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">module</span><span class="o">.</span><span class="n">weight</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span> <span class="o">/</span> <span class="n">module</span><span class="o">.</span><span class="n">weight</span><span class="o">.</span><span class="n">numel</span><span class="p">())</span>
 </span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Sparsity level of module: </span><span class="si">{</span><span class="n">sparsity_level</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </span></code></pre></div>
+<p>You will see that the layers are pruned by very different amounts, and none of them by exactly 20%. Global
+pruning removes the 20% smallest weights <em>across all layers together</em>, so layers with many small weights lose
+more. Extend the check to compute the sparsity over all modules in <code>parameters_to_prune</code> together, which should
+give 20%.</p>
 </li>
 </ol>
 </li>
@@ -2758,7 +2767,8 @@ works for arbitrary-size networks?</p>
 </li>
 <li>
 <p>Repeat the last exercise, but this time start by converting all pruned weights to sparse format first by calling
-    the <code>.to_sparse()</code> method on each pruned weight. Is the saved model smaller now?</p>
+    the <code>.to_sparse()</code> method on each pruned weight. Is the saved model smaller now? Hint: a sparse tensor stores
+    the value <em>and</em> the (64-bit) indices of every non-zero element. Repeat with <code>amount=0.95</code> and compare.</p>
 </li>
 </ol>
 </li>
@@ -2778,7 +2788,7 @@ perform equally well as a large model, however it does so in a completely differ
 knowledge of a large complex model (also called the teacher model) into a simpler model (also called the student model).</p>
 <p>The best known example of this is the <a href="https://arxiv.org/abs/1910.01108">DistilBERT model</a>. The DistilBERT model is a
 smaller version of the large natural-language processing model BERT, which achieves 97% of the performance of BERT
-while only containing 40% of the weights and being 60% faster. You can see in the figure below how it is much smaller
+while containing 40% fewer weights and being 60% faster. You can see in the figure below how it is much smaller
 in size compared to other models developed at the same time.</p>
 <figure>
 <p><a class="glightbox" href="../../figures/distill.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../../figures/distill.png" width="800" /></a></p>
@@ -2878,7 +2888,7 @@ time to finish because they involve training multiple networks and therefore inv
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 27, 2026 20:46:11">November 27, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 12, 2026 20:53:30">December 12, 2026</span>
   </span>
 
     
