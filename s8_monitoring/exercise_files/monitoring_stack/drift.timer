@@ -1,0 +1,10 @@
+# Runs drift.service every 5 minutes. List the timers and their next run with: systemctl list-timers
+[Unit]
+Description=Run the drift job every 5 minutes
+
+[Timer]
+OnCalendar=*:0/5
+# A run that is still busy is not started a second time: the service is a oneshot.
+
+[Install]
+WantedBy=timers.target

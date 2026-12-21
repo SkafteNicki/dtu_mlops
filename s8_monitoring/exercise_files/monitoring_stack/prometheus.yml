@@ -7,3 +7,10 @@ scrape_configs:
   - job_name: api
     static_configs:
       - targets: ["api:8000"]
+
+  # Data drifting: the drift job pushes its result to the Pushgateway, and Prometheus scrapes it from there.
+  # honor_labels keeps the label job="drift" that the job pushed, instead of replacing it with job="pushgateway".
+  - job_name: pushgateway
+    honor_labels: true
+    static_configs:
+      - targets: ["pushgateway:9091"]
