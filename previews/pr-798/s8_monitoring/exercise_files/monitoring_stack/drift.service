@@ -1,0 +1,15 @@
+# The drift job on the VM, run once each time drift.timer fires. Install both files (YOUR_USER is filled in by sed):
+#   sed "s/YOUR_USER/$USER/g" drift.service | sudo tee /etc/systemd/system/drift.service
+#   sudo cp drift.timer /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now drift.timer
+# Its output goes to the journal: journalctl -u drift.service
+[Unit]
+Description=Drift job: the production window against the reference data, pushed to the Pushgateway
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+# Run as your user, who is in the docker group, in the folder with compose.yaml and .env.
+User=YOUR_USER
+WorkingDirectory=/home/YOUR_USER/monitoring_stack
+ExecStart=/usr/bin/docker compose run --rm drift
