@@ -47,7 +47,7 @@ as it sounds.
 ## When will the exam take place ❔
 
 From 2025 and onwards, the exam only consists of a project report. The report should be handed in at midnight on the
-final day of the course. For January 2025, this means the 24th.
+final day of the course. For January 2027, this means the 22nd.
 
 ## Where can I find information regarding the exam ❔
 

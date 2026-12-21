@@ -168,9 +168,9 @@ repository.
                   uses: actions/checkout@v7
 
                 - name: Set up uv
-                  uses: astral-sh/setup-uv@v7
+                  uses: astral-sh/setup-uv@v10.4.2
                   with:
-                    python-version: 3.11
+                    python-version: "3.13"
                     enable-cache: true
 
                 - name: Install dependencies
@@ -462,9 +462,9 @@ repository.
                   uses: actions/checkout@v7
 
                 - name: Set up uv
-                  uses: astral-sh/setup-uv@v7
+                  uses: astral-sh/setup-uv@v10.4.2
                   with:
-                    python-version: 3.11
+                    python-version: "3.13"
                     enable-cache: true
 
                 - name: Install dependencies
@@ -554,9 +554,9 @@ repository.
                   uses: actions/checkout@v7
 
                 - name: Set up uv
-                  uses: astral-sh/setup-uv@v7
+                  uses: astral-sh/setup-uv@v10.4.2
                   with:
-                    python-version: 3.11
+                    python-version: "3.13"
                     enable-cache: true
 
                 - name: Install dependencies

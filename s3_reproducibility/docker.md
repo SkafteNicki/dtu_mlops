@@ -315,7 +315,8 @@ beneficial for you to download.
         RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-install-project
         ```
 
-        which mounts your local uv cache to the Docker image, see
+        which mounts a persistent cache directory, managed by Docker's build system, at `/root/.cache/uv` during the
+        build. The cache is reused between builds, so packages are not downloaded again every time, see
         [documentation](https://docs.astral.sh/uv/guides/integration/docker/#caching).
 
         For building the image with cache mounts, you need to have enabled the
@@ -384,7 +385,7 @@ beneficial for you to download.
         -v %cd%/data/processed/test_images.pt:/test_images.pt \
         -v %cd%/data/processed/test_target.pt:/test_target.pt \
         evaluate:latest \
-        ../../models/trained_model.pt  # argument to script, path relative to script location in container
+        /models/trained_model.pt  # argument to script: the path of the mounted model inside the container
     ```
 
 18. (Optional, requires a GPU) By default, a container created by docker only has access to your `cpu` and
@@ -461,21 +462,28 @@ beneficial for you to download.
 
             which should hopefully return `True`.
 
-        5. Finally, we need to incorporate all this into our already developed docker files for our application. This is
-            also fairly easy as we just need to change our `FROM` statement at the beginning of our docker file:
+        5. Finally, we need to incorporate all this into our already developed docker files for our application. Start
+            by changing the `FROM` statement at the beginning of the docker file:
 
             ```docker
-            FROM python:3.12-slim
+            FROM ghcr.io/astral-sh/uv:python3.12-trixie-slim
             ```
 
             change to
 
             ```docker
             FROM nvcr.io/nvidia/pytorch:26.10-py3
+            COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
             ```
 
-            try doing this to one of your dockerfiles, build the image and run the container. Remember to check that your
-            application is using GPU by printing `torch.cuda.is_available()`.
+            The second line copies the `uv` binaries into the image, because the NVIDIA image does not include `uv`.
+            As with the ROCm images (see the other tab), the image already contains a CUDA build of PyTorch, and a
+            plain `uv sync` would create a new `.venv` and install `torch` from PyPI on top of it. Use the same three
+            settings as described in step 3 of the ROCm tab: point `UV_PROJECT_ENVIRONMENT` at the image's Python
+            environment (the folder above `bin/python`, so `/usr` if `which python` prints `/usr/bin/python` inside
+            the container), sync with `--inexact`, and skip `torch` and `torchvision` with `--no-install-package`.
+            Build the image and run the container, and remember to check that your application is using the GPU by
+            printing `torch.cuda.is_available()`.
 
     === "AMD (ROCm)"
 
@@ -706,71 +714,6 @@ beneficial for you to download.
         You are now ready to start developing inside the container. Try opening a terminal and run `python` and
         `import torch` to confirm that everything is working.
 
-20. (Optional) In the DVC module you learned about the
-    framework `dvc` for version controlling data. A natural question at this point would then be how to incorporate
-    `dvc` into our docker image. We need to do two things:
-
-    * Make sure that `dvc` has all the correct files to pull data from our remote storage
-    * Make sure that `dvc` has the correct credentials to pull data from our remote storage
-
-    We are going to assume that `dvc` (and any `dvc` extension needed) is part of your `pyproject.toml` file and that
-    it is already being installed in a `RUN uv sync` command in your Dockerfile. If not, then you need to add it.
-
-    1. Add the following lines to your Dockerfile
-
-        ```dockerfile
-        RUN uv run dvc init --no-scm
-        COPY .dvc/config .dvc/config
-        COPY *.dvc .dvc/
-        RUN uv run dvc config core.no_scm true
-        RUN uv run dvc pull
-        ```
-
-        The first line initializes `dvc` in the Docker image. The `--no-scm` option is needed because normally `dvc` can
-        only be initialized inside a git repository, but this option allows initializing `dvc` without being in one.
-        The second and third lines copy over the `dvc` config file and the `dvc` metadata files that are needed to pull
-        data from your remote storage. The last line pulls the data.
-
-    2. If your data is not public, we need to provide credentials in some way to pull the data. We are for now going to
-        do it in a not-so-secure way. When `dvc` first connected to your drive, a credential file was created. This file
-        is located in `$CACHE_HOME/pydrive2fs/{gdrive_client_id}/default.json`, where `$CACHE_HOME` depends on your
-        operating system:
-
-        === "macOS"
-            ```~/Library/Caches```
-
-        === "Linux"
-            ```~/.cache``` <br>
-            This is the typical location, but it may vary depending on what distro you are running.
-
-        === "Windows"
-            ```{user}/AppData/Local```
-
-        Find the file. The content should look similar to this (only some fields are shown):
-
-        ```json
-        {
-            "access_token": ...,
-            "client_id": ...,
-            "client_secret": ...,
-            "refresh_token": ...,
-            ...
-        }
-        ```
-
-        We are going to copy the file into our Docker image. This, of course, is not a secure way of doing it, but it is
-        the easiest way to get started. As long as you are not sharing your Docker image with anyone else, then it is
-        fine. Add the following lines to your Dockerfile before the `RUN dvc pull` command:
-
-        ```dockerfile
-        COPY <path_to_default.json> default.json
-        RUN dvc remote modify myremote --local gdrive_user_credentials_file default.json
-        ```
-
-        where `<path_to_default.json>` is the path to the `default.json` file that you just found. The last line tells
-        `dvc` to use the `default.json` file as the credentials for pulling data from your remote storage. You can
-        confirm that this works by running `dvc pull` in your Docker image.
-
 ## 🧠 Knowledge check
 
 1. What is the difference between a docker image and a docker container?
@@ -797,7 +740,7 @@ beneficial for you to download.
         This means that you can be sure that your application will run the same way on your machine as it will on
         another machine. Thus, Docker gives the ability to abstract away the differences between different machines.
 
-4. A Docker container is built from a series of layers that are stacked on top of each other. This should be clear if
+4. A Docker image is built from a series of layers that are stacked on top of each other. This should be clear if
     you look at the output when building a Docker image. What is the advantage of this?
 
     ??? success "Solution"

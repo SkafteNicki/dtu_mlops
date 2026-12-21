@@ -325,8 +325,9 @@ deploying containers.
         *The user-provided container failed to start and listen on the port defined by the PORT environment variable.*
         there are two common reasons for this:
 
-        1. You need to make sure that your application is listening on the port of the container, e.g. by adding an
-            `EXPOSE` statement in your docker container:
+        1. You need to make sure that your application listens on the port that Cloud Run sends traffic to (the
+            `PORT` environment variable, 8080 by default). `EXPOSE` only documents the port; the important part is the
+            `--port` argument in the `CMD`:
 
             ```dockerfile
             EXPOSE 8080
@@ -554,7 +555,8 @@ That ends the exercises on deployment. The exercises above are just a small tast
 both sections, we have explicitly chosen to work with *serverless* deployments. But what if you wanted to do the
 opposite, i.e., being the one in charge of the management of the cluster that handles the deployed services? If you are
 interested in taking deployment to the next level, you should get started on *Kubernetes* which is the de-facto
-open-source container orchestration platform that is used in production environments. If you want to deep dive we
-recommend starting [with the Vertex AI Pipelines documentation](https://cloud.google.com/vertex-ai/docs/pipelines/introduction),
-and when you want full control of the infrastructure you can follow the GKE quickstart to
+open-source container orchestration platform that is used in production environments. If you want to run ML workflows
+on Kubernetes without managing a cluster yourself, a gentle start is
+[Vertex AI Pipelines](https://cloud.google.com/vertex-ai/docs/pipelines/introduction), which runs Kubeflow Pipelines as
+a managed service, and when you want full control of the infrastructure you can follow the GKE quickstart to
 [create](https://cloud.google.com/kubernetes-engine/docs/quickstarts/create-cluster) your own Kubernetes cluster.

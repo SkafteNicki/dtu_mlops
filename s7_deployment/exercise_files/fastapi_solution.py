@@ -84,15 +84,15 @@ class Item(BaseModel):
     """Item model."""
 
     email: str
-    domain: DomainEnum
+    domain_match: DomainEnum
 
 
 @app.post("/text_model/")
 def contains_email_domain(data: Item):
     """Simple function to check if an email is valid."""
-    if data.domain is DomainEnum.gmail:
+    if data.domain_match is DomainEnum.gmail:
         regex = r"\b[A-Za-z0-9._%+-]+@gmail+\.[A-Z|a-z]{2,}\b"
-    if data.domain is DomainEnum.hotmail:
+    if data.domain_match is DomainEnum.hotmail:
         regex = r"\b[A-Za-z0-9._%+-]+@hotmail+\.[A-Z|a-z]{2,}\b"
     return {
         "input": data,
@@ -107,17 +107,11 @@ async def cv_model(data: UploadFile = File(...), h: None | int = 28, w: None | i
     """Simple function using open-cv to resize an image."""
     async with await anyio.open_file("image.jpg", "wb") as image:
         content = await data.read()
-        image.write(content)
-        image.close()
+        await image.write(content)
 
     img = cv2.imread("image.jpg")
-    res = cv2.resize(img, (h, w))
+    res = cv2.resize(img, (w, h))  # OpenCV expects (width, height)
 
     cv2.imwrite("image_resize.jpg", res)
 
-    return {
-        "input": data,
-        "output": FileResponse("image_resize.jpg"),
-        "message": HTTPStatus.OK.phrase,
-        "status-code": HTTPStatus.OK,
-    }
+    return FileResponse("image_resize.jpg")
