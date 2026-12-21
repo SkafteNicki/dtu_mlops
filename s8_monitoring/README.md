@@ -16,6 +16,12 @@
 
     [:octicons-arrow-right-24: M20: Data Drifting](data_drifting.md)
 
+- ![](../figures/icons/gcp.png){align=right : style="height:100px;width:100px"}
+
+    Learn how to roll out a new model safely with shadow deployments, canary deployments and A/B tests
+
+    [:octicons-arrow-right-24: O9: Deployment testing](deployment_testing.md)
+
 </div>
 
 We have now reached the end of our machine-learning pipeline. We have successfully developed, trained and deployed a
@@ -55,3 +61,4 @@ In this session we are going to see examples of both kinds of monitoring.
     * Understand the concept of data drifting in machine learning applications
     * Be able to detect data drifting using the `evidently` framework
     * Understand the importance of system-level monitoring and be able to conceptually implement it
+    * Be able to test a new model in production with shadow deployments, canary deployments and A/B tests
