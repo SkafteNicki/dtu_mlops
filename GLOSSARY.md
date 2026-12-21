@@ -23,3 +23,28 @@ _Avoid_: baseline, training distribution, reference dataset
 **Holdout set**:
 A fixed set of real photos used only to compare a candidate model with the live model; it never enters `bronze/`.
 _Avoid_: test set, validation set, evaluation set
+
+## Deployment
+
+**Live model**:
+The model version that serves production traffic right now, the one the W&B `production` alias points to.
+_Avoid_: production model, current model, champion
+
+**Candidate model**:
+A newly trained model version that is not yet serving production traffic and has to prove itself against the live
+model, first on the holdout set and then, optionally, in a deployment test.
+_Avoid_: new model, challenger, retrained model
+
+**Shadow deployment**:
+Running the candidate model on a copy of production traffic while users only ever receive the live model's answers.
+_Avoid_: dark launch, traffic mirroring, shadow test
+
+**Canary deployment**:
+Sending a small, growing share of production traffic to the candidate model, with an automatic rollback when a
+guardrail on errors or latency fails.
+_Avoid_: canary release, gradual rollout, progressive rollout
+
+**A/B test**:
+Splitting users, not requests, at random between the live model and the candidate model for a fixed sample size, and
+deciding with a statistical test which one is better.
+_Avoid_: split test, online experiment, bucket test
