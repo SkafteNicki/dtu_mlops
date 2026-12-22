@@ -78,19 +78,8 @@ SKIP_IMPORT: dict[str, str] = {
     "s7_deployment/exercise_files/sklearn_cloud_functions.py": (
         "fits a KNN model on iris and pickles it to model.pkl at import time"
     ),
-    "s8_monitoring/exercise_files/sentiment_classifier.py": (
-        "reads reviews.csv and fine-tunes BERT for 10 epochs at module level"
-    ),
     "s10_extra/exercise_files/knn_iris.py": "fits a KNN pipeline on iris and writes model.joblib at import time",
     "s10_extra/exercise_files/cross_validate.py": "runs a 200-combination random forest grid search at import time",
-    # Network: downloads datasets, model weights or nltk corpora at import time.
-    "s8_monitoring/exercise_files/clip_features.py": "downloads CLIP weights from HuggingFace at import time",
-    "s8_monitoring/exercise_files/image_drift.py": (
-        "downloads MNIST and FashionMNIST at import time and writes an evidently report"
-    ),
-    "s8_monitoring/exercise_files/data_drift.py": "runs an evidently report at import time and writes HTML reports",
-    "s8_monitoring/exercise_files/sentiment_monitoring.py": "calls nltk.download at import time",
-    "s8_monitoring/exercise_files/sentiment_monitoring_starter.py": "calls nltk.download at import time",
     # Packages that are not part of the exercises dependency group.
     "s2_organisation_and_version_control/exercise_files/my_logger.py": (
         "needs loguru, which the exercise tells students to add"
