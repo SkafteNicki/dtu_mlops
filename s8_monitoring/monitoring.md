@@ -22,8 +22,8 @@ trained on. Monitoring is how you find out before your users tell you. We look a
 This session has three modules. In this one, System monitoring, you cover the system and service layers: you
 instrument an image classifier API with Prometheus metrics, look at it in Grafana, move the whole thing to the cloud and
 make an alert reach your phone. In [Data drifting](data_drifting.md) you store a **production window** and fill in the
-data and model layers. In Closing the loop, newly labelled data flows back into training and a better model gets
-deployed.
+data and model layers. In [Closing the loop](closing_the_loop.md), newly labelled data flows back into training and a
+better model gets deployed.
 
 ```mermaid
 flowchart LR
@@ -38,19 +38,6 @@ flowchart LR
 ```
 
 The module takes about 2.5 hours. Steps that take a while say so, so you can plan around them.
-
-!!! tip "Learning objectives"
-
-    The learning objectives of this module are:
-
-    * Know the four monitoring layers and which signals belong to each
-    * Be able to instrument a Python API with Prometheus counters and histograms, and read the result with PromQL
-    * Be able to run Prometheus and Grafana with docker compose, with the Grafana data source and dashboard provisioned
-        from files
-    * Understand why scraping a serverless service only works while it runs one instance, and what production systems
-        do instead
-    * Be able to run a monitoring stack on a VM you sized yourself, with no monitoring ports open to the
-        internet, and send an alert to a channel
 
 ## Instrumenting the API
 
@@ -364,7 +351,7 @@ also starts a Pushgateway, and has a drift service that `up` leaves out: both be
         Yes: at start-up Grafana loads every JSON file in `/etc/grafana/dashboards`, which `compose.yaml` mounts from
         `grafana/dashboards/` (the provider is configured in `grafana/provisioning/dashboards/dashboards.yml`). A
         dashboard clicked together by hand would have been deleted with the volume. What lives in files can be
-        reviewed, kept in git and moved to a new machine; that is exactly what you do next, when the stack moves to a
+        reviewed, kept in git and moved to a new machine, and that is what you do next, when the stack moves to a
         VM. The panels refer to the data source by its uid, `prometheus`, which is fixed in the provisioning file, so
         the dashboard works on any machine with the same file.
 
@@ -380,8 +367,8 @@ also starts a Pushgateway, and has a drift service that `up` leaves out: both be
 
 5. Move the stack to the cloud. There the API runs on Cloud Run, as in
     [Cloud Deployment](../s7_deployment/cloud_deployment.md). Prometheus and Grafana can't run there: Cloud Run scales
-    to zero and restarts containers whenever it likes, and a monitoring system has to be running exactly when
-    everything else is not. So they run on an always-on Compute Engine VM, which you size yourself.
+    to zero and restarts containers whenever it likes, and a monitoring system has to keep running while the rest is
+    down. So they run on an always-on Compute Engine VM, which you size yourself.
 
     !!! warning "This part costs money"
 
@@ -487,7 +474,7 @@ also starts a Pushgateway, and has a drift service that `up` leaves out: both be
             drift job loads images into memory. Prometheus also grows with the number of time series and how long it
             keeps them (15 days by default); `docker system df -v` tells you the disk side.
         4. Add headroom, for example 50%: a VM that swaps or kills Prometheus for lack of memory stops monitoring
-            exactly when you need it.
+            under the highest load.
         5. Pick the smallest machine type above that, and look up its price in the
             [pricing calculator](https://cloud.google.com/products/calculator). Shared-core types (`e2-micro`,
             `e2-small`, `e2-medium`) are cheap and fine for bursty, light load, but check their memory against your

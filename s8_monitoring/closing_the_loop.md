@@ -13,35 +13,22 @@ you need labels. This module gets them, and takes them all the way back into pro
 window, the labelled images become a new batch of training data, the pipeline rebuilds the training data, a
 **candidate model** is trained and compared with the **live model**, and if it is better, it replaces it.
 
-```mermaid
-flowchart TB
-    W[("production window")] -->|label_batch.py| LS["Label Studio: a human labels"]
-    LS -->|export_labels.py| S[("label snapshot in bronze/")]
-    S --> P["pipeline: Cloud Run job"]
-    P --> T["training: Vertex AI custom job"]
-    T --> G(["gate: promote or keep"])
-    G -->|promote| D["deploy, move the alias"]
-```
+<figure markdown>
+![The loop](../figures/closing_the_loop_light.svg#only-light){ width="1000" }
+![The loop](../figures/closing_the_loop_dark.svg#only-dark){ width="1000" }
+<figcaption>
+The API writes every request to the production window. `label_batch.py` lands part of it in `bronze/` as a pending
+batch, a human labels it in Label Studio, and `export_labels.py` writes the label snapshot and fires the workflow. The
+workflow rebuilds the training data, trains a candidate, compares it with the live model on the holdout set, and
+promotes it if it is better.
+</figcaption>
+</figure>
 
 The module has three parts. In the first you label a production window. In the second you run the rest of the loop by
 hand, one command after the other, so that you see every step and every file. In the third a GitHub Actions workflow
 runs the same commands when new labels arrive, and then waits for a human to approve before it deploys.
 
 The module takes about 3 hours. Steps that take a while say so.
-
-!!! tip "Learning objectives"
-
-    The learning objectives of this module are:
-
-    * Know why a holdout set must never enter the training data, and how to keep it out
-    * Be able to turn a production window into a labelled batch with Label Studio, without giving it any keys, and
-        treat its export as untrusted input
-    * Be able to keep `bronze/` append-only, and fix a bad batch with a reviewed rule instead of an edit
-    * Be able to run a data pipeline as a Cloud Run job and training as a Vertex AI custom job, both with their own
-        service account
-    * Be able to write a promotion gate as a pure function, test it, and choose its margin for a small holdout set
-    * Be able to run the whole loop as a GitHub Actions workflow, triggered by new labels, with a human approval
-        before production
 
 ## Labelling a production window
 
@@ -496,7 +483,7 @@ deploy the candidate if the gate promotes it.
         exit code 1
         ```
 
-        We ran exactly this in a Cloud Run job, with a `lizard` in a batch in the bucket: the log ends with the same
+        We ran this in a Cloud Run job, with a `lizard` in a batch in the bucket: the log ends with the same
         table and `Container called exit(1).`, `gcloud run jobs execute --wait` exits with 1, and the execution is
         marked failed in the console. Nothing is written to silver or gold, so training keeps using the last good gold.
 
@@ -1028,10 +1015,10 @@ from there. At the end you add a human approval before the deploy.
 
         `${{ }}` is replaced by GitHub *before* the shell sees the script: the value becomes part of the program. A
         batch named `x"; gcloud storage rm -r gs://...; echo "` would run that command, with the workflow's access to
-        your project. This is called script injection, and the payload of a dispatch is exactly the kind of input it
+        your project. This is called script injection, and the payload of a dispatch is the kind of input it
         comes from: anyone with a token for the repository can send any payload, not only `dispatch.py`. Through
         `env:`, the value reaches the shell as data in a variable, and `"$BATCH"` in quotes is never run as code.
-        GitHub's [security guide](https://docs.github.com/en/actions/reference/security/secure-use) recommends exactly
+        GitHub's [security guide](https://docs.github.com/en/actions/reference/security/secure-use) recommends
         this. The check at the start is the same rule as in `label_batch.py` and `dispatch.py`, because the workflow
         can't know who sent the event: it gives a clear error, and every later step can rely on a well-formed name.
         The error message doesn't repeat the name, because a crafted value could also contain GitHub's
