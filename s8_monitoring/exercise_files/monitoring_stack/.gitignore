@@ -1,3 +1,7 @@
 data/
 models/
 storage/
+my_photos/
+photos/
+.venv/
+__pycache__/
