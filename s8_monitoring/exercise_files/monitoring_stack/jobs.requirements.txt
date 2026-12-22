@@ -1,0 +1,11 @@
+# What the pipeline job and the training job need, pinned. torch and torchvision are installed separately in
+# pipeline.dockerfile and trainer.dockerfile, from the CPU-only index.
+google-cloud-storage==3.18.2
+numpy==2.3.5
+pandas==2.3.3
+pandera==0.37.1
+pillow==13.0.0
+prefect==3.9.8
+prometheus-client==0.26.0
+pyarrow==27.0.0
+wandb==0.23.0
