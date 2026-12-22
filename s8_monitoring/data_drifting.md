@@ -13,7 +13,8 @@ and still be wrong about most of them, because the photos people send no longer 
 another camera, another room, other light. That is **data drift**, and the service layer can't see it.
 
 The honest way to know whether the answers are right is to label some requests and measure accuracy. Labels arrive
-late, though, and you will do that in Closing the loop. Until then, two **monitoring layers** need no labels at all:
+late, though, and you will do that in [Closing the loop](closing_the_loop.md). Until then, two **monitoring layers**
+need no labels at all:
 
 * the **data** layer: do the inputs still look like the **reference data**, the data the live model was trained on?
 * the **model** layer: does the model still answer the way it did on the reference data, with the same mix of classes

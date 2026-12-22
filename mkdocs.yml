@@ -144,6 +144,7 @@ nav:
     - s8_monitoring/README.md
     - M19 - System Monitoring: s8_monitoring/monitoring.md
     - M20 - Data Drifting: s8_monitoring/data_drifting.md
+    - M21 - Closing the Loop: s8_monitoring/closing_the_loop.md
     - O9 - Deployment testing: s8_monitoring/deployment_testing.md
   - S9 - Scalable applications ⚖️:
     - s9_scalable_applications/README.md

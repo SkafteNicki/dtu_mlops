@@ -22,8 +22,8 @@ trained on. Monitoring is how you find out before your users tell you. We look a
 This session has three modules. In this one, **System monitoring**, you cover the system and service layers: you
 instrument an image classifier API with Prometheus metrics, look at it in Grafana, move the whole thing to the cloud and
 make an alert reach your phone. In [Data drifting](data_drifting.md) you store a **production window** and fill in the
-data and model layers. In Closing the loop, newly labelled data flows back into training and a better model gets
-deployed.
+data and model layers. In [Closing the loop](closing_the_loop.md), newly labelled data flows back into training and a
+better model gets deployed.
 
 ```txt
 traffic.py ──▶ /predict  (FastAPI API, on Cloud Run) ◀── scrapes /metrics ── Prometheus ◀── queries ── Grafana ──▶ Discord

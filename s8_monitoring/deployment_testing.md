@@ -6,11 +6,11 @@
 
 !!! info "Optional Module"
 
-At the end of Closing the loop, a retrained model is promoted if it beats the live model on the **holdout set**. That
-gate is an *offline* evaluation: it compares two models on a fixed set of photos before either of them sees a user. No
-matter how good the holdout set is, there is one thing it can never fully capture: real users sending real data. The
-images people send can differ from any fixed set in subtle ways, and we retrain and redeploy models far more often than
-a traditional software team ships new code.
+At the end of [Closing the loop](closing_the_loop.md), a retrained model is promoted if it beats the live model on the
+**holdout set**. That gate is an *offline* evaluation: it compares two models on a fixed set of photos before either of
+them sees a user. No matter how good the holdout set is, there is one thing it can never fully capture: real users
+sending real data. The images people send can differ from any fixed set in subtle ways, and we retrain and redeploy
+models far more often than a traditional software team ships new code.
 
 **Deployment testing** (sometimes called *testing in production* or *progressive delivery*) covers the strategies we
 can use to expose a **candidate model** to production traffic in a controlled way, compare it with the **live model**
