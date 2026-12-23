@@ -47,7 +47,7 @@ data = [
     ("Ray Serve", "Yes", "Yes", "ray-project/ray"),
     ("BentoML", "Yes", "Yes", "bentoml/bentoml"),
     ("Triton Inference Server", "Yes", "Yes", "triton-inference-server/server"),
-    ("OpenVINO", "Yes", "Yes", "openvinotoolkit/model_server"),
+    ("OpenVINO Model Server", "Yes", "Yes", "openvinotoolkit/model_server"),
     ("Seldon-core", "Yes", "Yes", "seldonio/seldon-core"),
     ("Litserve", "Yes", "Yes", "Lightning-AI/LitServe"),
     ("Torchserve", "No", "Yes", "pytorch/serve"),
@@ -90,8 +90,8 @@ framework to deploy your model, you should consider the following:
     the license and even the documentation of a framework can change over time. As an example from the list above,
     `BentoML` was acquired by Modular in February 2026, which was then acquired by Qualcomm in July 2026, and the
     `BentoML` documentation has been offline since November 2026. Similarly, `Seldon-core` changed its license in 2024
-    to the Business Source License, which does not allow free use in production. It is therefore worth checking who
-    owns a framework and under which license it is released before adopting it.
+    to the Business Source License, which restricts free use in production. It is therefore worth checking who owns a
+    framework and under which license it is released before adopting it.
 
 In this module we are going to be looking at the `Ray Serve` framework. It strikes a good balance between ease of use
 and having the features that matter when serving models under real load: batching incoming requests, running multiple
@@ -633,9 +633,9 @@ along but you will need to use a PyTorch model instead of an ONNX model.
             --8<-- "s7_deployment/exercise_files/rayserve_service_batching.py"
             ```
 
-            We use a maximum batch size of 5, because by default a deployment only handles 5 requests at the same time.
-            Remember to change the `import_path` in the config file to `rayserve_service_batching:app` before running
-            `serve run rayserve_config.yaml`.
+            We use a maximum batch size of 5, because by default each replica only handles 5 requests at the same time
+            (`max_ongoing_requests=5`). Remember to change the `import_path` in the config file to
+            `rayserve_service_batching:app` before running `serve run rayserve_config.yaml`.
 
     2. Try to measure the throughput of your model with and without dynamic batching. Assuming that you have completed
         the [module on testing APIs](testing_apis.md) and therefore are familiar with the `locust` framework, we
@@ -774,7 +774,7 @@ along but you will need to use a PyTorch model instead of an ONNX model.
             exercises. The `model.onnx*` pattern makes sure that `model.onnx.data` is also copied, if your model was
             exported with one.
 
-            ```dockerfile title="rayserve_service.dockerfile"
+            ```dockerfile linenums="1" title="rayserve_service.dockerfile"
             FROM ghcr.io/astral-sh/uv:python3.11-trixie-slim
             WORKDIR /app
             COPY rayserve_service.py .
