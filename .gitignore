@@ -170,8 +170,6 @@ tools/repo_stats/report.py
 tools/repo_stats/README.md
 tools/repo_stats/cloned_repos/
 tools/learn_automate/extracted_files
-tools/ai_eval/output
-tools/ai_eval/responses.json
 tools/course_stats/output
 tools/course_stats/data
 tools/to_pdf/**/*.pdf
