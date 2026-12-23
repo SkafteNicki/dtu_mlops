@@ -6,42 +6,35 @@
 
 !!! info "Optional Module"
 
-!!! warning "Outdated module"
+Hyperparameter optimization is not a new idea, but it has become more important with the rise of deep learning. There
+are two main reasons for this:
 
-    This module has not been updated for a long time and therefore some functionality of Optuna, which is used in these
-    exercises, may not be included. If you have completed the module on
-    [Weights & Biases](../s3_reproducibility/logging.md) then we highly recommend instead using their sweep
-    functionality.
+* State-of-the-art results often come down to very small differences in performance, and good hyperparameters can help
+    squeeze out a bit more
+* Deep learning models can be sensitive to the choice of hyperparameters, so a bad choice may lead to a model that does
+    not work at all
 
-Hyperparameter optimization is not a new idea within machine learning but have somewhat seen a renaissance with
-the uprise of deep learning. This can mainly be attributed to the following:
+The problem is that training a single deep learning model can take days or even weeks, so we can rarely afford to try
+every combination. We need a smarter way to search.
 
-* Trying to beat state-of-the-art often comes down to very small differences in performance, and hyperparameter
-    optimization can help squeeze out a bit more
-* Deep learning models are in general not that robust towards the choice of hyperparameter so choosing the wrong set
-    may lead to a model that does not work
+In this module we are going to use [Optuna](https://optuna.readthedocs.io/en/stable/index.html), a framework for
+exactly that. It looks at the results so far to decide which values to try next, which is known as Bayesian
+optimization, and it can stop a bad training run early. [Weights & Biases](../s3_reproducibility/logging.md) has a
+similar feature called sweeps, while [MLflow](https://mlflow.org/) has no native search engine and is therefore often
+combined with Optuna.
 
-However the problem with doing hyperparameter optimization of a deep learning models is that it can take over a
-week to train a single model. In most cases we therefore cannot do a full grid search of all hyperparameter
-combinations to get the best model. Instead we have to do some tricks that will help us speed up our searching.
-In these exercises we are going to be integrating [optuna](https://optuna.readthedocs.io/en/stable/index.html) into
-our different models, that will provide the tools for speeding up our search.
+Keep in mind that hyperparameter optimization will not fix bad data or a bug in your code. It is best saved for one of
+the last steps, when you already have a model that works and want to squeeze out a little extra performance.
 
 <figure markdown>
 ![Image](../figures/hyperparameters.jpg){width="500"}
 </figure>
 
-It should be noted that a lot of deep learning models does not optimize every hyperparameter that is included
-in the model but instead relies on heuristic guidelines ("rule of thumb") based on what seems to be working
-in general e.g. a learning rate of 0.01 seems to work great with the Adam optimizer. That said, these rules
-probably only apply to 80% of deep learning model, whereas for the last 20% the recommendations may be suboptimal
-Here is a great [site](https://jeffmacaluso.github.io/post/DeepLearningRulesOfThumb/) that has collected an
-extensive list of these recommendations, taken from the excellent [deep learning](https://www.deeplearningbook.org/)
-book by Ian Goodfellow, Yoshua Bengio and Aaron Courville.
-
-In practice, I recommend trying to identify (through experimentation) which hyperparameters that are important for
-the performance of your model and then spend your computational budget trying to optimize them while setting the
-rest to a "recommended value".
+You rarely need to optimize every hyperparameter either. Many of them have a good rule of thumb, e.g. a learning rate
+of 0.001 for the Adam optimizer. This [site](https://jeffmacaluso.github.io/post/DeepLearningRulesOfThumb/) has
+collected an extensive list of them, taken from the excellent [deep learning](https://www.deeplearningbook.org/) book
+by Ian Goodfellow, Yoshua Bengio and Aaron Courville. In practice, I recommend finding out which hyperparameters matter
+the most for your model, and spending your time on those.
 
 ## ❔ Exercises
 
