@@ -9,6 +9,9 @@
   --line: #e6e2dd;
   --outline: #a8a09c;
   --logo: #990000;
+  --robot: #b3202a;
+  --robot-edge: #1a1718;
+  --robot-metal: #a9a3a0;
   --font-sans: 'Barlow', sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
   --slidev-code-font-family: var(--font-mono);
@@ -24,6 +27,9 @@ html.dark {
   --line: #3a3536;
   --outline: #766e70;
   --logo: #ffffff;
+  --robot: #c92f39;
+  --robot-edge: #0c0a0b;
+  --robot-metal: #b9b3b1;
 }
 
 .slidev-layout {

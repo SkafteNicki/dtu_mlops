@@ -47,8 +47,9 @@ one point and preferably a figure, real data or a question for the room. Text-on
 
 * **Layouts:** `cover` (with a `::figure::` slot), `default`, `center`, `section` and `quote` (`author:` in the
   frontmatter).
-* **Components:** `<LifecycleLoop>`, `<TechDebt>`, `<Quiz>` and `<Discuss>`; usage is documented at the top of each file
-  in `theme/components/`. Icons come from Iconify: `<logos-docker-icon />`, `<simple-icons-wandb />`, `<mdi-cloud />`.
+* **Components:** `<LifecycleLoop>`, `<TechDebt>`, `<Quiz>`, `<Discuss>`, `<Robot>` and `<Say>`; usage is documented at
+  the top of each file in `theme/components/`. `<Robot>` is the character of the course, for covers and comic strips.
+  Icons come from Iconify: `<logos-docker-icon />`, `<simple-icons-wandb />`, `<mdi-cloud />`.
 * **Classes:** `.kicker`, `.lede`, `.callout` (at most one per slide), `.col`, `.tag`, `.steps`, `.big`, `.small`.
 * **No closing meme slide.** Memes that make a teaching point are fine anywhere else.
 * **Names:** use the module's name for a tool. If the product was renamed, use the current name and add
