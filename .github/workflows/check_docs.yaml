@@ -102,7 +102,7 @@ jobs:
 
       - name: Publish site
         if: env.DEPLOY_PREVIEW == 'true'
-        run: gh workflow run publish_site.yaml --ref main
+        run: gh workflow run publish_site.yaml --ref main || echo "::warning::Could not start the site deploy"
         env:
           GH_TOKEN: ${{ github.token }}
 
@@ -185,6 +185,6 @@ jobs:
           fi
 
       - name: Publish site
-        run: gh workflow run publish_site.yaml --ref main
+        run: gh workflow run publish_site.yaml --ref main || echo "::warning::Could not start the site deploy"
         env:
           GH_TOKEN: ${{ github.token }}
