@@ -114,6 +114,7 @@ nav:
     - s2_organisation_and_version_control/README.md
     - M5 - Git: s2_organisation_and_version_control/git.md
     - M6 - Code structure: s2_organisation_and_version_control/code_structure.md
+    - A4 - Creating good, reproducible skills: s2_organisation_and_version_control/agent_skills.md
     - O1 - Good coding practice: s2_organisation_and_version_control/good_coding_practice.md
     - O2 - Command Line Interfaces: s2_organisation_and_version_control/cli.md
   - S3 - Reproducibility ♻️:
