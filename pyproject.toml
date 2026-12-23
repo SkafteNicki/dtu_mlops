@@ -155,7 +155,7 @@ lint.pydocstyle.convention = "google"
 
 [tool.codespell]
 ignore-words-list = [ "instanciate" ]
-skip = "*.pdf,*.ipynb,*.drawio,*.json,pnpm-lock.yaml"
+skip = "*.pdf,*.ipynb,*.drawio,*.json,*pnpm-lock.yaml"
 
 [tool.typos]
 default.extend-identifiers.arange = "arange"
