@@ -157,6 +157,15 @@ html.dark .slidev-layout {
   line-height: 1.55 !important;
 }
 
+/* The reset sets its own font on the <code> inside a <pre>. */
+.slidev-layout pre code {
+  font-family: var(--font-mono);
+}
+/* Comments often carry the point of a snippet, and the dark theme's grey is too dim for the back row. */
+html.dark .slidev-layout pre code span[style*='758575'] {
+  color: var(--muted) !important;
+}
+
 /* Building blocks, see slides/README.md */
 .kicker {
   margin-bottom: 0.3rem;
@@ -200,7 +209,7 @@ html.dark .slidev-layout {
 .col.hl {
   border-color: var(--accent);
 }
-.tag {
+.tag:not(svg *) {
   display: inline-block;
   padding: 0.05rem 0.6rem;
   border: 1px solid var(--accent);
@@ -211,7 +220,7 @@ html.dark .slidev-layout {
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
-.tag.solid {
+.tag.solid:not(svg *) {
   background: var(--accent);
   color: var(--on-accent);
 }

@@ -36,22 +36,22 @@ const right = computed(() => (Array.isArray(props.answer) ? props.answer : [prop
 <style scoped>
 .options {
   display: grid;
-  gap: 0.8rem;
+  gap: 1rem;
 }
 .option {
   display: flex;
   gap: 0.9rem;
   align-items: center;
-  padding: 0.8rem 1rem;
+  padding: 1.25rem 1.3rem;
   border: 1.5px solid var(--outline);
   border-radius: 6px;
-  font-size: 1.2rem;
+  font-size: 1.45rem;
   line-height: 1.25;
   transition: all 0.25s;
 }
 .option b {
   color: var(--accent);
-  font-size: 1.5rem;
+  font-size: 1.9rem;
 }
 .right {
   border-color: var(--accent);
@@ -65,6 +65,7 @@ const right = computed(() => (Array.isArray(props.answer) ? props.answer : [prop
   opacity: 0.45;
 }
 .why {
-  margin-top: 1.1rem;
+  margin-top: 1.3rem;
+  font-size: 1.3rem;
 }
 </style>
