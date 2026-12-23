@@ -1,0 +1,32 @@
+{
+  "name": "dtu-mlops-slides",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": ">=22.22.0"
+  },
+  "scripts": {
+    "dev": "node scripts/decks.mjs dev",
+    "build": "node scripts/decks.mjs build",
+    "check": "node scripts/render-check.mjs",
+    "format": "prettier --write \"*/slides.md\"",
+    "lint": "prettier --check \"*/slides.md\" && python3 scripts/check_decks.py"
+  },
+  "devDependencies": {
+    "@fontsource/barlow": "5.3.1",
+    "@fontsource/jetbrains-mono": "5.3.1",
+    "@iconify-json/logos": "1.2.21",
+    "@iconify-json/mdi": "1.2.3",
+    "@iconify-json/simple-icons": "1.2.107",
+    "@slidev/cli": "53.5.2",
+    "playwright-chromium": "1.66.1",
+    "prettier": "3.10.3",
+    "prettier-plugin-slidev": "1.0.5"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "playwright-chromium"
+    ]
+  }
+}

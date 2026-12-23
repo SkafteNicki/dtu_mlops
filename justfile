@@ -44,3 +44,23 @@ serve-versioned:
 # List all deployed versions
 list-versions:
     uv run mike list
+
+# Install the dependencies of the lecture slides (needs Node and pnpm)
+slides-install:
+    cd slides && pnpm install
+
+# Serve one deck with live reload, e.g. `just slides-dev cloud`
+slides-dev deck:
+    cd slides && pnpm dev {{deck}}
+
+# Build one deck, or all of them, into slides/dist
+slides-build *decks:
+    cd slides && pnpm build {{decks}}
+
+# Render a built deck and report overflow, collisions and tiny text
+slides-check deck:
+    cd slides && pnpm check {{deck}} && pnpm check {{deck}} --light
+
+# Check formatting and conventions of all decks
+slides-lint:
+    cd slides && pnpm lint
