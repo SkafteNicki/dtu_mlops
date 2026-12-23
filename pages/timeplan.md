@@ -45,7 +45,7 @@ different services to help develop a full machine learning pipeline.
 Date    | Day       | Presentation topic                                                   | Frameworks                                        | Format
 --------|-----------|----------------------------------------------------------------------|---------------------------------------------------|-----------
 11/1/27 | Monday    | [Continuous Integration📝](../slides/day6_continuous_integration.pdf)| Pytest, GitHub actions, Pre-commit, CML           | [Exercises](../s5_continuous_integration/README.md)
-12/1/27 | Tuesday   | [The Cloud📝](../slides/day7_cloud.pdf)                              | GCP Engine, Bucket, Artifact registry, Vertex AI  | [Exercises](../s6_the_cloud/README.md)
+12/1/27 | Tuesday   | [The Cloud📝](https://skaftenicki.github.io/dtu_mlops/slides/cloud/)                              | GCP Engine, Bucket, Artifact registry, Vertex AI  | [Exercises](../s6_the_cloud/README.md)
 13/1/27 | Wednesday | [Deployment📝](../slides/day8_deployment.pdf)                        | FastAPI, Torchserve, GCP Functions, GCP Run       | [Exercises](../s7_deployment/README.md)
 14/1/27 | Thursday  | No lecture                                                           | -                                                 | [Projects](projects.md)
 15/1/27 | Friday    | No lecture                                                           | -                                                 | [Projects](projects.md)
