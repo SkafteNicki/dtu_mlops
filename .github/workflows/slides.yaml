@@ -37,6 +37,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # A cached pnpm store skips the postinstall script that downloads the browser.
+      - name: Install Chromium
+        run: pnpm exec playwright install chromium
+
       - name: Lint
         run: pnpm lint
 

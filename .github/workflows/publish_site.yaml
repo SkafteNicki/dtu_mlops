@@ -58,6 +58,7 @@ jobs:
         working-directory: slides
         run: |
           pnpm install --frozen-lockfile
+          pnpm exec playwright install chromium
           pnpm build
 
       - name: Checkout gh-pages
