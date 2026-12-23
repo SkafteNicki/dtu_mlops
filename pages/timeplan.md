@@ -31,7 +31,7 @@ especially with a focus on making everything reproducible.
 Date    | Day       | Presentation topic                                                   | Frameworks                           | Format
 --------|-----------|----------------------------------------------------------------------|--------------------------------------|-----------
 4/1/27  | Monday    | [Deep learning software📝][deep_learning_software]                   | Terminal, Conda, IDE, PyTorch        | [Exercises](../s1_development_environment/README.md)
-5/1/27  | Tuesday   | [MLOps: what is it?📝](../slides/day2_introduction_to_mlops.pdf)     | Git, CookieCutter, Pep8, DVC         | [Exercises](../s2_organisation_and_version_control/README.md)
+5/1/27  | Tuesday   | [MLOps: what is it?📝][introduction_to_mlops]                        | Git, CookieCutter, Pep8, DVC         | [Exercises](../s2_organisation_and_version_control/README.md)
 6/1/27  | Wednesday | [Reproducibility📝](../slides/day3_reproducibility_and_software.pdf) | Docker, Hydra                        | [Exercises](../s3_reproducibility/README.md)
 7/1/27  | Thursday  | [Debugging📝](../slides/day4_debugging_ML_code.pdf)                  | Debugger, Profiler, Wandb, Lightning | [Exercises](../s4_debugging_and_logging/README.md)
 8/1/27  | Friday    | [Project work📝](../slides/day5_project.pdf)                         | -                                    | [Projects](projects.md)
@@ -67,3 +67,4 @@ Date    | Day       | Presentation topic                                        
 
 [cloud]: https://skaftenicki.github.io/dtu_mlops/slides/cloud/
 [deep_learning_software]: https://skaftenicki.github.io/dtu_mlops/slides/deep_learning_software/
+[introduction_to_mlops]: https://skaftenicki.github.io/dtu_mlops/slides/introduction_to_mlops/
