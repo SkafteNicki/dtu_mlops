@@ -2,7 +2,7 @@
 <script setup lang="ts">
 const G = [
   { q: 'What did I ask for?', rows: [['config', 'seed 42, lr 0.001, batch 32'], ['command', 'train.py epochs=10']] },
-  { q: 'What did it run on?', rows: [['git commit', '07ba179'], ['packages', 'torch 2.7.1, and all the rest'], ['machine', 'Linux, i7-7700HQ']] },
+  { q: 'What did it run on?', rows: [['git commit', '07c4179'], ['packages', 'torch 2.7.1, and all the rest'], ['machine', 'Linux, i7-7700HQ']] },
   { q: 'What came out?', rows: [['accuracy', '90.6%'], ['model', 'rps-model:v3']] },
 ]
 </script>
