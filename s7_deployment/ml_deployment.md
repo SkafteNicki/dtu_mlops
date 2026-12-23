@@ -709,10 +709,17 @@ along but you will need to use a PyTorch model instead of an ONNX model.
         ```
 
         By default `onnxruntime` uses all CPU cores for a single prediction, meaning that the replicas fight over the
-        same cores, so limit the threads of each replica with `SessionOptions().intra_op_num_threads`, e.g., to the
-        number of cores divided by the number of replicas. Note that `ray_actor_options={"num_cpus": 3}` does not do
-        the same for `onnxruntime`, because it tells Ray how many cores to reserve for each replica and not how many the
-        replica is allowed to use. Alternatively, you can set
+        same cores. Therefore, limit the number of threads of each replica by passing a `SessionOptions` object from
+        `onnxruntime` to the `InferenceSession`.
+
+        ```python
+        options = SessionOptions()
+        options.intra_op_num_threads = 2  # number of cores / number of replicas
+        self.model = InferenceSession("model.onnx", sess_options=options)
+        ```
+
+        Note that `ray_actor_options={"num_cpus": 2}` does not do the same for `onnxruntime`, because it tells Ray how
+        many cores to reserve for each replica and not how many the replica is allowed to use. Alternatively, you can set
         `autoscaling_config={"min_replicas": 1, "max_replicas": 4, "upscale_delay_s": 5}` to let Ray add and remove
         replicas depending on the traffic, which you can follow with `serve status`. By default replicas are only
         removed 10 minutes after the traffic drops. The speedup depends on the model you are serving, the hardware you
