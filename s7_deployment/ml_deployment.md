@@ -637,31 +637,35 @@ along but you will need to use a PyTorch model instead of an ONNX model.
             (`max_ongoing_requests=5`). Remember to change the `import_path` in the config file to
             `rayserve_service_batching:app` before running `serve run rayserve_config.yaml`.
 
-    2. Try to measure the throughput of your model with and without dynamic batching. Assuming that you have completed
-        the [module on testing APIs](testing_apis.md) and therefore are familiar with the `locust` framework, we
-        recommend that you write a simple locustfile and use the `locust` command to measure the throughput of your
-        model.
+    2. Try to measure the throughput and response time of your model with and without dynamic batching. Assuming that you
+        have completed the [module on testing APIs](testing_apis.md) and therefore are familiar with the `locust`
+        framework, we recommend that you write a simple locustfile and use the `locust` command to measure the
+        throughput and response time of your model.
 
         ??? success "Solution"
 
-            The following locust file can be used to measure the throughput of the model with and without dynamic
-            batching
+            The following locust file can be used to measure the throughput and response time of the model with and
+            without dynamic batching
 
             ```python linenums="1" title="locustfile_rayserve.py"
             --8<-- "s7_deployment/exercise_files/locustfile_rayserve.py"
             ```
 
-            and then the following command can be used to measure the throughput of the model
+            and then the following command can be used to measure the throughput and response time of the model
 
             ```bash
-            locust -f locustfile_rayserve.py --host http://localhost:8010 --headless -u 50 -t 60s
+            locust -f locustfile_rayserve.py --host http://localhost:8010 --headless -u 100 -r 10 -t 60s
             ```
 
-            You should hopefully see that the model responds faster when dynamic batching is enabled, but the speedup is
-            largely dependent on the model you are running, the configuration of the dynamic batching and the hardware
-            you are running on.
+            We use 100 users to keep the server busy. With too few users the server can easily keep up, and the
+            throughput will be about the same with and without dynamic batching.
 
-            On my machine the median response time went from about 230 ms to 160 ms when dynamic batching was enabled.
+            You should hopefully see that the throughput (`req/s`) is higher and the median response time (`Med`) is
+            lower when dynamic batching is enabled, but the speedup is largely dependent on the model you are running,
+            the configuration of the dynamic batching and the hardware you are running on.
+
+            On my machine the throughput went from about 25 to 28 requests per second and the median response time went
+            from about 2.5 to 1.9 seconds when dynamic batching was enabled.
 
 4. (Optional, requires GPU) Look through the
     [documentation for inference on GPU](https://docs.ray.io/en/latest/serve/resource-allocation.html) and add this
