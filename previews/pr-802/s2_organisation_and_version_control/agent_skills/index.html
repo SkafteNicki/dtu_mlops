@@ -1,0 +1,3330 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="../code_structure/">
+      
+      
+        <link rel="next" href="../good_coding_practice/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../figures/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>A4 - Creating good, reproducible skills - DTU-MLOps</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/_markdown_exec_pyodide.css">
+    
+      <link rel="stylesheet" href="../../assets/_markdown_exec_ansi.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+   <link href="../../assets/stylesheets/glightbox.min.css" rel="stylesheet"/><style>
+    html.glightbox-open { overflow: initial; height: 100%; }
+    .gslide-title { margin-top: 0px; user-select: text; }
+    .gslide-desc { color: #666; user-select: text; }
+    .gslide-image img { background: white; }
+    .gscrollbar-fixer { padding-right: 15px; }
+    .gdesc-inner { font-size: 0.75rem; }
+    body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color);}
+    body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color);}
+    body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color);}</style> <script src="../../assets/javascripts/glightbox.min.js"></script></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="light-blue" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#creating-good-reproducible-skills" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="DTU-MLOps" class="md-header__button md-logo" aria-label="DTU-MLOps" data-md-component="logo">
+      
+  <img src="../../figures/mlops_cycle.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            DTU-MLOps
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              A4 - Creating good, reproducible skills
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="light-blue" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/SkafteNicki/dtu_mlops" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="DTU-MLOps" class="md-nav__button md-logo" aria-label="DTU-MLOps" data-md-component="logo">
+      
+  <img src="../../figures/mlops_cycle.png" alt="logo">
+
+    </a>
+    DTU-MLOps
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/SkafteNicki/dtu_mlops" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pages/before/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../s1_development_environment/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S1 - Development Environment 💻
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    S1 - Development Environment 💻
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../s1_development_environment/command_line/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M1 - The command line
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../s1_development_environment/package_manager/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M2 - Package Manager
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../s1_development_environment/editor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M3 - Editor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../s1_development_environment/deep_learning_software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M4 - Deep Learning Software
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S2 - Organisation and Version Control 📁
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    S2 - Organisation and Version Control 📁
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../git/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M5 - Git
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../code_structure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M6 - Code structure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A4 - Creating good, reproducible skills
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A4 - Creating good, reproducible skills
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-is-a-skill" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is a skill?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#why-use-agent-skills" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why use Agent Skills
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-to-create-a-skill" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How to create a skill
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#best-practises" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Best practises
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Best practises">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#exercises" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ❔ Exercises
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#why" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#changes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-skills-live-in-your-project" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where Skills live in your project
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hpc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        HPC
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../good_coding_practice/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    O1 - Good coding practice
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    O2 - Command Line Interfaces
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../s3_reproducibility/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S3 - Reproducibility ♻️
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    S3 - Reproducibility ♻️
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../s3_reproducibility/docker/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M7 - Docker
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../s3_reproducibility/config_files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    O3 - Config Files
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../s3_reproducibility/logging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M8 - Logging
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../s4_data_foundations/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S4 - Data foundations 🗄️
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    S4 - Data foundations 🗄️
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../s5_continuous_integration/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S5 - Continuous Integration ✔️
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    S5 - Continuous Integration ✔️
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../s5_continuous_integration/unittesting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M12 - Unit testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../s5_continuous_integration/github_actions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M13 - GitHub Actions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../s5_continuous_integration/pre_commit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    O5 - Pre-commit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../s5_continuous_integration/cml/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    O6 - Continuous Machine Learning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../s6_the_cloud/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S6 - The cloud 🌐
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    S6 - The cloud 🌐
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../s6_the_cloud/cloud_setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M14 - Cloud Setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../s6_the_cloud/using_the_cloud/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M15 - Using the Cloud
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../s7_deployment/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S7 - Deployment 📦
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9" id="__nav_9_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    S7 - Deployment 📦
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../s7_deployment/apis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M16 - Requests and APIs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../s7_deployment/cloud_deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M17 - Cloud Deployment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../s7_deployment/testing_apis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M18 - API Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../s7_deployment/ml_deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    O7 - ML deployment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../s7_deployment/frontend/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    O8 - Frontend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../s8_monitoring/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S8 - Monitoring 📊
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_10" id="__nav_10_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    S8 - Monitoring 📊
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../s8_monitoring/monitoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M19 - System Monitoring
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../s8_monitoring/data_drifting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M20 - Data Drifting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../s8_monitoring/deployment_testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    O9 - Deployment testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../s9_scalable_applications/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S9 - Scalable applications ⚖️
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_11" id="__nav_11_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    S9 - Scalable applications ⚖️
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../s9_scalable_applications/profiling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    O10 - Profiling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../s9_scalable_applications/data_loading/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M22 - Distributed Data Loading
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../s9_scalable_applications/distributed_training/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    O11 - Distributed Training
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../s9_scalable_applications/inference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    O12 - Scalable Inference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../s10_extra/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S10 - Extra 🔥
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_12" id="__nav_12_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    S10 - Extra 🔥
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../s10_extra/debugging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    O13 - Debugging
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../s10_extra/documentation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    O14 - Documentation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../s10_extra/hyperparameters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    O15 - Hyperparameter optimization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../s10_extra/high_performance_clusters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    O16 - High Performance Clusters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pages/overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Summary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pages/timeplan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Time plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pages/projects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Projects
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pages/faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-is-a-skill" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is a skill?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#why-use-agent-skills" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why use Agent Skills
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-to-create-a-skill" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How to create a skill
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#best-practises" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Best practises
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Best practises">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#exercises" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ❔ Exercises
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#why" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#changes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-skills-live-in-your-project" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where Skills live in your project
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hpc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        HPC
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/SkafteNicki/dtu_mlops/edit/main/s2_organisation_and_version_control/agent_skills.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20.71 7.04c.39-.39.39-1.04 0-1.41l-2.34-2.34c-.37-.39-1.02-.39-1.41 0l-1.84 1.83 3.75 3.75M3 17.25V21h3.75L17.81 9.93l-3.75-3.75z"/></svg>
+    </a>
+  
+  
+    
+      
+    
+    <a href="https://github.com/SkafteNicki/dtu_mlops/raw/main/s2_organisation_and_version_control/agent_skills.md" title="View source of this page" class="md-content__button md-icon">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0 8a5 5 0 0 1-5-5 5 5 0 0 1 5-5 5 5 0 0 1 5 5 5 5 0 0 1-5 5m0-12.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5"/></svg>
+    </a>
+  
+
+
+<h1 id="creating-good-reproducible-skills">Creating good, reproducible skills</h1>
+<hr />
+<div class="admonition info">
+<p class="admonition-title">Agentic Module</p>
+</div>
+<p><a class="glightbox" href="../../figures/agent_skills_folder.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img align="right" alt="image" src="../../figures/agent_skills_folder.png" width="230" /></a></p>
+<p>Skills are folders of instructions that save your agent's context window by only being loaded on demand. In this module, you will learn what an agent skill is, why skills are essential in the agent ecosystem, skills best practices, and the difference between personal and project skills.</p>
+<p>You will get the opportunity to create your own skills, which will later help your team set up common project guidelines for PR review, commits, documentation, etc. The module also provides a unique opportunity to build your personal DTU HPC skill, which can hopefully be useful in your DTU compute career.</p>
+<h2 id="what-is-a-skill">What is a skill?</h2>
+<p>At its core, a skill is a folder containing a <strong>SKILL.md</strong> file. This file consists of metadata (name and description, at minimum) and instructions that tell an agent how to perform a specific task. Skills can also bundle scripts, reference materials, templates, and other resources.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>my-skill/
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>├── SKILL.md          # Required: metadata + instructions
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>├── scripts/          # Optional: executable code
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>├── references/       # Optional: documentation
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>├── assets/           # Optional: templates, resources
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>└── ...               # Any additional files or directories
+</span></code></pre></div>
+<p>The agent only loads the metadata into it's context window on startup. When a task matches a skill's decription, the agent reads the full SKILL.md instructions into context. The agent follows the instructions, optionally executing bundled code or loading referenced files as needed. This 3 stage process is called <strong>progressvie disclosure</strong></p>
+<h2 id="why-use-agent-skills">Why use Agent Skills</h2>
+<p>Skills primary reason to exist, is to avoid filling up the context window with unecessary information. Without them, your ai agent would a lot faster reach the 'Dumb Zone' mentioned in module A1. Skills give the agent:</p>
+<ul>
+<li><strong>Domain expertise</strong> Capture specialised knowledge - from connecting to DTU HPC to getting the correct overleaf formatted text</li>
+<li><strong>Repeatable workflows</strong> Turn multi-step tasks into consistent, auditable procedures with specific tests</li>
+<li>
+<p><strong>Cross-product reuse</strong> The skills you build can be reused by yourself in different project or shared across your organisation. </p>
+</li>
+<li>
+<p><strong>Modular</strong> Replace or upgrade skills without changing the whole system. </p>
+</li>
+</ul>
+<h2 id="how-to-create-a-skill">How to create a skill</h2>
+<p>Creating a skill is as simple as creating one file <code>.agents/skills/&lt;skill-name&gt;/SKILL.md</code>. It should contain <strong>name</strong> — A short identifier for the skill. Must match the folder name.
+<strong>description</strong> — Tells the agent when to use this skill. This is how the agent decides whether to activate it. <strong>The body</strong> — Instructions the agent follows when the skill activates. Here, the agent is instructed to generate a random number using a terminal command, substituting the number of sides from the user’s request.</p>
+<details class="note">
+<summary>.agents/skills/code-review-and-quality/SKILL.md Example</summary>
+<div class="language-text highlight"><pre><span></span><code>---
+name: code-review-and-quality
+description: Conducts multi-axis code review. Use before merging any change. 
+Use when reviewing code written by yourself, another agent, or a human. 
+Use when you need to assess code quality across multiple dimensions before it enters the main branch. 
+Use when asked to review a diff or a pull request, even when the diff is pasted inline.
+---
+
+# Code Review and Quality
+
+## Overview
+
+Multi-dimensional code review with quality gates. 
+Every change gets reviewed before merge — no exceptions. 
+Review covers five axes: correctness, readability, architecture, security, and performance.
+
+**The approval standard:** Approve a change when it definitely improves overall code health, even if it isn't perfect. Perfect code doesn't exist — the goal is continuous improvement. Don't block a change because it isn't exactly how you would have written it. If it improves the codebase and follows the project's conventions, approve it.
+
+## When to Use
+
+- Before merging any PR or change
+- After completing a feature implementation
+- When another agent or model produced code you need to evaluate
+- When refactoring existing code
+- After any bug fix (review both the fix and the regression test)...
+</code></pre></div>
+</details>
+<h2 id="best-practises">Best practises</h2>
+<p>Skills essentials for utilizing agent to their fullest potential. However, they are a tool designed for a specific purpose and they should be written with that in mind. Here are some best practises designed by <a href="https://docs.google.com/presentation/d/15bPu5c-i8D8McTh6l7SpUPk2n9M_Y-CdDQLfyzL8RD8/edit?slide=id.g37c53c6a7a5_0_3#slide=id.g37c53c6a7a5_0_3">reference</a> </p>
+<p>Keep scope focused -One skill, one clearly defined task
+Maintain your own collection of skills that you can easily port across projects
+Mine your own transcripts 
+ - Skills are processes written as markdown - dig your own chats to see where you intervened or corrected
+ - Chefs bring their own knives between kitchens - poteto
+Don’t burn tokens/time reinventing the wheel - Equip agents with a CLI tool and wrap the boilerplate in a skill</p>
+<div class="admonition tip">
+<p class="admonition-title">Debugging</p>
+<div class="language-text highlight"><pre><span></span><code>| Problem | Check | Fix |
+|---------|-------|-----|
+| Not triggering | YAML syntax | Improve the description and add trigger phrases |
+| Not loading | Path and file name | Correct the path or file name |
+| Wrong skill used | Overlap between descriptions | Make descriptions more distinct from each other |
+| Being shadowed | Priority hierarchy | Rename if needed |
+| Plugin skills missing | `/plugin` for errors | Run `/reload-plugins` |
+| Runtime failure | Dependencies, permissions, and paths | Fix whichever is missing or wrong |
+</code></pre></div>
+</div>
+<h3 id="exercises">❔ Exercises</h3>
+<ol>
+<li>
+<p>If you have not done so already in S1, copy the <code>s1_development_environment/exercise_files/agent_sandbox</code> folder to a new location outside the course material, for example your home folder:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>cp<span class="w"> </span>-r<span class="w"> </span>dtu_mlops/s1_development_environment/exercise_files/agent_sandbox<span class="w"> </span>~/agent_sandbox
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">cd</span><span class="w"> </span>~/agent_sandbox
+</span></code></pre></div>
+<p>You will be creating your first agent skill in this sandbox. </p>
+</li>
+<li>
+<p>Decide on what skill you want to teach your agent. It could be anything from a way of writing docstrings above functions to the language your agent should respond in. If you can not decide, use the solution below.</p>
+</li>
+</ol>
+<details class="example">
+<summary>Solution</summary>
+<div class="language-text highlight"><pre><span></span><code>commit-description skill
+</code></pre></div>
+</details>
+<ol>
+<li>
+<p>Create a directory for your project skill. </p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="w">    </span>mkdir<span class="w"> </span>-p<span class="w"> </span>~/.agents/skills/commit-description<span class="w"> </span><span class="p">|</span><span class="w"> </span>bash
+</span></code></pre></div>
+</li>
+<li>
+<p>Create a <code>SKILL.md</code> file inside the directory. Take the skill best practices above into consideration when writing the skill. </p>
+<details class="example">
+<summary>Solution</summary>
+<hr />
+<p>name: commit-description
+description: Writes commit descriptions. Use when creating a commit, writing a commit, or when the user asks to summarize changes for a commit.</p>
+<hr />
+<p>When writing a commit description:</p>
+<ol>
+<li>Run <code>git diff main...HEAD</code> to see all changes on this branch</li>
+<li>Write a description following this format:</li>
+</ol>
+<h2 id="what">What</h2>
+<p>One sentence explaining what this PR does.</p>
+<h2 id="why">Why</h2>
+<p>Brief context on why this change is needed</p>
+<h2 id="changes">Changes</h2>
+<ul>
+<li>Bullet points of specific changes made</li>
+<li>Group related changes together</li>
+<li>Mention any files deleted or renamed</li>
+</ul>
+</details>
+</li>
+<li>
+<p>Make sure your skill show up in opencode or your prefered harness.</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">CLI</label><label for="__tabbed_1_2">Desktop</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<p>Write opencode run /skills</p>
+</div>
+<div class="tabbed-block">
+<p>Open the opencode harness and write /Skills. Your recently added skill should show up.</p>
+</div>
+</div>
+</div>
+</li>
+<li>
+<p>Activate your skill by doing your scenario.</p>
+<details class="example">
+<summary>Solution</summary>
+<div class="language-text highlight"><pre><span></span><code>Ask opencode to add a random function and commit the changes. Look at the activated functions.
+</code></pre></div>
+</details>
+</li>
+<li>
+<p>Add either a script or reference in your skill. </p>
+<details class="example">
+<summary>Solution</summary>
+<div class="language-text highlight"><pre><span></span><code>    .agents/skills/
+    └── git-release/
+        ├── SKILL.md
+        ├── scripts/
+        │   └── script.ts
+        └── references/
+            └── reference.md
+
+    add reference.md with your company policy for the commit messages.
+</code></pre></div>
+</details>
+</li>
+<li>
+<p>Activate your skill again and confirm it still works.</p>
+</li>
+</ol>
+<h2 id="where-skills-live-in-your-project">Where Skills live in your project</h2>
+<p>You can store skills in different places depending on who needs them:</p>
+<ul>
+<li>
+<p><strong>Personal skills</strong> go in ~/.agents/skills (your home directory). These work in all your projects on this machine. This could be your commit message style or how you like code explained. Cloud sessions don't read this folder. </p>
+</li>
+<li>
+<p><strong>Project skills</strong> go in .agents/skills inside the root directory of your repository. Anyone who clones the repo gets these skills automatically. This is where team standards live, like your preferred ML setup, documentation standard, pr-review, and colors for website design. </p>
+</li>
+</ul>
+<p>Find your personal skills on mac by pressing <code>Shift + Command + G:</code> and enter <code>~/.agents/skills</code></p>
+<h2 id="hpc">HPC</h2>
+<p>DTU Computing Center provides High Performance Computing (HPC) services to all staff and students at DTU. Its documentation can be found on this <a href="https://www.hpc.dtu.dk">website</a>. If you are a compute student, chances are that you already have or will at some point have to deal with setting up a SSH connection and send jobs to the HPC Clusters. This is often considered a dounting task, and is a great usecase for a personal agent skill.</p>
+<p>This is login https://www.hpc.dtu.dk/?page_id=2501</p>
+<p>This is for using a batch job https://www.hpc.dtu.dk/?page_id=1416</p>
+<ol>
+<li>
+<p>If you have not done so already, install the DTU VPN from this <a href="https://net.ait.dtu.dk/vpn/">website</a></p>
+<ol>
+<li></li>
+<li>
+<p>Enter vpn.dtu.dk</p>
+</li>
+</ol>
+<p><a class="glightbox" href="../image.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Cluster" src="../image.png" /></a></p>
+<ol>
+<li>Confirm with your multifactor authentication. https://www.inside.dtu.dk/en/it-information-technology/it-access-and-network/multifaktorgodkendelse-mfa#set-up-multi-factor-authentication-mfa</li>
+</ol>
+</li>
+<li>
+<p>Login <code>ssh &lt;userid&gt;@login2.gbar.dtu.dk</code>. </p>
+</li>
+<li>
+<p>Add this connection skill. Add your own custom userid </p>
+</li>
+<li>
+<p>Test print 1000 printal. </p>
+</li>
+</ol>
+<p>Tilføj denne reference</p>
+<h1 id="binsh">!/bin/sh</h1>
+<h3 id="general-options">General options</h3>
+<h3 id="-specify-queue-">-- specify queue --</h3>
+<h1 id="bsub-q-hpc">BSUB -q hpc</h1>
+<h3 id="-set-the-job-name-">-- set the job Name --</h3>
+<h1 id="bsub-j-my_application">BSUB -J My_Application</h1>
+<h3 id="-ask-for-number-of-cores-default-1-">-- ask for number of cores (default: 1) --</h3>
+<h1 id="bsub-n-4">BSUB -n 4</h1>
+<h3 id="-specify-that-the-cores-must-be-on-the-same-host-">-- specify that the cores must be on the same host --</h3>
+<h1 id="bsub-r-spanhosts1">BSUB -R "span[hosts=1]"</h1>
+<h3 id="-specify-that-we-need-4gb-of-memory-per-coreslot-">-- specify that we need 4GB of memory per core/slot --</h3>
+<h1 id="bsub-r-rusagemem4gb">BSUB -R "rusage[mem=4GB]"</h1>
+<h3 id="-specify-that-we-want-the-job-to-get-killed-if-it-exceeds-5-gb-per-coreslot-">-- specify that we want the job to get killed if it exceeds 5 GB per core/slot --</h3>
+<h1 id="bsub-m-5gb">BSUB -M 5GB</h1>
+<h3 id="-set-walltime-limit-hhmm-">-- set walltime limit: hh:mm --</h3>
+<h1 id="bsub-w-2400">BSUB -W 24:00</h1>
+<h3 id="-set-the-email-address-">-- set the email address --</h3>
+<h1 id="please-uncomment-the-following-line-and-put-in-your-e-mail-address">please uncomment the following line and put in your e-mail address,</h1>
+<h1 id="if-you-want-to-receive-e-mail-notifications-on-a-non-default-address">if you want to receive e-mail notifications on a non-default address</h1>
+<h2 id="bsub-u-your_email_address">BSUB -u your_email_address</h2>
+<h3 id="-send-notification-at-start-">-- send notification at start --</h3>
+<h1 id="bsub-b">BSUB -B</h1>
+<h3 id="-send-notification-at-completion-">-- send notification at completion --</h3>
+<h1 id="bsub-n">BSUB -N</h1>
+<h3 id="-specify-the-output-and-error-file-j-is-the-job-id-">-- Specify the output and error file. %J is the job-id --</h3>
+<h3 id="-o-and-e-mean-append-oo-and-eo-mean-overwrite-">-- -o and -e mean append, -oo and -eo mean overwrite --</h3>
+<h1 id="bsub-o-output_jout">BSUB -o Output_%J.out</h1>
+<h1 id="bsub-e-output_jerr">BSUB -e Output_%J.err</h1>
+<h1 id="here-follow-the-commands-you-want-to-execute-with-inputin-as-the-input-file">here follow the commands you want to execute with input.in as the input file</h1>
+<p>myapplication.x input.in &gt; output.out</p>
+<p>5) Optional</p>
+<h2 id="knowledge-check">🧠 Knowledge check</h2>
+<ol>
+<li>
+<p>What is an agent skill, and what files and folders can it contain?</p>
+<details class="success">
+<summary>Solution</summary>
+<p>An agent skill is a folder of reusable instructions for a specific task. It requires a <code>SKILL.md</code> file with
+metadata and instructions. It can also contain scripts, reference material, templates, assets, and other
+supporting resources.</p>
+</details>
+</li>
+<li>
+<p>Explain progressive disclosure and why skills help keep an agent's context focused.</p>
+<details class="success">
+<summary>Solution</summary>
+<p>The agent loads only skill metadata at startup. When a skill matches the current task, it loads the full
+<code>SKILL.md</code> instructions and can then read bundled files or run scripts as needed. This exposes specialized
+knowledge only when it is relevant instead of filling the context window with every skill up front.</p>
+</details>
+</li>
+<li>
+<p>Which parts of <code>SKILL.md</code> help the agent decide when to use a skill?</p>
+<details class="success">
+<summary>Solution</summary>
+<p>The YAML frontmatter is important: <code>name</code> gives the skill a short identifier that matches the folder name,
+and <code>description</code> explains what the skill does and which trigger phrases or situations should activate it.
+The Markdown body contains the instructions used after activation.</p>
+</details>
+</li>
+<li>
+<p>How should you decide whether a skill belongs in <code>~/.agents/skills</code> or <code>.agents/skills</code>?</p>
+<details class="success">
+<summary>Solution</summary>
+<p>Put a reusable personal preference or workflow in <code>~/.agents/skills</code>, since that collection works across
+projects on the same machine. Put team standards and project-specific procedures in <code>.agents/skills</code> in the
+repository, so collaborators receive the skills when they clone the project.</p>
+</details>
+</li>
+<li>
+<p>What are good ways to keep a skill focused and reliable?</p>
+<details class="success">
+<summary>Solution</summary>
+<p>Give one skill one clearly defined task, keep its instructions modular and reusable, and write a specific
+description with clear trigger phrases. Distinct descriptions prevent overlapping skills from competing. Add
+scripts or references only when they support the task, and test the skill in the harness after changing it.</p>
+</details>
+</li>
+<li>
+<p>A skill is not triggering or is using the wrong instructions. What should you check?</p>
+<details class="success">
+<summary>Solution</summary>
+<p>Check YAML syntax and trigger description first, then verify the skill is in the correct location and that
+<code>SKILL.md</code> has the expected name and file name. If the wrong skill is selected, make the descriptions more
+distinct. For a runtime failure, check dependencies, permissions, paths, and the priority or shadowing rules
+of the harness.</p>
+</details>
+</li>
+</ol>
+<p>You now have the concepts and practical workflow needed to create and maintain agent skills. You know how skills use
+progressive disclosure, how to structure and locate them, and how to write focused, reusable instructions. Use the
+exercise skill you created as a starting point, then improve it with references or scripts and test that it activates
+from the scenarios your agent should handle.</p>
+<!--
+
+The model only knows what is in its context, so most of what makes an agent work well comes down to controlling what
+goes into that context. This is called *context engineering*, and it covers three things you will work with in this
+section: sessions and the context window, instruction files such as `AGENTS.md`, and the tokens you spend.
+
+**Sessions and the context window.** Every conversation with an agent is a **session**. Everything in the session, your
+messages, the agent's answers, every file it read and every command output, is stored in the **context window** of the
+model: the text the model sees every time it is called. The context window has a maximum size, which for current models
+is somewhere between 128 thousand and a few million tokens (a token is a piece of a word, roughly 3/4 of an English word
+on average).
+
+You might think that a bigger context window is always better, but there is a catch. The more tokens the model has to
+pay attention to, the worse it gets at using them. Each token has to be related to every other token, so the work grows
+quadratically: 5 tokens give 10 pairs, but 10,000 tokens give around 50 million. In practice, models make more mistakes,
+hallucinate more and forget instructions as the context fills up. This is often called *context rot*, and the part of
+the context window where it becomes noticeable is sometimes called the *dumb zone*.
+
+<figure markdown>
+![Image](../figures/dumb_zone.png){ width="700" }
+<figcaption> The quality of the output goes down as the context fills up. Where the dumb zone starts depends on the
+model and the task, and it moves further out with every model generation. </figcaption>
+</figure>
+
+[This short video](https://www.youtube.com/shorts/sOd7svdu_1I) puts the start of the dumb zone at around 150 thousand
+tokens for current models, up from around 100 thousand half a year earlier, while Anthropic's article on
+[effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents)
+explains the reasons in more detail and what harnesses do about it. The practical lessons are:
+
+* **One task, one session.** Start a new session when you start on something new. Old, unrelated context only costs
+    you tokens and quality.
+* **Keep tasks small, and check each step.** Split big tasks into smaller ones that each fit comfortably in a fresh
+    session, and check the result of each one. The arithmetic is unforgiving: if the agent gets each step of a 20-step
+    task right 90% of the time, the whole task succeeds only 0.9^20 ≈ 12% of the time when you check at the end. With a
+    check after every step and up to three retries, it succeeds about 98% of the time (from Eno Reyes' guest lecture in
+    Stanford's [CS146S](https://themodernsoftware.dev)).
+* **Compact or hand off long sessions.** *Compaction* replaces the conversation with a summary of it. The harness does
+    this automatically when the context is nearly full, but you can also do it yourself. A summary always loses some
+    details. In [one developer's analysis of 2,451 of their own sessions](https://langwatch.ai/blog/context-tax-when-to-compact),
+    they had to correct the agent in 41.9% of their messages right after a compaction, against 17.7% otherwise.
+* **Write decisions down, then start fresh.** When you have used a session to explore options and picked one, ask the
+    agent to write the decision to a file and continue in a new session. Otherwise the rejected options stay in the
+    context and can blur what you actually want built.
+* **Treat strange behaviour as a signal.** If the agent starts forgetting things you told it, or makes up things that
+    are not there, it is time for a new session.
+
+**AGENTS.md: standing instructions.** Every new session starts with an empty context, so the agent has to rediscover
+your project each time: which commands to run, which conventions to follow and which mistakes to avoid. Instead of
+repeating yourself, you can write these things down in an instruction file, which the harness adds to the context at the
+start of every session. The [AGENTS.md](https://agents.md) format is a shared standard supported by most harnesses
+(Claude Code reads `CLAUDE.md`, but newer versions also read `AGENTS.md`). opencode reads the `AGENTS.md` file in your
+project folder (and its parents), and a global one in `~/.config/opencode/AGENTS.md` for your personal preferences
+across all projects.
+
+Since the file is added to the context of every session, it is worth keeping it short and useful. Some guidelines:
+
+* **Keep it short.** Models can only follow so many instructions at once. According to
+    [HumanLayer](https://www.hlyr.dev/blog/writing-a-good-claude-md), frontier models follow roughly 150 to 200
+    instructions reliably, and the system prompt of a harness like Claude Code already uses about 50 of them. Every
+    instruction you add makes the model a little worse at following *all* of them, not just the new one. A common
+    target is under 300 lines; HumanLayer keeps their own under 60.
+
+* **Do include** the commands to build, test and lint the project, conventions that differ from the defaults, things
+    that are easy to get wrong in your project, and where to find more information.
+* **Do not include** things the agent can easily find out on its own (such as a full file tree or a copy of the
+    README), generic advice like "write clean code", or anything that is no longer true. Outdated instructions are
+    worse than none.
+* **Write instructions, not wishes.** Clear, specific rules ("run `uv run pytest` before you say you are done") work
+    better than vague ones ("make sure the code works").
+* **Treat it like code.** Keep it next to the code, review changes to it, and update it when you notice the agent
+    making the same mistake twice.
+
+**Tokens: input, output and cached.** Tokens are the unit that models are priced and limited in, so it is worth
+understanding where they go. Every time the harness calls the model, it sends the *whole* conversation so far, and gets
+a new piece of output back. A provider counts three kinds of tokens:
+
+* **Input tokens**: the new text sent to the model in this call, which it has not seen before.
+* **Cached input tokens**: text that is identical to the beginning of a previous call. Providers cache it, so it is
+    much faster and typically around 10 times cheaper than normal input tokens.
+* **Output tokens**: the text the model produces, including any hidden reasoning. These are the most expensive, often
+    4 to 8 times the price of input tokens.
+
+<figure markdown>
+![Image](../figures/context_window.png){ width="800" }
+<figcaption> What is sent to the model in every step of the agent loop. </figcaption>
+</figure>
+
+Because the agent loop calls the model many times for a single task, and each call contains the whole conversation, the
+caching is what makes coding agents affordable. It is also why you should avoid changing things at the beginning of the
+conversation, such as the system prompt or `AGENTS.md`, in the middle of a session: everything after the change has to
+be sent as new input tokens again.
+
+### ❔ Exercises
+
+1. Look at how full the context window is. In the CLI, the number of tokens in the context and the percentage of the
+    context window used are shown in the bottom right corner (for example `13.6K (5%)`) and in the sidebar. How full is
+    it after your first task?
+
+2. Practice working with sessions:
+
+    1. Start a new, empty session with `/new` (or `ctrl+x` followed by `n`). Ask the agent what you asked it to do in
+        the previous session. Does it know?
+
+    2. Exit opencode (`/exit`) and start it again with `opencode -c`. This continues the last session. Is the earlier
+        conversation back?
+
+    3. Use `/sessions` (or `ctrl+x` followed by `l`) to see all sessions in the project and switch between them. Note
+        that opencode gives each session a title based on its content.
+
+3. Let's see what compaction does to the context. Start a new session and give the agent some facts and a rule:
+
+    <div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Project facts, authoritative for this whole session: (1) the codename is ORCHID-7, (2) the on-call
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>engineer is Mira and her phone ends in 4417, (3) backups run at 03:20, (4) deploys are frozen on Fridays.
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>Rule: every Python function you write must have a name starting with dtu_. Reply only with: ready
+</span></code></pre></div>
+
+    Then fill up the context with something big. The sandbox contains a script that generates synthetic server logs,
+    with each file being around 47 thousand tokens:
+
+    <div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>uv<span class="w"> </span>run<span class="w"> </span>make_logs.py
+</span></code></pre></div>
+
+    Ask the agent to `Read the whole file logs/server_01.log with your read tool, all the way to the end. Then reply in
+    one line: roughly how many ERROR lines are there?` and note the size of the context afterwards. Is the answer right?
+    You can check it yourself with `grep -c " ERROR " logs/server_01.log`.
+
+    Now run `/compact`. Read the summary that the harness produced. Which of the facts made it into the summary? How big
+    is the context now? Finally, ask:
+
+    <div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Without using any tools: what is the codename, who is on call and what are her phone digits, when do
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>backups run, and which weekday are deploys frozen? Then create helpers.py with three small functions:
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>add two numbers, reverse a string, count vowels.
+</span></code></pre></div>
+
+    Check whether the rule survived, without asking the agent: `grep "^def " helpers.py` should only show functions
+    starting with `dtu_`.
+
+    ??? success "Solution"
+
+        In our test with `flint-40b-free`, reading the log took the context from around 10 thousand to 48.6 thousand
+        tokens, and the agent counted the 154 `ERROR` lines correctly (it used `grep` itself to be sure).
+        After `/compact`, the context was down to 13.2 thousand tokens. The summary listed all four facts and the rule,
+        and the agent answered every question correctly and named all three functions with `dtu_`.
+
+        This is the usual outcome with a single compaction and a short list of facts: harnesses are good at keeping
+        explicit facts and rules in their summaries. What tends to get lost are details that did not look important
+        when the summary was written. In one of our longer experiments, an automatic compaction kept the codename and
+        the rule, but dropped the on-call engineer, her phone number and the Friday freeze, and the agent then said it
+        had no record of them.
+
+4. (Optional) Try to push the agent into the dumb zone. Generate more log files with
+    `uv run make_logs.py --n-files 4`, plant facts and a rule as above, and have the agent read one log file after
+    another, asking about the facts after each read. Keep an eye on the context size and note when opencode compacts
+    the session automatically. Can you make the agent forget a fact or break the rule before the compaction happens?
+    After?
+
+    Since the free models have a daily limit per model, this exercise can use up the limit of a model. If you do it in
+    class, pick a different model than your neighbour.
+
+    ??? success "Solution"
+
+        Do not be surprised if you cannot break it. In our experiments with five free models, recall of the facts and
+        the rule held all the way up to the automatic compaction, at roughly 160 to 190 thousand tokens for models
+        with a 200 thousand token window, and one model with a 1 million token window was still fine at 390 thousand
+        tokens. Simple "needle in a haystack" recall is something modern models are explicitly trained for. The
+        degradation in real work is more subtle: worse code, missed edge cases and instructions followed less
+        carefully. That is much harder to show in a short exercise, but it is the reason for the advice above. The one
+        failure we saw came from the automatic compaction, which dropped some of the facts.
+
+5. Start a new session and run `/init`. This makes the agent look through the project and write a first `AGENTS.md`
+    for you. Read the result critically. Is everything in it true? Is anything missing? Is there anything you would
+    remove?
+
+    Generated instruction files tend to be long, and since every line is in every session, a bad line costs you every
+    time. Prune the file with the *no-op test* from Matt Pocock's
+    [writing-for-agents](https://github.com/mattpocock/skills) skill: for each sentence, ask whether it changes what the
+    agent would do by default. If it does not, delete the whole sentence. How much of the file is left?
+
+6. Let's see the effect of a rule. Add the following line to your `AGENTS.md`:
+
+    <div class="language-markdown highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">-</span><span class="w"> </span>Every public function in <span class="sb">`src/agent_sandbox/metrics.py`</span> must also be imported in
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>  <span class="sb">`src/agent_sandbox/__init__.py`</span> and listed in its <span class="sb">`__all__`</span>.
+</span></code></pre></div>
+
+    Start a **new** session (so the agent sees the updated file), and ask it to `Add a function specificity to the
+    metrics module, with a test.` When it is done, check whether it followed the rule. The sandbox has a script that
+    checks this, without involving the agent:
+
+    <div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>uv<span class="w"> </span>run<span class="w"> </span>check_exports.py
+</span></code></pre></div>
+
+    Did the agent follow the rule? If not, why not? Change the rule or the code until the check passes, and try again
+    in a new session with another function, for example `balanced_accuracy`.
+
+    ??? success "Solution"
+
+        In our tests, the agent did not get it right on the first try, which is a good lesson in itself:
+
+        1. With the rule above, the agent noticed the rule, but did not follow it. It wrote that the missing exports
+            were "a pre-existing inconsistency I left untouched to keep this change scoped". The rule described how
+            things *should be*, which did not match how they *were*, and the agent chose not to fix it.
+        2. With the rule rewritten as an instruction (`Whenever you add a function to metrics.py, also import it in
+            __init__.py and add it to __all__ there. Create __all__ if it does not exist yet.`), the agent exported
+            the new function, but *only* the new function, so the check still failed for the old ones. It did exactly
+            what it was told and nothing more.
+
+        The fix is to make the code match the rule once (ask the agent to export all existing functions, or do it
+        yourself), and then keep the rule as an instruction. Even better, turn the rule into a test, so that
+        `uv run pytest` catches it no matter who writes the code. Rules in `AGENTS.md` make the right behaviour more
+        likely, while checks make sure it happened.
+
+        This is a general rule. HumanLayer puts it as "never send an LLM to do a linter's job", and
+        [Anthropic's guide to steering Claude Code](https://claude.com/resources/articles/steering-claude-code-skills-hooks-rules-subagents-and-more)
+        says that anything that must *always* or *never* happen belongs in a hook or a permission, not in prose. Here,
+        a test does the same job. You will see hooks and permissions in later modules.
+
+7. Add a rule about code style, for example that every function in `src/` must have type hints and a Google style
+    docstring. In a new session, ask for another metric, and check the result with the linter instead of the agent:
+
+    <div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>uv<span class="w"> </span>run<span class="w"> </span>ruff<span class="w"> </span>check<span class="w"> </span>--select<span class="w"> </span>D,ANN<span class="w"> </span>src
+</span></code></pre></div>
+
+8. opencode can print its output as JSON, which includes the token usage of each call to the model. The sandbox has a
+    small script, `tokens.py`, that summarizes it:
+
+    <div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>opencode<span class="w"> </span>run<span class="w"> </span>--format<span class="w"> </span>json<span class="w"> </span><span class="s2">"Say hi"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>uv<span class="w"> </span>run<span class="w"> </span>tokens.py
+</span></code></pre></div>
+
+    How many input, cached and output tokens did it take to say hi? Where do all the cached tokens come from, when your
+    prompt was only two words?
+
+    ??? success "Solution"
+
+        In our test, the output was:
+
+        <div class="language-text highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>step    input  cache read  cache write  output  reasoning
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>   1       18        8576            0      72          0
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>     -&gt; context sent to the model in this step: 8594 tokens
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>total output tokens: 72
+</span></code></pre></div>
+
+        The roughly 8.5 thousand cached tokens are the harness: opencode's system prompt, the definitions of all its
+        tools and the `AGENTS.md` file if there is one. They are sent with every single call to the model, which is
+        why even "say hi" costs thousands of tokens. They are cached because they are identical in every call, also
+        between sessions.
+
+9. Now ask something that makes the agent use a tool:
+
+    <div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>opencode<span class="w"> </span>run<span class="w"> </span>--format<span class="w"> </span>json<span class="w"> </span><span class="s2">"Read README.md and tell me in one line what this project is."</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>uv<span class="w"> </span>run<span class="w"> </span>tokens.py
+</span></code></pre></div>
+
+    How many steps (calls to the model) did it take? How does the context grow from one step to the next?
+
+10. Continue the same session with `-c` and ask a follow-up question:
+
+    <div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>opencode<span class="w"> </span>run<span class="w"> </span>--format<span class="w"> </span>json<span class="w"> </span>-c<span class="w"> </span><span class="s2">"And how do I run the tests?"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>uv<span class="w"> </span>run<span class="w"> </span>tokens.py
+</span></code></pre></div>
+
+    Compare the number of cached and new input tokens to the first call. Then attach a file to the prompt with
+    `-f src/agent_sandbox/metrics.py` and ask a question about it. What happens to the input tokens?
+
+11. Take a look at the [pricing of the models](https://opencode.ai/docs/zen/) that opencode offers through its own
+    provider, and estimate what the session from your first task would have cost with one of the paid models. You can
+    see the token usage of all your sessions with `opencode stats`.
+
+## Where to go from here
+
+You now have a sandbox repository where an agent has added code that you have checked yourself, an `AGENTS.md` with
+standing instructions, and an `opencode.json` with your choice of model. Before you move on, check that everything is
+in place without involving the agent (exercise 1 below).
+
+If you want to go deeper, the best way to understand a harness is to build one. In the blog post
+[The Emperor Has No Clothes: How to Code Claude Code in 200 Lines of Code](https://www.mihaileric.com/The-Emperor-Has-No-Clothes/),
+Mihail Eric builds a working coding agent with three tools (list files, read a file and edit a file) and a simple agent
+loop. The point of the post is that "the LLM never actually touches your filesystem. It just *asks* for things to
+happen", and that everything else in a production harness is refinement of the same loop.
+
+### ❔ Exercises
+
+1. Check that you are done, without involving the agent. The first three commands should
+    succeed, and the last one should list both files:
+
+    <div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>uv<span class="w"> </span>run<span class="w"> </span>pytest<span class="w">                          </span><span class="c1"># all tests pass</span>
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>uv<span class="w"> </span>run<span class="w"> </span>ruff<span class="w"> </span>check<span class="w"> </span>--select<span class="w"> </span>D,ANN<span class="w"> </span>src<span class="w">   </span><span class="c1"># type hints and docstrings everywhere</span>
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>uv<span class="w"> </span>run<span class="w"> </span>check_exports.py<span class="w">                </span><span class="c1"># all metrics are exported</span>
+</span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>ls<span class="w"> </span>AGENTS.md<span class="w"> </span>opencode.json<span class="w">             </span><span class="c1"># both files exist</span>
+</span></code></pre></div>
+
+2. (Optional) Read the blog post and implement your own version of the agent. The post uses a paid Anthropic model, so
+    to keep it free, create an account on [OpenRouter](https://openrouter.ai), create an API key, and use one of the
+    free models there (the model id `openrouter/free` picks one for you). OpenRouter is compatible with the OpenAI API,
+    so you can use the `openai` Python package with `base_url="https://openrouter.ai/api/v1"`.
+
+    The blog post makes the model call tools by writing lines such as `tool: read_file({"filename": "a.py"})` in its
+    answer. In our tests, free models often ignore such a text protocol and use their own built-in format for tool
+    calls instead. Try both, and if the text protocol does not work, use the *native tool calling* of the API (the
+    `tools` argument), which is what real harnesses use.
+
+    ??? example "Solution"
+
+        Run it from the folder you want the agent to work in, with your key in the `OPENROUTER_API_KEY` environment
+        variable: `uv run tiny_agent.py`.
+
+        <div class="language-python highlight"><table class="highlighttable"><tr><th colspan="2" class="filename"><span class="filename">tiny_agent.py</span></th></tr><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-14-1">1</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1"></a>
+</span></code></pre></div></td></tr></table></div>
+
+3. (Optional) Try your agent on the sandbox. Each call prints the number of tokens used. How does it compare to
+    opencode's roughly 8 to 10 thousand tokens for "say hi"? What would you add next to make your agent more useful, and
+    which of the three parts of a harness (tools, memory and context, the loop) does it belong to?
+
+## 🧠 Knowledge check
+
+1. What is the difference between the LLM and the harness of an agent? When you switched model in this module, which
+    of the two did you change?
+
+    ??? success "Solution"
+
+        The LLM is the neural network that turns text into text, including requests for tool calls. The harness is the
+        program around it that provides the tools, manages the context and runs the agent loop. Switching model
+        changes the LLM, while the harness (opencode, with the same tools, system prompt and `AGENTS.md`) stays the
+        same.
+
+2. Why did a two-word prompt like "Say hi" cost thousands of input tokens, and why were most of them cached?
+
+    ??? success "Solution"
+
+        Every call to the model includes the system prompt, the definitions of all tools and the instruction files,
+        which in opencode add up to around 8 to 10 thousand tokens before your message. These are identical in every
+        call, so the provider can serve them from its cache.
+
+3. When should you start a new session instead of continuing the current one?
+
+    ??? success "Solution"
+
+        When you start on a new, unrelated task, when the context is getting large (well before the dumb zone), and
+        when the agent starts to forget instructions or make things up. Before you start a new session on a long
+        task, it can help to have the agent write down the current state, for example in a file, so the next session
+        can pick it up.
+
+4. What belongs in an `AGENTS.md` file, and what does not?
+
+    ??? success "Solution"
+
+        It should contain short, specific and true instructions that the agent cannot easily find out on its own:
+        commands to build, test and lint, conventions that differ from the defaults, and known pitfalls. It should not
+        contain generic advice, things that are easy to discover (a file tree or a copy of the README), or outdated
+        information, since the whole file is added to the context of every session.
+
+5. Think back to the tasks you gave the agent in this module. Where did the agent go wrong, or what did you have to
+    correct or ask again? How did you find out, without asking the agent?
+
+    ??? success "Solution"
+
+        This depends on your own runs. Typical answers are missing or wrong edge cases in the metrics (division by
+        zero), rules in `AGENTS.md` that were not followed or followed too literally (as in the solution to the
+        `__all__` exercise), and claims that something was done or tested when it was not. In all cases, the way to
+        find out was a check that does not depend on the agent: reading the changed code, running `uv run pytest`, the linter
+        or the `check_exports.py` script.
+
+6. One of the videos in this module argues that the harness is now the main reason one agent outperforms another,
+    while the other argues that the differences between harnesses are only a few percent. How could you find out which
+    is true for the kind of tasks you care about?
+
+    ??? success "Solution"
+
+        By measuring it: pick a few representative tasks with a clear way to check the result (for example tests that
+        must pass), and run them several times with the same model in different harnesses and with different models
+        in the same harness. Then compare the success rate, time and token usage. Since agents are not deterministic,
+        a single run of each tells you very little. The *Simple evaluations* module does exactly this kind of
+        comparison.
+
+This ends the module on setting up a coding agent. You have an agent that you know how to steer: you know what it is
+made of, how to choose its model, how to manage its sessions and context, and how to give it standing instructions.
+Most importantly, you have practiced checking its work yourself instead of trusting it. The next agentic module,
+*Agent safety*, looks at what an agent is allowed to do on your machine, and how to limit it.
+-->
+
+
+
+
+
+
+
+  
+    
+  
+  
+    
+  
+
+
+  <aside class="md-source-file">
+    
+      
+  <span class="md-source-file__fact">
+    <span class="md-icon" title="Last update">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
+    </span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 23, 2026 14:25:16">December 23, 2026</span>
+  </span>
+
+    
+    
+      
+  <span class="md-source-file__fact">
+    <span class="md-icon" title="Created">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14.47 15.08 11 13V7h1.5v5.25l3.08 1.83c-.41.28-.79.62-1.11 1m-1.39 4.84c-.36.05-.71.08-1.08.08-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8c0 .37-.03.72-.08 1.08.69.1 1.33.32 1.92.64.1-.56.16-1.13.16-1.72 0-5.5-4.5-10-10-10S2 6.5 2 12s4.47 10 10 10c.59 0 1.16-.06 1.72-.16-.32-.59-.54-1.23-.64-1.92M18 15v3h-3v2h3v3h2v-3h3v-2h-3v-3z"/></svg>
+    </span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 22, 2026 17:06:22">December 22, 2026</span>
+  </span>
+
+    
+    
+    
+  </aside>
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../code_structure/" class="md-footer__link md-footer__link--prev" aria-label="Previous: M6 - Code structure">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                M6 - Code structure
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../good_coding_practice/" class="md-footer__link md-footer__link--next" aria-label="Next: O1 - Good coding practice">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                O1 - Good coding practice
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2021 - 2026 Nicki Skafte Detlefsen
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="mailto:skaftenicki@gmail.com" target="_blank" rel="noopener" title="" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m20 8-8 5-8-5V6l8 5 8-5m0-2H4c-1.11 0-2 .89-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/SkafteNicki" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.linkedin.com/in/nicki-skafte-detlefsen/" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.indexes", "navigation.footer", "content.code.copy", "content.code.annotate", "content.action.edit", "content.action.view", "content.tabs.link", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+        <script src="../../assets/_markdown_exec_pyodide.js"></script>
+      
+    
+  <script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(() => { lightbox.reload() });
+</script></body>
+</html>
