@@ -154,7 +154,7 @@ lint.per-file-ignores."tests/**" = [ "S101" ]
 lint.pydocstyle.convention = "google"
 
 [tool.codespell]
-ignore-words-list = [ "instanciate" ]
+ignore-words-list = [ "instanciate", "lacker" ]
 skip = "*.pdf,*.ipynb,*.drawio,*.json,*pnpm-lock.yaml"
 
 [tool.typos]
