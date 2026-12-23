@@ -719,11 +719,20 @@ along but you will need to use a PyTorch model instead of an ONNX model.
         ```
 
         Note that `ray_actor_options={"num_cpus": 2}` does not do the same for `onnxruntime`, because it tells Ray how
-        many cores to reserve for each replica and not how many the replica is allowed to use. Alternatively, you can set
-        `autoscaling_config={"min_replicas": 1, "max_replicas": 4, "upscale_delay_s": 5}` to let Ray add and remove
-        replicas depending on the traffic, which you can follow with `serve status`. By default replicas are only
-        removed 10 minutes after the traffic drops. The speedup depends on the model you are serving, the hardware you
-        are running on and the number of replicas you are using, but it should be higher than using a single replica.
+        many cores to reserve for each replica and not how many the replica is allowed to use.
+
+        Alternatively, you can set `autoscaling_config` to let Ray add and remove replicas depending on the traffic,
+        which you can follow with `serve status`. By default replicas are only removed 10 minutes after the traffic
+        drops.
+
+        ```python
+        @serve.deployment(autoscaling_config={"min_replicas": 1, "max_replicas": 4, "upscale_delay_s": 5})
+        class MyService:
+            # Service implementation
+        ```
+
+        The speedup depends on the model you are serving, the hardware you are running on and the number of replicas you
+        are using, but it should be higher than using a single replica.
 
 6. In addition to increasing the throughput of your deployments `Ray Serve` can also help with ML applications that
     require some kind of composition of multiple models. It is very normal in production setups to have multiple models
