@@ -1585,6 +1585,8 @@
       
         
       
+        
+      
     
     
     
@@ -1690,6 +1692,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../s8_monitoring/deployment_testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    O9 - Deployment testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1781,7 +1811,7 @@
   <span class="md-ellipsis">
     
   
-    O9 - Profiling
+    O10 - Profiling
   
 
     
@@ -1837,7 +1867,7 @@
   <span class="md-ellipsis">
     
   
-    O10 - Distributed Training
+    O11 - Distributed Training
   
 
     
@@ -1865,7 +1895,7 @@
   <span class="md-ellipsis">
     
   
-    O11 - Scalable Inference
+    O12 - Scalable Inference
   
 
     
@@ -1970,7 +2000,7 @@
   <span class="md-ellipsis">
     
   
-    O12 - Debugging
+    O13 - Debugging
   
 
     
@@ -1998,7 +2028,7 @@
   <span class="md-ellipsis">
     
   
-    O13 - Documentation
+    O14 - Documentation
   
 
     
@@ -2026,7 +2056,7 @@
   <span class="md-ellipsis">
     
   
-    O14 - Hyperparameter optimization
+    O15 - Hyperparameter optimization
   
 
     
@@ -2054,7 +2084,7 @@
   <span class="md-ellipsis">
     
   
-    O15 - High Performance Clusters
+    O16 - High Performance Clusters
   
 
     
@@ -2351,7 +2381,7 @@ machine learning algorithms (just listing a few here):</p>
 <td>✅</td>
 <td><a href="https://github.com/ray-project/ray">🔗 Link</a></td>
 <td>44.6k</td>
-<td>2026-12-20</td>
+<td>2026-12-23</td>
 </tr>
 <tr>
 <td>BentoML</td>
@@ -2367,15 +2397,15 @@ machine learning algorithms (just listing a few here):</p>
 <td>✅</td>
 <td><a href="https://github.com/triton-inference-server/server">🔗 Link</a></td>
 <td>11.2k</td>
-<td>2026-12-19</td>
+<td>2026-12-23</td>
 </tr>
 <tr>
-<td>OpenVINO</td>
+<td>OpenVINO Model Server</td>
 <td>✅</td>
 <td>✅</td>
 <td><a href="https://github.com/openvinotoolkit/model_server">🔗 Link</a></td>
 <td>1.0k</td>
-<td>2026-12-20</td>
+<td>2026-12-23</td>
 </tr>
 <tr>
 <td>Seldon-core</td>
@@ -2407,15 +2437,15 @@ machine learning algorithms (just listing a few here):</p>
 <td>✅</td>
 <td><a href="https://github.com/tensorflow/serving">🔗 Link</a></td>
 <td>6.4k</td>
-<td>2026-12-18</td>
+<td>2026-12-22</td>
 </tr>
 <tr>
 <td>vLLM</td>
 <td>❌</td>
 <td>❌</td>
 <td><a href="https://github.com/vllm-project/vllm">🔗 Link</a></td>
-<td>99.2k</td>
-<td>2026-12-20</td>
+<td>99.4k</td>
+<td>2026-12-23</td>
 </tr>
 </tbody>
 </table>
@@ -2448,8 +2478,8 @@ framework to deploy your model, you should consider the following:</p>
     the license and even the documentation of a framework can change over time. As an example from the list above,
     <code>BentoML</code> was acquired by Modular in February 2026, which was then acquired by Qualcomm in July 2026, and the
     <code>BentoML</code> documentation has been offline since November 2026. Similarly, <code>Seldon-core</code> changed its license in 2024
-    to the Business Source License, which does not allow free use in production. It is therefore worth checking who
-    owns a framework and under which license it is released before adopting it.</p>
+    to the Business Source License, which restricts free use in production. It is therefore worth checking who owns a
+    framework and under which license it is released before adopting it.</p>
 </li>
 </ul>
 <p>In this module we are going to be looking at the <code>Ray Serve</code> framework. It strikes a good balance between ease of use
@@ -3327,20 +3357,20 @@ when either it is full or a timeout is reached.
 </span><span id="__span-25-29"><a id="__codelineno-25-29" name="__codelineno-25-29"></a>
 </span><span id="__span-25-30"><a id="__codelineno-25-30" name="__codelineno-25-30"></a><span class="n">app</span> <span class="o">=</span> <span class="n">ImageClassifier</span><span class="o">.</span><span class="n">bind</span><span class="p">()</span>
 </span></code></pre></div></td></tr></table></div>
-<p>We use a maximum batch size of 5, because by default a deployment only handles 5 requests at the same time.
-Remember to change the <code>import_path</code> in the config file to <code>rayserve_service_batching:app</code> before running
-<code>serve run rayserve_config.yaml</code>.</p>
+<p>We use a maximum batch size of 5, because by default each replica only handles 5 requests at the same time
+(<code>max_ongoing_requests=5</code>). Remember to change the <code>import_path</code> in the config file to
+<code>rayserve_service_batching:app</code> before running <code>serve run rayserve_config.yaml</code>.</p>
 </details>
 </li>
 <li>
-<p>Try to measure the throughput of your model with and without dynamic batching. Assuming that you have completed
-    the <a href="../testing_apis/">module on testing APIs</a> and therefore are familiar with the <code>locust</code> framework, we
-    recommend that you write a simple locustfile and use the <code>locust</code> command to measure the throughput of your
-    model.</p>
+<p>Try to measure the throughput and response time of your model with and without dynamic batching. Assuming that you
+    have completed the <a href="../testing_apis/">module on testing APIs</a> and therefore are familiar with the <code>locust</code>
+    framework, we recommend that you write a simple locustfile and use the <code>locust</code> command to measure the
+    throughput and response time of your model.</p>
 <details class="success">
 <summary>Solution</summary>
-<p>The following locust file can be used to measure the throughput of the model with and without dynamic
-batching</p>
+<p>The following locust file can be used to measure the throughput and response time of the model with and
+without dynamic batching</p>
 <div class="language-python highlight"><table class="highlighttable"><tr><th colspan="2" class="filename"><span class="filename">locustfile_rayserve.py</span></th></tr><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-26-1"> 1</a></span>
 <span class="normal"><a href="#__codelineno-26-2"> 2</a></span>
 <span class="normal"><a href="#__codelineno-26-3"> 3</a></span>
@@ -3397,13 +3427,16 @@ batching</p>
 </span><span id="__span-26-27"><a id="__codelineno-26-27" name="__codelineno-26-27"></a><span class="w">        </span><span class="sd">"""Send a prediction request to the server."""</span>
 </span><span id="__span-26-28"><a id="__codelineno-26-28" name="__codelineno-26-28"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">client</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/predict"</span><span class="p">,</span> <span class="n">json</span><span class="o">=</span><span class="n">image</span><span class="p">)</span>
 </span></code></pre></div></td></tr></table></div>
-<p>and then the following command can be used to measure the throughput of the model</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-27-1"><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>locust<span class="w"> </span>-f<span class="w"> </span>locustfile_rayserve.py<span class="w"> </span>--host<span class="w"> </span>http://localhost:8010<span class="w"> </span>--headless<span class="w"> </span>-u<span class="w"> </span><span class="m">50</span><span class="w"> </span>-t<span class="w"> </span>60s
+<p>and then the following command can be used to measure the throughput and response time of the model</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-27-1"><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>locust<span class="w"> </span>-f<span class="w"> </span>locustfile_rayserve.py<span class="w"> </span>--host<span class="w"> </span>http://localhost:8010<span class="w"> </span>--headless<span class="w"> </span>-u<span class="w"> </span><span class="m">100</span><span class="w"> </span>-r<span class="w"> </span><span class="m">10</span><span class="w"> </span>-t<span class="w"> </span>60s
 </span></code></pre></div>
-<p>You should hopefully see that the model responds faster when dynamic batching is enabled, but the speedup is
-largely dependent on the model you are running, the configuration of the dynamic batching and the hardware
-you are running on.</p>
-<p>On my machine the median response time went from about 230 ms to 160 ms when dynamic batching was enabled.</p>
+<p>We use 100 users to keep the server busy. With too few users the server can easily keep up, and the
+throughput will be about the same with and without dynamic batching.</p>
+<p>You should hopefully see that the throughput (<code>req/s</code>) is higher and the median response time (<code>Med</code>) is
+lower when dynamic batching is enabled, but the speedup is largely dependent on the model you are running,
+the configuration of the dynamic batching and the hardware you are running on.</p>
+<p>On my machine the throughput went from about 25 to 28 requests per second and the median response time went
+from about 2.5 to 1.9 seconds when dynamic batching was enabled.</p>
 </details>
 </li>
 </ol>
@@ -3447,14 +3480,23 @@ can see from a <code>Failed to create CUDAExecutionProvider</code> warning in th
 </span><span id="__span-30-3"><a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a>    <span class="c1"># Service implementation</span>
 </span></code></pre></div>
 <p>By default <code>onnxruntime</code> uses all CPU cores for a single prediction, meaning that the replicas fight over the
-same cores, so limit the threads of each replica with <code>SessionOptions().intra_op_num_threads</code>, e.g., to the
-number of cores divided by the number of replicas. Note that <code>ray_actor_options={"num_cpus": 3}</code> does not do
-the same for <code>onnxruntime</code>, because it tells Ray how many cores to reserve for each replica and not how many the
-replica is allowed to use. Alternatively, you can set
-<code>autoscaling_config={"min_replicas": 1, "max_replicas": 4, "upscale_delay_s": 5}</code> to let Ray add and remove
-replicas depending on the traffic, which you can follow with <code>serve status</code>. By default replicas are only
-removed 10 minutes after the traffic drops. The speedup depends on the model you are serving, the hardware you
-are running on and the number of replicas you are using, but it should be higher than using a single replica.</p>
+same cores. Therefore, limit the number of threads of each replica by passing a <code>SessionOptions</code> object from
+<code>onnxruntime</code> to the <code>InferenceSession</code>.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-31-1"><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a><span class="n">options</span> <span class="o">=</span> <span class="n">SessionOptions</span><span class="p">()</span>
+</span><span id="__span-31-2"><a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a><span class="n">options</span><span class="o">.</span><span class="n">intra_op_num_threads</span> <span class="o">=</span> <span class="mi">2</span>  <span class="c1"># number of cores / number of replicas</span>
+</span><span id="__span-31-3"><a id="__codelineno-31-3" name="__codelineno-31-3" href="#__codelineno-31-3"></a><span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="n">InferenceSession</span><span class="p">(</span><span class="s2">"model.onnx"</span><span class="p">,</span> <span class="n">sess_options</span><span class="o">=</span><span class="n">options</span><span class="p">)</span>
+</span></code></pre></div>
+<p>Note that <code>ray_actor_options={"num_cpus": 2}</code> does not do the same for <code>onnxruntime</code>, because it tells Ray how
+many cores to reserve for each replica and not how many the replica is allowed to use.</p>
+<p>Alternatively, you can set <code>autoscaling_config</code> to let Ray add and remove replicas depending on the traffic,
+which you can follow with <code>serve status</code>. By default replicas are only removed 10 minutes after the traffic
+drops.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-32-1"><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a><span class="nd">@serve</span><span class="o">.</span><span class="n">deployment</span><span class="p">(</span><span class="n">autoscaling_config</span><span class="o">=</span><span class="p">{</span><span class="s2">"min_replicas"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"max_replicas"</span><span class="p">:</span> <span class="mi">4</span><span class="p">,</span> <span class="s2">"upscale_delay_s"</span><span class="p">:</span> <span class="mi">5</span><span class="p">})</span>
+</span><span id="__span-32-2"><a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a><span class="k">class</span><span class="w"> </span><span class="nc">MyService</span><span class="p">:</span>
+</span><span id="__span-32-3"><a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a>    <span class="c1"># Service implementation</span>
+</span></code></pre></div>
+<p>The speedup depends on the model you are serving, the hardware you are running on and the number of replicas you
+are using, but it should be higher than using a single replica.</p>
 </details>
 </li>
 <li>
@@ -3478,91 +3520,91 @@ are running on and the number of replicas you are using, but it should be higher
 <summary>Solution</summary>
 <p>The following code snippet shows how to implement two services that run in sequence. The <code>UploadFile</code> input
 requires the <code>python-multipart</code> package, which can be installed with <code>uv add python-multipart</code>.</p>
-<div class="language-python highlight"><table class="highlighttable"><tr><th colspan="2" class="filename"><span class="filename">rayserve_service_composition_sequential.py</span></th></tr><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-31-1"> 1</a></span>
-<span class="normal"><a href="#__codelineno-31-2"> 2</a></span>
-<span class="normal"><a href="#__codelineno-31-3"> 3</a></span>
-<span class="normal"><a href="#__codelineno-31-4"> 4</a></span>
-<span class="normal"><a href="#__codelineno-31-5"> 5</a></span>
-<span class="normal"><a href="#__codelineno-31-6"> 6</a></span>
-<span class="normal"><a href="#__codelineno-31-7"> 7</a></span>
-<span class="normal"><a href="#__codelineno-31-8"> 8</a></span>
-<span class="normal"><a href="#__codelineno-31-9"> 9</a></span>
-<span class="normal"><a href="#__codelineno-31-10">10</a></span>
-<span class="normal"><a href="#__codelineno-31-11">11</a></span>
-<span class="normal"><a href="#__codelineno-31-12">12</a></span>
-<span class="normal"><a href="#__codelineno-31-13">13</a></span>
-<span class="normal"><a href="#__codelineno-31-14">14</a></span>
-<span class="normal"><a href="#__codelineno-31-15">15</a></span>
-<span class="normal"><a href="#__codelineno-31-16">16</a></span>
-<span class="normal"><a href="#__codelineno-31-17">17</a></span>
-<span class="normal"><a href="#__codelineno-31-18">18</a></span>
-<span class="normal"><a href="#__codelineno-31-19">19</a></span>
-<span class="normal"><a href="#__codelineno-31-20">20</a></span>
-<span class="normal"><a href="#__codelineno-31-21">21</a></span>
-<span class="normal"><a href="#__codelineno-31-22">22</a></span>
-<span class="normal"><a href="#__codelineno-31-23">23</a></span>
-<span class="normal"><a href="#__codelineno-31-24">24</a></span>
-<span class="normal"><a href="#__codelineno-31-25">25</a></span>
-<span class="normal"><a href="#__codelineno-31-26">26</a></span>
-<span class="normal"><a href="#__codelineno-31-27">27</a></span>
-<span class="normal"><a href="#__codelineno-31-28">28</a></span>
-<span class="normal"><a href="#__codelineno-31-29">29</a></span>
-<span class="normal"><a href="#__codelineno-31-30">30</a></span>
-<span class="normal"><a href="#__codelineno-31-31">31</a></span>
-<span class="normal"><a href="#__codelineno-31-32">32</a></span>
-<span class="normal"><a href="#__codelineno-31-33">33</a></span>
-<span class="normal"><a href="#__codelineno-31-34">34</a></span>
-<span class="normal"><a href="#__codelineno-31-35">35</a></span>
-<span class="normal"><a href="#__codelineno-31-36">36</a></span>
-<span class="normal"><a href="#__codelineno-31-37">37</a></span>
-<span class="normal"><a href="#__codelineno-31-38">38</a></span>
-<span class="normal"><a href="#__codelineno-31-39">39</a></span>
-<span class="normal"><a href="#__codelineno-31-40">40</a></span>
-<span class="normal"><a href="#__codelineno-31-41">41</a></span>
-<span class="normal"><a href="#__codelineno-31-42">42</a></span>
-<span class="normal"><a href="#__codelineno-31-43">43</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-31-1"><a id="__codelineno-31-1" name="__codelineno-31-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
-</span><span id="__span-31-2"><a id="__codelineno-31-2" name="__codelineno-31-2"></a>
-</span><span id="__span-31-3"><a id="__codelineno-31-3" name="__codelineno-31-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-</span><span id="__span-31-4"><a id="__codelineno-31-4" name="__codelineno-31-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastAPI</span><span class="p">,</span> <span class="n">UploadFile</span>
-</span><span id="__span-31-5"><a id="__codelineno-31-5" name="__codelineno-31-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">onnxruntime</span><span class="w"> </span><span class="kn">import</span> <span class="n">InferenceSession</span>
-</span><span id="__span-31-6"><a id="__codelineno-31-6" name="__codelineno-31-6"></a><span class="kn">from</span><span class="w"> </span><span class="nn">PIL</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span>
-</span><span id="__span-31-7"><a id="__codelineno-31-7" name="__codelineno-31-7"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ray</span><span class="w"> </span><span class="kn">import</span> <span class="n">serve</span>
-</span><span id="__span-31-8"><a id="__codelineno-31-8" name="__codelineno-31-8"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ray.serve.handle</span><span class="w"> </span><span class="kn">import</span> <span class="n">DeploymentHandle</span>
-</span><span id="__span-31-9"><a id="__codelineno-31-9" name="__codelineno-31-9"></a>
-</span><span id="__span-31-10"><a id="__codelineno-31-10" name="__codelineno-31-10"></a><span class="n">api</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
-</span><span id="__span-31-11"><a id="__codelineno-31-11" name="__codelineno-31-11"></a>
-</span><span id="__span-31-12"><a id="__codelineno-31-12" name="__codelineno-31-12"></a>
-</span><span id="__span-31-13"><a id="__codelineno-31-13" name="__codelineno-31-13"></a><span class="nd">@serve</span><span class="o">.</span><span class="n">deployment</span>
-</span><span id="__span-31-14"><a id="__codelineno-31-14" name="__codelineno-31-14"></a><span class="k">class</span><span class="w"> </span><span class="nc">ImagePreprocessor</span><span class="p">:</span>
-</span><span id="__span-31-15"><a id="__codelineno-31-15" name="__codelineno-31-15"></a><span class="w">    </span><span class="sd">"""Image preprocessor deployment."""</span>
-</span><span id="__span-31-16"><a id="__codelineno-31-16" name="__codelineno-31-16"></a>
-</span><span id="__span-31-17"><a id="__codelineno-31-17" name="__codelineno-31-17"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">preprocess</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">image_bytes</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-</span><span id="__span-31-18"><a id="__codelineno-31-18" name="__codelineno-31-18"></a><span class="w">        </span><span class="sd">"""Preprocess the input image."""</span>
-</span><span id="__span-31-19"><a id="__codelineno-31-19" name="__codelineno-31-19"></a>        <span class="n">image</span> <span class="o">=</span> <span class="n">Image</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">(</span><span class="n">image_bytes</span><span class="p">))</span>
-</span><span id="__span-31-20"><a id="__codelineno-31-20" name="__codelineno-31-20"></a>        <span class="n">image</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">resize</span><span class="p">((</span><span class="mi">224</span><span class="p">,</span> <span class="mi">224</span><span class="p">))</span>
-</span><span id="__span-31-21"><a id="__codelineno-31-21" name="__codelineno-31-21"></a>        <span class="n">image</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">image</span><span class="p">)</span>
-</span><span id="__span-31-22"><a id="__codelineno-31-22" name="__codelineno-31-22"></a>        <span class="n">image</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
-</span><span id="__span-31-23"><a id="__codelineno-31-23" name="__codelineno-31-23"></a>        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">expand_dims</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
-</span><span id="__span-31-24"><a id="__codelineno-31-24" name="__codelineno-31-24"></a>
-</span><span id="__span-31-25"><a id="__codelineno-31-25" name="__codelineno-31-25"></a>
-</span><span id="__span-31-26"><a id="__codelineno-31-26" name="__codelineno-31-26"></a><span class="nd">@serve</span><span class="o">.</span><span class="n">deployment</span>
-</span><span id="__span-31-27"><a id="__codelineno-31-27" name="__codelineno-31-27"></a><span class="nd">@serve</span><span class="o">.</span><span class="n">ingress</span><span class="p">(</span><span class="n">api</span><span class="p">)</span>
-</span><span id="__span-31-28"><a id="__codelineno-31-28" name="__codelineno-31-28"></a><span class="k">class</span><span class="w"> </span><span class="nc">ImageClassifier</span><span class="p">:</span>
-</span><span id="__span-31-29"><a id="__codelineno-31-29" name="__codelineno-31-29"></a><span class="w">    </span><span class="sd">"""Image classifier service using ONNX model."""</span>
-</span><span id="__span-31-30"><a id="__codelineno-31-30" name="__codelineno-31-30"></a>
-</span><span id="__span-31-31"><a id="__codelineno-31-31" name="__codelineno-31-31"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">preprocessor</span><span class="p">:</span> <span class="n">DeploymentHandle</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="__span-31-32"><a id="__codelineno-31-32" name="__codelineno-31-32"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">preprocessor</span> <span class="o">=</span> <span class="n">preprocessor</span>
-</span><span id="__span-31-33"><a id="__codelineno-31-33" name="__codelineno-31-33"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="n">InferenceSession</span><span class="p">(</span><span class="s2">"model.onnx"</span><span class="p">)</span>
-</span><span id="__span-31-34"><a id="__codelineno-31-34" name="__codelineno-31-34"></a>
-</span><span id="__span-31-35"><a id="__codelineno-31-35" name="__codelineno-31-35"></a>    <span class="nd">@api</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/predict"</span><span class="p">)</span>
-</span><span id="__span-31-36"><a id="__codelineno-31-36" name="__codelineno-31-36"></a>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">predict</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">image_file</span><span class="p">:</span> <span class="n">UploadFile</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]]:</span>
-</span><span id="__span-31-37"><a id="__codelineno-31-37" name="__codelineno-31-37"></a><span class="w">        </span><span class="sd">"""Predict the class of the input image."""</span>
-</span><span id="__span-31-38"><a id="__codelineno-31-38" name="__codelineno-31-38"></a>        <span class="n">image</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">preprocessor</span><span class="o">.</span><span class="n">preprocess</span><span class="o">.</span><span class="n">remote</span><span class="p">(</span><span class="k">await</span> <span class="n">image_file</span><span class="o">.</span><span class="n">read</span><span class="p">())</span>
-</span><span id="__span-31-39"><a id="__codelineno-31-39" name="__codelineno-31-39"></a>        <span class="n">output</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="p">{</span><span class="s2">"input"</span><span class="p">:</span> <span class="n">image</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)})</span>
-</span><span id="__span-31-40"><a id="__codelineno-31-40" name="__codelineno-31-40"></a>        <span class="k">return</span> <span class="n">output</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
-</span><span id="__span-31-41"><a id="__codelineno-31-41" name="__codelineno-31-41"></a>
-</span><span id="__span-31-42"><a id="__codelineno-31-42" name="__codelineno-31-42"></a>
-</span><span id="__span-31-43"><a id="__codelineno-31-43" name="__codelineno-31-43"></a><span class="n">app</span> <span class="o">=</span> <span class="n">ImageClassifier</span><span class="o">.</span><span class="n">bind</span><span class="p">(</span><span class="n">ImagePreprocessor</span><span class="o">.</span><span class="n">bind</span><span class="p">())</span>
+<div class="language-python highlight"><table class="highlighttable"><tr><th colspan="2" class="filename"><span class="filename">rayserve_service_composition_sequential.py</span></th></tr><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-33-1"> 1</a></span>
+<span class="normal"><a href="#__codelineno-33-2"> 2</a></span>
+<span class="normal"><a href="#__codelineno-33-3"> 3</a></span>
+<span class="normal"><a href="#__codelineno-33-4"> 4</a></span>
+<span class="normal"><a href="#__codelineno-33-5"> 5</a></span>
+<span class="normal"><a href="#__codelineno-33-6"> 6</a></span>
+<span class="normal"><a href="#__codelineno-33-7"> 7</a></span>
+<span class="normal"><a href="#__codelineno-33-8"> 8</a></span>
+<span class="normal"><a href="#__codelineno-33-9"> 9</a></span>
+<span class="normal"><a href="#__codelineno-33-10">10</a></span>
+<span class="normal"><a href="#__codelineno-33-11">11</a></span>
+<span class="normal"><a href="#__codelineno-33-12">12</a></span>
+<span class="normal"><a href="#__codelineno-33-13">13</a></span>
+<span class="normal"><a href="#__codelineno-33-14">14</a></span>
+<span class="normal"><a href="#__codelineno-33-15">15</a></span>
+<span class="normal"><a href="#__codelineno-33-16">16</a></span>
+<span class="normal"><a href="#__codelineno-33-17">17</a></span>
+<span class="normal"><a href="#__codelineno-33-18">18</a></span>
+<span class="normal"><a href="#__codelineno-33-19">19</a></span>
+<span class="normal"><a href="#__codelineno-33-20">20</a></span>
+<span class="normal"><a href="#__codelineno-33-21">21</a></span>
+<span class="normal"><a href="#__codelineno-33-22">22</a></span>
+<span class="normal"><a href="#__codelineno-33-23">23</a></span>
+<span class="normal"><a href="#__codelineno-33-24">24</a></span>
+<span class="normal"><a href="#__codelineno-33-25">25</a></span>
+<span class="normal"><a href="#__codelineno-33-26">26</a></span>
+<span class="normal"><a href="#__codelineno-33-27">27</a></span>
+<span class="normal"><a href="#__codelineno-33-28">28</a></span>
+<span class="normal"><a href="#__codelineno-33-29">29</a></span>
+<span class="normal"><a href="#__codelineno-33-30">30</a></span>
+<span class="normal"><a href="#__codelineno-33-31">31</a></span>
+<span class="normal"><a href="#__codelineno-33-32">32</a></span>
+<span class="normal"><a href="#__codelineno-33-33">33</a></span>
+<span class="normal"><a href="#__codelineno-33-34">34</a></span>
+<span class="normal"><a href="#__codelineno-33-35">35</a></span>
+<span class="normal"><a href="#__codelineno-33-36">36</a></span>
+<span class="normal"><a href="#__codelineno-33-37">37</a></span>
+<span class="normal"><a href="#__codelineno-33-38">38</a></span>
+<span class="normal"><a href="#__codelineno-33-39">39</a></span>
+<span class="normal"><a href="#__codelineno-33-40">40</a></span>
+<span class="normal"><a href="#__codelineno-33-41">41</a></span>
+<span class="normal"><a href="#__codelineno-33-42">42</a></span>
+<span class="normal"><a href="#__codelineno-33-43">43</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-33-1"><a id="__codelineno-33-1" name="__codelineno-33-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">io</span>
+</span><span id="__span-33-2"><a id="__codelineno-33-2" name="__codelineno-33-2"></a>
+</span><span id="__span-33-3"><a id="__codelineno-33-3" name="__codelineno-33-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+</span><span id="__span-33-4"><a id="__codelineno-33-4" name="__codelineno-33-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastAPI</span><span class="p">,</span> <span class="n">UploadFile</span>
+</span><span id="__span-33-5"><a id="__codelineno-33-5" name="__codelineno-33-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">onnxruntime</span><span class="w"> </span><span class="kn">import</span> <span class="n">InferenceSession</span>
+</span><span id="__span-33-6"><a id="__codelineno-33-6" name="__codelineno-33-6"></a><span class="kn">from</span><span class="w"> </span><span class="nn">PIL</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span>
+</span><span id="__span-33-7"><a id="__codelineno-33-7" name="__codelineno-33-7"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ray</span><span class="w"> </span><span class="kn">import</span> <span class="n">serve</span>
+</span><span id="__span-33-8"><a id="__codelineno-33-8" name="__codelineno-33-8"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ray.serve.handle</span><span class="w"> </span><span class="kn">import</span> <span class="n">DeploymentHandle</span>
+</span><span id="__span-33-9"><a id="__codelineno-33-9" name="__codelineno-33-9"></a>
+</span><span id="__span-33-10"><a id="__codelineno-33-10" name="__codelineno-33-10"></a><span class="n">api</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</span><span id="__span-33-11"><a id="__codelineno-33-11" name="__codelineno-33-11"></a>
+</span><span id="__span-33-12"><a id="__codelineno-33-12" name="__codelineno-33-12"></a>
+</span><span id="__span-33-13"><a id="__codelineno-33-13" name="__codelineno-33-13"></a><span class="nd">@serve</span><span class="o">.</span><span class="n">deployment</span>
+</span><span id="__span-33-14"><a id="__codelineno-33-14" name="__codelineno-33-14"></a><span class="k">class</span><span class="w"> </span><span class="nc">ImagePreprocessor</span><span class="p">:</span>
+</span><span id="__span-33-15"><a id="__codelineno-33-15" name="__codelineno-33-15"></a><span class="w">    </span><span class="sd">"""Image preprocessor deployment."""</span>
+</span><span id="__span-33-16"><a id="__codelineno-33-16" name="__codelineno-33-16"></a>
+</span><span id="__span-33-17"><a id="__codelineno-33-17" name="__codelineno-33-17"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">preprocess</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">image_bytes</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+</span><span id="__span-33-18"><a id="__codelineno-33-18" name="__codelineno-33-18"></a><span class="w">        </span><span class="sd">"""Preprocess the input image."""</span>
+</span><span id="__span-33-19"><a id="__codelineno-33-19" name="__codelineno-33-19"></a>        <span class="n">image</span> <span class="o">=</span> <span class="n">Image</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">(</span><span class="n">image_bytes</span><span class="p">))</span>
+</span><span id="__span-33-20"><a id="__codelineno-33-20" name="__codelineno-33-20"></a>        <span class="n">image</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">resize</span><span class="p">((</span><span class="mi">224</span><span class="p">,</span> <span class="mi">224</span><span class="p">))</span>
+</span><span id="__span-33-21"><a id="__codelineno-33-21" name="__codelineno-33-21"></a>        <span class="n">image</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">image</span><span class="p">)</span>
+</span><span id="__span-33-22"><a id="__codelineno-33-22" name="__codelineno-33-22"></a>        <span class="n">image</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+</span><span id="__span-33-23"><a id="__codelineno-33-23" name="__codelineno-33-23"></a>        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">expand_dims</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+</span><span id="__span-33-24"><a id="__codelineno-33-24" name="__codelineno-33-24"></a>
+</span><span id="__span-33-25"><a id="__codelineno-33-25" name="__codelineno-33-25"></a>
+</span><span id="__span-33-26"><a id="__codelineno-33-26" name="__codelineno-33-26"></a><span class="nd">@serve</span><span class="o">.</span><span class="n">deployment</span>
+</span><span id="__span-33-27"><a id="__codelineno-33-27" name="__codelineno-33-27"></a><span class="nd">@serve</span><span class="o">.</span><span class="n">ingress</span><span class="p">(</span><span class="n">api</span><span class="p">)</span>
+</span><span id="__span-33-28"><a id="__codelineno-33-28" name="__codelineno-33-28"></a><span class="k">class</span><span class="w"> </span><span class="nc">ImageClassifier</span><span class="p">:</span>
+</span><span id="__span-33-29"><a id="__codelineno-33-29" name="__codelineno-33-29"></a><span class="w">    </span><span class="sd">"""Image classifier service using ONNX model."""</span>
+</span><span id="__span-33-30"><a id="__codelineno-33-30" name="__codelineno-33-30"></a>
+</span><span id="__span-33-31"><a id="__codelineno-33-31" name="__codelineno-33-31"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">preprocessor</span><span class="p">:</span> <span class="n">DeploymentHandle</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-33-32"><a id="__codelineno-33-32" name="__codelineno-33-32"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">preprocessor</span> <span class="o">=</span> <span class="n">preprocessor</span>
+</span><span id="__span-33-33"><a id="__codelineno-33-33" name="__codelineno-33-33"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="n">InferenceSession</span><span class="p">(</span><span class="s2">"model.onnx"</span><span class="p">)</span>
+</span><span id="__span-33-34"><a id="__codelineno-33-34" name="__codelineno-33-34"></a>
+</span><span id="__span-33-35"><a id="__codelineno-33-35" name="__codelineno-33-35"></a>    <span class="nd">@api</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/predict"</span><span class="p">)</span>
+</span><span id="__span-33-36"><a id="__codelineno-33-36" name="__codelineno-33-36"></a>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">predict</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">image_file</span><span class="p">:</span> <span class="n">UploadFile</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]]:</span>
+</span><span id="__span-33-37"><a id="__codelineno-33-37" name="__codelineno-33-37"></a><span class="w">        </span><span class="sd">"""Predict the class of the input image."""</span>
+</span><span id="__span-33-38"><a id="__codelineno-33-38" name="__codelineno-33-38"></a>        <span class="n">image</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">preprocessor</span><span class="o">.</span><span class="n">preprocess</span><span class="o">.</span><span class="n">remote</span><span class="p">(</span><span class="k">await</span> <span class="n">image_file</span><span class="o">.</span><span class="n">read</span><span class="p">())</span>
+</span><span id="__span-33-39"><a id="__codelineno-33-39" name="__codelineno-33-39"></a>        <span class="n">output</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="p">{</span><span class="s2">"input"</span><span class="p">:</span> <span class="n">image</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)})</span>
+</span><span id="__span-33-40"><a id="__codelineno-33-40" name="__codelineno-33-40"></a>        <span class="k">return</span> <span class="n">output</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+</span><span id="__span-33-41"><a id="__codelineno-33-41" name="__codelineno-33-41"></a>
+</span><span id="__span-33-42"><a id="__codelineno-33-42" name="__codelineno-33-42"></a>
+</span><span id="__span-33-43"><a id="__codelineno-33-43" name="__codelineno-33-43"></a><span class="n">app</span> <span class="o">=</span> <span class="n">ImageClassifier</span><span class="o">.</span><span class="n">bind</span><span class="p">(</span><span class="n">ImagePreprocessor</span><span class="o">.</span><span class="n">bind</span><span class="p">())</span>
 </span></code></pre></div></td></tr></table></div>
 <p>Because the service takes an image file instead of a list, it can be tested with
 <code>curl -F "image_file=@my_cat.jpg" http://localhost:8010/predict</code>. Each service can be scaled independently,
@@ -3578,119 +3620,119 @@ but still only one replica of the model.</p>
 <summary>Solution</summary>
 <p>The following code snippet shows how to implement a service that consists of two concurrent services. The
 example assumes that two models called <code>model_a.onnx</code> and <code>model_b.onnx</code> are available.</p>
-<div class="language-python highlight"><table class="highlighttable"><tr><th colspan="2" class="filename"><span class="filename">rayserve_service_composition_concurrent.py</span></th></tr><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-32-1"> 1</a></span>
-<span class="normal"><a href="#__codelineno-32-2"> 2</a></span>
-<span class="normal"><a href="#__codelineno-32-3"> 3</a></span>
-<span class="normal"><a href="#__codelineno-32-4"> 4</a></span>
-<span class="normal"><a href="#__codelineno-32-5"> 5</a></span>
-<span class="normal"><a href="#__codelineno-32-6"> 6</a></span>
-<span class="normal"><a href="#__codelineno-32-7"> 7</a></span>
-<span class="normal"><a href="#__codelineno-32-8"> 8</a></span>
-<span class="normal"><a href="#__codelineno-32-9"> 9</a></span>
-<span class="normal"><a href="#__codelineno-32-10">10</a></span>
-<span class="normal"><a href="#__codelineno-32-11">11</a></span>
-<span class="normal"><a href="#__codelineno-32-12">12</a></span>
-<span class="normal"><a href="#__codelineno-32-13">13</a></span>
-<span class="normal"><a href="#__codelineno-32-14">14</a></span>
-<span class="normal"><a href="#__codelineno-32-15">15</a></span>
-<span class="normal"><a href="#__codelineno-32-16">16</a></span>
-<span class="normal"><a href="#__codelineno-32-17">17</a></span>
-<span class="normal"><a href="#__codelineno-32-18">18</a></span>
-<span class="normal"><a href="#__codelineno-32-19">19</a></span>
-<span class="normal"><a href="#__codelineno-32-20">20</a></span>
-<span class="normal"><a href="#__codelineno-32-21">21</a></span>
-<span class="normal"><a href="#__codelineno-32-22">22</a></span>
-<span class="normal"><a href="#__codelineno-32-23">23</a></span>
-<span class="normal"><a href="#__codelineno-32-24">24</a></span>
-<span class="normal"><a href="#__codelineno-32-25">25</a></span>
-<span class="normal"><a href="#__codelineno-32-26">26</a></span>
-<span class="normal"><a href="#__codelineno-32-27">27</a></span>
-<span class="normal"><a href="#__codelineno-32-28">28</a></span>
-<span class="normal"><a href="#__codelineno-32-29">29</a></span>
-<span class="normal"><a href="#__codelineno-32-30">30</a></span>
-<span class="normal"><a href="#__codelineno-32-31">31</a></span>
-<span class="normal"><a href="#__codelineno-32-32">32</a></span>
-<span class="normal"><a href="#__codelineno-32-33">33</a></span>
-<span class="normal"><a href="#__codelineno-32-34">34</a></span>
-<span class="normal"><a href="#__codelineno-32-35">35</a></span>
-<span class="normal"><a href="#__codelineno-32-36">36</a></span>
-<span class="normal"><a href="#__codelineno-32-37">37</a></span>
-<span class="normal"><a href="#__codelineno-32-38">38</a></span>
-<span class="normal"><a href="#__codelineno-32-39">39</a></span>
-<span class="normal"><a href="#__codelineno-32-40">40</a></span>
-<span class="normal"><a href="#__codelineno-32-41">41</a></span>
-<span class="normal"><a href="#__codelineno-32-42">42</a></span>
-<span class="normal"><a href="#__codelineno-32-43">43</a></span>
-<span class="normal"><a href="#__codelineno-32-44">44</a></span>
-<span class="normal"><a href="#__codelineno-32-45">45</a></span>
-<span class="normal"><a href="#__codelineno-32-46">46</a></span>
-<span class="normal"><a href="#__codelineno-32-47">47</a></span>
-<span class="normal"><a href="#__codelineno-32-48">48</a></span>
-<span class="normal"><a href="#__codelineno-32-49">49</a></span>
-<span class="normal"><a href="#__codelineno-32-50">50</a></span>
-<span class="normal"><a href="#__codelineno-32-51">51</a></span>
-<span class="normal"><a href="#__codelineno-32-52">52</a></span>
-<span class="normal"><a href="#__codelineno-32-53">53</a></span>
-<span class="normal"><a href="#__codelineno-32-54">54</a></span>
-<span class="normal"><a href="#__codelineno-32-55">55</a></span>
-<span class="normal"><a href="#__codelineno-32-56">56</a></span>
-<span class="normal"><a href="#__codelineno-32-57">57</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-32-1"><a id="__codelineno-32-1" name="__codelineno-32-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
-</span><span id="__span-32-2"><a id="__codelineno-32-2" name="__codelineno-32-2"></a>
-</span><span id="__span-32-3"><a id="__codelineno-32-3" name="__codelineno-32-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-</span><span id="__span-32-4"><a id="__codelineno-32-4" name="__codelineno-32-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastAPI</span>
-</span><span id="__span-32-5"><a id="__codelineno-32-5" name="__codelineno-32-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">onnxruntime</span><span class="w"> </span><span class="kn">import</span> <span class="n">InferenceSession</span>
-</span><span id="__span-32-6"><a id="__codelineno-32-6" name="__codelineno-32-6"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ray</span><span class="w"> </span><span class="kn">import</span> <span class="n">serve</span>
-</span><span id="__span-32-7"><a id="__codelineno-32-7" name="__codelineno-32-7"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ray.serve.handle</span><span class="w"> </span><span class="kn">import</span> <span class="n">DeploymentHandle</span>
-</span><span id="__span-32-8"><a id="__codelineno-32-8" name="__codelineno-32-8"></a>
-</span><span id="__span-32-9"><a id="__codelineno-32-9" name="__codelineno-32-9"></a><span class="n">api</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
-</span><span id="__span-32-10"><a id="__codelineno-32-10" name="__codelineno-32-10"></a>
-</span><span id="__span-32-11"><a id="__codelineno-32-11" name="__codelineno-32-11"></a>
-</span><span id="__span-32-12"><a id="__codelineno-32-12" name="__codelineno-32-12"></a><span class="nd">@serve</span><span class="o">.</span><span class="n">deployment</span>
-</span><span id="__span-32-13"><a id="__codelineno-32-13" name="__codelineno-32-13"></a><span class="k">class</span><span class="w"> </span><span class="nc">ImageClassifierModelA</span><span class="p">:</span>
-</span><span id="__span-32-14"><a id="__codelineno-32-14" name="__codelineno-32-14"></a><span class="w">    </span><span class="sd">"""Image classifier deployment using ONNX model."""</span>
-</span><span id="__span-32-15"><a id="__codelineno-32-15" name="__codelineno-32-15"></a>
-</span><span id="__span-32-16"><a id="__codelineno-32-16" name="__codelineno-32-16"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="__span-32-17"><a id="__codelineno-32-17" name="__codelineno-32-17"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="n">InferenceSession</span><span class="p">(</span><span class="s2">"model_a.onnx"</span><span class="p">)</span>
-</span><span id="__span-32-18"><a id="__codelineno-32-18" name="__codelineno-32-18"></a>
-</span><span id="__span-32-19"><a id="__codelineno-32-19" name="__codelineno-32-19"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">predict</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">image</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-</span><span id="__span-32-20"><a id="__codelineno-32-20" name="__codelineno-32-20"></a><span class="w">        </span><span class="sd">"""Predict the class of the input image."""</span>
-</span><span id="__span-32-21"><a id="__codelineno-32-21" name="__codelineno-32-21"></a>        <span class="n">output</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="p">{</span><span class="s2">"input"</span><span class="p">:</span> <span class="n">image</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)})</span>
-</span><span id="__span-32-22"><a id="__codelineno-32-22" name="__codelineno-32-22"></a>        <span class="k">return</span> <span class="n">output</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-</span><span id="__span-32-23"><a id="__codelineno-32-23" name="__codelineno-32-23"></a>
-</span><span id="__span-32-24"><a id="__codelineno-32-24" name="__codelineno-32-24"></a>
-</span><span id="__span-32-25"><a id="__codelineno-32-25" name="__codelineno-32-25"></a><span class="nd">@serve</span><span class="o">.</span><span class="n">deployment</span>
-</span><span id="__span-32-26"><a id="__codelineno-32-26" name="__codelineno-32-26"></a><span class="k">class</span><span class="w"> </span><span class="nc">ImageClassifierModelB</span><span class="p">:</span>
-</span><span id="__span-32-27"><a id="__codelineno-32-27" name="__codelineno-32-27"></a><span class="w">    </span><span class="sd">"""Image classifier deployment using ONNX model."""</span>
-</span><span id="__span-32-28"><a id="__codelineno-32-28" name="__codelineno-32-28"></a>
-</span><span id="__span-32-29"><a id="__codelineno-32-29" name="__codelineno-32-29"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="__span-32-30"><a id="__codelineno-32-30" name="__codelineno-32-30"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="n">InferenceSession</span><span class="p">(</span><span class="s2">"model_b.onnx"</span><span class="p">)</span>
-</span><span id="__span-32-31"><a id="__codelineno-32-31" name="__codelineno-32-31"></a>
-</span><span id="__span-32-32"><a id="__codelineno-32-32" name="__codelineno-32-32"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">predict</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">image</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-</span><span id="__span-32-33"><a id="__codelineno-32-33" name="__codelineno-32-33"></a><span class="w">        </span><span class="sd">"""Predict the class of the input image."""</span>
-</span><span id="__span-32-34"><a id="__codelineno-32-34" name="__codelineno-32-34"></a>        <span class="n">output</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="p">{</span><span class="s2">"input"</span><span class="p">:</span> <span class="n">image</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)})</span>
-</span><span id="__span-32-35"><a id="__codelineno-32-35" name="__codelineno-32-35"></a>        <span class="k">return</span> <span class="n">output</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-</span><span id="__span-32-36"><a id="__codelineno-32-36" name="__codelineno-32-36"></a>
-</span><span id="__span-32-37"><a id="__codelineno-32-37" name="__codelineno-32-37"></a>
-</span><span id="__span-32-38"><a id="__codelineno-32-38" name="__codelineno-32-38"></a><span class="nd">@serve</span><span class="o">.</span><span class="n">deployment</span>
-</span><span id="__span-32-39"><a id="__codelineno-32-39" name="__codelineno-32-39"></a><span class="nd">@serve</span><span class="o">.</span><span class="n">ingress</span><span class="p">(</span><span class="n">api</span><span class="p">)</span>
-</span><span id="__span-32-40"><a id="__codelineno-32-40" name="__codelineno-32-40"></a><span class="k">class</span><span class="w"> </span><span class="nc">ImageClassifier</span><span class="p">:</span>
-</span><span id="__span-32-41"><a id="__codelineno-32-41" name="__codelineno-32-41"></a><span class="w">    </span><span class="sd">"""Image classifier service combining two ONNX models."""</span>
-</span><span id="__span-32-42"><a id="__codelineno-32-42" name="__codelineno-32-42"></a>
-</span><span id="__span-32-43"><a id="__codelineno-32-43" name="__codelineno-32-43"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model_a</span><span class="p">:</span> <span class="n">DeploymentHandle</span><span class="p">,</span> <span class="n">model_b</span><span class="p">:</span> <span class="n">DeploymentHandle</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="__span-32-44"><a id="__codelineno-32-44" name="__codelineno-32-44"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">model_a</span> <span class="o">=</span> <span class="n">model_a</span>
-</span><span id="__span-32-45"><a id="__codelineno-32-45" name="__codelineno-32-45"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">model_b</span> <span class="o">=</span> <span class="n">model_b</span>
-</span><span id="__span-32-46"><a id="__codelineno-32-46" name="__codelineno-32-46"></a>
-</span><span id="__span-32-47"><a id="__codelineno-32-47" name="__codelineno-32-47"></a>    <span class="nd">@api</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/predict"</span><span class="p">)</span>
-</span><span id="__span-32-48"><a id="__codelineno-32-48" name="__codelineno-32-48"></a>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">predict</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">image</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]]]])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]]:</span>
-</span><span id="__span-32-49"><a id="__codelineno-32-49" name="__codelineno-32-49"></a><span class="w">        </span><span class="sd">"""Predict the class of the input image."""</span>
-</span><span id="__span-32-50"><a id="__codelineno-32-50" name="__codelineno-32-50"></a>        <span class="n">image</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
-</span><span id="__span-32-51"><a id="__codelineno-32-51" name="__codelineno-32-51"></a>        <span class="n">result_a</span><span class="p">,</span> <span class="n">result_b</span> <span class="o">=</span> <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span>
-</span><span id="__span-32-52"><a id="__codelineno-32-52" name="__codelineno-32-52"></a>            <span class="bp">self</span><span class="o">.</span><span class="n">model_a</span><span class="o">.</span><span class="n">predict</span><span class="o">.</span><span class="n">remote</span><span class="p">(</span><span class="n">image</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">model_b</span><span class="o">.</span><span class="n">predict</span><span class="o">.</span><span class="n">remote</span><span class="p">(</span><span class="n">image</span><span class="p">)</span>
-</span><span id="__span-32-53"><a id="__codelineno-32-53" name="__codelineno-32-53"></a>        <span class="p">)</span>
-</span><span id="__span-32-54"><a id="__codelineno-32-54" name="__codelineno-32-54"></a>        <span class="k">return</span> <span class="p">((</span><span class="n">result_a</span> <span class="o">+</span> <span class="n">result_b</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
-</span><span id="__span-32-55"><a id="__codelineno-32-55" name="__codelineno-32-55"></a>
-</span><span id="__span-32-56"><a id="__codelineno-32-56" name="__codelineno-32-56"></a>
-</span><span id="__span-32-57"><a id="__codelineno-32-57" name="__codelineno-32-57"></a><span class="n">app</span> <span class="o">=</span> <span class="n">ImageClassifier</span><span class="o">.</span><span class="n">bind</span><span class="p">(</span><span class="n">ImageClassifierModelA</span><span class="o">.</span><span class="n">bind</span><span class="p">(),</span> <span class="n">ImageClassifierModelB</span><span class="o">.</span><span class="n">bind</span><span class="p">())</span>
+<div class="language-python highlight"><table class="highlighttable"><tr><th colspan="2" class="filename"><span class="filename">rayserve_service_composition_concurrent.py</span></th></tr><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-34-1"> 1</a></span>
+<span class="normal"><a href="#__codelineno-34-2"> 2</a></span>
+<span class="normal"><a href="#__codelineno-34-3"> 3</a></span>
+<span class="normal"><a href="#__codelineno-34-4"> 4</a></span>
+<span class="normal"><a href="#__codelineno-34-5"> 5</a></span>
+<span class="normal"><a href="#__codelineno-34-6"> 6</a></span>
+<span class="normal"><a href="#__codelineno-34-7"> 7</a></span>
+<span class="normal"><a href="#__codelineno-34-8"> 8</a></span>
+<span class="normal"><a href="#__codelineno-34-9"> 9</a></span>
+<span class="normal"><a href="#__codelineno-34-10">10</a></span>
+<span class="normal"><a href="#__codelineno-34-11">11</a></span>
+<span class="normal"><a href="#__codelineno-34-12">12</a></span>
+<span class="normal"><a href="#__codelineno-34-13">13</a></span>
+<span class="normal"><a href="#__codelineno-34-14">14</a></span>
+<span class="normal"><a href="#__codelineno-34-15">15</a></span>
+<span class="normal"><a href="#__codelineno-34-16">16</a></span>
+<span class="normal"><a href="#__codelineno-34-17">17</a></span>
+<span class="normal"><a href="#__codelineno-34-18">18</a></span>
+<span class="normal"><a href="#__codelineno-34-19">19</a></span>
+<span class="normal"><a href="#__codelineno-34-20">20</a></span>
+<span class="normal"><a href="#__codelineno-34-21">21</a></span>
+<span class="normal"><a href="#__codelineno-34-22">22</a></span>
+<span class="normal"><a href="#__codelineno-34-23">23</a></span>
+<span class="normal"><a href="#__codelineno-34-24">24</a></span>
+<span class="normal"><a href="#__codelineno-34-25">25</a></span>
+<span class="normal"><a href="#__codelineno-34-26">26</a></span>
+<span class="normal"><a href="#__codelineno-34-27">27</a></span>
+<span class="normal"><a href="#__codelineno-34-28">28</a></span>
+<span class="normal"><a href="#__codelineno-34-29">29</a></span>
+<span class="normal"><a href="#__codelineno-34-30">30</a></span>
+<span class="normal"><a href="#__codelineno-34-31">31</a></span>
+<span class="normal"><a href="#__codelineno-34-32">32</a></span>
+<span class="normal"><a href="#__codelineno-34-33">33</a></span>
+<span class="normal"><a href="#__codelineno-34-34">34</a></span>
+<span class="normal"><a href="#__codelineno-34-35">35</a></span>
+<span class="normal"><a href="#__codelineno-34-36">36</a></span>
+<span class="normal"><a href="#__codelineno-34-37">37</a></span>
+<span class="normal"><a href="#__codelineno-34-38">38</a></span>
+<span class="normal"><a href="#__codelineno-34-39">39</a></span>
+<span class="normal"><a href="#__codelineno-34-40">40</a></span>
+<span class="normal"><a href="#__codelineno-34-41">41</a></span>
+<span class="normal"><a href="#__codelineno-34-42">42</a></span>
+<span class="normal"><a href="#__codelineno-34-43">43</a></span>
+<span class="normal"><a href="#__codelineno-34-44">44</a></span>
+<span class="normal"><a href="#__codelineno-34-45">45</a></span>
+<span class="normal"><a href="#__codelineno-34-46">46</a></span>
+<span class="normal"><a href="#__codelineno-34-47">47</a></span>
+<span class="normal"><a href="#__codelineno-34-48">48</a></span>
+<span class="normal"><a href="#__codelineno-34-49">49</a></span>
+<span class="normal"><a href="#__codelineno-34-50">50</a></span>
+<span class="normal"><a href="#__codelineno-34-51">51</a></span>
+<span class="normal"><a href="#__codelineno-34-52">52</a></span>
+<span class="normal"><a href="#__codelineno-34-53">53</a></span>
+<span class="normal"><a href="#__codelineno-34-54">54</a></span>
+<span class="normal"><a href="#__codelineno-34-55">55</a></span>
+<span class="normal"><a href="#__codelineno-34-56">56</a></span>
+<span class="normal"><a href="#__codelineno-34-57">57</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-34-1"><a id="__codelineno-34-1" name="__codelineno-34-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+</span><span id="__span-34-2"><a id="__codelineno-34-2" name="__codelineno-34-2"></a>
+</span><span id="__span-34-3"><a id="__codelineno-34-3" name="__codelineno-34-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+</span><span id="__span-34-4"><a id="__codelineno-34-4" name="__codelineno-34-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastAPI</span>
+</span><span id="__span-34-5"><a id="__codelineno-34-5" name="__codelineno-34-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">onnxruntime</span><span class="w"> </span><span class="kn">import</span> <span class="n">InferenceSession</span>
+</span><span id="__span-34-6"><a id="__codelineno-34-6" name="__codelineno-34-6"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ray</span><span class="w"> </span><span class="kn">import</span> <span class="n">serve</span>
+</span><span id="__span-34-7"><a id="__codelineno-34-7" name="__codelineno-34-7"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ray.serve.handle</span><span class="w"> </span><span class="kn">import</span> <span class="n">DeploymentHandle</span>
+</span><span id="__span-34-8"><a id="__codelineno-34-8" name="__codelineno-34-8"></a>
+</span><span id="__span-34-9"><a id="__codelineno-34-9" name="__codelineno-34-9"></a><span class="n">api</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+</span><span id="__span-34-10"><a id="__codelineno-34-10" name="__codelineno-34-10"></a>
+</span><span id="__span-34-11"><a id="__codelineno-34-11" name="__codelineno-34-11"></a>
+</span><span id="__span-34-12"><a id="__codelineno-34-12" name="__codelineno-34-12"></a><span class="nd">@serve</span><span class="o">.</span><span class="n">deployment</span>
+</span><span id="__span-34-13"><a id="__codelineno-34-13" name="__codelineno-34-13"></a><span class="k">class</span><span class="w"> </span><span class="nc">ImageClassifierModelA</span><span class="p">:</span>
+</span><span id="__span-34-14"><a id="__codelineno-34-14" name="__codelineno-34-14"></a><span class="w">    </span><span class="sd">"""Image classifier deployment using ONNX model."""</span>
+</span><span id="__span-34-15"><a id="__codelineno-34-15" name="__codelineno-34-15"></a>
+</span><span id="__span-34-16"><a id="__codelineno-34-16" name="__codelineno-34-16"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-34-17"><a id="__codelineno-34-17" name="__codelineno-34-17"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="n">InferenceSession</span><span class="p">(</span><span class="s2">"model_a.onnx"</span><span class="p">)</span>
+</span><span id="__span-34-18"><a id="__codelineno-34-18" name="__codelineno-34-18"></a>
+</span><span id="__span-34-19"><a id="__codelineno-34-19" name="__codelineno-34-19"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">predict</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">image</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+</span><span id="__span-34-20"><a id="__codelineno-34-20" name="__codelineno-34-20"></a><span class="w">        </span><span class="sd">"""Predict the class of the input image."""</span>
+</span><span id="__span-34-21"><a id="__codelineno-34-21" name="__codelineno-34-21"></a>        <span class="n">output</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="p">{</span><span class="s2">"input"</span><span class="p">:</span> <span class="n">image</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)})</span>
+</span><span id="__span-34-22"><a id="__codelineno-34-22" name="__codelineno-34-22"></a>        <span class="k">return</span> <span class="n">output</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+</span><span id="__span-34-23"><a id="__codelineno-34-23" name="__codelineno-34-23"></a>
+</span><span id="__span-34-24"><a id="__codelineno-34-24" name="__codelineno-34-24"></a>
+</span><span id="__span-34-25"><a id="__codelineno-34-25" name="__codelineno-34-25"></a><span class="nd">@serve</span><span class="o">.</span><span class="n">deployment</span>
+</span><span id="__span-34-26"><a id="__codelineno-34-26" name="__codelineno-34-26"></a><span class="k">class</span><span class="w"> </span><span class="nc">ImageClassifierModelB</span><span class="p">:</span>
+</span><span id="__span-34-27"><a id="__codelineno-34-27" name="__codelineno-34-27"></a><span class="w">    </span><span class="sd">"""Image classifier deployment using ONNX model."""</span>
+</span><span id="__span-34-28"><a id="__codelineno-34-28" name="__codelineno-34-28"></a>
+</span><span id="__span-34-29"><a id="__codelineno-34-29" name="__codelineno-34-29"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-34-30"><a id="__codelineno-34-30" name="__codelineno-34-30"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="n">InferenceSession</span><span class="p">(</span><span class="s2">"model_b.onnx"</span><span class="p">)</span>
+</span><span id="__span-34-31"><a id="__codelineno-34-31" name="__codelineno-34-31"></a>
+</span><span id="__span-34-32"><a id="__codelineno-34-32" name="__codelineno-34-32"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">predict</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">image</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+</span><span id="__span-34-33"><a id="__codelineno-34-33" name="__codelineno-34-33"></a><span class="w">        </span><span class="sd">"""Predict the class of the input image."""</span>
+</span><span id="__span-34-34"><a id="__codelineno-34-34" name="__codelineno-34-34"></a>        <span class="n">output</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="p">{</span><span class="s2">"input"</span><span class="p">:</span> <span class="n">image</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)})</span>
+</span><span id="__span-34-35"><a id="__codelineno-34-35" name="__codelineno-34-35"></a>        <span class="k">return</span> <span class="n">output</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+</span><span id="__span-34-36"><a id="__codelineno-34-36" name="__codelineno-34-36"></a>
+</span><span id="__span-34-37"><a id="__codelineno-34-37" name="__codelineno-34-37"></a>
+</span><span id="__span-34-38"><a id="__codelineno-34-38" name="__codelineno-34-38"></a><span class="nd">@serve</span><span class="o">.</span><span class="n">deployment</span>
+</span><span id="__span-34-39"><a id="__codelineno-34-39" name="__codelineno-34-39"></a><span class="nd">@serve</span><span class="o">.</span><span class="n">ingress</span><span class="p">(</span><span class="n">api</span><span class="p">)</span>
+</span><span id="__span-34-40"><a id="__codelineno-34-40" name="__codelineno-34-40"></a><span class="k">class</span><span class="w"> </span><span class="nc">ImageClassifier</span><span class="p">:</span>
+</span><span id="__span-34-41"><a id="__codelineno-34-41" name="__codelineno-34-41"></a><span class="w">    </span><span class="sd">"""Image classifier service combining two ONNX models."""</span>
+</span><span id="__span-34-42"><a id="__codelineno-34-42" name="__codelineno-34-42"></a>
+</span><span id="__span-34-43"><a id="__codelineno-34-43" name="__codelineno-34-43"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model_a</span><span class="p">:</span> <span class="n">DeploymentHandle</span><span class="p">,</span> <span class="n">model_b</span><span class="p">:</span> <span class="n">DeploymentHandle</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-34-44"><a id="__codelineno-34-44" name="__codelineno-34-44"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">model_a</span> <span class="o">=</span> <span class="n">model_a</span>
+</span><span id="__span-34-45"><a id="__codelineno-34-45" name="__codelineno-34-45"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">model_b</span> <span class="o">=</span> <span class="n">model_b</span>
+</span><span id="__span-34-46"><a id="__codelineno-34-46" name="__codelineno-34-46"></a>
+</span><span id="__span-34-47"><a id="__codelineno-34-47" name="__codelineno-34-47"></a>    <span class="nd">@api</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/predict"</span><span class="p">)</span>
+</span><span id="__span-34-48"><a id="__codelineno-34-48" name="__codelineno-34-48"></a>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">predict</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">image</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]]]])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]]:</span>
+</span><span id="__span-34-49"><a id="__codelineno-34-49" name="__codelineno-34-49"></a><span class="w">        </span><span class="sd">"""Predict the class of the input image."""</span>
+</span><span id="__span-34-50"><a id="__codelineno-34-50" name="__codelineno-34-50"></a>        <span class="n">image</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+</span><span id="__span-34-51"><a id="__codelineno-34-51" name="__codelineno-34-51"></a>        <span class="n">result_a</span><span class="p">,</span> <span class="n">result_b</span> <span class="o">=</span> <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span>
+</span><span id="__span-34-52"><a id="__codelineno-34-52" name="__codelineno-34-52"></a>            <span class="bp">self</span><span class="o">.</span><span class="n">model_a</span><span class="o">.</span><span class="n">predict</span><span class="o">.</span><span class="n">remote</span><span class="p">(</span><span class="n">image</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">model_b</span><span class="o">.</span><span class="n">predict</span><span class="o">.</span><span class="n">remote</span><span class="p">(</span><span class="n">image</span><span class="p">)</span>
+</span><span id="__span-34-53"><a id="__codelineno-34-53" name="__codelineno-34-53"></a>        <span class="p">)</span>
+</span><span id="__span-34-54"><a id="__codelineno-34-54" name="__codelineno-34-54"></a>        <span class="k">return</span> <span class="p">((</span><span class="n">result_a</span> <span class="o">+</span> <span class="n">result_b</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+</span><span id="__span-34-55"><a id="__codelineno-34-55" name="__codelineno-34-55"></a>
+</span><span id="__span-34-56"><a id="__codelineno-34-56" name="__codelineno-34-56"></a>
+</span><span id="__span-34-57"><a id="__codelineno-34-57" name="__codelineno-34-57"></a><span class="n">app</span> <span class="o">=</span> <span class="n">ImageClassifier</span><span class="o">.</span><span class="n">bind</span><span class="p">(</span><span class="n">ImageClassifierModelA</span><span class="o">.</span><span class="n">bind</span><span class="p">(),</span> <span class="n">ImageClassifierModelB</span><span class="o">.</span><span class="n">bind</span><span class="p">())</span>
 </span></code></pre></div></td></tr></table></div>
 </details>
 </li>
@@ -3710,18 +3752,24 @@ example assumes that two models called <code>model_a.onnx</code> and <code>model
 <p>The following <code>dockerfile</code> can be used to containerize the very first service we implemented in this set of
 exercises. The <code>model.onnx*</code> pattern makes sure that <code>model.onnx.data</code> is also copied, if your model was
 exported with one.</p>
-<div class="language-dockerfile highlight"><span class="filename">rayserve_service.dockerfile</span><pre><span></span><code><span id="__span-33-1"><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a><span class="k">FROM</span><span class="w"> </span><span class="s">ghcr.io/astral-sh/uv:python3.11-trixie-slim</span>
-</span><span id="__span-33-2"><a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a><span class="k">WORKDIR</span><span class="w"> </span><span class="s">/app</span>
-</span><span id="__span-33-3"><a id="__codelineno-33-3" name="__codelineno-33-3" href="#__codelineno-33-3"></a><span class="k">COPY</span><span class="w"> </span>rayserve_service.py<span class="w"> </span>.
-</span><span id="__span-33-4"><a id="__codelineno-33-4" name="__codelineno-33-4" href="#__codelineno-33-4"></a><span class="k">COPY</span><span class="w"> </span>rayserve_config.yaml<span class="w"> </span>.
-</span><span id="__span-33-5"><a id="__codelineno-33-5" name="__codelineno-33-5" href="#__codelineno-33-5"></a><span class="k">COPY</span><span class="w"> </span>model.onnx*<span class="w"> </span>.
-</span><span id="__span-33-6"><a id="__codelineno-33-6" name="__codelineno-33-6" href="#__codelineno-33-6"></a><span class="k">RUN</span><span class="w"> </span>uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--system<span class="w"> </span>onnxruntime<span class="w"> </span>numpy<span class="w"> </span><span class="s2">"ray[serve]==2.61.0"</span>
-</span><span id="__span-33-7"><a id="__codelineno-33-7" name="__codelineno-33-7" href="#__codelineno-33-7"></a><span class="k">CMD</span><span class="w"> </span><span class="p">[</span><span class="s2">"serve"</span><span class="p">,</span><span class="w"> </span><span class="s2">"run"</span><span class="p">,</span><span class="w"> </span><span class="s2">"rayserve_config.yaml"</span><span class="p">]</span>
-</span></code></pre></div>
+<div class="language-dockerfile highlight"><table class="highlighttable"><tr><th colspan="2" class="filename"><span class="filename">rayserve_service.dockerfile</span></th></tr><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-35-1">1</a></span>
+<span class="normal"><a href="#__codelineno-35-2">2</a></span>
+<span class="normal"><a href="#__codelineno-35-3">3</a></span>
+<span class="normal"><a href="#__codelineno-35-4">4</a></span>
+<span class="normal"><a href="#__codelineno-35-5">5</a></span>
+<span class="normal"><a href="#__codelineno-35-6">6</a></span>
+<span class="normal"><a href="#__codelineno-35-7">7</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-35-1"><a id="__codelineno-35-1" name="__codelineno-35-1"></a><span class="k">FROM</span><span class="w"> </span><span class="s">ghcr.io/astral-sh/uv:python3.11-trixie-slim</span>
+</span><span id="__span-35-2"><a id="__codelineno-35-2" name="__codelineno-35-2"></a><span class="k">WORKDIR</span><span class="w"> </span><span class="s">/app</span>
+</span><span id="__span-35-3"><a id="__codelineno-35-3" name="__codelineno-35-3"></a><span class="k">COPY</span><span class="w"> </span>rayserve_service.py<span class="w"> </span>.
+</span><span id="__span-35-4"><a id="__codelineno-35-4" name="__codelineno-35-4"></a><span class="k">COPY</span><span class="w"> </span>rayserve_config.yaml<span class="w"> </span>.
+</span><span id="__span-35-5"><a id="__codelineno-35-5" name="__codelineno-35-5"></a><span class="k">COPY</span><span class="w"> </span>model.onnx*<span class="w"> </span>.
+</span><span id="__span-35-6"><a id="__codelineno-35-6" name="__codelineno-35-6"></a><span class="k">RUN</span><span class="w"> </span>uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--system<span class="w"> </span>onnxruntime<span class="w"> </span>numpy<span class="w"> </span><span class="s2">"ray[serve]==2.61.0"</span>
+</span><span id="__span-35-7"><a id="__codelineno-35-7" name="__codelineno-35-7"></a><span class="k">CMD</span><span class="w"> </span><span class="p">[</span><span class="s2">"serve"</span><span class="p">,</span><span class="w"> </span><span class="s2">"run"</span><span class="p">,</span><span class="w"> </span><span class="s2">"rayserve_config.yaml"</span><span class="p">]</span>
+</span></code></pre></div></td></tr></table></div>
 <p>The container can then be built and started with the following commands, after which the service can be
 tested with the client from the previous exercises.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-34-1"><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a>docker<span class="w"> </span>build<span class="w"> </span>.<span class="w"> </span>-t<span class="w"> </span>rayserve_service:latest<span class="w"> </span>-f<span class="w"> </span>rayserve_service.dockerfile
-</span><span id="__span-34-2"><a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a>docker<span class="w"> </span>run<span class="w"> </span>-p<span class="w"> </span><span class="m">8010</span>:8010<span class="w"> </span>rayserve_service:latest
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-36-1"><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a>docker<span class="w"> </span>build<span class="w"> </span>.<span class="w"> </span>-t<span class="w"> </span>rayserve_service:latest<span class="w"> </span>-f<span class="w"> </span>rayserve_service.dockerfile
+</span><span id="__span-36-2"><a id="__codelineno-36-2" name="__codelineno-36-2" href="#__codelineno-36-2"></a>docker<span class="w"> </span>run<span class="w"> </span>-p<span class="w"> </span><span class="m">8010</span>:8010<span class="w"> </span>rayserve_service:latest
 </span></code></pre></div>
 </details>
 </li>
@@ -3731,14 +3779,14 @@ tested with the client from the previous exercises.</p>
 <summary>Solution</summary>
 <p>The following command can be used to deploy the container to Google Cloud Run. We assume that you have
 already built the container and called it <code>rayserve_service:latest</code></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-35-1"><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a>docker<span class="w"> </span>tag<span class="w"> </span>rayserve_service:latest<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-35-2"><a id="__codelineno-35-2" name="__codelineno-35-2" href="#__codelineno-35-2"></a><span class="w">    </span>&lt;region&gt;-docker.pkg.dev/&lt;project-id&gt;/&lt;repository-name&gt;/rayserve_service:latest
-</span><span id="__span-35-3"><a id="__codelineno-35-3" name="__codelineno-35-3" href="#__codelineno-35-3"></a>docker<span class="w"> </span>push<span class="w"> </span>&lt;region&gt;-docker.pkg.dev/&lt;project-id&gt;/&lt;repository-name&gt;/rayserve_service:latest
-</span><span id="__span-35-4"><a id="__codelineno-35-4" name="__codelineno-35-4" href="#__codelineno-35-4"></a>gcloud<span class="w"> </span>run<span class="w"> </span>deploy<span class="w"> </span>rayserve-service<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-35-5"><a id="__codelineno-35-5" name="__codelineno-35-5" href="#__codelineno-35-5"></a><span class="w">    </span>--image<span class="o">=</span>&lt;region&gt;-docker.pkg.dev/&lt;project-id&gt;/&lt;repository-name&gt;/rayserve_service:latest<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-35-6"><a id="__codelineno-35-6" name="__codelineno-35-6" href="#__codelineno-35-6"></a><span class="w">    </span>--platform<span class="w"> </span>managed<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-35-7"><a id="__codelineno-35-7" name="__codelineno-35-7" href="#__codelineno-35-7"></a><span class="w">    </span>--port<span class="w"> </span><span class="m">8010</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-35-8"><a id="__codelineno-35-8" name="__codelineno-35-8" href="#__codelineno-35-8"></a><span class="w">    </span>--memory<span class="w"> </span>4Gi<span class="w">  </span><span class="c1"># Ray needs more than the default 512 MiB</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-37-1"><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a>docker<span class="w"> </span>tag<span class="w"> </span>rayserve_service:latest<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-37-2"><a id="__codelineno-37-2" name="__codelineno-37-2" href="#__codelineno-37-2"></a><span class="w">    </span>&lt;region&gt;-docker.pkg.dev/&lt;project-id&gt;/&lt;repository-name&gt;/rayserve_service:latest
+</span><span id="__span-37-3"><a id="__codelineno-37-3" name="__codelineno-37-3" href="#__codelineno-37-3"></a>docker<span class="w"> </span>push<span class="w"> </span>&lt;region&gt;-docker.pkg.dev/&lt;project-id&gt;/&lt;repository-name&gt;/rayserve_service:latest
+</span><span id="__span-37-4"><a id="__codelineno-37-4" name="__codelineno-37-4" href="#__codelineno-37-4"></a>gcloud<span class="w"> </span>run<span class="w"> </span>deploy<span class="w"> </span>rayserve-service<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-37-5"><a id="__codelineno-37-5" name="__codelineno-37-5" href="#__codelineno-37-5"></a><span class="w">    </span>--image<span class="o">=</span>&lt;region&gt;-docker.pkg.dev/&lt;project-id&gt;/&lt;repository-name&gt;/rayserve_service:latest<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-37-6"><a id="__codelineno-37-6" name="__codelineno-37-6" href="#__codelineno-37-6"></a><span class="w">    </span>--platform<span class="w"> </span>managed<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-37-7"><a id="__codelineno-37-7" name="__codelineno-37-7" href="#__codelineno-37-7"></a><span class="w">    </span>--port<span class="w"> </span><span class="m">8010</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-37-8"><a id="__codelineno-37-8" name="__codelineno-37-8" href="#__codelineno-37-8"></a><span class="w">    </span>--memory<span class="w"> </span>4Gi<span class="w">  </span><span class="c1"># Ray needs more than the default 512 MiB</span>
 </span></code></pre></div>
 <p>where <code>&lt;project-id&gt;</code> should be replaced with the id of the project you are deploying to. The service should
 now be available at the URL that is printed in the terminal.</p>
@@ -3759,16 +3807,16 @@ latter, have a look at the W&amp;B Registry from the <a href="../../s3_reproduci
 <summary>Solution</summary>
 <p>It is possible to export a <code>scikit-learn</code> model to ONNX using the <code>sklearn-onnx</code> package. The following code
 snippet shows how to export a <code>scikit-learn</code> model to ONNX.</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-36-1"><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-</span><span id="__span-36-2"><a id="__codelineno-36-2" name="__codelineno-36-2" href="#__codelineno-36-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.ensemble</span><span class="w"> </span><span class="kn">import</span> <span class="n">RandomForestClassifier</span>
-</span><span id="__span-36-3"><a id="__codelineno-36-3" name="__codelineno-36-3" href="#__codelineno-36-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">skl2onnx</span><span class="w"> </span><span class="kn">import</span> <span class="n">to_onnx</span>
-</span><span id="__span-36-4"><a id="__codelineno-36-4" name="__codelineno-36-4" href="#__codelineno-36-4"></a>
-</span><span id="__span-36-5"><a id="__codelineno-36-5" name="__codelineno-36-5" href="#__codelineno-36-5"></a><span class="n">model</span> <span class="o">=</span> <span class="n">RandomForestClassifier</span><span class="p">(</span><span class="n">n_estimators</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-</span><span id="__span-36-6"><a id="__codelineno-36-6" name="__codelineno-36-6" href="#__codelineno-36-6"></a><span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">20</span><span class="p">))</span>
-</span><span id="__span-36-7"><a id="__codelineno-36-7" name="__codelineno-36-7" href="#__codelineno-36-7"></a>
-</span><span id="__span-36-8"><a id="__codelineno-36-8" name="__codelineno-36-8" href="#__codelineno-36-8"></a><span class="n">onx</span> <span class="o">=</span> <span class="n">to_onnx</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">))</span>
-</span><span id="__span-36-9"><a id="__codelineno-36-9" name="__codelineno-36-9" href="#__codelineno-36-9"></a><span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"model.onnx"</span><span class="p">,</span> <span class="s2">"wb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-</span><span id="__span-36-10"><a id="__codelineno-36-10" name="__codelineno-36-10" href="#__codelineno-36-10"></a>    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">onx</span><span class="o">.</span><span class="n">SerializeToString</span><span class="p">())</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-38-1"><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+</span><span id="__span-38-2"><a id="__codelineno-38-2" name="__codelineno-38-2" href="#__codelineno-38-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.ensemble</span><span class="w"> </span><span class="kn">import</span> <span class="n">RandomForestClassifier</span>
+</span><span id="__span-38-3"><a id="__codelineno-38-3" name="__codelineno-38-3" href="#__codelineno-38-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">skl2onnx</span><span class="w"> </span><span class="kn">import</span> <span class="n">to_onnx</span>
+</span><span id="__span-38-4"><a id="__codelineno-38-4" name="__codelineno-38-4" href="#__codelineno-38-4"></a>
+</span><span id="__span-38-5"><a id="__codelineno-38-5" name="__codelineno-38-5" href="#__codelineno-38-5"></a><span class="n">model</span> <span class="o">=</span> <span class="n">RandomForestClassifier</span><span class="p">(</span><span class="n">n_estimators</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+</span><span id="__span-38-6"><a id="__codelineno-38-6" name="__codelineno-38-6" href="#__codelineno-38-6"></a><span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">20</span><span class="p">))</span>
+</span><span id="__span-38-7"><a id="__codelineno-38-7" name="__codelineno-38-7" href="#__codelineno-38-7"></a>
+</span><span id="__span-38-8"><a id="__codelineno-38-8" name="__codelineno-38-8" href="#__codelineno-38-8"></a><span class="n">onx</span> <span class="o">=</span> <span class="n">to_onnx</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">))</span>
+</span><span id="__span-38-9"><a id="__codelineno-38-9" name="__codelineno-38-9" href="#__codelineno-38-9"></a><span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"model.onnx"</span><span class="p">,</span> <span class="s2">"wb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+</span><span id="__span-38-10"><a id="__codelineno-38-10" name="__codelineno-38-10" href="#__codelineno-38-10"></a>    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">onx</span><span class="o">.</span><span class="n">SerializeToString</span><span class="p">())</span>
 </span></code></pre></div>
 <p>The method that is exported when you export a <code>scikit-learn</code> model to ONNX is the <code>predict</code> method.</p>
 </details>
@@ -3822,7 +3870,7 @@ model, you try out a few different frameworks and see which one fits your use ca
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 20, 2026 16:36:36">December 20, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 23, 2026 15:37:05">December 23, 2026</span>
   </span>
 
     
