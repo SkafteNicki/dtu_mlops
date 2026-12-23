@@ -653,7 +653,7 @@ you can look through for help.
         <http://localhost/items/5?q=somequery>.
 
 This ends the module on APIs. If you want to go further in this direction we highly recommend that you check out
-[bentoml](https://github.com/bentoml/BentoML) which is a framework that focuses solely on creating
-easy-to-understand APIs and services for ml-applications. Additionally, we also highly recommend
+[Ray Serve](https://docs.ray.io/en/latest/serve/index.html) which is a framework that focuses solely on creating
+scalable APIs and services for ml-applications. Additionally, we also highly recommend
 checking out [Postman](https://www.postman.com/) which can help design, document and in particular test the API you are
 writing to make sure that it works as expected.

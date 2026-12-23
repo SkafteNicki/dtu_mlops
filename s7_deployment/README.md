@@ -22,7 +22,7 @@
 
     [:octicons-arrow-right-24: M18: API testing](testing_apis.md)
 
-- ![](../figures/icons/bentoml.png){align=right : style="height:100px;width:100px"}
+- ![](../figures/icons/ray.png){align=right : style="height:100px;width:100px"}
 
     Learn about different ways to improve the deployment of machine learning models
 
@@ -61,4 +61,4 @@ also how to deploy services in the cloud.
         serverless containers
     * Can create basic continuouss deployment pipelines for your models
     * Understand the basics of frontend development and how to create a frontend for your application using Streamlit
-    * Know how to use more advanced frameworks like onnx and bentoml to deploy your machine learning models
+    * Know how to use more advanced frameworks like onnx and Ray Serve to deploy your machine learning models

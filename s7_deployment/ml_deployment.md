@@ -1,5 +1,5 @@
 ![Logo](../figures/icons/onnx.png){ align=right width="130"}
-![Logo](../figures/icons/bentoml.png){ align=right width="130"}
+![Logo](../figures/icons/ray.png){ align=right width="130"}
 
 # Deployment of Machine Learning Models
 
@@ -28,26 +28,26 @@ It should come as no surprise that multiple frameworks have therefore sprung up 
 machine learning algorithms (just listing a few here):
 
 ```python exec="1"
-# this code is being executed at build time to get the latest number of stars
+# this code is being executed at build time to get the latest number of stars and the date of the last push
 import requests
 
-def get_github_stars(owner_repo):
+def get_github_info(owner_repo):
     url = f"https://api.github.com/repos/{owner_repo}"
     response = requests.get(url)
     if response.status_code == 200:
         data = response.json()
-        return data.get("stargazers_count", 0)
+        return data.get("stargazers_count", 0), data.get("pushed_at", "")[:10]
     else:
-        return None
+        return None, "N/A"
 
-table =  "| 🌟 Framework | 🧩 Backend Agnostic | 🧠 Model Agnostic | 📂 Repository | ⭐ GitHub Stars |\n"
-table += "|--------------|---------------------|-------------------|---------------|----------------|\n"
+table =  "| 🌟 Framework | 🧩 Backend Agnostic | 🧠 Model Agnostic | 📂 Repository | ⭐ GitHub Stars | 🕒 Last Push |\n"
+table += "|--------------|---------------------|-------------------|---------------|----------------|--------------|\n"
 
 data = [
-    ("BentoML", "Yes", "Yes", "bentoml/bentoml"),
     ("Ray Serve", "Yes", "Yes", "ray-project/ray"),
-    ("Triton Inference Server", "Yes", "Yes", "NVIDIA/triton-inference-server"),
-    ("OpenVINO", "Yes", "Yes", "openvinotoolkit/openvino"),
+    ("BentoML", "Yes", "Yes", "bentoml/bentoml"),
+    ("Triton Inference Server", "Yes", "Yes", "triton-inference-server/server"),
+    ("OpenVINO Model Server", "Yes", "Yes", "openvinotoolkit/model_server"),
     ("Seldon-core", "Yes", "Yes", "seldonio/seldon-core"),
     ("Litserve", "Yes", "Yes", "Lightning-AI/LitServe"),
     ("Torchserve", "No", "Yes", "pytorch/serve"),
@@ -56,11 +56,11 @@ data = [
 ]
 
 for framework, backend_agnostic, model_agnostic, repo in data:
-    stars_count = get_github_stars(repo)
+    stars_count, last_push = get_github_info(repo)
     stars = f"{stars_count / 1000:.1f}k" if stars_count is not None else "⭐ N/A"
-    backend_emoji = "✅" if backend_agnostic == "Yes" else "❌"
-    model_emoji = "✅" if model_agnostic == "Yes" else "❌"
-    table += f"| {framework} | {backend_emoji} | {model_emoji} | [🔗 Link](https://github.com/{repo}) | {stars} |\n"
+    backend = "✅" if backend_agnostic == "Yes" else "❌"
+    model = "✅" if model_agnostic == "Yes" else "❌"
+    table += f"| {framework} | {backend} | {model} | [🔗 Link](https://github.com/{repo}) | {stars} | {last_push} |\n"
 
 print(table)
 ```
@@ -83,12 +83,22 @@ framework to deploy your model, you should consider the following:
     from the list above, `Triton Inference Server` was developed by Nvidia and has a large community of users. As a good
     rule of thumb, the more stars a repository has on GitHub, the larger the community. It is also worth checking how
     actively maintained a framework is, since a stopped framework will not get bug fixes or new features. As an example,
-    the `Torchserve` repository has been archived and is no longer maintained.
+    the `Torchserve` repository has been archived and is no longer maintained, and the `Seldon-core` repository has
+    not been updated since March 2026.
 
-In this module we are going to be looking at the `BentoML` framework because it strikes a good balance between ease of
-use and having a lot of features that can improve the performance of serving your models. However, before we dive into
-this serving framework, we are going to look at a general way to package our machine learning models that should work
-with most of the above frameworks.
+* **Ownership and license**. A framework is only as stable as the company or community behind it, and the owner,
+    the license and even the documentation of a framework can change over time. As an example from the list above,
+    `BentoML` was acquired by Modular in February 2026, which was then acquired by Qualcomm in July 2026, and the
+    `BentoML` documentation has been offline since November 2026. Similarly, `Seldon-core` changed its license in 2024
+    to the Business Source License, which restricts free use in production. It is therefore worth checking who owns a
+    framework and under which license it is released before adopting it.
+
+In this module we are going to be looking at the `Ray Serve` framework. It strikes a good balance between ease of use
+and having the features that matter when serving models under real load: batching incoming requests, running multiple
+replicas of a model, scaling the number of replicas up and down with the traffic, and combining multiple models into one
+application. It is also actively maintained, which, as mentioned above, is worth checking before adopting any framework.
+However, before we dive into this serving framework, we are going to look at a general way to package our machine
+learning models that should work with most of the above frameworks.
 
 ## Model Packaging
 
@@ -470,202 +480,265 @@ that the `.onnx` format is not enough for very large models. However, through th
 [external data](https://onnxruntime.ai/docs/tutorials/web/large-models.html) it is possible to circumvent this
 limitation.
 
-## BentoML
+## Ray Serve
 
-!!! note "BentoML cloud vs BentoML OSS"
+Ray Serve is a framework for serving machine learning models through APIs. It is both backend and model agnostic,
+meaning that it can serve PyTorch, TensorFlow and scikit-learn models, or even plain Python code. It is built on top of
+[Ray](https://docs.ray.io/en/latest/), a general framework for running Python code over many processes and machines,
+which is what allows Ray Serve to run multiple copies of a model and scale their number with the traffic.
 
-    We are only going to be looking at the open-source version of BentoML in this module. However, BentoML also has a
-    cloud version called BentoCloud that makes it very easy to deploy models that are coded in BentoML to the cloud.
-    If you are interested in this, you can check out the
-    [BentoCloud documentation](https://docs.bentoml.com/en/latest/get-started/cloud-deployment.html). This business strategy
-    of having an open-source product and a cloud product is very common in the machine learning space (HuggingFace,
-    LightningAI, Weights and Biases, etc.), because it allows companies to make money from the cloud product while still
-    providing a free product to the community.
+Ray was originally developed by the company [Anyscale](https://www.anyscale.com/), which also sells a managed cloud
+version of it. This business strategy of having an open-source product and a cloud product is very common in the
+machine learning space (HuggingFace, LightningAI, Weights and Biases, etc.), because it allows companies to make money
+from the cloud product while still providing a free product to the community. Since October 2025 the open-source
+project has been hosted by the
+[PyTorch Foundation](https://pytorch.org/blog/pytorch-foundation-welcomes-ray-to-deliver-a-unified-open-source-ai-compute-stack/),
+meaning that it is governed by a neutral foundation rather than by a single company.
 
-BentoML is a framework that is designed to make it easy to serve machine learning models. It is designed to be backend
-agnostic, meaning that it can be used with any computational backend. It is also model agnostic, meaning that it can be
-used with any machine learning model.
+Let's consider a simple example of how to serve a model using Ray Serve. The following code snippet shows how to serve
+a model that uses the `transformers` library to classify the sentiment of a text.
 
-Let's consider a simple example of how to serve a model using BentoML. The following
-[code snippet](https://docs.bentoml.com/en/latest/get-started/hello-world.html) shows how to serve a model that uses
-the `transformers` library to summarize text.
-
-```python
-import bentoml
+```python title="service.py"
+from fastapi import FastAPI
+from ray import serve
 from transformers import pipeline
 
-EXAMPLE_INPUT = (
-    "Breaking News: In an astonishing turn of events, the small town of Willow Creek has been taken by storm as "
-    "local resident Jerry Thompson's cat, Whiskers, performed what witnesses are calling a 'miraculous and gravity-"
-    "defying leap.' Eyewitnesses report that Whiskers, an otherwise unremarkable tabby cat, jumped a record-breaking "
-    "20 feet into the air to catch a fly. The event, which took place in Thompsons backyard, is now being investigated "
-    "by scientists for potential breaches in the laws of physics. Local authorities are considering a town festival to "
-    "celebrate what is being hailed as 'The Leap of the Century.'"
-)
+EXAMPLE_INPUT = "Luckily the Butlerian Jihad hasn't happened yet, so we are still allowed to deploy thinking machines."
 
-@bentoml.service(resources={"cpu": "2"}, traffic={"timeout": 10})
-class Summarization:
+api = FastAPI()
+
+
+@serve.deployment(ray_actor_options={"num_cpus": 2})
+@serve.ingress(api)
+class SentimentAnalysis:
     def __init__(self) -> None:
-        self.pipeline = pipeline('summarization')
+        self.pipeline = pipeline(
+            "text-classification", model="distilbert/distilbert-base-uncased-finetuned-sst-2-english"
+        )
 
-    @bentoml.api
-    def summarize(self, text: str = EXAMPLE_INPUT) -> str:
-        result = self.pipeline(text)
-        return result[0]['summary_text']
+    @api.get("/classify")
+    def classify(self, text: str = EXAMPLE_INPUT) -> dict:
+        return self.pipeline(text)[0]
 
+
+app = SentimentAnalysis.bind()
 ```
 
-In `BentoML` we organize our services in classes, where each class is a service that we want to serve. The two important
-parts of the code snippet are the `@bentoml.service` and `@bentoml.api` decorators.
+In `Ray Serve` we organize our services in classes, where each class is a *deployment* that we want to serve. The two
+important parts of the code snippet are the `@serve.deployment` and `@serve.ingress` decorators.
 
-* The `@bentoml.service` decorator is used to specify the resources that the service should use and in general how the
-    service should be run. In this case we are specifying that the service should use 2 CPU cores and that the timeout
-    for the service should be 10 seconds.
+* The `@serve.deployment` decorator is used to specify the resources that the service should use and in general how the
+    service should be run. In this case we are specifying that Ray should reserve 2 CPU cores for the service.
 
-* The `@bentoml.api` decorator is used to specify the API that the service should expose. In this case we are specifying
-    that the service should have an API called `summarize` that takes a string as input and returns a string as output.
+* The `@serve.ingress` decorator connects a FastAPI application to the deployment, meaning that we can define the API
+    exactly as we did in the [FastAPI module](apis.md). In this case we are specifying that the service should have an
+    endpoint called `classify` that takes a string as input and returns the predicted label and score.
 
-To serve the model using `BentoML` we can execute the following command, which is very similar to the command we used
-to serve the model using FastAPI.
+The last line turns the class into an application that Ray Serve can run. Because `serve run` has no flag for the
+port, we put the port and a 10 second request timeout in a small config file:
+
+```yaml title="config.yaml"
+http_options:
+  port: 8010
+  request_timeout_s: 10
+
+applications:
+  - import_path: service:app
+```
+
+and then start the service with the following command:
 
 ```bash
-bentoml serve service:Summarization
+serve run config.yaml
 ```
+
+The endpoint is then available at `http://localhost:8010/classify`, and just like in FastAPI the automatically
+generated documentation can be found at `http://localhost:8010/docs`.
 
 ### ❔ Exercises
 
-In general, we recommend looking through the [docs](https://docs.bentoml.com/en/latest/index.html) for BentoML if you
-need help with any of the exercises. We are going to assume that you have done the exercises on ONNX and we are
-therefore going to be using `BentoML` to serve ONNX models. If you have not done that part, you can still follow along
-but you will need to use a PyTorch model instead of an ONNX model.
+In general, we recommend looking through the [docs](https://docs.ray.io/en/latest/serve/index.html) for Ray Serve if
+you need help with any of the exercises. We are going to assume that you have done the exercises on ONNX and we are
+therefore going to be using `Ray Serve` to serve ONNX models. If you have not done that part, you can still follow
+along but you will need to use a PyTorch model instead of an ONNX model.
 
-1. Install BentoML.
+1. Install Ray Serve. We pin the version, because Ray releases a new version every month or two and the exercises have
+    been tested with this one.
 
     ```bash
-    uv add bentoml
+    uv add "ray[serve]==2.61.0"
     ```
+
+    Ray on Windows is still in beta, so if you run into problems we recommend using
+    [WSL](https://learn.microsoft.com/en-us/windows/wsl/install) instead.
 
 2. You are in principle free to serve any model you like, but we recommend just using a
     [torchvision](https://pytorch.org/vision/stable/index.html) model as in the ONNX exercises. Write your first service
-    in `BentoML` that serves a model of your choice. We recommend experimenting with providing
-    [input/output as tensors](https://docs.bentoml.com/en/latest/build-with-bentoml/iotypes.html) because bentoml supports
-    this natively. Secondly, write a client that can send a request to the service and print the result. Here we recommend
-    using the built-in [bentoml.SyncHTTPClient](https://docs.bentoml.com/en/latest/reference/bentoml/client.html).
+    in `Ray Serve` that serves a model of your choice. Because the API is defined with FastAPI, the input and output
+    are sent as JSON, meaning that the image has to be converted to a nested list before it is sent. Secondly, write a
+    client that can send a request to the service and print the result. Here we recommend using the `requests` library,
+    as in the [FastAPI module](apis.md).
 
     ??? success "Solution"
 
-        The following implements a simple BentoML service that serves an ONNX resnet18 model. The service expects
-        both the input and output to be numpy arrays.
+        The following implements a simple Ray Serve service that serves an ONNX resnet18 model. The service expects the
+        input to be a nested list of shape `(batch, 3, 224, 224)` and returns the output of the model as a nested list.
 
-        ```python linenums="1" title="bentoml_service.py"
-        --8<-- "s7_deployment/exercise_files/bentoml_service.py"
+        ```python linenums="1" title="rayserve_service.py"
+        --8<-- "s7_deployment/exercise_files/rayserve_service.py"
         ```
 
-        The service can be served using the following command:
+        The service can be served using the following config file and command:
+
+        ```yaml title="rayserve_config.yaml"
+        --8<-- "s7_deployment/exercise_files/rayserve_config.yaml"
+        ```
 
         ```bash
-        bentoml serve bentoml_service:ImageClassifierService
+        serve run rayserve_config.yaml
         ```
 
         To test that the service works the following client can be used:
 
-        ```python linenums="1" title="bentoml_client.py"
-        --8<-- "s7_deployment/exercise_files/bentoml_client.py"
+        ```python linenums="1" title="rayserve_client.py"
+        --8<-- "s7_deployment/exercise_files/rayserve_client.py"
         ```
 
-3. We are now going to look at features where `BentoML` really sets itself apart from `FastAPI`. The first is
-    *adaptive batching*. As you are hopefully aware, modern machine learning models can process multiple samples at the
+3. We are now going to look at features where `Ray Serve` really sets itself apart from `FastAPI`. The first is
+    *dynamic batching*. As you are hopefully aware, modern machine learning models can process multiple samples at the
     same time and in doing so increase the throughput of the model. When we train a model we often set a fixed
     batch size, however we cannot do that when serving the model because that would mean that we would have to wait for
-    the batch to be full before we can process it. *Adaptive batching* simply refers to the process where we specify a
+    the batch to be full before we can process it. *Dynamic batching* simply refers to the process where we specify a
     *maximum batch size* and also a *timeout*. When either the batch is full or the timeout is reached, however many
     samples we have collected are sent to the model for processing. This can be a very powerful feature because it
     allows us to process samples as soon as they arrive, while still taking advantage of the increased throughput of
     batching.
 
     <figure markdown>
-    ![Image](../figures/bentoml_adaptive_batching.png){ width="700" }
+    ![Image](../figures/dynamic_batching.svg){ width="700" }
     <figcaption>
-    The overall architecture of the adaptive batching feature in BentoML. The feature is implemented on the server side
-    and mainly consists of a dispatcher that is in charge of collecting requests and sending them to the model server when
-    either the batch is full or a timeout is reached.
-    <a href="https://docs.bentoml.com/en/latest/get-started/adaptive-batching.html"> Image credit </a>
+    The overall idea of dynamic batching. Incoming requests are collected into batches, and a batch is sent to the model
+    when either it is full or a timeout is reached.
     </figcaption>
     </figure>
 
     1. Look through the
-        [documentation on adaptive batching](https://docs.bentoml.com/en/latest/get-started/adaptive-batching.html) and
-        add adaptive batching to your service from the previous exercise. Make sure your service works as expected by
+        [documentation on dynamic batching](https://docs.ray.io/en/latest/serve/advanced-guides/dyn-req-batch.html) and
+        add dynamic batching to your service from the previous exercise. Make sure your service works as expected by
         testing it with the client from the previous exercise.
 
         ??? success "Solution"
 
-            ```python linenums="1" title="bentoml_service_adaptive_batching.py"
-            --8<-- "s7_deployment/exercise_files/bentoml_service_adaptive_batching.py"
+            ```python linenums="1" title="rayserve_service_batching.py"
+            --8<-- "s7_deployment/exercise_files/rayserve_service_batching.py"
             ```
 
-    2. Try to measure the throughput of your model with and without adaptive batching. Assuming that you have completed
-        the [module on testing APIs](testing_apis.md) and therefore are familiar with the `locust` framework, we
-        recommend that you write a simple locustfile and use the `locust` command to measure the throughput of your
-        model.
+            We use a maximum batch size of 5, because by default each replica only handles 5 requests at the same time
+            (`max_ongoing_requests=5`). Remember to change the `import_path` in the config file to
+            `rayserve_service_batching:app` before running `serve run rayserve_config.yaml`.
+
+    2. Try to measure the throughput and response time of your model with and without dynamic batching. Assuming that you
+        have completed the [module on testing APIs](testing_apis.md) and therefore are familiar with the `locust`
+        framework, we recommend that you write a simple locustfile and use the `locust` command to measure the
+        throughput and response time of your model.
 
         ??? success "Solution"
 
-            The following locust file can be used to measure the throughput of the model with and without adaptive batching
+            The following locust file can be used to measure the throughput and response time of the model with and
+            without dynamic batching
 
-            ```python linenums="1" title="locustfile.py"
-            --8<-- "s7_deployment/exercise_files/locustfile_bentoml.py"
+            ```python linenums="1" title="locustfile_rayserve.py"
+            --8<-- "s7_deployment/exercise_files/locustfile_rayserve.py"
             ```
 
-            and then the following command can be used to measure the throughput of the model
+            and then the following command can be used to measure the throughput and response time of the model
 
             ```bash
-            locust -f locustfile_bentoml.py --host http://localhost:3000 --headless -u 50 -t 60s
+            locust -f locustfile_rayserve.py --host http://localhost:8010 --headless -u 100 -r 10 -t 60s
             ```
 
-            You should hopefully see that the throughput of the model is higher when adaptive batching is enabled, but
-            the speedup is largely dependent on the model you are running, the configuration of the adaptive batching
-            and the hardware you are running on.
+            We use 100 users to keep the server busy. With too few users the server can easily keep up, and the
+            throughput will be about the same with and without dynamic batching.
 
-            On my laptop I saw about a 1.5 - 2x speedup when adaptive batching was enabled.
+            You should hopefully see that the throughput (`req/s`) is higher and the median response time (`Med`) is
+            lower when dynamic batching is enabled, but the speedup is largely dependent on the model you are running,
+            the configuration of the dynamic batching and the hardware you are running on.
+
+            On my machine the throughput went from about 25 to 28 requests per second and the median response time went
+            from about 2.5 to 1.9 seconds when dynamic batching was enabled.
 
 4. (Optional, requires GPU) Look through the
-    [documentation for inference on GPU](https://docs.bentoml.com/en/latest/build-with-bentoml/gpu-inference.html) and add
-    this to your service. Check that your service works as expected by testing it with the client from the previous
+    [documentation for inference on GPU](https://docs.ray.io/en/latest/serve/resource-allocation.html) and add this
+    to your service. Check that your service works as expected by testing it with the client from the previous
     exercise and make sure you are seeing a speedup when running on the GPU.
 
     ??? success "Solution"
 
-        A simple change to the `bentoml.service` decorator is all that is needed to run the model on the GPU.
+        A simple change to the `serve.deployment` decorator is all that is needed to run the model on the GPU.
+        Because we are serving an ONNX model, we also need to replace `onnxruntime` with `onnxruntime-gpu` and tell
+        the `InferenceSession` to run on the GPU.
 
-        ```python
-        @bentoml.service(resources={"gpu": 1})
-        class MyService:
-            def __init__(self):
-                self.model = torch.load('model.pth').to('cuda:0')
+        ```bash
+        uv remove onnxruntime && uv add "onnxruntime-gpu[cuda,cudnn]"
         ```
 
-5. Another way to speed up the inference is to just use multiple workers. This duplicates the server over multiple
+        ```python
+        from onnxruntime import InferenceSession, preload_dlls
+
+        @serve.deployment(ray_actor_options={"num_gpus": 1})
+        @serve.ingress(api)
+        class ImageClassifier:
+            def __init__(self) -> None:
+                preload_dlls()
+                self.model = InferenceSession("model.onnx", providers=["CUDAExecutionProvider"])
+        ```
+
+        Without `preload_dlls()` the CUDA libraries are not found and `onnxruntime` falls back to the CPU, which you
+        can see from a `Failed to create CUDAExecutionProvider` warning in the log.
+
+5. Another way to speed up the inference is to just use multiple replicas. This duplicates the server over multiple
     processes taking advantage of modern multi-core CPUs. This is similar to running the `uvicorn` command with the
-    `--workers` flag for FastAPI applications. Implement multiple workers in your service and test that it works as
+    `--workers` flag for FastAPI applications. Implement multiple replicas in your service and test that it works as
     expected by testing it with the client from the previous exercise. Also test that you are seeing a speedup when
-    running with multiple workers.
+    running with multiple replicas.
 
     ??? success "Solution"
 
-        Multiple workers can be added to the `bentoml.service` decorator as shown below.
+        Multiple replicas can be added to the `serve.deployment` decorator as shown below.
 
         ```python
-        @bentoml.service(workers=4)
+        @serve.deployment(num_replicas=4)
         class MyService:
             # Service implementation
         ```
 
-        Alternatively, you can set `workers="cpu_count"` to use all available CPU cores. The speedup depends on the
-        model you are serving, the hardware you are running on and the number of workers you are using, but it should be
-        higher than using a single worker.
+        By default `onnxruntime` uses all CPU cores for a single prediction, meaning that the replicas fight over the
+        same cores. Therefore, limit the number of threads of each replica by passing a `SessionOptions` object from
+        `onnxruntime` to the `InferenceSession`.
 
-6. In addition to increasing the throughput of your deployments `BentoML` can also help with ML applications that
+        ```python
+        options = SessionOptions()
+        options.intra_op_num_threads = 2  # number of cores / number of replicas
+        self.model = InferenceSession("model.onnx", sess_options=options)
+        ```
+
+        Note that `ray_actor_options={"num_cpus": 2}` does not do the same for `onnxruntime`, because it tells Ray how
+        many cores to reserve for each replica and not how many the replica is allowed to use.
+
+        Alternatively, you can set `autoscaling_config` to let Ray add and remove replicas depending on the traffic,
+        which you can follow with `serve status`. By default replicas are only removed 10 minutes after the traffic
+        drops.
+
+        ```python
+        @serve.deployment(autoscaling_config={"min_replicas": 1, "max_replicas": 4, "upscale_delay_s": 5})
+        class MyService:
+            # Service implementation
+        ```
+
+        The speedup depends on the model you are serving, the hardware you are running on and the number of replicas you
+        are using, but it should be higher than using a single replica.
+
+6. In addition to increasing the throughput of your deployments `Ray Serve` can also help with ML applications that
     require some kind of composition of multiple models. It is very normal in production setups to have multiple models
     that either
 
@@ -674,8 +747,8 @@ but you will need to use a PyTorch model instead of an ONNX model.
     * Run concurrently, e.g., you have multiple models that are run at the same time and the outputs of all the models
         are combined to make a prediction. Ensemble models are a good example of this.
 
-    `BentoML` makes it easy to
-    [compose multiple models together](https://docs.bentoml.com/en/latest/get-started/model-composition.html).
+    `Ray Serve` makes it easy to
+    [compose multiple models together](https://docs.ray.io/en/latest/serve/model-composition.html).
 
     1. Implement two services that run in a sequence, e.g., the output of one service is used as the input to another
         service. As an example you can implement either some pre- or post-processing service that is used in conjunction
@@ -683,11 +756,17 @@ but you will need to use a PyTorch model instead of an ONNX model.
 
         ??? success "Solution"
 
-            The following code snippet shows how to implement two services that run in sequence.
+            The following code snippet shows how to implement two services that run in sequence. The `UploadFile` input
+            requires the `python-multipart` package, which can be installed with `uv add python-multipart`.
 
-            ```python linenums="1" title="bentoml_service_composition.py"
-            --8<-- "s7_deployment/exercise_files/bentoml_service_composition_sequential.py"
+            ```python linenums="1" title="rayserve_service_composition_sequential.py"
+            --8<-- "s7_deployment/exercise_files/rayserve_service_composition_sequential.py"
             ```
+
+            Because the service takes an image file instead of a list, it can be tested with
+            `curl -F "image_file=@my_cat.jpg" http://localhost:8010/predict`. Each service can be scaled independently,
+            e.g., `ImagePreprocessor.options(num_replicas=2).bind()` would run two replicas of the preprocessing service
+            but still only one replica of the model.
 
     2. Implement three services, where two of them run concurrently and the outputs of both services are combined in the
         third service to make a prediction. As an example you can expand your previous service to serve two different
@@ -698,119 +777,65 @@ but you will need to use a PyTorch model instead of an ONNX model.
             The following code snippet shows how to implement a service that consists of two concurrent services. The
             example assumes that two models called `model_a.onnx` and `model_b.onnx` are available.
 
-            ```python linenums="1" title="bentoml_service_composition.py"
-            --8<-- "s7_deployment/exercise_files/bentoml_service_composition_concurrent.py"
+            ```python linenums="1" title="rayserve_service_composition_concurrent.py"
+            --8<-- "s7_deployment/exercise_files/rayserve_service_composition_concurrent.py"
             ```
 
     3. (Optional) Implement a server that consists of both sequential and concurrent services.
 
-7. Similar to deploying a FastAPI application to the cloud, deploying a `BentoML` framework to the cloud
-    often requires you to first containerize the application. Because `BentoML` is designed to be easy to use for even
-    users not that familiar with Docker, it introduces the concept of a `bentofile`. A `bentofile` is a file that
-    specifies how the container should be built. Below is an example of how a `bentofile` could look.
+7. Similar to deploying a FastAPI application to the cloud, deploying a `Ray Serve` application to the cloud
+    often requires you to first containerize the application.
 
-    ```yaml
-    service: 'service:Summarization'
-    labels:
-      owner: bentoml-team
-      project: gallery
-    include:
-      - '*.py'
-    python:
-      packages:
-        - torch
-        - transformers
-    ```
-
-    This can then be used to build a `bento` using the following command:
-
-    ```bash
-    bentoml build
-    ```
-
-    A `bento` is not a docker image, but it can be used to build a docker image with the following command:
-
-    ```bash
-    bentoml containerize summarization:latest
-    ```
-
-    1. Can you figure out how the different parts of the `bentofile` are used to build the docker image? Additionally,
-        can you figure out from the [source repository](https://github.com/bentoml/BentoML) how the `bentofile` is
-        used to build the docker image?
+    1. Take any service from the previous exercises and try to containerize it by writing a `dockerfile`.
 
         ??? success "Solution"
 
-            The `service` part specifies both what the container should be called and also what service it should
-            serve, e.g., the last statement in the corresponding dockerfile is
-            `CMD ["bentoml", "serve", "service:Summarization"]`. The `labels` part is used to specify labels about the
-            container, see this [link](https://docs.docker.com/reference/dockerfile/#label) for more info. The `include`
-            part corresponds to `COPY` statements in the dockerfile and finally the `python` part is used to specify
-            what python packages should be installed in the container which corresponds to `RUN uv add ...` in
-            the dockerfile.
+            The following `dockerfile` can be used to containerize the very first service we implemented in this set of
+            exercises. The `model.onnx*` pattern makes sure that `model.onnx.data` is also copied, if your model was
+            exported with one.
 
-            Regarding how the `bentofile` is used to build the docker image, the `bentoml` package contains a number
-            of templates (written using the [jinja2](https://jinja.palletsprojects.com/en/stable/) templating language)
-            that are used to generate the dockerfiles. The templates can be found
-            [here](https://github.com/bentoml/BentoML/tree/main/src/bentoml/_internal/container/frontend/dockerfile).
-
-    2. Take any service from the previous exercises and try to containerize it. You are free to either write a
-        `bentofile` or a `dockerfile` to do this.
-
-        ??? success "Solution"
-
-            The following `bentofile` can be used to containerize the very first service we implemented in this set of
-            exercises.
-
-            ```yaml
-            service: 'bentoml_service:ImageClassifierService'
-            labels:
-              owner: bentoml-team
-              project: gallery
-            include:
-            - 'bentoml_service.py'
-            - 'model.onnx'
-            python:
-              packages:
-                - onnxruntime
-                - numpy
-            ```
-
-            The corresponding dockerfile would look something like this:
-
-            ```dockerfile
+            ```dockerfile linenums="1" title="rayserve_service.dockerfile"
             FROM ghcr.io/astral-sh/uv:python3.11-trixie-slim
-            WORKDIR /bento
-            COPY bentoml_service.py .
-            COPY model.onnx .
-            RUN uv pip install --system onnxruntime numpy bentoml
-            CMD ["bentoml", "serve", "bentoml_service:ImageClassifierService"]
+            WORKDIR /app
+            COPY rayserve_service.py .
+            COPY rayserve_config.yaml .
+            COPY model.onnx* .
+            RUN uv pip install --system onnxruntime numpy "ray[serve]==2.61.0"
+            CMD ["serve", "run", "rayserve_config.yaml"]
             ```
 
-    3. Deploy the container to Google Cloud Run and test that it works.
+            The container can then be built and started with the following commands, after which the service can be
+            tested with the client from the previous exercises.
+
+            ```bash
+            docker build . -t rayserve_service:latest -f rayserve_service.dockerfile
+            docker run -p 8010:8010 rayserve_service:latest
+            ```
+
+    2. Deploy the container to Google Cloud Run and test that it works.
 
         ??? success "Solution"
 
             The following command can be used to deploy the container to Google Cloud Run. We assume that you have
-            already built the container and called it `bentoml_service:latest`
+            already built the container and called it `rayserve_service:latest`
 
             ```bash
-            docker tag bentoml_service:latest \
-                <region>-docker.pkg.dev/<project-id>/<repository-name>/bentoml_service:latest
-            docker push <region>-docker.pkg.dev/<project-id>/<repository-name>/bentoml_service:latest
-            gcloud run deploy bentoml-service \
-                --image=<region>-docker.pkg.dev/<project-id>/<repository-name>/bentoml_service:latest \
+            docker tag rayserve_service:latest \
+                <region>-docker.pkg.dev/<project-id>/<repository-name>/rayserve_service:latest
+            docker push <region>-docker.pkg.dev/<project-id>/<repository-name>/rayserve_service:latest
+            gcloud run deploy rayserve-service \
+                --image=<region>-docker.pkg.dev/<project-id>/<repository-name>/rayserve_service:latest \
                 --platform managed \
-                --port 3000  # default used by BentoML
+                --port 8010 \
+                --memory 4Gi  # Ray needs more than the default 512 MiB
             ```
 
             where `<project-id>` should be replaced with the id of the project you are deploying to. The service should
             now be available at the URL that is printed in the terminal.
 
-This completes the exercises on the `BentoML` framework. If you want to deep dive more into this we recommend
-looking into their [task queues feature](https://docs.bentoml.com/en/latest/get-started/async-task-queues.html) for use
-cases that have a very long running time and built-in
-[model management feature](https://docs.bentoml.com/en/latest/build-with-bentoml/model-loading-and-management.html) to
-unify the way models are loaded, managed and served.
+This completes the exercises on the `Ray Serve` framework. Two things we did not cover are task queues, for use cases
+that have a very long running time, and loading the served model from a model registry instead of a local file. For the
+latter, have a look at the W&B Registry from the [logging module](../s3_reproducibility/logging.md).
 
 ## 🧠 Knowledge check
 

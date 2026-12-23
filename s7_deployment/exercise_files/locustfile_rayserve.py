@@ -17,7 +17,7 @@ def prepare_image():
 image = prepare_image()
 
 
-class BentoMLUser(HttpUser):
+class RayServeUser(HttpUser):
     """Locust user class for sending prediction requests to the server."""
 
     wait_time = between(1, 2)
@@ -25,5 +25,4 @@ class BentoMLUser(HttpUser):
     @task
     def send_prediction_request(self):
         """Send a prediction request to the server."""
-        payload = {"image": image}  # Package the image as JSON
-        self.client.post("/predict", json=payload, headers={"Content-Type": "application/json"})
+        self.client.post("/predict", json=image)
