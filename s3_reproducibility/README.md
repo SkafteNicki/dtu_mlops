@@ -1,6 +1,6 @@
 # Reproducibility
 
-[Slides](../slides/day3_reproducibility_and_software.pdf){ .md-button }
+[Slides](https://skaftenicki.github.io/dtu_mlops/slides/reproducibility_and_software/){ .md-button }
 
 <div class="grid cards" markdown>
 
