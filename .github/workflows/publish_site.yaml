@@ -20,6 +20,7 @@ jobs:
   publish:
     name: Publish site
     runs-on: ubuntu-latest
+    timeout-minutes: 30  # a stuck deploy blocks all later ones
     permissions:
       contents: read
       pages: write

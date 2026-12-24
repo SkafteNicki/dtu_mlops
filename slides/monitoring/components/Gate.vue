@@ -57,9 +57,6 @@ const SETS = [
 .bar.new {
   background: var(--accent);
 }
-.row:has(.bar) .bar {
-  max-width: 62%;
-}
 .diff {
   display: flex;
   gap: 8px;
