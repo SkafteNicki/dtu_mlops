@@ -72,6 +72,10 @@ plugins:
       glob:
         - .venv/
         - tools/*
+        - slides/*/*
+        - slides/*.md
+        - slides/*.json
+        - slides/*.yaml
         - reports/README.md
         - s10_extra/design.md
         - s10_extra/infrastructure_as_code.md

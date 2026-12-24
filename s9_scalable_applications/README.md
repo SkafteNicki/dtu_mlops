@@ -1,6 +1,6 @@
 # Scaling applications
 
-[Slides](../slides/day12_scaling_applications.pdf){ .md-button }
+[Slides](https://skaftenicki.github.io/dtu_mlops/slides/scaling_applications/){ .md-button }
 
 <div class="grid cards" markdown>
 

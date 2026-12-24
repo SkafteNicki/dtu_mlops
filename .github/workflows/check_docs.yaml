@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  actions: write  # start publish_site.yaml
   pull-requests: write
 
 # Serialize preview deploys for the same PR. Pushes from different PRs (and
@@ -99,6 +100,12 @@ jobs:
             push_with_retry
           fi
 
+      - name: Publish site
+        if: env.DEPLOY_PREVIEW == 'true'
+        run: gh workflow run publish_site.yaml --ref main || echo "::warning::Could not start the site deploy"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
       - name: Comment preview link
         if: env.DEPLOY_PREVIEW == 'true'
         uses: actions/github-script@v9
@@ -176,3 +183,8 @@ jobs:
           else
             echo "No preview '$PREVIEW_DIR' to delete."
           fi
+
+      - name: Publish site
+        run: gh workflow run publish_site.yaml --ref main || echo "::warning::Could not start the site deploy"
+        env:
+          GH_TOKEN: ${{ github.token }}

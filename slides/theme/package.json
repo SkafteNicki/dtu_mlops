@@ -1,0 +1,26 @@
+{
+  "name": "slidev-theme-dtu-mlops",
+  "version": "1.0.0",
+  "private": true,
+  "keywords": [
+    "slidev-theme",
+    "slidev"
+  ],
+  "slidev": {
+    "colorSchema": "both",
+    "defaults": {
+      "transition": "fade",
+      "aspectRatio": "16/9",
+      "canvasWidth": 980,
+      "routerMode": "hash",
+      "download": true,
+      "highlighter": "shiki",
+      "fonts": {
+        "provider": "none",
+        "sans": "Barlow",
+        "mono": "JetBrains Mono"
+      },
+      "colorSchema": "dark light"
+    }
+  }
+}

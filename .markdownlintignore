@@ -1,2 +1,4 @@
 # Vendored agent skill (excluded from markdownlint).
 .agents/skills/code-review-and-quality/
+# Slidev decks: per-slide frontmatter is not valid markdown.
+slides/*/

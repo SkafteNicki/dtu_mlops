@@ -1,0 +1,76 @@
+name: Slides
+
+on:
+  push:
+    branches: [main]
+    paths: ["slides/**", ".github/workflows/slides.yaml"]
+  pull_request:
+    paths: ["slides/**", ".github/workflows/slides.yaml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Lint and build decks
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: slides
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          package_json_file: slides/package.json
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: slides/pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # A cached pnpm store skips the postinstall script that downloads the browser.
+      - name: Install Chromium
+        run: pnpm exec playwright install chromium
+
+      - name: Lint
+        run: pnpm lint
+
+      # One theme change affects every deck, so all decks are always built.
+      - name: Build decks
+        run: pnpm build
+
+      - name: Check rendered slides
+        run: |
+          status=0
+          for deck in dist/*/; do
+            pnpm check "$(basename "$deck")" || status=1
+          done
+          exit $status
+
+      - name: Upload decks
+        uses: actions/upload-artifact@v7
+        with:
+          name: slides
+          path: slides/dist
+
+  publish:
+    name: Publish site
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Start the site deploy
+        run: gh workflow run publish_site.yaml --repo "$GITHUB_REPOSITORY" --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -1,6 +1,6 @@
 # Organization and version control
 
-[Slides](../slides/day2_introduction_to_mlops.pdf){ .md-button }
+[Slides](https://skaftenicki.github.io/dtu_mlops/slides/introduction_to_mlops/){ .md-button }
 
 <div class="grid cards" markdown>
 

@@ -1,0 +1,83 @@
+# Publish the whole site: the docs versions and PR previews on gh-pages, plus the lecture slides built from main.
+# The slides are never committed to gh-pages, because they would add tens of megabytes to the history on every change.
+#
+# Needs Settings -> Pages -> Source set to "GitHub Actions". The workflows that change gh-pages start this one with
+# `gh workflow run ... --ref main`. They don't call it directly: pushes made with GITHUB_TOKEN don't trigger workflows,
+# and the github-pages environment only accepts deploys from main.
+name: Publish site
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish site
+    runs-on: ubuntu-latest
+    timeout-minutes: 30  # a stuck deploy blocks all later ones
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      # Built decks only depend on slides/, so a docs-only deploy reuses them.
+      - name: Restore built decks
+        id: decks
+        uses: actions/cache@v6
+        with:
+          path: slides/dist
+          key: slides-${{ hashFiles('slides/**') }}
+
+      - name: Set up pnpm
+        if: steps.decks.outputs.cache-hit != 'true'
+        uses: pnpm/action-setup@v6
+        with:
+          package_json_file: slides/package.json
+
+      - name: Set up Node
+        if: steps.decks.outputs.cache-hit != 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: slides/pnpm-lock.yaml
+
+      - name: Build decks
+        if: steps.decks.outputs.cache-hit != 'true'
+        working-directory: slides
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install chromium
+          pnpm build
+
+      - name: Checkout gh-pages
+        uses: actions/checkout@v7
+        with:
+          ref: gh-pages
+          path: site
+
+      - name: Add decks to the site
+        run: |
+          rm -rf site/.git site/slides
+          cp -r slides/dist site/slides
+
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+      - name: Deploy site
+        id: deployment
+        uses: actions/deploy-pages@v5

@@ -1,6 +1,6 @@
 # Time plan
 
-[Slides](../slides/day1_introduction_to_the_course.pdf){ .md-button }
+[Slides](https://skaftenicki.github.io/dtu_mlops/slides/introduction_to_the_course/){ .md-button }
 
 The course is organized into *exercise* (2/3 of the course) days and *project* days (1/3 of the course).
 
@@ -30,11 +30,11 @@ especially with a focus on making everything reproducible.
 
 Date    | Day       | Presentation topic                                                   | Frameworks                           | Format
 --------|-----------|----------------------------------------------------------------------|--------------------------------------|-----------
-4/1/27  | Monday    | [Deep learning software📝](../slides/DeepLearningSoftware.pdf)       | Terminal, Conda, IDE, PyTorch        | [Exercises](../s1_development_environment/README.md)
-5/1/27  | Tuesday   | [MLOps: what is it?📝](../slides/day2_introduction_to_mlops.pdf)     | Git, CookieCutter, Pep8, DVC         | [Exercises](../s2_organisation_and_version_control/README.md)
-6/1/27  | Wednesday | [Reproducibility📝](../slides/day3_reproducibility_and_software.pdf) | Docker, Hydra                        | [Exercises](../s3_reproducibility/README.md)
+4/1/27  | Monday    | [Deep learning software📝][deep_learning_software]                   | Terminal, Conda, IDE, PyTorch        | [Exercises](../s1_development_environment/README.md)
+5/1/27  | Tuesday   | [MLOps: what is it?📝][introduction_to_mlops]                        | Git, CookieCutter, Pep8, DVC         | [Exercises](../s2_organisation_and_version_control/README.md)
+6/1/27  | Wednesday | [Reproducibility📝][reproducibility_and_software]                    | Docker, Hydra                        | [Exercises](../s3_reproducibility/README.md)
 7/1/27  | Thursday  | [Debugging📝](../slides/day4_debugging_ML_code.pdf)                  | Debugger, Profiler, Wandb, Lightning | [Exercises](../s4_debugging_and_logging/README.md)
-8/1/27  | Friday    | [Project work📝](../slides/day5_project.pdf)                         | -                                    | [Projects](projects.md)
+8/1/27  | Friday    | [Project work📝][project]                                            | -                                    | [Projects](projects.md)
 
 ## Week 2
 
@@ -44,9 +44,9 @@ different services to help develop a full machine learning pipeline.
 
 Date    | Day       | Presentation topic                                                   | Frameworks                                        | Format
 --------|-----------|----------------------------------------------------------------------|---------------------------------------------------|-----------
-11/1/27 | Monday    | [Continuous Integration📝](../slides/day6_continuous_integration.pdf)| Pytest, GitHub actions, Pre-commit, CML           | [Exercises](../s5_continuous_integration/README.md)
-12/1/27 | Tuesday   | [The Cloud📝](../slides/day7_cloud.pdf)                              | GCP Engine, Bucket, Artifact registry, Vertex AI  | [Exercises](../s6_the_cloud/README.md)
-13/1/27 | Wednesday | [Deployment📝](../slides/day8_deployment.pdf)                        | FastAPI, Torchserve, GCP Functions, GCP Run       | [Exercises](../s7_deployment/README.md)
+11/1/27 | Monday    | [Continuous Integration📝][continuous_integration]                   | Pytest, GitHub actions, Pre-commit, CML           | [Exercises](../s5_continuous_integration/README.md)
+12/1/27 | Tuesday   | [The Cloud📝][cloud]                                                 | GCP Engine, Bucket, Artifact registry, Vertex AI  | [Exercises](../s6_the_cloud/README.md)
+13/1/27 | Wednesday | [Deployment📝][deployment]                                           | FastAPI, Torchserve, GCP Functions, GCP Run       | [Exercises](../s7_deployment/README.md)
 14/1/27 | Thursday  | No lecture                                                           | -                                                 | [Projects](projects.md)
 15/1/27 | Friday    | No lecture                                                           | -                                                 | [Projects](projects.md)
 
@@ -59,8 +59,18 @@ important topic if we ever want our applications to be used by many people at th
 
 Date    | Day       | Presentation topic                                                  | Frameworks                               | Format
 --------|-----------|---------------------------------------------------------------------|------------------------------------------|----------
-18/1/27 | Monday    | [Monitoring📝](../slides/day11_monitoring.pdf)                      | Evidently AI, Prometheus, GCP Monitoring | [Exercises](../s8_monitoring/README.md)
-19/1/27 | Tuesday   | [Scalable applications📝](../slides/day12_scaling_applications.pdf) | PyTorch, Lightning                       | [Exercises](../s9_scalable_applications/README.md)
+18/1/27 | Monday    | [Monitoring📝][monitoring]                                          | Evidently AI, Prometheus, GCP Monitoring | [Exercises](../s8_monitoring/README.md)
+19/1/27 | Tuesday   | [Scalable applications📝][scaling_applications]                     | PyTorch, Lightning                       | [Exercises](../s9_scalable_applications/README.md)
 20/1/27 | Wednesday | Summary lecture                                                     | -                                        | [Projects](projects.md)
 21/1/27 | Thursday  | No lecture                                                          | -                                        | [Projects](projects.md)
 22/1/27 | Friday    | No lecture                                                          | -                                        | [Projects](projects.md)
+
+[cloud]: https://skaftenicki.github.io/dtu_mlops/slides/cloud/
+[deep_learning_software]: https://skaftenicki.github.io/dtu_mlops/slides/deep_learning_software/
+[introduction_to_mlops]: https://skaftenicki.github.io/dtu_mlops/slides/introduction_to_mlops/
+[reproducibility_and_software]: https://skaftenicki.github.io/dtu_mlops/slides/reproducibility_and_software/
+[project]: https://skaftenicki.github.io/dtu_mlops/slides/project/
+[continuous_integration]: https://skaftenicki.github.io/dtu_mlops/slides/continuous_integration/
+[deployment]: https://skaftenicki.github.io/dtu_mlops/slides/deployment/
+[monitoring]: https://skaftenicki.github.io/dtu_mlops/slides/monitoring/
+[scaling_applications]: https://skaftenicki.github.io/dtu_mlops/slides/scaling_applications/

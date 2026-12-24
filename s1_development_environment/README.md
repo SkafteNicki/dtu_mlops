@@ -1,6 +1,6 @@
 # Setting up a development environment
 
-[Slides](../slides/DeepLearningSoftware.pdf){ .md-button }
+[Slides](https://skaftenicki.github.io/dtu_mlops/slides/deep_learning_software/){ .md-button }
 
 <div class="grid cards" markdown>
 
