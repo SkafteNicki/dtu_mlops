@@ -34,7 +34,7 @@ Date    | Day       | Presentation topic                                        
 5/1/27  | Tuesday   | [MLOps: what is it?📝][introduction_to_mlops]                        | Git, CookieCutter, Pep8, DVC         | [Exercises](../s2_organisation_and_version_control/README.md)
 6/1/27  | Wednesday | [Reproducibility📝][reproducibility_and_software]                    | Docker, Hydra                        | [Exercises](../s3_reproducibility/README.md)
 7/1/27  | Thursday  | [Debugging📝](../slides/day4_debugging_ML_code.pdf)                  | Debugger, Profiler, Wandb, Lightning | [Exercises](../s4_debugging_and_logging/README.md)
-8/1/27  | Friday    | [Project work📝](../slides/day5_project.pdf)                         | -                                    | [Projects](projects.md)
+8/1/27  | Friday    | [Project work📝][project]                                            | -                                    | [Projects](projects.md)
 
 ## Week 2
 
@@ -69,3 +69,4 @@ Date    | Day       | Presentation topic                                        
 [deep_learning_software]: https://skaftenicki.github.io/dtu_mlops/slides/deep_learning_software/
 [introduction_to_mlops]: https://skaftenicki.github.io/dtu_mlops/slides/introduction_to_mlops/
 [reproducibility_and_software]: https://skaftenicki.github.io/dtu_mlops/slides/reproducibility_and_software/
+[project]: https://skaftenicki.github.io/dtu_mlops/slides/project/

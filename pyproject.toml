@@ -162,6 +162,7 @@ default.extend-identifiers.arange = "arange"
 default.extend-words.HSA = "HSA"
 default.extend-words.Ue = "Ue"
 default.extend-words.Hashi = "Hashi"
+default.extend-words.Hass = "Hass"
 default.extend-words.TPE = "TPE"
 
 [tool.pytest]
