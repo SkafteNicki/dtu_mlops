@@ -1,6 +1,6 @@
 # Model deployment
 
-[Slides](../slides/day8_deployment.pdf){ .md-button }
+[Slides](https://skaftenicki.github.io/dtu_mlops/slides/deployment/){ .md-button }
 
 <div class="grid cards" markdown>
 
