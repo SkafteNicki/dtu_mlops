@@ -533,7 +533,7 @@ The only way to learn is to use it. If you can, start simple and then scale up. 
 
 [14] Google Cloud, [_Service account keys_](https://docs.cloud.google.com/iam/docs/best-practices-for-managing-service-account-keys) and [_Workload Identity Federation_](https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines)
 
-[15] Chauhan, _We Burnt $72K testing Firebase + Cloud Run_, Milkie Way, 2020. [blog.tomilkieway.com](https://blog.tomilkieway.com/72k-1/)
+[15] Chauhan, _We Burnt $72K testing Firebase + Cloud Run_, Milkie Way, 2020. [archived copy](https://web.archive.org/web/20231203163806/https://blog.tomilkieway.com/72k-1/)
 
 Photos of hands: Rock-Paper-Scissors, L. Moroney, CC BY 2.0
 
