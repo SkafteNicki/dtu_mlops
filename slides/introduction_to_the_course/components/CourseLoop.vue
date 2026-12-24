@@ -4,8 +4,8 @@ import { computed } from 'vue'
 
 const props = defineProps<{ step: number }>()
 const WEEKS = [
-  { stages: ['Data', 'Experiment', 'Train', 'Evaluate'], title: 'Others can rerun it', text: 'git, Docker, experiment logging, data pipelines' },
-  { stages: ['Package', 'Deploy'], title: 'Others can use it', text: 'automatic tests, the cloud, an API' },
+  { stages: ['Data', 'Experiment', 'Train', 'Evaluate', 'Package'], title: 'Others can rerun it', text: 'git, Docker, experiment logging, data pipelines' },
+  { stages: ['Deploy'], title: 'Others can use it', text: 'automatic tests, the cloud, an API' },
   { stages: ['Monitor', 'Feedback'], title: 'You notice when it breaks', text: 'and new photos go back into the data' },
 ]
 const lit = computed(() => (props.step >= 3 ? WEEKS.flatMap((w) => w.stages) : WEEKS[props.step].stages))

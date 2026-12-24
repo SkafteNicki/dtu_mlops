@@ -157,10 +157,10 @@ clicks: 1
 ```text
 data/
   rock01-000.png    4 Jan 09:12
-  rock01-001.png    7 Jan 16:55   # fixed :)
+  rock01-001.png    6 Jan 16:55   # fixed :)
   rock01-002.png    4 Jan 09:12
-  rock01-003.png    7 Jan 16:56   # fixed :)
-  rock01-004.png    7 Jan 16:58   # fixed :)
+  rock01-003.png    6 Jan 16:56   # fixed :)
+  rock01-004.png    6 Jan 16:58   # fixed :)
   ...
 ```
 

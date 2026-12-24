@@ -33,7 +33,7 @@ Last month it said 95%.
 <div v-click class="blame">
 
 ```bash
-$ git blame train.py        # you learned this one yesterday
+$ git blame train.py        # git remembers who wrote it
 > you, 3 weeks ago
 ```
 
@@ -58,7 +58,7 @@ $ git blame train.py        # you learned this one yesterday
 
 <div class="text-2xl mb-6">
 
-Same code, same photos, same laptop. **Nobody changes anything.** How far apart are the best and the worst run?
+Same code, same images, same laptop. **Nobody changes anything.** How far apart are the best and the worst run?
 
 </div>
 
@@ -131,11 +131,11 @@ Same data, same question: **do referees give more red cards to players with dark
 
 <div class="text-xl mt-4">
 
-One hospital upgraded a library. **If you can't reproduce it, nobody should trust it.** The EU agrees: high-risk AI systems must keep logs [6].
+One hospital upgraded a library. **If you can't reproduce it, nobody should trust it.** The EU agrees: high-risk AI systems will have to keep logs [6].
 
 </div>
 
-<div class="footline">An invented case. [6] EU AI Act, Article 12: automatic recording of events over the lifetime of the system.</div>
+<div class="footline">An invented case. [6] EU AI Act, Article 12: automatic recording of events over the lifetime of the system. Applies from December 2027, for medical devices from August 2028.</div>
 
 ---
 
@@ -329,7 +329,7 @@ Do I get **90.6%** again?
 </Discuss>
 <div v-else class="callout text-xl">
 
-PyTorch only promises a repeat on the **same software** and the **same hardware** [9].
+The **same software** and the **same hardware** are the minimum. On a GPU you also need **deterministic mode** [9].
 
 </div>
 </div>
@@ -357,6 +357,7 @@ PyTorch only promises a repeat on the **same software** and the **same hardware*
 ```toml
 [project]
 name = "rps"
+version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
     "torch>=2.7",
@@ -619,6 +620,6 @@ clicks: 6
 
 [14] Vangala et al., _AI-Generated Code Is Not Reproducible (Yet)_, 2025. [arxiv.org](https://arxiv.org/abs/2512.22387)
 
-Photos behind our measurements: Rock-Paper-Scissors, L. Moroney, CC BY 2.0
+Images behind our measurements: Rock-Paper-Scissors, L. Moroney, CC BY 2.0
 
 </div>

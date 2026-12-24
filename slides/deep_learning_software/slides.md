@@ -380,7 +380,7 @@ No error. No warning. It trains until the last epoch and learns **nothing**.
 
 </div>
 
-<div class="footline">Our run of today's Rock-Paper-Scissors baseline: 10 epochs, Adam, learning rate 0.001, accuracy on the test set. A second seed gave the same picture.</div>
+<div class="footline">Our run of today's Rock-Paper-Scissors baseline: 10 epochs, Adam, learning rate 0.001, accuracy on the test set. This morning's 89% was another run: on Wednesday you see why they differ.</div>
 
 <!--
 - Gradients add up instead of being replaced, so every step follows all the old batches.
@@ -511,6 +511,7 @@ It is the clear leader, it is what we use ourselves for research, and Hugging Fa
 # pyproject.toml
 [tool.uv.sources]
 torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
 
 [[tool.uv.index]]
 name = "pytorch-cpu"
@@ -518,13 +519,13 @@ url = "https://download.pytorch.org/whl/cpu"
 explicit = true
 ```
 
-<div class="mt-7 text-xl">
+<div class="mt-4 text-xl">
 
-Every new environment, container and CI run installs it **again**. You will do that a lot in the next three weeks.
+Every new environment, container and CI run installs it **again**.
 
 </div>
 
-<div class="mt-4">
+<div class="mt-3">
 
 Got an NVIDIA GPU? Let the [selector on pytorch.org](https://pytorch.org/get-started/locally/) pick your build.
 
