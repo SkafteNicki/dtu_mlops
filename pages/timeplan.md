@@ -44,7 +44,7 @@ different services to help develop a full machine learning pipeline.
 
 Date    | Day       | Presentation topic                                                   | Frameworks                                        | Format
 --------|-----------|----------------------------------------------------------------------|---------------------------------------------------|-----------
-11/1/27 | Monday    | [Continuous Integration📝](../slides/day6_continuous_integration.pdf)| Pytest, GitHub actions, Pre-commit, CML           | [Exercises](../s5_continuous_integration/README.md)
+11/1/27 | Monday    | [Continuous Integration📝][continuous_integration]                   | Pytest, GitHub actions, Pre-commit, CML           | [Exercises](../s5_continuous_integration/README.md)
 12/1/27 | Tuesday   | [The Cloud📝][cloud]                                                 | GCP Engine, Bucket, Artifact registry, Vertex AI  | [Exercises](../s6_the_cloud/README.md)
 13/1/27 | Wednesday | [Deployment📝](../slides/day8_deployment.pdf)                        | FastAPI, Torchserve, GCP Functions, GCP Run       | [Exercises](../s7_deployment/README.md)
 14/1/27 | Thursday  | No lecture                                                           | -                                                 | [Projects](projects.md)
@@ -70,3 +70,4 @@ Date    | Day       | Presentation topic                                        
 [introduction_to_mlops]: https://skaftenicki.github.io/dtu_mlops/slides/introduction_to_mlops/
 [reproducibility_and_software]: https://skaftenicki.github.io/dtu_mlops/slides/reproducibility_and_software/
 [project]: https://skaftenicki.github.io/dtu_mlops/slides/project/
+[continuous_integration]: https://skaftenicki.github.io/dtu_mlops/slides/continuous_integration/
