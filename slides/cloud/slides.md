@@ -3,13 +3,13 @@ theme: ../theme
 title: The cloud
 info: Lecture in 02476 Machine Learning Operations, DTU
 exportFilename: cloud
-duration: 35min
+duration: 45min
 layout: cover
 ---
 
 # The cloud
 
-All the computers in the world, by the hour.
+Yesterday GitHub lent you a computer. Today you rent one.
 
 ::figure::
 
@@ -145,10 +145,8 @@ Google has **43 regions**. Our machines, in `europe-west1`, stand in St. Ghislai
 <div class="grid grid-cols-[2.1fr_1fr] gap-8 items-center">
 <div class="memo">
 
-1. All teams will henceforth expose their data and functionality through service interfaces
-2. Teams must communicate with each other through these interfaces
-3. There will be no other form of interprocess communication allowed
-4. It doesn't matter what technology they use
+<div class="small mb-2">Rules 1 to 4: teams only talk to each other through service interfaces.</div>
+
 5. **All service interfaces, without exception, must be designed from the ground up to be externalizable to developers in the outside world**
 6. Anyone who doesn't do this will be fired
 
@@ -170,11 +168,15 @@ It is this mindset of providing a lot of services that basically makes up cloud
 
 <div class="footline">[6] Yegge, <i>Stevey's Google Platforms Rant</i>, 2011 (shortened).</div>
 
+<!--
+- Short on time? Skip this slide, nothing later needs it.
+-->
+
 <style>
 .memo { padding: 1rem 1.4rem 1.1rem; border: 1.5px solid var(--outline); background: var(--surface); }
 .memo ol { margin: 0 0 0.6rem; }
-.memo li { color: var(--muted); font-size: 1.05rem; }
-.memo strong { display: block; margin: 0.3rem 0; color: var(--accent); font-size: 1.65rem; line-height: 1.22; }
+.memo li { color: var(--muted); font-size: 1.35rem; }
+.memo strong { display: block; margin: 0.3rem 0; color: var(--accent); font-size: 2.05rem; line-height: 1.22; }
 </style>
 
 ---
@@ -418,7 +420,7 @@ Leak a key with **Owner** rights and somebody else trains on your $50.
 <div class="grid grid-cols-2 gap-9 mt-5 text-xl">
 <div>
 
-A start-up tests a web scraper on Cloud Run. Pages link back to each other, so it runs in circles and reads the database **116 billion times**. It takes two hours.
+A start-up tests a web scraper on Cloud Run. Pages link back to each other, so it runs in circles and reads the database **116 billion times**. **The next day** they see the bill.
 
 </div>
 <div v-click class="callout">
@@ -450,7 +452,7 @@ Working in the cloud is...**hard.**
 
 ⚠️ Quotas: your GPU limit starts at 0 or 1. **Ask first thing today**
 
-⚠️ Permissions, permissions,
+⚠️ Permissions, permissions, permissions
 
 </div>
 <div>
@@ -492,7 +494,7 @@ The only way to learn is to use it. If you can, start simple and then scale up. 
 <ol class="steps">
 <li><b><a href="https://skaftenicki.github.io/dtu_mlops/latest/s6_the_cloud/cloud_setup/">Cloud setup</a></b><br>Claim the $50, install gcloud, ask for a GPU</li>
 <li><b><a href="https://skaftenicki.github.io/dtu_mlops/latest/s6_the_cloud/using_the_cloud/">Using the cloud</a></b><br>VM, bucket, registry, and a custom job that cleans up after itself</li>
-<li><b>Before you go home</b><br><code>gcloud compute instances list</code> should come back empty</li>
+<li><b>Before you go home</b><br><code>gcloud compute instances list</code> should show nothing <code>RUNNING</code></li>
 </ol>
 
 </div>

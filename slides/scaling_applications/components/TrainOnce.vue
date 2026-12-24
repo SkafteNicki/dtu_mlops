@@ -3,21 +3,21 @@
 defineProps<{ shown: boolean }>()
 // src: training 10 epochs x 2.8 s = 28 s; one answer 1.7 ms (PyTorch, CPU, tmp/deployment/lab)
 const X = (n: number) => 70 + (n / 60000) * 480
-// crossing at 28 s / 1.7 ms = 16,500 photos, called 17,000
+// crossing at 28 s / 1.7 ms = 16,500 photos
 const Y = (s: number) => 226 - (s / 102) * 206
 </script>
 
 <template>
-  <svg class="once" viewBox="56 0 510 276" role="img" aria-label="Training takes 28 seconds, once. Answering passes that after about 17,000 photos and keeps growing.">
+  <svg class="once" viewBox="56 0 510 276" role="img" aria-label="Training takes 28 seconds, once. Answering passes that after about 16,500 photos and keeps growing.">
     <path class="axis" d="M70,8 V226 H558" />
-    <text class="ax" x="70" y="252">0 photos</text><text class="ax end" x="558" y="252">60,000 photos</text>
+    <text class="ax" x="70" y="252">0 photos</text><text v-if="shown" class="ax end" x="558" y="252">60,000 photos</text>
     <path class="train" :d="`M70,${Y(28)} H558`" />
     <text class="tr" x="552" :y="Y(28) - 20">training, once: 28 s</text>
     <g v-if="shown">
       <path class="serve" :d="`M${X(0)},${Y(0)} L${X(60000)},${Y(102)}`" />
       <text class="sv" :x="X(44000)" :y="Y(92)">answering, 1.7 ms each</text>
       <circle class="dot" :cx="X(16500)" :cy="Y(28)" r="9" />
-      <text class="cross" :x="X(16500) + 20" :y="Y(28) + 28">17,000 photos</text>
+      <text class="cross" :x="X(16500) + 20" :y="Y(28) + 28">16,500 photos</text>
     </g>
   </svg>
 </template>

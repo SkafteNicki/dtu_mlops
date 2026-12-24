@@ -17,7 +17,7 @@
         <text x="200" y="134">works until you</text>
         <text x="200" y="162">delete it</text>
       </svg>
-      <div class="tag">what we use in the course</div>
+      <div class="tag">what we use this week</div>
     </div>
     <div class="side">
       <h3>Workload Identity Federation</h3>
@@ -31,7 +31,7 @@
         <text x="200" y="134">it is, Google hands</text>
         <text x="200" y="162">out a short token</text>
       </svg>
-      <div class="tag solid">best practice</div>
+      <div class="tag solid">best practice, and week 3</div>
     </div>
   </div>
 </template>

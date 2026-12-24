@@ -3,7 +3,7 @@ theme: ../theme
 title: Introduction to the course
 info: Lecture in 02476 Machine Learning Operations, DTU
 exportFilename: introduction_to_the_course
-duration: 25min
+duration: 35min
 layout: cover
 ---
 
@@ -464,7 +464,7 @@ Yes. Lectures are streamed and recorded. On project days, agree on it with your 
 
 ## What if I get sick?
 
-Work from home if you can. If not, skip some exercises, but still contribute to the project.
+Rest first. Skip some exercises, tell your group, and still contribute to the project.
 
 </div>
 <div class="col hl">
@@ -504,7 +504,7 @@ The exam is a report about your project. So yes: all of it, including your commi
 
 <div class="mt-4 text-xl">
 
-**Help us by helping each others.** Somebody in this room solved your problem ten minutes ago.
+**Help us by helping each other.** Somebody in this room solved your problem ten minutes ago.
 
 <Rooms />
 

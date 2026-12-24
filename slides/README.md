@@ -40,7 +40,7 @@ one point and preferably a figure, real data or a question for the room. Text-on
     title: The cloud
     info: Lecture in 02476 Machine Learning Operations, DTU
     exportFilename: cloud
-    duration: 35min
+    duration: 45min
     layout: cover
     ---
     ```

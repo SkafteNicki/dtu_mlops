@@ -3,7 +3,7 @@ theme: ../theme
 title: Data foundations
 info: Lecture in 02476 Machine Learning Operations, DTU
 exportFilename: data_foundations
-duration: 35min
+duration: 45min
 layout: cover
 ---
 
@@ -287,7 +287,7 @@ clicks: 1
 <div class="mt-5 text-xl">
 <div v-if="$clicks === 0">
 
-**Read it backwards.** Model, gold, silver, bronze, and the commit that built each step. Yesterday W&B tracked your runs. Today it also keeps a copy of silver and gold, so training can fetch them. Lose the copy, and you build it again.
+**Read it backwards:** model, gold, silver, bronze, and the commit that built each step.
 
 </div>
 <div v-else>
@@ -304,6 +304,11 @@ The one exception to “never touch bronze”. The graph shows where to look.
 </div>
 
 <div class="footline">Names as in today’s exercises. The commit is made up. <span v-if="$clicks > 0">[8] GDPR, Article 17. Old versions of a layer count as copies too.</span></div>
+
+<!--
+- Yesterday W&B tracked your runs. Today it also keeps a copy of silver and gold for training.
+- Lose the copy, and you build it again.
+-->
 
 ---
 clicks: 1
@@ -353,6 +358,10 @@ Look at your data. **Also when you think you know it.**
 </div>
 
 <div class="footline">[10] Northcutt et al., NeurIPS 2021, Table 1: share of labels that people rejected. A lower bound; the authors suspect more.</div>
+
+<!--
+- Short on time? Skip this slide, nothing later needs it.
+-->
 
 ---
 clicks: 1
@@ -623,6 +632,11 @@ $ echo $?
 <div class="callout mt-3 text-xl">
 
 In week 3 the new images are **photos of your own hands**. You will run this same pipeline again.
+
+</div>
+<div class="mt-3 text-xl">
+
+**No group yet?** Come down after the lecture.
 
 </div>
 

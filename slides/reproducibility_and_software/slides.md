@@ -3,7 +3,7 @@ theme: ../theme
 title: Reproducibility
 info: Lecture in 02476 Machine Learning Operations, DTU
 exportFilename: reproducibility_and_software
-duration: 35min
+duration: 45min
 layout: cover
 ---
 
@@ -563,6 +563,10 @@ And **tags move**: `python:3.12` is a different image next month. The digest, `p
 </div>
 
 <div class="footline">[13] He & Thinking Machines Lab, <i>Defeating Nondeterminism in LLM Inference</i>, 2025: Qwen3-235B, "Tell me about Richard Feynman". [14] Vangala et al., 2025.</div>
+
+<!--
+- Short on time? Skip this slide, nothing later needs it.
+-->
 
 ---
 clicks: 6

@@ -3,7 +3,7 @@ theme: ../theme
 title: Continuous integration
 info: Lecture in 02476 Machine Learning Operations, DTU
 exportFilename: continuous_integration
-duration: 35min
+duration: 45min
 layout: cover
 ---
 
@@ -315,6 +315,7 @@ clicks: 1
 <div class="footline">Redrawn from today’s unit testing module, after [4] Breck et al., <i>The ML Test Score</i>, 2017, and simplified.</div>
 
 <!--
+- You saw the parts that break on Tuesday. Now we add the tests.
 - Data tests: Thursday's pandera checks are one kind. Today you write tests for data, model and training.
 - Behaviour tests are the extra mile, and the next slide shows why they are worth it.
 -->
@@ -451,7 +452,7 @@ AUROC said 0.69 where it should say 0.79.
 
 <div class="big mt-5">85 min</div>
 
-of testing, **finished in 8**, on Linux, Windows and macOS.
+of checks, **finished in 8**, on Linux, Windows and macOS.
 
 </div>
 </div>

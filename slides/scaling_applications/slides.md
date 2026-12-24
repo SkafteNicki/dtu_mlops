@@ -3,7 +3,7 @@ theme: ../theme
 title: Scalable applications
 info: Lecture in 02476 Machine Learning Operations, DTU
 exportFilename: scaling_applications
-duration: 35min
+duration: 45min
 layout: cover
 ---
 
@@ -157,7 +157,7 @@ You still wait for the tractor. The slowest part decides, **so speed up the trac
 </div>
 </div>
 
-<div class="footline">Our measurement: a fifth of the epoch is GPU work, and only that part disappears. The rule has a name, Amdahl’s law.</div>
+<div class="footline"><span v-if="$clicks > 0">Our measurement: a fifth of the epoch is GPU work, and only that part disappears. The rule has a name, Amdahl’s law.</span></div>
 
 ---
 clicks: 1
@@ -296,9 +296,9 @@ One line to try, one line to delete. On a data-center GPU it usually pays: 163 o
 clicks: 2
 ---
 
-# How much did your row sleep last night?
+# How many browser tabs does your row have open?
 
-<SleepRow :step="$clicks" class="mt-2" />
+<TabRow :step="$clicks" class="mt-2" />
 
 <div class="mt-4">
 <Discuss label="Row against row · 1 min">
@@ -323,7 +323,7 @@ Find **the average** of your row. At the end **everybody in the row** knows it. 
 <div class="grid grid-cols-2 gap-8 mt-3 text-xl">
 <div>
 
-You are a GPU, your sleep is your **gradient**. All get the same average, so all copies stay the same.
+You are a GPU, your tabs are your **gradient**. All get the same average, so all copies stay the same.
 
 </div>
 <div class="callout">
@@ -456,7 +456,7 @@ Then a millisecond per answer is worth more than an hour of training.
 </div>
 </div>
 
-<Quiz v-if="$clicks === 0" class="mt-7" :columns="3" :options="['200 photos', '17,000 photos', '2 million photos']" :answer="1" />
+<Quiz v-if="$clicks === 0" class="mt-7" :columns="3" :options="['200 photos', '16,500 photos', '2 million photos']" :answer="1" />
 <div v-else class="callout mt-7 text-2xl">
 
 One trick you know from last week: fill **the bus**. One you can guess: don’t answer the same photo twice (**caching**). Two more are next.
@@ -499,13 +499,13 @@ So stop at **8 bits**. ResNet-18 gets **4× smaller** and answers **2× faster**
 clicks: 2
 ---
 
-# The model goes on a diet
+# Set 80% of the model to zero
 
 <ScaleStrip :step="$clicks" />
 
 <div v-if="$clicks < 2" class="mt-5 text-2xl">
 
-**Pruning**: set the weights that matter least to zero. It still gets 85% right. <span v-if="$clicks === 1">**Why did it not lose a gram?**</span>
+**Pruning**: set the weights that matter least to zero. It still gets 85% right. <span v-if="$clicks === 1">**Why is the file not smaller?**</span>
 
 </div>
 <div v-else class="mt-5 text-xl callout">
@@ -526,7 +526,7 @@ A zero takes as much room as any other number. And for every weight you keep, yo
   ['GPU', 'Half the bits', 'up to 5.5× faster [10]', 'Six lines of code'],
   ['Answers', 'Compile the model', '3× faster, or 15% slower', 'A slow first call'],
   ['Answers', 'Round the weights to 8 bits', '2× faster', 'One accuracy check'],
-  ['Answers', 'Teach a smaller model', '1.6× faster [7]', 'One more training'],
+  ['Answers', 'Teach a smaller model (distillation)', '1.6× faster [7]', 'One more training'],
   ['Everything', 'More GPUs', 'Never quite N×', 'Money, by the hour'],
 ]" />
 
@@ -558,6 +558,10 @@ It improves **the number you gave it**, nothing else. Keep the test set out of r
 </div>
 
 <div class="footline">[8] autoresearch and nanochat, March 2026: hours to train a model as good as GPT-2, on 8 GPUs. The README tells you to turn all permissions off: use a sandbox.</div>
+
+<!--
+- Short on time? Skip this slide, nothing later needs it.
+-->
 
 ---
 
@@ -598,7 +602,7 @@ Yes, you need to have some cloud in the project.
 </div>
 </div>
 
-<div class="footline">Details: the project page on the course site.</div>
+<div class="footline">Dates and hand-ins: the project page on the course site.</div>
 
 ---
 

@@ -3,7 +3,7 @@ theme: ../theme
 title: Monitoring
 info: Lecture in 02476 Machine Learning Operations, DTU
 exportFilename: monitoring
-duration: 35min
+duration: 45min
 layout: cover
 ---
 
@@ -81,7 +81,7 @@ Then COVID-19 comes. The hospitals now have **a third fewer patients**.
 </div>
 </div>
 
-<div class="footline">[2] Wong et al., 2021; 100 = the average before. +43%: three weeks before against after; sicker patients may explain a part. [3] Finlayson et al., 2021: switched off in April 2020.</div>
+<div class="footline">[2] Wong et al., 2021; 100 = the average before.<span v-if="$clicks > 0"> +43%: three weeks before against after; sicker patients may explain a part. [3] Finlayson et al., 2021: switched off in April 2020.</span></div>
 
 <!--
 - Fever used to mean "maybe sepsis". In April 2020 it meant "maybe COVID". Same input, new meaning.
@@ -432,31 +432,18 @@ clicks: 5
 </div>
 </div>
 
-<div class="grid grid-cols-3 gap-7 mt-6 text-lg">
-<div class="col">
+<div class="callout mt-8 text-2xl">
 
-### Too many
-
-“You typically ignore most alerts.” So also the one that mattered.
+On most nights **nothing** rings. Google plans for at most two incidents in a 12-hour shift.
 
 </div>
-<div class="col">
 
-### Too few
+<div class="footline">[8] Beyer et al., <i>Site Reliability Engineering</i>, 2016. The robot is ours.</div>
 
-A nurse tells you. Or a customer. Or a newspaper.
-
-</div>
-<div class="col hl">
-
-### Just right
-
-On most nights **nothing**. Google plans for at most two incidents in a 12-hour shift.
-
-</div>
-</div>
-
-<div class="footline">[8] Beyer et al., <i>Site Reliability Engineering</i>, 2016. “You typically…”: an engineer in Shankar et al. [4]. The robot is ours.</div>
+<!--
+- Too many alarms: people ignore them, and also the one that mattered. Too few: a nurse tells you, or a newspaper.
+- Short on time? Skip this slide, nothing later needs it.
+-->
 
 ---
 
@@ -494,7 +481,7 @@ It was right 36% of the time. **And now?**
 
 </Quiz>
 
-<div class="footline">Our measurement, mean of five runs (30% to 40%), on 150 other photos of the same collection. Photos: Julien de la Bruère-Terreault, CC BY-SA 4.0 [6].</div>
+<div class="footline">Our measurement<span v-if="$clicks > 0">, mean of five runs (30% to 40%)</span>, on 150 other photos of the same collection. Photos: Julien de la Bruère-Terreault, CC BY-SA 4.0 [6].</div>
 
 ---
 
@@ -592,11 +579,11 @@ The model never signs its **own** report card.
 
 <div class="callout mt-5 text-2xl">
 
-Same network, same GPU. Somebody **noticed**, looked, and labelled fifteen photos.
+Same network. Somebody **noticed**, and labelled fifteen photos. One hand is easy; on many hands it went from 36% to **85%**.
 
 </div>
 
-<div class="footline">Our measurement, mean of five runs. Left number: the hand from Day 1, one person, one background. On the many hands of the green table, fifteen labels took it from 36% to 85%.</div>
+<div class="footline">Our measurement, mean of five runs. Left number: the hand from Day 1, one person, one background. Many hands: the photos on the green table.</div>
 
 <!--
 - The model was never the hard part. The loop around it is the course.

@@ -3,7 +3,7 @@ theme: ../theme
 title: Project work
 info: Lecture in 02476 Machine Learning Operations, DTU
 exportFilename: project
-duration: 20min
+duration: 25min
 layout: cover
 ---
 

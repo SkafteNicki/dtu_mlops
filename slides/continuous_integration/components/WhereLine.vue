@@ -28,7 +28,7 @@ const BAD = [33.3, 40.6]
       <path class="mark" :d="`M${x(90)},44 V${base}`" />
       <text class="end b" :x="x(90) + 62" y="14">90%: 11 of 21 healthy runs fail</text>
       <path class="mark hot" :d="`M${x(60)},44 V${base}`" />
-      <text class="b hot end" :x="x(60) + 26" y="14">60%: only the bugs fail</text>
+      <text class="b hot end" :x="x(60) + 26" y="14">60%: no healthy run fails</text>
     </g>
   </svg>
 </template>

@@ -3,7 +3,7 @@ theme: ../theme
 title: Deep learning software
 info: Lecture in 02476 Machine Learning Operations, DTU
 exportFilename: deep_learning_software
-duration: 35min
+duration: 45min
 layout: cover
 ---
 

@@ -4,7 +4,7 @@ defineProps<{ shown: boolean }>()
 const QUESTIONS = ['Under 1 GB of data?', 'A small model to start from?', 'Can you collect more yourself?', 'Can a stranger try it?']
 const IDEAS = [
   { icon: 'avo', name: 'Is my avocado ripe?', good: true, a: [[1, '0.5 GB'], [1, 'ResNet-18'], [1, 'buy avocados'], [1, 'take a photo']] },
-  { icon: 'brain', name: 'Find tumours in brain scans', good: false, a: [[0, 'use a subset'], [1, 'MONAI has some'], [0, 'please don’t'], [0, 'who brings a brain scan?']] },
+  { icon: 'brain', name: 'Find tumours in brain scans', good: false, a: [[0, 'use a subset'], [1, 'MONAI has some'], [0, 'hospitals only'], [0, 'needs a doctor']] },
   { icon: 'llm', name: 'Train a ChatGPT from scratch', good: false, a: [[0, 'the internet'], [0, '“from scratch”'], [1, 'sure'], [1, 'in 2031']] },
   { icon: 'bolt', name: 'Tomorrow’s electricity price', good: true, a: [[1, 'a table'], [1, 'start with yesterday’s'], [1, 'arrives every day'], [1, 'when to do laundry']] },
 ] as { icon: string; name: string; good: boolean; a: [number, string][] }[]

@@ -3,7 +3,7 @@ theme: ../theme
 title: Deployment
 info: Lecture in 02476 Machine Learning Operations, DTU
 exportFilename: deployment
-duration: 35min
+duration: 45min
 layout: cover
 ---
 
@@ -278,8 +278,6 @@ It depends: how much do you want to take care of? <span class="text-accent font-
 
 <WhoManages />
 
-<PushFlow class="mt-3" />
-
 <div class="footline">After the sketchnote “Where should I run my stuff?” by Priyanka Vergadia [11]. Red as we see it; GKE Autopilot takes over more. Cloud Run functions used to be called Cloud Functions.</div>
 
 <!--
@@ -308,7 +306,7 @@ The model looks at **64 × 64 pixels**. We sent it 12 million.
 </div>
 </div>
 
-<div class="footline">Our laptop, one phone photo, median of 25. Upload: 5.8 MB at 23 Mbit/s, the median on Danish mobile networks [12], without other network delays.</div>
+<div class="footline">Our laptop, one phone photo, median of 25.<span v-if="$clicks > 0"> Upload: 5.8 MB at 23 Mbit/s, the median on Danish mobile networks [12], without other network delays.</span></div>
 
 <!--
 - Let them vote, then click. Most vote for the model or the server.
@@ -457,7 +455,7 @@ gcloud run services update-traffic rps --to-revisions=rps-v1=100   # the way bac
 
 <!--
 - Cloud Run can split traffic, but not copy it. For a shadow you write a small proxy.
-- Try the rollback before you need it. If Monday’s lecture told the Knight Capital story, point back to it.
+- Try the rollback before you need it. Point back to Monday’s Knight Capital story.
 -->
 
 ---
@@ -477,24 +475,6 @@ An A/B test answers **the question you gave it**. “Do people like it?” is no
 <!--
 - Their own words: "Unfortunately, this was the wrong call."
 -->
-
----
-
-# Every number is right. The message is not
-
-<div class="grid grid-cols-[1.12fr_1fr] gap-9 items-center">
-<IqScreen />
-<div>
-<div class="flex gap-3 items-center"><Robot mood="smug" arms="hips" :size="215" /><Say class="text-2xl!">Top 90%! I’m telling everyone.</Say></div>
-<div class="mt-5 text-2xl">
-
-Your API can be online, fast and tested, and still **say it wrong**.
-
-</div>
-</div>
-</div>
-
-<div class="footline">Our drawing. IQ scores have mean 100 and standard deviation 15, so 90.88% of people score higher.</div>
 
 ---
 

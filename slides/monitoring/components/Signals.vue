@@ -19,7 +19,7 @@ const COLS = ['ks', 'psi', 'conf'] as const
       <tr>
         <th></th>
         <th>The photos<small>biggest KS gap</small></th>
-        <th>The answers<small>PSI</small></th>
+        <th>The answers<small>change in the mix (PSI)</small></th>
         <th>Confidence<small>on average</small></th>
         <th class="truth">Accuracy<small>needs labels</small></th>
       </tr>

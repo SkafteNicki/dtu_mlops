@@ -3,7 +3,7 @@ theme: ../theme
 title: "MLOps: what is it?"
 info: Lecture in 02476 Machine Learning Operations, DTU
 exportFilename: introduction_to_mlops
-duration: 35min
+duration: 45min
 layout: cover
 ---
 
@@ -250,7 +250,7 @@ Yesterday's hands: same code, same weights, but real photos instead of computer-
 
 <div class="callout mt-5 text-xl">
 
-**To MLOps (verb):** To harmonize the creative process of data science with the discipline of software engineering, creating a continuous, automated loop that moves models from an experimental notebook to a reliable production environment.
+**To MLOps (verb):** to turn a notebook that worked once into a service that keeps working.
 
 </div>
 
