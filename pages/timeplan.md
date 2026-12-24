@@ -60,7 +60,7 @@ important topic if we ever want our applications to be used by many people at th
 Date    | Day       | Presentation topic                                                  | Frameworks                               | Format
 --------|-----------|---------------------------------------------------------------------|------------------------------------------|----------
 18/1/27 | Monday    | [Monitoring📝][monitoring]                                          | Evidently AI, Prometheus, GCP Monitoring | [Exercises](../s8_monitoring/README.md)
-19/1/27 | Tuesday   | [Scalable applications📝](../slides/day12_scaling_applications.pdf) | PyTorch, Lightning                       | [Exercises](../s9_scalable_applications/README.md)
+19/1/27 | Tuesday   | [Scalable applications📝][scaling_applications]                     | PyTorch, Lightning                       | [Exercises](../s9_scalable_applications/README.md)
 20/1/27 | Wednesday | Summary lecture                                                     | -                                        | [Projects](projects.md)
 21/1/27 | Thursday  | No lecture                                                          | -                                        | [Projects](projects.md)
 22/1/27 | Friday    | No lecture                                                          | -                                        | [Projects](projects.md)
@@ -73,3 +73,4 @@ Date    | Day       | Presentation topic                                        
 [continuous_integration]: https://skaftenicki.github.io/dtu_mlops/slides/continuous_integration/
 [deployment]: https://skaftenicki.github.io/dtu_mlops/slides/deployment/
 [monitoring]: https://skaftenicki.github.io/dtu_mlops/slides/monitoring/
+[scaling_applications]: https://skaftenicki.github.io/dtu_mlops/slides/scaling_applications/
