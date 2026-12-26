@@ -6,11 +6,11 @@
 
 !!! info "Agentic Module"
 
-![image](../figures/agent_skills_folder.png){ align=right width="230" }
+![image](../figures/agent_skills_folder.png){ align=right width="300" }
 
-Skills are folders of instructions that save your agent's context window by only being loaded on demand. In this module, you will learn what an agent skill is, why skills are essential in the agent ecosystem, skills best practices, and the difference between personal and project skills.
+Skills are folders of instructions that save your agent's context window by only being loaded on demand. In this module, you will learn the basics of modern agent skills. 
 
-You will get the opportunity to create your own skills, which will later help your team set up common project guidelines for PR review, commits, documentation, etc. The module also provides a unique opportunity to build your personal DTU HPC skill, which can hopefully be useful in your DTU compute career.
+You will get the opportunity to create your own skills, which come in handy in the project, since it allows your team to make standardlise procedures such as PR review, commits, documentation, etc for your agents. This module also provides a unique opportunity to build your personal DTU HPC skill, that most likely will be quite useful at some point in your DTU compute career.
 
 
 ## What is a skill?
@@ -26,23 +26,28 @@ my-skill/
 └── ...               # Any additional files or directories
 ```
 
-The agent only loads the metadata into it's context window on startup. When a task matches a skill's decription, the agent reads the full SKILL.md instructions into context. The agent follows the instructions, optionally executing bundled code or loading referenced files as needed. This 3 stage process is called **progressvie disclosure**
+The agent only loads the metadata into its context window on startup. When a task matches a skill's description, the agent reads the full SKILL.md instructions into context. The agent follows the instructions, optionally executing bundled code or loading referenced files as needed. This 3-stage process is called **progressive disclosure**
 
 ## Why use Agent Skills
 
-Skills primary reason to exist, is to avoid filling up the context window with unecessary information. Without them, your ai agent would a lot faster reach the 'Dumb Zone' mentioned in module A1. Skills give the agent:
+Skills' primary reason to exist is to avoid filling up the context window with unnecessary information. Without them, your AI agent would a lot faster reach the 'Dumb Zone' mentioned in module A1. Skills give the agent:
 
-* **Domain expertise** Capture specialised knowledge - from connecting to DTU HPC to getting the correct overleaf formatted text
+* **Domain expertise** Capture specialised knowledge - from connecting to DTU HPC to getting the correct Overleaf-formatted text
 * **Repeatable workflows** Turn multi-step tasks into consistent, auditable procedures with specific tests
-* **Cross-product reuse** The skills you build can be reused by yourself in different project or shared across your organisation. 
+* **Cross-product reuse** The skills you build can be reused by yourself in different projects or shared across your organisation. 
 
 * **Modular** Replace or upgrade skills without changing the whole system. 
 
 
 ## How to create a skill
 
-Creating a skill is as simple as creating one file `.agents/skills/<skill-name>/SKILL.md`. It should contain **name** — A short identifier for the skill. Must match the folder name.
-**description** — Tells the agent when to use this skill. This is how the agent decides whether to activate it. **The body** — Instructions the agent follows when the skill activates. Here, the agent is instructed to generate a random number using a terminal command, substituting the number of sides from the user’s request.
+Creating a skill is as simple as creating one file `.agents/skills/<skill-name>/SKILL.md`. 
+
+The file should contain name and description encapsulated by three hyphen-minuses `---` and then the body. 
+
+1. **name**: A short identifier for the skill. Must match the folder name.
+2. **description**: Tells the agent when to use this skill. This is how the agent decides whether to activate it.
+3. **The body**: Instructions the agent follows when the skill activates. Here, the agent is instructed to generate a random number using a terminal command, substituting the number of sides from the user’s request.
 
 
 ??? note ".agents/skills/code-review-and-quality/SKILL.md Example"
@@ -61,7 +66,7 @@ Creating a skill is as simple as creating one file `.agents/skills/<skill-name>/
         ## Overview
 
         Multi-dimensional code review with quality gates. 
-        Every change gets reviewed before merge — no exceptions. 
+        Every change gets reviewed before merge, no exceptions. 
         Review covers five axes: correctness, readability, architecture, security, and performance.
 
         **The approval standard:** Approve a change when it definitely improves overall code health, even if it isn't perfect. Perfect code doesn't exist — the goal is continuous improvement. Don't block a change because it isn't exactly how you would have written it. If it improves the codebase and follows the project's conventions, approve it.
@@ -75,11 +80,11 @@ Creating a skill is as simple as creating one file `.agents/skills/<skill-name>/
         - After any bug fix (review both the fix and the regression test)...
 
 
-## Best practises 
+## Best practices 
 
-Skills essentials for utilizing agent to their fullest potential. However, they are a tool designed for a specific purpose and they should be written with that in mind. Here are some best practises designed by [reference](https://docs.google.com/presentation/d/15bPu5c-i8D8McTh6l7SpUPk2n9M_Y-CdDQLfyzL8RD8/edit?slide=id.g37c53c6a7a5_0_3#slide=id.g37c53c6a7a5_0_3) 
+Skills are essential for utilizing agents to their fullest potential. However, they are a tool designed for a specific purpose and they should be written with that in mind. Here are some best practices designed by [Mihail Eric](https://docs.google.com/presentation/d/15bPu5c-i8D8McTh6l7SpUPk2n9M_Y-CdDQLfyzL8RD8/edit?slide=id.g37c53c6a7a5_0_3#slide=id.g37c53c6a7a5_0_3) 
 
-Keep scope focused -One skill, one clearly defined task
+Keep scope focused - One skill, one clearly defined task
 Maintain your own collection of skills that you can easily port across projects
 Mine your own transcripts 
  - Skills are processes written as markdown - dig your own chats to see where you intervened or corrected
@@ -104,84 +109,123 @@ Don’t burn tokens/time reinventing the wheel - Equip agents with a CLI tool an
 
 ### ❔ Exercises
 
+In these exercises you will write a small skill that decides how your agent writes commit messages, and check that the
+agent uses it.
 
-1. If you have not done so already in S1, copy the `s1_development_environment/exercise_files/agent_sandbox` folder to a new location outside the course material, for example your home folder:
+1. If you have not done so already in S1, copy the `s1_development_environment/exercise_files/agent_sandbox` folder to a
+    new location outside the course material, for example your home folder:
 
     ```bash
     cp -r dtu_mlops/s1_development_environment/exercise_files/agent_sandbox ~/agent_sandbox
     cd ~/agent_sandbox
     ```
 
-    You will be creating your first agent skill in this sandbox. 
-
-
-
-2. Decide on what skill you want to teach your agent. It could be anything from a way of writing docstrings above functions to the language your agent should respond in. If you can not decide, use the solution below.
-
-??? example "Solution"
-        commit-description skill 
-
-3. Create a directory for your project skill. 
+    You will create your first agent skill in this sandbox. The skill is about commits, so the sandbox has to be a git
+    repository. If it is not one already, make it one:
 
     ```bash
-        mkdir -p ~/.agents/skills/commit-description | bash
+    git init -b main
+    git add .
+    git commit -m "Initial commit"
     ```
 
-4. Create a `SKILL.md` file inside the directory. Take the skill best practices above into consideration when writing the skill. 
-
+2. Decide what you want to teach your agent. It could be anything from how to write docstrings to which language it
+    should respond in. If you cannot decide, use the example below, which the rest of the exercises follow.
 
     ??? example "Solution"
+
+        A `commit-description` skill that makes the agent write all commit messages in the same format.
+
+3. Create a folder for your skill inside the sandbox. The folder name is also the name of the skill.
+
+    ```bash
+    mkdir -p .agents/skills/commit-description
+    ```
+
+4. Create a `SKILL.md` file inside the folder. Keep it short, and use the best practices above. Pay special attention to
+    the description, since it is all the agent sees when it decides whether to load the skill.
+
+    ??? example "Solution"
+
+        ```markdown title=".agents/skills/commit-description/SKILL.md"
         ---
         name: commit-description
-        description: Writes commit descriptions. Use when creating a commit, writing a commit, or when the user asks to summarize changes for a commit.
+        description: Commit message rules for this project. Always load this skill before running git commit.
         ---
 
-        When writing a commit description:
+        1. Stage the changes and run `git diff --cached` to see what will be committed.
+        2. Write a commit message with a one-line summary, followed by these two lines:
 
-        1. Run `git diff main...HEAD` to see all changes on this branch
-        2. Write a description following this format:
+            What: one sentence on what the commit changes.
+            Why: one sentence on why the change is needed.
+        ```
 
-        ## What
-        One sentence explaining what this PR does.
-
-        ## Why
-        Brief context on why this change is needed
-
-        ## Changes
-        - Bullet points of specific changes made
-        - Group related changes together
-        - Mention any files deleted or renamed
-
-
-
-5. Make sure your skill show up in opencode or your prefered harness.
+5. Check that your skill shows up in opencode or your preferred harness.
 
     === "CLI"
-        Write opencode run /skills
+
+        Start `opencode` inside the sandbox folder and type `/skills`. Your skill should be in the list.
 
     === "Desktop"
-        Open the opencode harness and write /Skills. Your recently added skill should show up.
 
-6. Activate your skill by doing your scenario.
+        Open the sandbox folder in the opencode app and type `/skills`. Your skill should be in the list.
+
+6. Start a new session and give the agent a task where it should use the skill, without mentioning the skill. Look for a
+    call to the `skill` tool in the conversation. Then check the result yourself, without asking the agent:
+
+    ```bash
+    git log -1
+    ```
+
+    Does the commit message follow your format? If the agent did not load the skill, make the description clearer, try
+    another model, or name the skill in your prompt.
 
     ??? example "Solution"
-            Ask opencode to add a random function and commit the changes. Look at the activated functions.
 
-7. Add either a script or reference in your skill. 
+        ```txt
+        Add a function random_labels(n) to src/agent_sandbox/metrics.py that returns n random 0/1 labels, and commit
+        the changes.
+        ```
+
+        The commit message should have a summary, a `What:` line and a `Why:` line. In our tests, one free model loaded
+        the skill in most runs, while another only did so when the prompt ended with `Use the commit-description skill.`
+
+7. Add a reference file to your skill, and tell the agent in `SKILL.md` when to read it. The agent does not know what
+    the file is for unless you say so.
 
     ??? example "Solution"
-                
-                .agents/skills/
-                └── git-release/
-                    ├── SKILL.md
-                    ├── scripts/
-                    │   └── script.ts
-                    └── references/
-                        └── reference.md
-                
-                add reference.md with your company policy for the commit messages. 
 
-8. Activate your skill again and confirm it still works.
+        ```text
+        .agents/skills/
+        └── commit-description/
+            ├── SKILL.md
+            └── references/
+                └── commit-policy.md
+        ```
+
+        Write one rule in `commit-policy.md`:
+
+        ```markdown
+        The one-line summary must start with `[sandbox]`.
+        ```
+
+        Then add a third step to the end of `SKILL.md`:
+
+        ```markdown
+        3. Read `references/commit-policy.md` and make sure the message follows it.
+        ```
+
+8. Start a new session, give the agent another small task that ends with a commit, and run `git log -1` again. Does the
+    message follow the rule from your reference file?
+
+    ??? example "Solution"
+
+        ```txt
+        Add a function count_positives(labels) to src/agent_sandbox/metrics.py that returns the number of 1s, and
+        commit the changes.
+        ```
+
+        The first line of the commit message should now start with `[sandbox]`.
 
 
 ## Where Skills live in your project
