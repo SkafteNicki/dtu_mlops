@@ -316,6 +316,9 @@ metrics. This allows for better iteration of models and training procedure.
             3. Look at the importance/correlation plot to see what hyperparameters have the largest impact on the
                 results.
 
+    If you want to know more about how such a search works, take a look at the module on
+    [hyperparameter optimization](../s10_extra/hyperparameters.md).
+
 9. Next we need to understand the [W&B Registry](https://docs.wandb.ai/guides/registry) (formerly known as the
     model registry), which will be very important later on when we get to the deployment of our models. The registry is
     a centralized place for storing and versioning models. Importantly, any model in the registry is immutable, meaning

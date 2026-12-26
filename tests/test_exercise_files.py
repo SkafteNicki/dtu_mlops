@@ -82,7 +82,6 @@ SKIP_IMPORT: dict[str, str] = {
         "reads reviews.csv and fine-tunes BERT for 10 epochs at module level"
     ),
     "s10_extra/exercise_files/knn_iris.py": "fits a KNN pipeline on iris and writes model.joblib at import time",
-    "s10_extra/exercise_files/cross_validate.py": "runs a 200-combination random forest grid search at import time",
     # Network: downloads datasets, model weights or nltk corpora at import time.
     "s8_monitoring/exercise_files/clip_features.py": "downloads CLIP weights from HuggingFace at import time",
     "s8_monitoring/exercise_files/image_drift.py": (
