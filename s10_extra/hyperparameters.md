@@ -40,57 +40,193 @@ the most for your model, and spending your time on those.
 
 [Exercise files](https://github.com/SkafteNicki/dtu_mlops/tree/main/s10_extra/exercise_files){ .md-button }
 
-1. Start by installing optuna:
+1. Start by installing Optuna and its dashboard. We also need [plotly](https://plotly.com/python/), which Optuna uses to
+    make plots, and scikit-learn, where we get our data from:
 
     ```bash
-    uv add optuna
+    uv add optuna optuna-dashboard plotly scikit-learn
     ```
 
-2. Initially we will look at the `cross_validate.py` file. It implements simple K-fold cross validation of
-    a random forest on the sklearn digits dataset (a subset of MNIST). Look over the script and try to run it.
+2. Before we use Optuna, let's look at the problem it solves. The `train_digits.py` script trains a small neural network
+    to recognize handwritten digits from the
+    [digits dataset](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html). It looks
+    like MNIST but is much smaller, with only 1,797 images of 8 x 8 pixels. The script does a *grid search*, meaning
+    that it trains the network once for every combination of the values we give it. The two hyperparameters are:
 
-3. We will now try to write the same code in optuna. Please note that the script have a variable `OPTUNA=False`
-    that you can use to change what part of the code should run. The three main concepts of optuna is
+    * The learning rate: how big a step the network takes each time it updates its weights.
+    * The hidden size: the number of neurons in the hidden layer, i.e. how much room the network has to learn patterns.
 
-    * A trial: a single experiment
+    We try five values for each of them.
 
-    * A study: a collection of trials
+    1. Look over the script and run it. How many times is the network trained, and which combination is the best?
 
-    * The objective: function to determine how "good" a trial is
+        ```bash
+        uv run train_digits.py
+        ```
 
-    Lets start by writing the objective function, which we have already started in the script. For now you do
-    not need to care about the `trial` argument, just assume that it contains the hyperparameters needed to
-    define your random forest model. The output of the objective function should be a single number that we
-    want to optimize. (HINT: did you remember to do K-fold crossvalidation inside your objective function?)
+        ??? success "Solution"
 
-4. Next lets focus on the trial. Inside the `objective` function the trial should be used to suggest what
-    parameters to use next. Take a look at the documentation for
-    [trial](https://optuna.readthedocs.io/en/stable/reference/generated/optuna.trial.Trial.html) or take a look at
-    the [code examples](https://optuna.org/#code_examples) and figure out how to define the hyperparameter of the model.
+            The network is trained 5 x 5 = 25 times. The best combination should be a learning rate of 0.01 and a hidden
+            size of 256. Several others are so close that the winner may be different on your computer.
 
-5. Finally lets launch a study. It can be as simple as
+    2. The script also saves a map of all the results in `grid_search.png`. What happens when the learning rate is very
+        small or very large? Is a larger network always better?
 
-    ```python
-    study = optuna.create_study()
-    study.optimize(objective, n_trials=100)
-    ```
+        ??? success "Solution"
 
-    but lets play around a bit with it:
+            With the smallest learning rate the network hardly learns anything in 10 epochs, and the small networks end
+            up at around 10%, which is the same as guessing between ten digits. The two largest learning rates both work
+            well. A larger network helps when the learning rate is small, but with a learning rate of 0.01 the smallest
+            network is about as good as the largest.
 
-    1. By default the `.optimize` method will minimize the objective (by definition the optimum of an objective
-        function is at its minimum). Is the score your objective function is returning something that should
-        be minimized? If not, a simple solution is to put a `-` in front of the metric. However, look through
-        the documentation on how to change the **direction** of the optimization.
+    3. The network has four more hyperparameters: `dropout`, `batch_size`, `activation` and `batch_norm`. How many times
+        would we need to train the network if we also tried five values for each of the first three, and `batch_norm`
+        both on and off? How much longer would that take than the grid search you just ran?
 
-    2. Optuna will by default do Bayesian optimization when sampling the hyperparameters (using the
-        tree-structured Parzen estimator (TPE) for suggesting new trials). However, since this example is quite
-        simple, we can actually perform a full grid search. How would you do this in Optuna?
+        ??? success "Solution"
 
-    3. Compare the performance of a single optuna run using Bayesian optimization with `n_trials=10` with a
-        exhaustive grid search that have search through all hyperparameters. What is the performance/time
-        trade-off for these two solutions?
+            It would take 5 x 5 x 5 x 5 x 5 x 2 = 6250 trainings, so 250 times longer. That is still possible for a
+            network this small, but for a model that takes five minutes to train it would be three weeks. We therefore
+            need a way to search that does not try everything.
 
-6. In addition to doing Bayesian optimization, the other great part about Optuna is that it have native support
+3. Now let's see if Optuna can do better with the same number of trainings. There are three concepts you need to know:
+
+    * A *trial* is a single training of the network with one set of hyperparameters.
+    * A *study* is the whole search, meaning a collection of trials.
+    * The *objective* is a function that takes a trial and returns the number we want to optimize, in our case the
+        accuracy on the validation set.
+
+    Create a new script for this exercise. Do not call it `optuna.py`, because Python will then import your own script
+    instead of the package.
+
+    1. Write the objective function. It should ask the trial for a learning rate between 0.00001 and 0.1 and a hidden
+        size between 32 and 512, and return the accuracy from the `train` function in `train_digits.py`. Look through the
+        documentation of the
+        [trial](https://optuna.readthedocs.io/en/stable/reference/generated/optuna.trial.Trial.html) to find out how to
+        ask for a number.
+
+        ??? success "Solution"
+
+            ```python
+            import optuna
+            from train_digits import train
+
+
+            def objective(trial):
+                lr = trial.suggest_float("lr", 1e-5, 1e-1, log=True)
+                hidden_size = trial.suggest_int("hidden_size", 32, 512, log=True)
+                return train(lr=lr, hidden_size=hidden_size)
+            ```
+
+    2. The functions `suggest_float` and `suggest_int` both have an argument called `log`. What does it do, and why is
+        it a good idea to use `log=True` for the learning rate?
+
+        ??? success "Solution"
+
+            Without it, all values between 0.00001 and 0.1 are equally likely to begin with, meaning that 90% of them
+            are above 0.01. With `log=True`, a value between 0.0001 and 0.001 is just as likely as one between 0.01 and
+            0.1, so we also get to try the small learning rates.
+
+    3. Next, add the four remaining hyperparameters to your objective function. For some of them we have already defined
+        the search space, but for the rest you need to come up with a good range of values yourself.
+
+        Hyperparameter | What it does                                              | Search space                      |
+        ---------------|-----------------------------------------------------------|-----------------------------------|
+        `dropout`      | Share of neurons that are randomly turned off in training | ???                               |
+        `batch_size`   | Number of images the network sees before each step        | ???                               |
+        `batch_norm`   | Whether to normalize the values inside the network        | True, False                       |
+        `activation`   | The activation function between the layers                | ReLU, Tanh, RReLU, LeakyReLU, ELU |
+
+        ??? success "Solution"
+
+            Your ranges for `dropout` and `batch_size` may be different, but dropout is rarely higher than 0.5:
+
+            ```python
+            def objective(trial):
+                return train(
+                    lr=trial.suggest_float("lr", 1e-5, 1e-1, log=True),
+                    hidden_size=trial.suggest_int("hidden_size", 32, 512, log=True),
+                    dropout=trial.suggest_float("dropout", 0.0, 0.5),
+                    batch_size=trial.suggest_categorical("batch_size", [16, 32, 64, 128, 256]),
+                    batch_norm=trial.suggest_categorical("batch_norm", [True, False]),
+                    activation=trial.suggest_categorical("activation", ["ReLU", "Tanh", "RReLU", "LeakyReLU", "ELU"]),
+                )
+            ```
+
+    4. Create a study and run 25 trials, which is the same number of trainings as in the grid search we did in the
+        previous exercise. Optuna minimizes the objective by default. Is that what we want? If not, look at the
+        documentation of
+        [create_study](https://optuna.readthedocs.io/en/stable/reference/generated/optuna.create_study.html) to find out
+        how to change it. Print the best accuracy and the hyperparameters that gave it.
+
+        ??? success "Solution"
+
+            We want the accuracy to be as high as possible, so we need to maximize it:
+
+            ```python
+            study = optuna.create_study(direction="maximize")
+            study.optimize(objective, n_trials=25)
+            print(study.best_value, study.best_params)
+            ```
+
+            The direction depends on the objective. We want a high accuracy, but if the function returned the loss
+            instead, e.g. the cross-entropy, we would want to minimize it.
+
+    5. Did Optuna find a better combination than the grid search? It helps to know that the first 10 trials are random,
+        such that Optuna has something to learn from. This is how the default method, called `TPESampler`, works. You
+        can find the other methods in
+        [this table](https://optuna.readthedocs.io/en/stable/reference/samplers/index.html).
+
+        ??? success "Solution"
+
+            Optuna should find a better combination, with an accuracy of around 97-98% compared to 96% for the grid
+            search. Both trained the network 25 times, but Optuna searched through six hyperparameters instead of two.
+            That alone helps, so even one of the random trials may beat the grid. Keep in mind that the validation
+            set only has around 360 images, so one percentage point is just three or four images.
+
+    6. Let's see where Optuna searched. Use
+        [plot_contour](https://optuna.readthedocs.io/en/stable/reference/visualization/generated/optuna.visualization.plot_contour.html)
+        to draw the same map of the learning rate and the hidden size as in the previous exercise. Save it with
+        `figure.write_html("contour.html")` and open the file in your browser. Each dot is a trial. Where are most of
+        them?
+
+        ??? success "Solution"
+
+            ```python
+            figure = optuna.visualization.plot_contour(study, params=["lr", "hidden_size"])
+            figure.write_html("contour.html")
+            ```
+
+            Darker means a higher accuracy, and most of the dots should be in the dark area. The grid search spent just
+            as much time on the bad combinations as on the good ones, while Optuna mostly tries values close to those
+            that already worked well.
+
+    7. To really see what Optuna learns, let's give it more trials. Run two new studies with 100 trials each: one as
+        before, and one with `sampler=optuna.samplers.RandomSampler()`, which picks every value at random. Give each
+        study a `study_name` and draw them in the same plot with
+        [plot_optimization_history](https://optuna.readthedocs.io/en/stable/reference/visualization/generated/optuna.visualization.plot_optimization_history.html).
+        What is the difference between the two?
+
+        ??? success "Solution"
+
+            ```python
+            optuna_study = optuna.create_study(study_name="Optuna", direction="maximize")
+            optuna_study.optimize(objective, n_trials=100)
+
+            random_study = optuna.create_study(
+                study_name="Random", direction="maximize", sampler=optuna.samplers.RandomSampler()
+            )
+            random_study.optimize(objective, n_trials=100)
+
+            figure = optuna.visualization.plot_optimization_history([optuna_study, random_study])
+            figure.write_html("history.html")
+            ```
+
+            The first 10 trials are random in both studies. After that, most of the trials from Optuna get a high
+            accuracy, while the random ones keep jumping up and down. The best trials are still close to each other,
+            because a lucky guess gets you far on a problem this easy.
+
+4. In addition to doing Bayesian optimization, the other great part about Optuna is that it have native support
     for **Pruning** unpromising trials. Pruning refers to the user stopping trials for hyperparameter combinations
     that does not seem to lead anywhere. You may have learning rate that is so high that training is diverging or
     a neural network with too many parameters so it is just overfitting to the training data. This however begs the
@@ -136,7 +272,7 @@ the most for your model, and spending your time on those.
     8. Finally, what parameter combination achieved the best performance? What is the test set performance for this
         set of parameters. Did you improve over the initial set of hyperparameters?
 
-7. The exercises until now have focused on doing the hyperparameter searching sequentially, meaning that we test one
+5. The exercises until now have focused on doing the hyperparameter searching sequentially, meaning that we test one
     set of parameters at a time. It is a fine approach because you can easily let it run for a week without any
     interaction. However, assuming that you have the computational resources to run in parallel, how do you do that?
 
