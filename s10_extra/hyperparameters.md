@@ -50,8 +50,9 @@ the most for your model and problem, and spending your time on those.
 2. Before we use Optuna, let's look at the problem it solves. The `train_cifar.py` script trains a small convolutional
     network to recognize what is in a photo, e.g. a cat, a truck or a ship. The photos come from
     [CIFAR-10](https://huggingface.co/datasets/uoft-cs/cifar10), which has ten classes and images of only 32 x 32
-    pixels. To keep the training short, the script downloads just 10,000 of the 60,000 images. It trains on 2,000 of
-    them and uses another 2,000 as a validation set.
+    pixels. To keep the training short, the script downloads just 10,000 of the 60,000 images (the official test set)
+    and makes its own split. It trains on 2,000 of them, uses another 2,000 as a validation set, and leaves the rest for
+    testing at the end.
 
     <figure markdown>
     ![Image](../figures/cifar10.png){ width="800" }
@@ -91,6 +92,9 @@ the most for your model and problem, and spending your time on those.
             does not learn at all and just guesses. In between, a larger network is usually better, but not always. With
             a learning rate of 0.01 the largest network does worse than the smaller ones. The best value of one
             hyperparameter therefore depends on the others, so we cannot just tune them one at a time.
+
+            The best network also has the most channels we tried, so an even larger one might do better. You would then
+            normally widen the search.
 
     3. The network has four more tunable hyperparameters: `dropout`, `batch_size`, `activation` and `batch_norm`. How
         many times would we need to train the network if we also tried five values for each of the first three, and
@@ -191,8 +195,9 @@ the most for your model and problem, and spending your time on those.
             print(study.best_value, study.best_params)
             ```
 
-            Optuna should find a better combination than the grid search, with an accuracy of around 51-58% compared to
-            49%. Both trained the network 25 times, but Optuna could also change the four other hyperparameters.
+            Optuna should usually find a better combination than the grid search, with an accuracy of around 51-58%
+            compared to 49%. Both trained the network 25 times, but Optuna could also change the four other
+            hyperparameters.
 
     5. To really see what Optuna learns, let's give it more trials. The part of Optuna that picks the next values is
         called a [*sampler*](https://optuna.readthedocs.io/en/stable/reference/samplers/index.html). The default one is
@@ -363,8 +368,8 @@ the most for your model and problem, and spending your time on those.
             study.enqueue_trial(best, skip_if_exists=True)
             ```
 
-            The search now starts from a good network instead of a random one, and it can only get better from there.
-            `skip_if_exists=True` makes sure that the same values are not added again when you continue the study.
+            The search now starts from good hyperparameters instead of random ones. `skip_if_exists=True` makes sure
+            that the same values are not added again when you continue the study.
 
     3. Now run the script in two terminals at the same time, with 15 trials in each. Without a GPU, this takes around
         5-10 minutes. What happens to the study? If you set a `seed` in the sampler, why should it not be the same in
@@ -400,7 +405,27 @@ the most for your model and problem, and spending your time on those.
             Still, `batch_norm` often gets a low score. That does not mean it is useless, only that the others changed
             the accuracy even more.
 
-    5. (Optional) Do you want to follow a search while it is running? The Optuna dashboard shows the plots from this
+    5. Finally, let's find out how good your best network really is. Train it again with `study.best_params`, and use
+        the `test` argument of `train` to test it on images that it has never seen. Is the accuracy the same as
+        `study.best_value`? And why should we not use the test images during the search?
+
+        ??? success "Solution"
+
+            ```python
+            from train_cifar import train
+
+            print(study.best_value, train(**study.best_params, epochs=20, test=True))
+            ```
+
+            The accuracy on the test images is usually a bit lower. We picked the best of many trials, so its accuracy
+            on the validation images is partly luck. If we also used the test images during the search, or kept tuning
+            after testing, the same would happen to them, and we would have no images left to tell us how good the
+            network really is.
+
+            In a real project, you would first train the best network on more images and for longer. We kept both small
+            to save time.
+
+    6. (Optional) Do you want to follow a search while it is running? The Optuna dashboard shows the plots from this
         module and updates them live. Start it with the command below, and open <http://localhost:8080> in your browser.
 
         ```bash

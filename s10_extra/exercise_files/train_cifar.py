@@ -39,18 +39,20 @@ class MyAwesomeModel(nn.Module):
 
 
 @functools.cache  # only load the images once, because we train many times
-def cifar10() -> tuple[TensorDataset, TensorDataset]:
-    """Return train and validation datasets with 2,000 images each from CIFAR-10."""
+def cifar10() -> tuple[TensorDataset, TensorDataset, TensorDataset]:
+    """Return train, validation and test datasets with 2,000, 2,000 and 6,000 images from CIFAR-10."""
+    # we only download the official test set, because it is small, and make our own split of it
     url = "hf://datasets/uoft-cs/cifar10/plain_text/test-00000-of-00001.parquet"
     data = load_dataset("parquet", data_files=url, split="train").with_format("torch")[:]
     images = data["img"] / 127.5 - 1  # from [0, 255] to [-1, 1]
     target = data["label"]
 
     idx = torch.randperm(len(images), generator=torch.Generator().manual_seed(42))
-    train_idx, val_idx = idx[:2000], idx[2000:4000]
+    train_idx, val_idx, test_idx = idx[:2000], idx[2000:4000], idx[4000:]
     train_set = TensorDataset(images[train_idx], target[train_idx])
     val_set = TensorDataset(images[val_idx], target[val_idx])
-    return train_set, val_set
+    test_set = TensorDataset(images[test_idx], target[test_idx])
+    return train_set, val_set, test_set
 
 
 def evaluate(model: nn.Module, dataset: TensorDataset) -> float:
@@ -76,11 +78,12 @@ def train(
     batch_norm: bool = False,
     activation: str = "ReLU",
     epochs: int = 10,
+    test: bool = False,
 ) -> float:
-    """Train a model on CIFAR-10 and return its accuracy on the validation set."""
+    """Train a model on CIFAR-10 and return its accuracy on the validation set, or on the test set if `test=True`."""
     torch.manual_seed(42)
     model = MyAwesomeModel(channels, dropout, batch_norm, activation).to(DEVICE)
-    train_set, val_set = cifar10()
+    train_set, val_set, test_set = cifar10()
 
     train_dataloader = DataLoader(train_set, batch_size=batch_size, shuffle=True)
 
@@ -97,7 +100,7 @@ def train(
             loss.backward()
             optimizer.step()
 
-    return evaluate(model, val_set)
+    return evaluate(model, test_set if test else val_set)
 
 
 if __name__ == "__main__":
