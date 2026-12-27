@@ -8,8 +8,10 @@ copyright: Copyright &copy; 2021 - 2026 Nicki Skafte Detlefsen
 theme:
   language: en
   name: material
-  favicon: figures/favicon.png
-  logo: figures/mlops_cycle.png
+  custom_dir: overrides
+  favicon: figures/mlops_favicon.svg
+  logo: figures/mlops_mark.svg
+  font: false
   icon:
     repo: fontawesome/brands/github
     edit: material/pencil
@@ -17,13 +19,15 @@ theme:
   palette:
     # Palette toggle for light mode
     - scheme: default
-      primary: light blue
+      primary: custom
+      accent: custom
       toggle:
         icon: material/brightness-7
         name: Switch to dark mode
     # Palette toggle for dark mode
     - scheme: slate
-      primary: indigo
+      primary: custom
+      accent: custom
       toggle:
         icon: material/brightness-4
         name: Switch to light mode
@@ -81,6 +85,9 @@ plugins:
         - s10_extra/quantization.md
         - samples/README.md
         - tools/README.md
+
+extra_css:
+  - stylesheets/extra.css
 
 extra:
   version:
