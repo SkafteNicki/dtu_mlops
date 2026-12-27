@@ -225,10 +225,11 @@ the most for your model and problem, and spending your time on those.
             ```
 
             The first 10 trials are random in both studies. After that, most of the trials from Optuna beat the grid
-            search, while only around one in ten of the random ones do. In the contour plot, darker means a higher
-            accuracy, and most of the dots should be in the dark area. This is the strength of Optuna: it spends its
-            time on values that work well. It usually also ends up with the best network, but not every time, because
-            the random search can be lucky.
+            search, while only around one in ten of the random ones do.
+
+            In the contour plot, darker means a higher accuracy, and most of the dots should be in the dark area. This
+            is the strength of Optuna: it spends its time on values that work well. It usually also ends up with the
+            best network, but not every time, because the random search can be lucky.
 
 4. Until now we have trained every network to the end, even when it was clear early on that it would never be good.
     Optuna can stop such a trial early, which is called *pruning*.
@@ -288,9 +289,9 @@ the most for your model and problem, and spending your time on those.
             optuna.visualization.plot_intermediate_values(study).write_html("pruning.html")
             ```
 
-            The study with pruning should only take around half the time. Its best network may be a bit better or worse,
-            because there is some luck in every search. You can spend the time you saved on more trials, and the longer
-            you search, the more this pays off.
+            The study with pruning should take around half the time, but this varies a lot from search to search. Its
+            best network may be a bit better or worse, because there is some luck in every search. You can spend the
+            time you saved on more trials.
 
     3. Let's see which trials were stopped. Open your plot, where each line is the accuracy of one trial during the
         training. How do you think the `MedianPruner` decides when to stop a trial? The name is a hint.
@@ -301,15 +302,6 @@ the most for your model and problem, and spending your time on those.
             epoch, where only the trials that ran to the end count. The short lines are the trials that were stopped,
             and a single dot is a trial that was stopped after the first epoch. The first five trials always run to the
             end (`n_startup_trials=5`), because Optuna needs something to compare with.
-
-    4. Many of the trials were probably stopped after only one epoch. What can go wrong when we stop them that early,
-        and which hyperparameter should you be especially careful with?
-
-        ??? success "Solution"
-
-            Some trials start slowly but end up good, and those may be stopped too early. Be careful with the learning
-            rate, because a small one makes a slow start but may catch up later. To give all trials some time, you can
-            use e.g. `MedianPruner(n_warmup_steps=5)`, which never stops a trial in the first 5 epochs.
 
 5. Until now, every study has only been kept in memory, so it is gone as soon as your script ends. If we save it to a
     file instead, we can continue the search later, or run it in several terminals at once.
@@ -409,8 +401,8 @@ the most for your model and problem, and spending your time on those.
             * Lower the learning rate during the training. The network takes big steps in the beginning, when it has a
                 lot to learn, and small ones at the end, when it only needs the last adjustments.
 
-            Not every idea helps. Rotating the images by up to 45 degrees made the network worse in our tests, because
-            you rarely see a truck standing on its nose.
+            Not every idea helps. Rotating the images by up to 45 degrees made the network worse in our tests, probably
+            because you rarely see a truck standing on its nose.
 
             To try both, add the arguments `flip: float = 0.0` and `lr_decay: bool = False` to `train`, and change the
             training loop:
@@ -484,12 +476,13 @@ the most for your model and problem, and spending your time on those.
             ```
 
             With our two ideas, the accuracy on the test images should be higher. In our tests it was around 7
-            percentage points on average, but anything from 2 to 13 for a single search. The best accuracy from a search
-            is not a fair comparison, because it belongs to the luckiest of 30 trials. Even the same network gets a
-            slightly different accuracy with every seed, so we take the average of three, on images that the search has
-            never seen.
+            percentage points higher on average, but anything from 2 to 13 for a single search.
 
-            Did your idea not help? That is just as useful to know, and it is how most ideas end.
+            The best accuracy from a search is not a fair comparison, because it belongs to the luckiest of 30 trials.
+            Even the same network gets a slightly different accuracy with every seed, so we take the average of three,
+            on images that the search has never seen.
+
+            Did your idea not help? That is just as useful to know.
 
 ## 🧠 Knowledge check
 
@@ -510,21 +503,9 @@ the most for your model and problem, and spending your time on those.
     ??? success "Solution"
 
         It helps the most when the training is long and you can see early on that a run is bad. Be careful when good
-        runs can start slowly, because they may be stopped too early. Pruning also needs results along the way, so it
-        does not work for a model that only gives you a result at the very end.
-
-3. Your model takes a week to train, so you cannot afford to train it 50 times. How could you still find good
-    hyperparameters?
-
-    ??? success "Solution"
-
-        There are several ways, and you can combine them:
-
-        * Search with a small part of the data or a smaller model, and only train the full model with the best values.
-            They may not be perfect for the full model, but they are usually a good place to start.
-        * Stop the bad runs early with pruning.
-        * Start from values that worked for others on a similar problem, and only search over the few hyperparameters
-            that matter the most.
+        runs can start slowly, e.g. because of a small learning rate, since they may be stopped too early. You can then
+        use `MedianPruner(n_warmup_steps=5)`, which never stops a trial in the first 5 epochs. Pruning also needs
+        results along the way, so it does not work for a model that only gives you a result at the very end.
 
 This ends the module on hyperparameter optimization. If you want to log every trial to W&B, use the
 [callback on OptunaHub](https://hub.optuna.org/callbacks/wandb/), because the older one in `optuna-integration` is
