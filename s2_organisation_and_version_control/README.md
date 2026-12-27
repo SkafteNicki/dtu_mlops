@@ -16,6 +16,12 @@
 
     [:octicons-arrow-right-24: M6: Code Structure](code_structure.md)
 
+- ![](../figures/agent_skills_folder.png){align=right : style="height:100px;width:100px"}
+
+    Learn how to write good, reproducible skills that teach your coding agent to work the way you and your team do.
+
+    [:octicons-arrow-right-24: A4: Creating good, reproducible skills](agent_skills.md)
+
 - ![](../figures/icons/pep8.png){align=right : style="height:100px;width:100px"}
 
     Learn different coding practices, including application logging, and how to use them to improve the quality of
