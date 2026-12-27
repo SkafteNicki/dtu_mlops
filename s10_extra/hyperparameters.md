@@ -51,7 +51,7 @@ the most for your model and problem, and spending your time on those.
     network to recognize what is in a photo, e.g. a cat, a truck or a ship. The photos come from
     [CIFAR-10](https://huggingface.co/datasets/uoft-cs/cifar10), which has ten classes and images of only 32 x 32
     pixels. To keep the training short, the script downloads just 10,000 of the 60,000 images. It trains on 2,000 of
-    them, uses another 2,000 as a validation set, and leaves the rest for testing at the end.
+    them and uses another 2,000 as a validation set.
 
     <figure markdown>
     ![Image](../figures/cifar10.png){ width="800" }
@@ -171,7 +171,8 @@ the most for your model and problem, and spending your time on those.
                 )
             ```
 
-            These are not the only hyperparameters, and later you are going to add one of your own.
+            These are not the only things you can tune. You could also transform the training images, e.g. flip some of
+            them, and let Optuna choose how many.
 
     4. Create a study and run 25 trials, which is the same number of training runs as in the grid search we did in the
         previous exercise. Optuna minimizes the objective by default. Is that what we want? If not, look at the
@@ -363,8 +364,9 @@ the most for your model and problem, and spending your time on those.
             The search now starts from a good network instead of a random one, and it can only get better from there.
             `skip_if_exists=True` makes sure that the same values are not added again when you continue the study.
 
-    3. Now run the script in two terminals at the same time. What happens to the study? If you set a `seed` in the
-        sampler, why should it not be the same in both terminals?
+    3. Now run the script in two terminals at the same time, with 15 trials in each. Without a GPU, this takes around
+        5-10 minutes. What happens to the study? If you set a `seed` in the sampler, why should it not be the same in
+        both terminals?
 
         ??? success "Solution"
 
@@ -375,114 +377,33 @@ the most for your model and problem, and spending your time on those.
             A file works well for one computer. To search on several computers at once, Optuna recommends a database
             that all of them can reach, e.g. PostgreSQL or MySQL.
 
-    4. (Optional) Do you want to follow a search while it is running? The Optuna dashboard shows the plots from this
+    4. The study is saved in `optuna.log`, so you can make plots of it without running the search again. Load it in a
+        new script with `optuna.load_study`. Which hyperparameters mattered the most, and which values of them worked
+        well? Find two of Optuna's plots that can answer this.
+
+        ??? success "Solution"
+
+            The new script needs the same `storage` as before, and the name of your own study:
+
+            ```python
+            study = optuna.load_study(study_name="cifar_best", storage=storage)
+            optuna.visualization.plot_param_importances(study).write_html("importance.html")
+            optuna.visualization.plot_slice(study).write_html("slice.html")
+            ```
+
+            The ranking changes from search to search, but the learning rate is usually near the top, together with the
+            number of channels or `dropout`. In our tests, the best networks usually had a learning rate around 0.001,
+            more than 50 channels and `batch_norm` turned on.
+
+            Still, `batch_norm` often gets a low score. That does not mean it is useless, only that the others changed
+            the accuracy even more.
+
+    5. (Optional) Do you want to follow a search while it is running? The Optuna dashboard shows the plots from this
         module and updates them live. Start it with the command below, and open <http://localhost:8080> in your browser.
 
         ```bash
         uvx optuna-dashboard optuna.log
         ```
-
-6. Now it is your turn to improve the network. Until now I have told you which hyperparameters to search over, but
-    coming up with them yourself is an important part of the job.
-
-    1. Look at the images from exercise 2 and at the `train` function. What could make the network better? Come up with
-        at least one new hyperparameter, guess what its best value is, and add it to both `train` and your objective
-        function. You could change the training images with one of the
-        [transforms from torchvision](https://docs.pytorch.org/vision/stable/transforms.html), or change something in
-        the network or the training. Make sure that the search space includes a value that turns your idea off, such
-        that Optuna can also tell you that it does not help.
-
-        ??? success "Solution"
-
-            Here are two ideas that clearly improve the network:
-
-            * Flip some of the images. A cat facing left is just as much a cat as one facing right, so the network gets
-                new examples for free.
-            * Lower the learning rate during the training. The network takes big steps in the beginning, when it has a
-                lot to learn, and small ones at the end, when it only needs the last adjustments.
-
-            Not every idea helps. Rotating the images by up to 45 degrees made the network worse in our tests, probably
-            because you rarely see a truck standing on its nose.
-
-            To try both, add the arguments `flip: float = 0.0` and `lr_decay: bool = False` to `train`, and change the
-            training loop:
-
-            ```python
-            from torchvision.transforms import v2
-
-            flip_image = v2.RandomHorizontalFlip(flip)
-            scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs)
-            for epoch in range(epochs):
-                model.train()
-                for img, target in train_dataloader:
-                    img = torch.stack([flip_image(i) for i in img])
-                    ...  # the same as before
-                if lr_decay:
-                    scheduler.step()
-            ```
-
-            We flip the images one at a time, because otherwise the whole batch is flipped in the same way. In the
-            objective function, add:
-
-            ```python
-            flip=trial.suggest_float("flip", 0.0, 0.5),
-            lr_decay=trial.suggest_categorical("lr_decay", [True, False]),
-            ```
-
-    2. Let Optuna search with 30 trials and pruning. Save the study in your file, such that you can make plots without
-        running the search again. Without a GPU, this takes around 5-10 minutes.
-
-        ??? success "Solution"
-
-            ```python
-            study = optuna.create_study(
-                study_name="my_idea", direction="maximize", storage=storage, load_if_exists=True
-            )
-            study.optimize(objective, n_trials=30)
-            ```
-
-            You can then load it in a new script, which needs the same imports and the same `storage` as before:
-
-            ```python
-            study = optuna.load_study(study_name="my_idea", storage=storage)
-            ```
-
-    3. Which hyperparameters mattered the most, and which values of your own one worked well? Find two of Optuna's plots
-        that can answer this, and make them for your study. Was your guess close?
-
-        ??? success "Solution"
-
-            ```python
-            optuna.visualization.plot_param_importances(study).write_html("importance.html")
-            optuna.visualization.plot_slice(study, params=["flip", "lr_decay"]).write_html("slice.html")
-            ```
-
-            It changes from search to search, but the learning rate, the number of channels and `dropout` are often at
-            the top. Our own two often get a low score. That does not mean they are useless, only that the others
-            changed the accuracy even more. In our tests, the best networks usually had `lr_decay` turned on and flipped
-            around 20-50% of the images.
-
-    4. Finally, let's find out if your idea really works. Train the best network for 40 epochs with your idea and again
-        without it, and compare them. How do you make the comparison fair? The `seed` and `test` arguments of `train`
-        can help you. Without a GPU, this takes around 5 minutes.
-
-        ??? success "Solution"
-
-            ```python
-            best = study.best_params
-            for name, params in [("with", best), ("without", {**best, "flip": 0.0, "lr_decay": False})]:
-                scores = [train(**params, epochs=40, seed=seed, test=True) for seed in (1, 2, 3)]
-                print(f"{name} our ideas: {sum(scores) / 3:.3f}")
-            ```
-
-            With our two ideas, the accuracy on the test images should be higher. In our tests it was around 7
-            percentage points higher on average, but anything from 2 to 13 for a single search.
-
-            The best accuracy from a search is not a fair comparison, because it belongs to the luckiest of 30 trials.
-            Even the same network gets a slightly different accuracy with every seed, so we take the average of three,
-            on images that the search has never seen.
-
-            Did your idea not help? That is just as useful to know.
 
 ## 🧠 Knowledge check
 
