@@ -259,19 +259,100 @@ The HPC documentation can be found on this [website](https://www.hpc.dtu.dk). Th
 
     4. You can now connect to the HPC outside of DTU
 
-2. In the terminal, try to connec to the HPC `ssh <enter dtu userid>@login2.gbar.dtu.dk` and you can see the current active job using this command.
+2. In the terminal, connect to the HPC with the command below and keep the terminal open. The extra options let your
+    agent use the connection until you log out, without seeing your password. On Windows, do this inside WSL.
 
-2. Open the `.agents/skills` folder using the shortcut explained in the "Where Skills live" Section above. Create two new folders named `submit-job-to-hpc` and `fetch-result-from-hpc`
+    ```bash
+    ssh -M -S ~/.ssh/dtu-hpc <userid>@login2.gbar.dtu.dk
+    ```
 
-3. In the `submit-job-to-hpc` folder copy this SKILL.md file and create a reference folder with a reference file in file below. Read through them and try to make sense of how they work.
+    You can see your active jobs with the command `bstat`.
 
-4. In the `fetch-result-from-hpc` folder copy the this SKILL.md. Read through this again. 
+    !!! warning "The agent can act as you on the HPC"
 
-5. Open up opencode. Ask it to run the train_solution.py on DTU hpc cluter. 
+        While you are logged in, the agent can do everything you can do on the HPC, including deleting your files. Keep
+        an eye on what it runs, and log out with `exit` when you are done.
 
-6. In the terminal connected to the HPC list the jobs on the HPC again and confirm you see the latest job.
+3. Open the `.agents/skills` folder using the shortcut explained in the "Where Skills live" section above. Create two
+    new folders named `submit-job-to-hpc` and `fetch-result-from-hpc`.
 
-7. The job should send a mail to your when the job is done. When you receive, ask opencode to fetch the result from train_solution.py 
+4. In the `submit-job-to-hpc` folder, copy this `SKILL.md` file and create a `references` folder with the `jobscript.sh`
+    file below. Replace `<userid>` with your own. Read through them and try to make sense of how they work.
+
+    ??? example "SKILL.md"
+
+        ```markdown
+        ---
+        name: submit-job-to-hpc
+        description: How to run a program on the DTU HPC. Always load this skill before writing or submitting a job.
+        ---
+
+        1. Run `ssh -S ~/.ssh/dtu-hpc -O check dtu-hpc`. If there is no open connection, stop and ask the user to log in
+           with `ssh -M -S ~/.ssh/dtu-hpc <userid>@login2.gbar.dtu.dk` in their own terminal. Never try to log in
+           yourself, and never ask for a password.
+        2. Copy `references/jobscript.sh` and change the name, resources and command. Do not ask for more time, memory
+           or cores than the job needs. Memory is per core.
+        3. Show the job script to the user, and wait for a yes before you continue.
+        4. Make the folder `~/jobs/<job name>` on the HPC, and copy the files to it with
+           `scp -o ControlPath=~/.ssh/dtu-hpc <files> dtu-hpc:jobs/<job name>/`. Submit the job with
+           `ssh -S ~/.ssh/dtu-hpc -o BatchMode=yes dtu-hpc "cd ~/jobs/<job name> && bsub < jobscript.sh"`. Never run the
+           program itself over `ssh`.
+        5. Add the job id and the HPC folder to `hpc_jobs.txt` in the current folder. Do not wait for the job.
+        ```
+
+    ??? example "references/jobscript.sh"
+
+        ```bash
+        #!/bin/sh
+        # Queue and name of the job
+        #BSUB -q hpc
+        #BSUB -J my_job
+        # Number of cores, all on the same computer
+        #BSUB -n 1
+        #BSUB -R "span[hosts=1]"
+        # Memory per core, and the limit where the job is killed
+        #BSUB -R "rusage[mem=1GB]"
+        #BSUB -M 1GB
+        # Maximum run time (hh:mm)
+        #BSUB -W 00:05
+        # Send an email when the job is done
+        #BSUB -N
+        # Files for output and errors, where %J is the job id
+        #BSUB -o my_job_%J.out
+        #BSUB -e my_job_%J.err
+
+        python3 my_script.py
+        ```
+
+5. In the `fetch-result-from-hpc` folder, copy this `SKILL.md` file and replace `<userid>` again. Read through this as
+    well.
+
+    ??? example "SKILL.md"
+
+        ```markdown
+        ---
+        name: fetch-result-from-hpc
+        description: How to get results from the DTU HPC. Always load this skill when the user says an HPC job is done.
+        ---
+
+        1. Run `ssh -S ~/.ssh/dtu-hpc -O check dtu-hpc`. If there is no open connection, stop and ask the user to log in
+           with `ssh -M -S ~/.ssh/dtu-hpc <userid>@login2.gbar.dtu.dk` in their own terminal. Never try to log in
+           yourself, and never ask for a password.
+        2. Find the job id and the HPC folder in `hpc_jobs.txt` in the current folder. If they are not there, ask the
+           user. Never guess a result.
+        3. Run `ssh -S ~/.ssh/dtu-hpc -o BatchMode=yes dtu-hpc "bjobs <job id>"`. If the job is still waiting or
+           running, say so and stop.
+        4. Copy the output and error files to a local `results` folder with
+           `scp -o ControlPath=~/.ssh/dtu-hpc dtu-hpc:<HPC folder>/<file> results/`.
+        5. Read both files, and tell the user if the job succeeded and what the result was.
+        ```
+
+6. Open up opencode. Ask it to run the `train_solution.py` on the DTU HPC cluster.
+
+7. In the terminal connected to the HPC, list the jobs again and confirm you see the latest job.
+
+8. The HPC sends you an email when the job is done. When you receive it, ask opencode to fetch the result from
+    `train_solution.py`.
 
 
 ## Agent Skills in Code
