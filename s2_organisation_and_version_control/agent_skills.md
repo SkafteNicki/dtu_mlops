@@ -109,8 +109,8 @@ Don’t burn tokens/time reinventing the wheel - Equip agents with a CLI tool an
 
 ### ❔ Exercises
 
-In these exercises you will write a small skill that decides how your agent writes commit messages, and check that the
-agent uses it.
+In these exercises you will write a small skill that decides how your agent writes docstrings, and check that the agent
+uses it.
 
 1. If you have not done so already in S1, copy the `s1_development_environment/exercise_files/agent_sandbox` folder to a
     new location outside the course material, for example your home folder:
@@ -120,26 +120,20 @@ agent uses it.
     cd ~/agent_sandbox
     ```
 
-    You will create your first agent skill in this sandbox. The skill is about commits, so the sandbox has to be a git
-    repository. If it is not one already, make it one:
+    You will create your first agent skill in this sandbox.
 
-    ```bash
-    git init -b main
-    git add .
-    git commit -m "Initial commit"
-    ```
-
-2. Decide what you want to teach your agent. It could be anything from how to write docstrings to which language it
+2. Decide what you want to teach your agent. It could be anything from how to write commit messages to which language it
     should respond in. If you cannot decide, use the example below, which the rest of the exercises follow.
 
     ??? example "Solution"
 
-        A `commit-description` skill that makes the agent write all commit messages in the same format.
+        A `function-docstring` skill that makes the agent write a docstring in every new function, with why the function
+        is needed and who its author is.
 
 3. Create a folder for your skill inside the sandbox. The folder name is also the name of the skill.
 
     ```bash
-    mkdir -p .agents/skills/commit-description
+    mkdir -p .agents/skills/function-docstring
     ```
 
 4. Create a `SKILL.md` file inside the folder. Keep it short, and use the best practices above. Pay special attention to
@@ -147,17 +141,16 @@ agent uses it.
 
     ??? example "Solution"
 
-        ```markdown title=".agents/skills/commit-description/SKILL.md"
+        ```markdown title=".agents/skills/function-docstring/SKILL.md"
         ---
-        name: commit-description
-        description: Commit message rules for this project. Always load this skill before running git commit.
+        name: function-docstring
+        description: Docstring rules for this project. Always load this skill before writing a Python function.
         ---
 
-        1. Stage the changes and run `git diff --cached` to see what will be committed.
-        2. Write a commit message with a one-line summary, followed by these two lines:
+        1. Write a docstring with a one-line summary, followed by these two lines:
 
-            What: one sentence on what the commit changes.
-            Why: one sentence on why the change is needed.
+            Why: one sentence on why the function is needed. Ask the user if you do not know.
+            Author: the name you get from `git config user.name`.
         ```
 
 5. Check that your skill shows up in opencode or your preferred harness.
@@ -171,24 +164,20 @@ agent uses it.
         Open the sandbox folder in the opencode app and type `/skills`. Your skill should be in the list.
 
 6. Start a new session and give the agent a task where it should use the skill, without mentioning the skill. Look for a
-    call to the `skill` tool in the conversation. Then check the result yourself, without asking the agent:
-
-    ```bash
-    git log -1
-    ```
-
-    Does the commit message follow your format? If the agent did not load the skill, make the description clearer, try
-    another model, or name the skill in your prompt.
+    call to the `skill` tool in the conversation. Then open the file the agent changed and check the result yourself,
+    without asking the agent. Does the docstring follow your format? If the agent did not load the skill, make the
+    description clearer, try another model, or name the skill in your prompt.
 
     ??? example "Solution"
 
         ```txt
-        Add a function random_labels(n) to src/agent_sandbox/metrics.py that returns n random 0/1 labels, and commit
-        the changes.
+        Add a function random_labels(n) to src/agent_sandbox/metrics.py that returns n random 0/1 labels. We need it to
+        test the metrics.
         ```
 
-        The commit message should have a summary, a `What:` line and a `Why:` line. In our tests, one free model loaded
-        the skill in most runs, while another only did so when the prompt ended with `Use the commit-description skill.`
+        The docstring should have a summary, a `Why:` line and an `Author:` line with your name. In our tests, one free
+        model loaded the skill in most runs, while another only did so when the prompt ended with
+        `Use the function-docstring skill.`
 
 7. Add a reference file to your skill, and tell the agent in `SKILL.md` when to read it. The agent does not know what
     the file is for unless you say so.
@@ -197,35 +186,35 @@ agent uses it.
 
         ```text
         .agents/skills/
-        └── commit-description/
+        └── function-docstring/
             ├── SKILL.md
             └── references/
-                └── commit-policy.md
+                └── docstring-policy.md
         ```
 
-        Write one rule in `commit-policy.md`:
+        Write one rule in `docstring-policy.md`:
 
         ```markdown
-        The one-line summary must start with `[sandbox]`.
+        The docstring must end with an `Example:` line that shows how to call the function.
         ```
 
-        Then add a third step to the end of `SKILL.md`:
+        Then add a second step to the end of `SKILL.md`:
 
         ```markdown
-        3. Read `references/commit-policy.md` and make sure the message follows it.
+        2. Read `references/docstring-policy.md` and make sure the docstring also follows it.
         ```
 
-8. Start a new session, give the agent another small task that ends with a commit, and run `git log -1` again. Does the
-    message follow the rule from your reference file?
+8. Start a new session, ask the agent for another small function, and open the file again. Does the docstring follow the
+    rule from your reference file?
 
     ??? example "Solution"
 
         ```txt
-        Add a function count_positives(labels) to src/agent_sandbox/metrics.py that returns the number of 1s, and
-        commit the changes.
+        Add a function count_positives(labels) to src/agent_sandbox/metrics.py that returns the number of 1s. We need it
+        to check if the labels are balanced.
         ```
 
-        The first line of the commit message should now start with `[sandbox]`.
+        The docstring should now also end with an `Example:` of how to call the function.
 
 
 ## Where Skills live
@@ -459,20 +448,21 @@ first exercises.
     uv run tiny_agent_with_skills.py
     ```
 
-    The agent cannot run commands, so ask it to write a commit message instead of making a commit. Which tools does it
-    call, and in which order?
+    The agent cannot run commands or edit files, so tell it your name and ask it to show the function in the chat. Which
+    tools does it call, and in which order?
 
     ??? example "Solution"
 
         ```txt
-        Write a commit message for this change: I added a function random_labels(n) to metrics.py, because we need
-        random labels for testing. Only write the message, do not commit.
+        Write a Python function random_labels(n) that returns n random 0/1 labels. We need it to test the metrics. My
+        name is <your-name>. Only show the function here.
         ```
 
-        With the `commit-description` skill, the agent should first call `read_skill_instructions` and then
-        `read_skill_resource`, since the last step in `SKILL.md` says to read `references/commit-policy.md`. The message
-        should start with `[sandbox]` and have a `What:` and a `Why:` line. If the agent does not use the skill, name
-        the skill in your prompt or run it again, since `openrouter/free` can pick a different model each time.
+        With the `function-docstring` skill, the agent should first call `read_skill_instructions` and then
+        `read_skill_resource`, since the last step in `SKILL.md` says to read `references/docstring-policy.md`. The
+        docstring should have a `Why:` and an `Author:` line, and end with an `Example:`. If the agent does not use the
+        skill, name the skill in your prompt or run it again, since `openrouter/free` can pick a different model each
+        time.
 
 [tiny-agent]: https://github.com/SkafteNicki/dtu_mlops/blob/dbb5ba342bdfa6fdc3fcb95e4ef1e9e5792c46be/s1_development_environment/exercise_files/tiny_agent.py
 
