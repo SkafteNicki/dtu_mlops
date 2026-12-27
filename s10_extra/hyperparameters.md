@@ -254,13 +254,15 @@ the most for your model and problem, and spending your time on those.
             for epoch in range(epochs):
                 model.train()
                 for img, target in train_dataloader:
+                    img, target = img.to(DEVICE), target.to(DEVICE)
                     optimizer.zero_grad()
-                    loss = loss_fn(model(img.to(DEVICE)), target.to(DEVICE))
+                    y_pred = model(img)
+                    loss = loss_fn(y_pred, target)
                     loss.backward()
                     optimizer.step()
 
                 if trial is not None:
-                    trial.report(accuracy(model, val_set), epoch)
+                    trial.report(evaluate(model, val_set), epoch)
                     if trial.should_prune():
                         raise optuna.TrialPruned
             ```
