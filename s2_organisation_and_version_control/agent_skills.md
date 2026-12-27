@@ -228,7 +228,7 @@ agent uses it.
         The first line of the commit message should now start with `[sandbox]`.
 
 
-## Where Skills live in your project
+## Where Skills live
 
 You can store skills in different places depending on who needs them:
 
@@ -241,69 +241,131 @@ Find your personal skills on mac by pressing `Shift + Command + G:` and enter `~
 
 ## HPC
 
-DTU Computing Center provides High Performance Computing (HPC) services to all staff and students at DTU. Its documentation can be found on this [website](https://www.hpc.dtu.dk). If you are a compute student, chances are that you already have or will at some point have to deal with setting up a SSH connection and send jobs to the HPC Clusters. This is often considered a dounting task, and is a great usecase for a personal agent skill.
+DTU Computing Center provides High Performance Computing (HPC) services to all staff and students at DTU. If you are a compute student, chances are that you already have or will at some point have to deal with setting up a SSH connection and send jobs to the HPC Clusters. This is often considered a dounting task, and is a great usecase for a personal agent skill. 
 
-This is login https://www.hpc.dtu.dk/?page_id=2501
+The HPC documentation can be found on this [website](https://www.hpc.dtu.dk). This skill is build on the [login](https://www.hpc.dtu.dk/?page_id=2501) and [batch job](https://www.hpc.dtu.dk/?page_id=1416) sections.   
 
-This is for using a batch job https://www.hpc.dtu.dk/?page_id=1416
+### ❔ Exercises
 
+1. If you intend to use the HPC outside of DTU wifi and you done so already, install the DTU VPN from this [website](https://net.ait.dtu.dk/vpn/)
 
-1. If you have not done so already, install the DTU VPN from this [website](https://net.ait.dtu.dk/vpn/)
-    1. 
+    ![image](../figures/agent_skill_cisco_vpn.png){ align=right width="300" }
 
-    
-    2. Enter vpn.dtu.dk
+    1. The download will require you to give access to the cisco app in settings, do so. 
 
-    ![Cluster](image.png)
+    2. When you open the Cisco Secure Client, enter vpn.dtu.dk under AnyConnect and press Connect.
 
-    3. Confirm with your multifactor authentication. https://www.inside.dtu.dk/en/it-information-technology/it-access-and-network/multifaktorgodkendelse-mfa#set-up-multi-factor-authentication-mfa
+    3. Login with your DTU credentials. Be ready with [your multifactor authentication](https://www.inside.dtu.dk/en/it-information-technology/it-access-and-network/multifaktorgodkendelse-mfa#set-up-multi-factor-authentication-mfa) to accept the request. Sometimes Cisco does not send a notification to your phone, so you will have to refresh your microsoft authentication app, when you enter your DTU credentials.
 
+    4. You can now connect to the HPC outside of DTU
 
+2. In the terminal, try to connec to the HPC `ssh <enter dtu userid>@login2.gbar.dtu.dk` and you can see the current active job using this command.
 
-2. Login `ssh <userid>@login2.gbar.dtu.dk`. 
+2. Open the `.agents/skills` folder using the shortcut explained in the "Where Skills live" Section above. Create two new folders named `submit-job-to-hpc` and `fetch-result-from-hpc`
 
-3. Add this connection skill. Add your own custom userid 
+3. In the `submit-job-to-hpc` folder copy this SKILL.md file and create a reference folder with a reference file in file below. Read through them and try to make sense of how they work.
 
-4. Test print 1000 printal. 
+4. In the `fetch-result-from-hpc` folder copy the this SKILL.md. Read through this again. 
 
-Tilføj denne reference
+5. Open up opencode. Ask it to run the train_solution.py on DTU hpc cluter. 
 
-#!/bin/sh 
-### General options 
-### -- specify queue -- 
-#BSUB -q hpc
-### -- set the job Name -- 
-#BSUB -J My_Application
-### -- ask for number of cores (default: 1) -- 
-#BSUB -n 4 
-### -- specify that the cores must be on the same host -- 
-#BSUB -R "span[hosts=1]"
-### -- specify that we need 4GB of memory per core/slot -- 
-#BSUB -R "rusage[mem=4GB]"
-### -- specify that we want the job to get killed if it exceeds 5 GB per core/slot -- 
-#BSUB -M 5GB
-### -- set walltime limit: hh:mm -- 
-#BSUB -W 24:00 
-### -- set the email address -- 
-# please uncomment the following line and put in your e-mail address,
-# if you want to receive e-mail notifications on a non-default address
-##BSUB -u your_email_address
-### -- send notification at start -- 
-#BSUB -B 
-### -- send notification at completion -- 
-#BSUB -N 
-### -- Specify the output and error file. %J is the job-id -- 
-### -- -o and -e mean append, -oo and -eo mean overwrite -- 
-#BSUB -o Output_%J.out 
-#BSUB -e Output_%J.err 
+6. In the terminal connected to the HPC list the jobs on the HPC again and confirm you see the latest job.
 
-# here follow the commands you want to execute with input.in as the input file
-myapplication.x input.in > output.out
-
-5) Optional
+7. The job should send a mail to your when the job is done. When you receive, ask opencode to fetch the result from train_solution.py 
 
 
+## Agent Skills in Code
 
+A harness needs very little code to support skills. It follows the three stages of progressive disclosure from the
+beginning of this module, and each stage can be written as one small function:
+
+| Stage | Function | Who calls it, and when | What enters the context window |
+|-------|----------|------------------------|--------------------------------|
+| 1. Discover | `load_skill_catalog` | The harness, once at startup | The name and description of every skill |
+| 2. Activate | `read_skill_instructions` | The model, when a task matches a description | The full `SKILL.md` of that skill |
+| 3. Execute | `read_skill_resource` | The model, when the instructions mention a file | The content of that file |
+
+The first function is not a tool. The harness runs it before the conversation starts and puts the result in the system
+prompt, so the model always knows which skills exist. The other two are tools, so the model decides when to call them.
+Real harnesses work in the same way. In opencode, the tool for the second stage is the `skill` tool you saw in the
+first exercises.
+
+### ❔ Exercises
+
+1. (Optional) Give your tiny agent the ability to use skills. Start from the agent you wrote in module A1, or from a copy
+    of [tiny_agent.py][tiny-agent].
+
+    1. Write `load_skill_catalog()`. It should find every `.agents/skills/*/SKILL.md` file and return a text with the
+        name and description of each skill. Add the text to the system prompt.
+
+        ??? example "Solution"
+
+            The metadata is the text between the first two `---`, and it is written in YAML. Add `pyyaml` to the
+            dependencies at the top of your script to be able to import `yaml`.
+
+            ```python
+            SKILLS_FOLDER = Path(".agents/skills")
+
+
+            def load_skill_catalog() -> str:
+                """Return one line with the name and description of each skill."""
+                catalog = ""
+                for file in sorted(SKILLS_FOLDER.glob("*/SKILL.md")):
+                    metadata = yaml.safe_load(file.read_text().split("---")[1])  # the text between the first two ---
+                    catalog += f"- {metadata['name']}: {metadata['description']}\n"
+                return catalog
+            ```
+
+    2. Write the two tools `read_skill_instructions(skill)` and `read_skill_resource(skill, path)`, and add them to the
+        `TOOLS` dictionary. The model sees the docstring of each tool, so use it to say when the tool should be used.
+
+        ??? example "Solution"
+
+            ```python
+            def read_skill_instructions(skill: str) -> str:
+                """Read the instructions of a skill. Use this before you start on a task that matches the skill."""
+                return (SKILLS_FOLDER / skill / "SKILL.md").read_text()
+
+
+            def read_skill_resource(skill: str, path: str) -> str:
+                """Read a file that the instructions of a skill refer to, for example references/policy.md."""
+                return (SKILLS_FOLDER / skill / path).read_text()
+            ```
+
+    3. Compare your agent with the full solution. To keep it short, it only looks for skills in the project
+        folder, and it only has the two skill tools, not the tools for listing, reading and editing files.
+
+        ??? example "Solution"
+
+            ```python linenums="1" title="tiny_agent_with_skills.py"
+            --8<-- "s2_organisation_and_version_control/exercise_files/tiny_agent_with_skills.py"
+            ```
+
+2. (Optional) Try your agent on the skill you made in the first exercises. Copy your script, or
+    `tiny_agent_with_skills.py`, to the sandbox folder and start it there with your OpenRouter key from module A1:
+
+    ```bash
+    cd ~/agent_sandbox
+    export OPENROUTER_API_KEY=<your-key>
+    uv run tiny_agent_with_skills.py
+    ```
+
+    The agent cannot run commands, so ask it to write a commit message instead of making a commit. Which tools does it
+    call, and in which order?
+
+    ??? example "Solution"
+
+        ```txt
+        Write a commit message for this change: I added a function random_labels(n) to metrics.py, because we need
+        random labels for testing. Only write the message, do not commit.
+        ```
+
+        With the `commit-description` skill, the agent should first call `read_skill_instructions` and then
+        `read_skill_resource`, since the last step in `SKILL.md` says to read `references/commit-policy.md`. The message
+        should start with `[sandbox]` and have a `What:` and a `Why:` line. If the agent does not use the skill, name
+        the skill in your prompt or run it again, since `openrouter/free` can pick a different model each time.
+
+[tiny-agent]: https://github.com/SkafteNicki/dtu_mlops/blob/dbb5ba342bdfa6fdc3fcb95e4ef1e9e5792c46be/s1_development_environment/exercise_files/tiny_agent.py
 
 ## 🧠 Knowledge check
 
