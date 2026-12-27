@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="DTU MLOps">
+  <rect width="48" height="48" rx="10" fill="#990000"/>
+  <g color="#ffffff" transform="translate(9.6 9.6) scale(0.6)">
+    <path d="M15.32 13.66 A13.5 13.5 0 0 1 32.68 13.66" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/>
+    <path d="M37.71 18.20 L29.87 18.68 L36.81 10.40 Z" fill="currentColor"/>
+    <path d="M37.29 21.66 A13.5 13.5 0 0 1 28.62 36.69" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/>
+    <path d="M22.17 38.77 L25.67 31.75 L29.37 41.90 Z" fill="currentColor"/>
+    <path d="M19.38 36.69 A13.5 13.5 0 0 1 10.71 21.66" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/>
+    <path d="M12.13 15.03 L16.45 21.58 L5.82 19.70 Z" fill="currentColor"/>
+  </g>
+</svg>
