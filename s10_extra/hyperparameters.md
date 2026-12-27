@@ -114,13 +114,18 @@ the most for your model and problem, and spending your time on those.
     * The *objective* is a function that takes a trial and returns the number we want to optimize, in our case the
         accuracy on the validation set.
 
-    Create a new script called `optuna_cifar.py` in the same folder as `train_cifar.py`. Do not call it `optuna.py`,
-    because Python will then import your own script instead of the package. Later in the exercise, you can comment out
-    the searches you no longer need, so you do not have to wait for them again.
+    From now on you are going to work with three files, which need to be in the same folder:
 
-    1. Write the objective function. It should ask the trial for a learning rate between 0.00001 and 0.1 and a number
-        of channels between 4 and 64, and return the accuracy from the `train` function in `train_cifar.py`. Look
-        through the documentation of the
+    * `train_cifar.py`: the script you just ran. We use its `train` function, and you are going to change it when we get
+        to pruning.
+    * `optuna_cifar.py`: your searches with Optuna go here. We have already started on the objective function.
+    * `plot_cifar.py`: we use this one at the end, to look at a search that you have saved.
+
+    Later in the exercise, you can comment out the searches you no longer need, so you do not have to wait for them
+    again.
+
+    1. Fill in the two blanks in the objective function in `optuna_cifar.py`. They should ask the trial for a learning
+        rate between 0.00001 and 0.1 and a number of channels between 4 and 64. Look through the documentation of the
         [trial](https://optuna.readthedocs.io/en/stable/reference/generated/optuna.trial.Trial.html) to find out how to
         ask for a number.
 
@@ -131,7 +136,8 @@ the most for your model and problem, and spending your time on those.
             from train_cifar import train
 
 
-            def objective(trial):
+            def objective(trial: optuna.Trial) -> float:
+                """Objective function for Optuna to optimize."""
                 lr = trial.suggest_float("lr", 1e-5, 1e-1, log=True)
                 channels = trial.suggest_int("channels", 4, 64, log=True)
                 return train(lr=lr, channels=channels)
@@ -164,7 +170,8 @@ the most for your model and problem, and spending your time on those.
             Your ranges for `dropout` and `batch_size` may be different, but dropout is rarely higher than 0.5:
 
             ```python
-            def objective(trial):
+            def objective(trial: optuna.Trial) -> float:
+                """Objective function for Optuna to optimize."""
                 return train(
                     lr=trial.suggest_float("lr", 1e-5, 1e-1, log=True),
                     channels=trial.suggest_int("channels", 4, 64, log=True),
@@ -384,18 +391,31 @@ the most for your model and problem, and spending your time on those.
             A file works well for one computer. To search on several computers at once, Optuna recommends a database
             that all of them can reach, e.g. PostgreSQL or MySQL.
 
-    4. The study is saved in `optuna.log`, so you can make plots of it without running the search again. Load it in a
-        new script with `optuna.load_study`. Which hyperparameters mattered the most, and which values of them worked
-        well? Find two of Optuna's plots that can answer this.
+    4. The study is saved in `optuna.log`, so you can make plots of it without running the search again. Fill in
+        the storage and the name of your study in `plot_cifar.py`, such that it loads the study. Which hyperparameters
+        mattered the most, and which values of them worked well? Find two of Optuna's plots that can answer this, and
+        fill them in too.
 
         ??? success "Solution"
 
-            The new script needs the same `storage` as before, and the name of your own study:
+            Use the same `storage` as before, and the name of your own study:
 
             ```python
-            study = optuna.load_study(study_name="cifar_best", storage=storage)
-            optuna.visualization.plot_param_importances(study).write_html("importance.html")
-            optuna.visualization.plot_slice(study).write_html("slice.html")
+            import optuna
+            from optuna.storages import JournalStorage
+            from optuna.storages.journal import JournalFileBackend
+
+            if __name__ == "__main__":
+                storage = JournalStorage(JournalFileBackend("optuna.log"))
+                study = optuna.load_study(study_name="cifar_best", storage=storage)
+
+                # which hyperparameters mattered the most?
+                figure = optuna.visualization.plot_param_importances(study)
+                figure.write_html("importance.html")
+
+                # which values of them worked well?
+                figure = optuna.visualization.plot_slice(study)
+                figure.write_html("values.html")
             ```
 
             The ranking changes from search to search, but the learning rate is usually near the top, together with the
@@ -405,9 +425,10 @@ the most for your model and problem, and spending your time on those.
             Still, `batch_norm` often gets a low score. That does not mean it is useless, only that the others changed
             the accuracy even more.
 
-    5. Finally, let's find out how good your best network really is. Train it again with `study.best_params`, and use
-        the `test` argument of `train` to test it on images that it has never seen. Is the accuracy the same as
-        `study.best_value`? And why should we not use the test images during the search?
+    5. Finally, let's find out how good your best network really is. At the end of `plot_cifar.py`, train it
+        again with `study.best_params`, and use the `test` argument of `train` to test it on images that it has never
+        seen. Is the accuracy the same as `study.best_value`? And why should we not use the test images during the
+        search?
 
         ??? success "Solution"
 
