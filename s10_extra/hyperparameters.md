@@ -145,8 +145,8 @@ the most for your model and problem, and spending your time on those.
             64.
 
     3. Next, add the four remaining hyperparameters to your objective function. For some of them we have already defined
-        the search space, but for the rest you need to come up with a good range of values yourself. P.S. Not all of
-        them are numbers, so you also need `suggest_categorical`.
+        the search space, but for the rest you need to come up with a good range of values yourself. Note that not
+        all of them are numbers, so you also need `suggest_categorical`.
 
         Hyperparameter | What it does                                              | Search space                      |
         ---------------|-----------------------------------------------------------|-----------------------------------|
@@ -178,7 +178,7 @@ the most for your model and problem, and spending your time on those.
         documentation of
         [create_study](https://optuna.readthedocs.io/en/stable/reference/generated/optuna.create_study.html) to find out
         how to change it. Then print `study.best_value` and `study.best_params` to see the best accuracy and the
-        hyperparameters that gave it.
+        hyperparameters that gave it. Did Optuna find a better combination than the grid search?
 
         ??? success "Solution"
 
@@ -190,43 +190,22 @@ the most for your model and problem, and spending your time on those.
             print(study.best_value, study.best_params)
             ```
 
-            The direction depends on the objective. We want a high accuracy, but if the function returned the loss
-            instead, e.g. the cross-entropy, we would want to minimize it.
+            Optuna should find a better combination than the grid search, with an accuracy of around 51-58% compared to
+            49%. Both trained the network 25 times, but Optuna could also change the four other hyperparameters.
 
-    5. Did Optuna find a better combination than the grid search? The part of Optuna that picks the next values is
-        called a *sampler*. The default one is `TPESampler`, which picks the first 10 trials at random
-        (`n_startup_trials=10`), such that it has something to learn from. You can find the other samplers in
-        [this table](https://optuna.readthedocs.io/en/stable/reference/samplers/index.html).
+    5. To really see what Optuna learns, let's give it more trials. The part of Optuna that picks the next values is
+        called a [*sampler*](https://optuna.readthedocs.io/en/stable/reference/samplers/index.html). The default one is
+        `TPESampler`, which does the Bayesian optimization we mentioned in the beginning, after picking the first 10
+        trials at random (`n_startup_trials=10`). Run two new studies with 50 trials each: one as before, and one with
+        `sampler=optuna.samplers.RandomSampler()`, which picks every value at random. Give each study a `study_name`.
+        Without a GPU, this takes around 10-15 minutes, so it is a good time for a drink. Then make these two
+        [plots](https://optuna.readthedocs.io/en/stable/reference/visualization/index.html), save them with e.g.
+        `figure.write_html("history.html")` and open them in your browser:
 
-        ??? success "Solution"
-
-            Optuna should find a better combination, with an accuracy of around 51-58% compared to 49% for the grid
-            search. Both trained the network 25 times, but Optuna could also change the four other hyperparameters, so
-            one of its random trials may already beat the grid.
-
-    6. Let's see where Optuna searched. Optuna has functions for many kinds of plots, which you can see on
-        [this page](https://optuna.readthedocs.io/en/stable/reference/visualization/index.html). Use `plot_contour` to
-        draw a similar map of the learning rate and the channels as in the previous exercise. Save it with
-        `figure.write_html("contour.html")` and open the file in your browser. The study is only kept in memory, so add
-        the plot to the end of your script and run it again (the results will be a little different this time). Each dot
-        is a trial. Where are most of them?
-
-        ??? success "Solution"
-
-            ```python
-            figure = optuna.visualization.plot_contour(study, params=["lr", "channels"])
-            figure.write_html("contour.html")
-            ```
-
-            Darker means a higher accuracy, and most of the dots should be in the dark area. The grid search spent just
-            as much time on the bad combinations as on the good ones, while Optuna mostly tries values close to those
-            that already worked well.
-
-    7. To really see what Optuna learns, let's give it more trials. Run two new studies with 50 trials each: one as
-        before, and one with `sampler=optuna.samplers.RandomSampler()`, which picks every value at random. Give each
-        study a `study_name` and draw them in the same plot with `plot_optimization_history`. Without a GPU, this takes
-        around 10-15 minutes, so it is a good time for a drink. Look at the dots, and not only at the lines. What is
-        the difference between the two?
+        * `plot_optimization_history` with both studies. Look at the dots, and not only at the lines. What is the
+            difference between the two?
+        * `plot_contour` of the learning rate and the channels for the study from Optuna. It is similar to the heatmap
+            from the grid search, and each dot is a trial. Where are most of them?
 
         ??? success "Solution"
 
@@ -241,10 +220,13 @@ the most for your model and problem, and spending your time on those.
 
             figure = optuna.visualization.plot_optimization_history([optuna_study, random_study])
             figure.write_html("history.html")
+            figure = optuna.visualization.plot_contour(optuna_study, params=["lr", "channels"])
+            figure.write_html("contour.html")
             ```
 
             The first 10 trials are random in both studies. After that, most of the trials from Optuna beat the grid
-            search, while only around one in ten of the random ones do. This is the strength of Optuna: it spends its
+            search, while only around one in ten of the random ones do. In the contour plot, darker means a higher
+            accuracy, and most of the dots should be in the dark area. This is the strength of Optuna: it spends its
             time on values that work well. It usually also ends up with the best network, but not every time, because
             the random search can be lucky.
 
@@ -252,8 +234,8 @@ the most for your model and problem, and spending your time on those.
     Optuna can stop such a trial early, which is called *pruning*.
 
     This can make a big difference. When the authors of Optuna spent four hours tuning a database, they got through
-    [937 trials with pruning](https://arxiv.org/abs/1907.10902), but only 39 without. Let's see what it can do for our
-    network.
+    937 trials with pruning, but only 39 without (see section 6 of [their paper](https://arxiv.org/pdf/1907.10902)).
+    Let's see what it can do for our network.
 
     1. To decide if a trial should stop, Optuna has to follow the accuracy during the training. Add an optional argument
         called `trial` to the `train` function in `train_cifar.py`. After every epoch, the function should report the
@@ -337,6 +319,18 @@ the most for your model and problem, and spending your time on those.
         `load_if_exists=True` and run 5 trials. Then run the script a second time. How many trials does the study have
         now?
 
+        ??? note "Windows users"
+
+            Without WSL, you may get the error "A required privilege is not held by the client". If so, create the
+            storage like this instead:
+
+            ```python
+            from optuna.storages.journal import JournalFileOpenLock
+
+            lock = JournalFileOpenLock("optuna.log")
+            storage = JournalStorage(JournalFileBackend("optuna.log", lock_obj=lock))
+            ```
+
         ??? success "Solution"
 
             ```python
@@ -363,8 +357,14 @@ the most for your model and problem, and spending your time on those.
             Add this before `study.optimize`, with your own values:
 
             ```python
-            best = {"lr": 0.001, "channels": 64, "dropout": 0.2}
-            best |= {"batch_size": 32, "batch_norm": True, "activation": "ReLU"}
+            best = {
+                "lr": 0.001,
+                "channels": 64,
+                "dropout": 0.2,
+                "batch_size": 32,
+                "batch_norm": True,
+                "activation": "ReLU",
+            }
             study.enqueue_trial(best, skip_if_exists=True)
             ```
 
@@ -380,8 +380,8 @@ the most for your model and problem, and spending your time on those.
             they would start by picking the same random values, so you would do the same work twice. The two terminals
             share your computer, so do not expect it to be twice as fast.
 
-            A file works well for one computer. To search on several computers at once, you need a database that all of
-            them can reach, and Optuna recommends e.g. PostgreSQL or MySQL.
+            A file works well for one computer. To search on several computers at once, Optuna recommends a database
+            that all of them can reach, e.g. PostgreSQL or MySQL.
 
     4. (Optional) Do you want to follow a search while it is running? The Optuna dashboard shows the plots from this
         module and updates them live. Start it with the command below, and open <http://localhost:8080> in your browser.
@@ -409,7 +409,6 @@ the most for your model and problem, and spending your time on those.
             * Lower the learning rate during the training. The network takes big steps in the beginning, when it has a
                 lot to learn, and small ones at the end, when it only needs the last adjustments.
 
-            Each of them gives around 3 percentage points when we train for 40 epochs, and together they give around 6.
             Not every idea helps. Rotating the images by up to 45 degrees made the network worse in our tests, because
             you rarely see a truck standing on its nose.
 
@@ -438,41 +437,30 @@ the most for your model and problem, and spending your time on those.
             lr_decay=trial.suggest_categorical("lr_decay", [True, False]),
             ```
 
-    2. Let Optuna search with 30 trials and pruning, and do the same with the `RandomSampler`. Save both studies in your
-        file, such that you can make plots without running the search again. Without a GPU, this takes around 10
-        minutes. How well did Optuna do compared to random search?
+    2. Let Optuna search with 30 trials and pruning. Save the study in your file, such that you can make plots without
+        running the search again. Without a GPU, this takes around 5-10 minutes.
 
         ??? success "Solution"
 
             ```python
-            for name, sampler in [
-                ("Optuna", optuna.samplers.TPESampler()),
-                ("Random", optuna.samplers.RandomSampler()),
-            ]:
-                study = optuna.create_study(
-                    study_name=name, direction="maximize", sampler=sampler, storage=storage, load_if_exists=True
-                )
-                study.optimize(objective, n_trials=30)
+            study = optuna.create_study(
+                study_name="my_idea", direction="maximize", storage=storage, load_if_exists=True
+            )
+            study.optimize(objective, n_trials=30)
             ```
 
-            Then make the plot in a new script, which needs the same imports and the same `storage` as before:
+            You can then load it in a new script, which needs the same imports and the same `storage` as before:
 
             ```python
-            studies = [optuna.load_study(study_name=name, storage=storage) for name in ("Optuna", "Random")]
-            figure = optuna.visualization.plot_optimization_history(studies)
-            figure.write_html("challenge.html")
+            study = optuna.load_study(study_name="my_idea", storage=storage)
             ```
 
-            Optuna should usually find the better network, in our tests around four out of five times. The plot has
-            fewer dots than the one in exercise 3, because it does not show the trials that were stopped early.
-
-    3. Which hyperparameters mattered the most, and which values of your own one worked well? Use
-        `plot_param_importances` and `plot_slice` on the study from Optuna. Was your guess close?
+    3. Which hyperparameters mattered the most, and which values of your own one worked well? Find two of Optuna's plots
+        that can answer this, and make them for your study. Was your guess close?
 
         ??? success "Solution"
 
             ```python
-            study = studies[0]
             optuna.visualization.plot_param_importances(study).write_html("importance.html")
             optuna.visualization.plot_slice(study, params=["flip", "lr_decay"]).write_html("slice.html")
             ```
@@ -482,9 +470,9 @@ the most for your model and problem, and spending your time on those.
             changed the accuracy even more. In our tests, the best networks usually had `lr_decay` turned on and flipped
             around 20-50% of the images.
 
-    4. Finally, let's find out if your idea really works. Train the best network with your hyperparameter and with it
-        turned off, for 40 epochs and with three different seeds each. Use `test=True` to get the accuracy on the test
-        images. Why do we not just compare the best accuracies from the search?
+    4. Finally, let's find out if your idea really works. Train the best network for 40 epochs with your idea and again
+        without it, and compare them. How do you make the comparison fair? The `seed` and `test` arguments of `train`
+        can help you. Without a GPU, this takes around 5 minutes.
 
         ??? success "Solution"
 
@@ -522,9 +510,8 @@ the most for your model and problem, and spending your time on those.
     ??? success "Solution"
 
         It helps the most when the training is long and you can see early on that a run is bad. Be careful when good
-        runs can start slowly, e.g. with a small learning rate, because they may be stopped before they get the chance
-        to catch up. Pruning also needs results along the way, so it does not work for a model that only gives you a
-        result at the very end.
+        runs can start slowly, because they may be stopped too early. Pruning also needs results along the way, so it
+        does not work for a model that only gives you a result at the very end.
 
 3. Your model takes a week to train, so you cannot afford to train it 50 times. How could you still find good
     hyperparameters?
@@ -539,18 +526,7 @@ the most for your model and problem, and spending your time on those.
         * Start from values that worked for others on a similar problem, and only search over the few hyperparameters
             that matter the most.
 
-4. A colleague wants to train the best model from your search again and get the same result. What do they need from
-    you?
-
-    ??? success "Solution"
-
-        The best hyperparameters are not enough. They also need the same version of the code, the data and the packages,
-        and the same random seed. This is why it is a good idea to log every trial in a tool like W&B, just like any
-        other experiment.
-
-This ends the module on hyperparameter optimization. If you want to go further, take a look at OptunaHub, where people
-share samplers, pruners and other extensions. It is also the place to go if you want to log every trial to W&B. Many
-guides use the `WeightsAndBiasesCallback` from the `optuna-integration` package, but that one is deprecated and will be
-removed in Optuna 6, so use [the version on OptunaHub](https://hub.optuna.org/callbacks/wandb/) instead. Finally, keep an
-eye on [Rustuna](https://github.com/optuna/rustuna), a faster version of Optuna written in Rust by the people behind
-Optuna. It is still very experimental and does not support pruning yet, so I recommend sticking with Optuna for now.
+This ends the module on hyperparameter optimization. If you want to log every trial to W&B, use the
+[callback on OptunaHub](https://hub.optuna.org/callbacks/wandb/), because the older one in `optuna-integration` is
+deprecated. Also keep an eye on [Rustuna](https://github.com/optuna/rustuna), a faster version of Optuna written in
+Rust. It is still experimental and does not support pruning yet, so I recommend sticking with Optuna for now.
