@@ -10,12 +10,11 @@
 
 Skills are folders of instructions that save your agent's context window by only being loaded on demand. In this module, you will learn the basics of modern agent skills. 
 
-You will get the opportunity to create your own skills, which come in handy in the project, since it allows your team to make standardlise procedures such as PR review, commits, documentation, etc for your agents. This module also provides a unique opportunity to build your personal DTU HPC skill, that most likely will be quite useful at some point in your DTU compute career.
-
+You will get the opportunity to create your own skills, which come in handy in the project, since it will allow your team to make standardlise procedures such as PR review, commits, documentation etc for your coding agents. This module also provides a unique opportunity to build your personal DTU HPC skills, that most likely will be quite useful at some point in your DTU compute career.
 
 ## What is a skill?
 
-At its core, a skill is a folder containing a **SKILL.md** file. This file consists of metadata (name and description, at minimum) and instructions that tell an agent how to perform a specific task. Skills can also bundle scripts, reference materials, templates, and other resources.
+At its core, a skill is just a folder containing a **SKILL.md** file. This file consists of metadata (name and description, at minimum) and instructions that tell an agent how to perform a specific task. Skills can also bundle scripts, reference materials, templates, and other resources. You have to put these in separate files and in the SKILL.md file ask the agent to use them.
 
 ```text
 my-skill/
@@ -26,18 +25,16 @@ my-skill/
 └── ...               # Any additional files or directories
 ```
 
-The agent only loads the metadata into its context window on startup. When a task matches a skill's description, the agent reads the full SKILL.md instructions into context. The agent follows the instructions, optionally executing bundled code or loading referenced files as needed. This 3-stage process is called **progressive disclosure**
+The agent only loads the metadata into its context window on startup and caches it. When a task matches a skill's description, the agent reads the full SKILL.md instructions. The agent follows the instructions, optionally executing bundled code or loading referenced files into its context window only as needed. This 3-stage process is called **progressive disclosure**.
 
 ## Why use Agent Skills
 
-Skills' primary reason to exist is to avoid filling up the context window with unnecessary information. Without them, your AI agent would a lot faster reach the 'Dumb Zone' mentioned in module A1. Skills give the agent:
+Skills' primary reason to exist is to avoid filling up the context window with unnecessary information. Without them, your AI agent would a lot faster reach the 'Dumb Zone' mentioned in module A1. However, skills also give the agent:
 
 * **Domain expertise** Capture specialised knowledge - from connecting to DTU HPC to getting the correct Overleaf-formatted text
 * **Repeatable workflows** Turn multi-step tasks into consistent, auditable procedures with specific tests
-* **Cross-product reuse** The skills you build can be reused by yourself in different projects or shared across your organisation. 
-
-* **Modular** Replace or upgrade skills without changing the whole system. 
-
+* **Cross-product reuse** The skills you build can be reused by yourself in different projects or shared across your project team in for instance the MLOps course. 
+* **Modular** Replace or upgrade skills without changing the whole system - You can plug & play with skills from different authors. Check out this [marketplace](https://www.skillleaderboard.com) for skills.
 
 ## How to create a skill
 
@@ -48,7 +45,6 @@ The file should contain name and description encapsulated by three hyphen-minuse
 1. **name**: A short identifier for the skill. Must match the folder name.
 2. **description**: Tells the agent when to use this skill. This is how the agent decides whether to activate it.
 3. **The body**: Instructions the agent follows when the skill activates. Here, the agent is instructed to generate a random number using a terminal command, substituting the number of sides from the user’s request.
-
 
 ??? note ".agents/skills/code-review-and-quality/SKILL.md Example"
 
@@ -79,37 +75,56 @@ The file should contain name and description encapsulated by three hyphen-minuse
         - When refactoring existing code
         - After any bug fix (review both the fix and the regression test)...
 
+!!! tip "More Metadata"
+        A SKILL.md file can also contain other fields in the metadata that control how the skill is presented or invoked:
+
+        - `argument-hint`: describes the arguments a user should provide when invoking the skill.
+        - `model`: specifies the model to use when the skill is active.
+        - `disable-model-invocation: true`: prevents the model from automatically invoking the skill.
+
 
 ## Best practices 
 
-Skills are essential for utilizing agents to their fullest potential. However, they are a tool designed for a specific purpose and they should be written with that in mind. Here are some best practices designed by [Mihail Eric](https://docs.google.com/presentation/d/15bPu5c-i8D8McTh6l7SpUPk2n9M_Y-CdDQLfyzL8RD8/edit?slide=id.g37c53c6a7a5_0_3#slide=id.g37c53c6a7a5_0_3) 
-
-Keep scope focused - One skill, one clearly defined task
-Maintain your own collection of skills that you can easily port across projects
-Mine your own transcripts 
- - Skills are processes written as markdown - dig your own chats to see where you intervened or corrected
- - Chefs bring their own knives between kitchens - poteto
-Don’t burn tokens/time reinventing the wheel - Equip agents with a CLI tool and wrap the boilerplate in a skill
+Skills are essential for utilizing agents to their fullest potential. However, they are a tool designed for a specific purpose and they should be written with that in mind. Here are some best practices designed by [Mihail Eric](https://docs.google.com/presentation/d/15bPu5c-i8D8McTh6l7SpUPk2n9M_Y-CdDQLfyzL8RD8/edit?slide=id.g37c53c6a7a5_0_3#slide=id.g37c53c6a7a5_0_3).
 
 
-!!! tip "Debugging"
+ - Keep scope focused - One skill, one clearly defined task
 
-        | Problem | Check | Fix |
-        |---------|-------|-----|
-        | Not triggering | YAML syntax | Improve the description and add trigger phrases |
-        | Not loading | Path and file name | Correct the path or file name |
-        | Wrong skill used | Overlap between descriptions | Make descriptions more distinct from each other |
-        | Being shadowed | Priority hierarchy | Rename if needed |
-        | Plugin skills missing | `/plugin` for errors | Run `/reload-plugins` |
-        | Runtime failure | Dependencies, permissions, and paths | Fix whichever is missing or wrong |
+ - Put trigger situations and request phrases in the description
+ - Keep the body under 300 lines. Check each sentence, does it change behaviour compared to the default? If not, delete
+the sentence 
+ - Dont put all information in the SKILL.md file, but use reference so the agent can load them when it needs.
+ - Keep a verification skill so the agent checks its own work
+ - Maintain your own collection of skills that you can easily port across projects and keep updating them. This course recommend the [AIHero Skills](https://www.aihero.dev/skills)
+
+<!-- 
+!!! tip "What does not belong in a skill"
+
+        - Put stable project facts in instruction files such as `CLAUDE.md`
+        - Put requirements that must always happen in hooks or tests
+        - Leave documentation as a last resort
+-->
 
 
+**Debugging Best Practices**
+
+| Problem | Fix |
+|---------|-----|
+| Not triggering | Improve the description and add trigger phrases |
+| Not loading | Correct the path or file name |
+| Wrong skill used | Make descriptions more distinct from each other |
+| Being shadowed | Rename if needed, because some personal or native skill with the same name, might take priority |
+| Plugin skills missing | Run `/reload-plugins` |
+| Runtime failure | Read through your SKILL and identify the problem. |
+
+
+Some may wonder why can't they just ask the agent to write it the Skill. It can, but it will produce something verbose that often take too much of the context window. It may not use the sharp domain-specific terminology and same intent as you. 
 
 
 
 ### ❔ Exercises
 
-In these exercises you will write a small skill that decides how your agent writes docstrings, and check that the agent
+In these exercises you will write a small skill of your choice, and check that the agent
 uses it.
 
 1. If you have not done so already in S1, copy the `s1_development_environment/exercise_files/agent_sandbox` folder to a
@@ -120,15 +135,13 @@ uses it.
     cd ~/agent_sandbox
     ```
 
-    You will create your first agent skill in this sandbox.
 
 2. Decide what you want to teach your agent. It could be anything from how to write commit messages to which language it
     should respond in. If you cannot decide, use the example below, which the rest of the exercises follow.
 
     ??? example "Solution"
 
-        A `function-docstring` skill that makes the agent write a docstring in every new function, with why the function
-        is needed and who its author is.
+        A `function-docstring` skill that makes the agent write a docstring in every new function, with certain preferences.
 
 3. Create a folder for your skill inside the sandbox. The folder name is also the name of the skill.
 
@@ -147,10 +160,11 @@ uses it.
         description: Docstring rules for this project. Always load this skill before writing a Python function.
         ---
 
-        1. Write a docstring with a one-line summary, followed by these two lines:
-
-            Why: one sentence on why the function is needed. Ask the user if you do not know.
-            Author: the name you get from `git config user.name`.
+        Write a docstring with a one-line summary, followed by these lines:
+         - Parameters: If the function takes any parameters, explain what their values are
+         - Why: one sentence on why the function is needed. Ask the user if you do not know.
+         - Author: the name you get from `git config user.name`.
+         - Date: Last date the function was modified.
         ```
 
 5. Check that your skill shows up in opencode or your preferred harness.
@@ -165,8 +179,7 @@ uses it.
 
 6. Start a new session and give the agent a task where it should use the skill, without mentioning the skill. Look for a
     call to the `skill` tool in the conversation. Then open the file the agent changed and check the result yourself,
-    without asking the agent. Does the docstring follow your format? If the agent did not load the skill, make the
-    description clearer, try another model, or name the skill in your prompt.
+    without asking the agent. If the agent did not load the skill, make the description clearer, try another model, or name the skill in your prompt.
 
     ??? example "Solution"
 
@@ -175,12 +188,10 @@ uses it.
         test the metrics.
         ```
 
-        The docstring should have a summary, a `Why:` line and an `Author:` line with your name. In our tests, one free
-        model loaded the skill in most runs, while another only did so when the prompt ended with
-        `Use the function-docstring skill.`
+        Check the command history for the function-docstring tool
 
-7. Add a reference file to your skill, and tell the agent in `SKILL.md` when to read it. The agent does not know what
-    the file is for unless you say so.
+7. (Optional) Add a script to your skill that checks the docstrings, and tell the agent in `SKILL.md` when to run it.
+    The agent can forget a line, but a script checks the same way every time.
 
     ??? example "Solution"
 
@@ -188,84 +199,127 @@ uses it.
         .agents/skills/
         └── function-docstring/
             ├── SKILL.md
-            └── references/
-                └── docstring-policy.md
+            └── scripts/
+                └── check_docstrings.py
         ```
 
-        Write one rule in `docstring-policy.md`:
+        ```python title="check_docstrings.py"
+        """List the functions in a file that miss a Why:, Author: or Date: line in their docstring."""
+
+        import ast
+        import sys
+        from pathlib import Path
+
+        for node in ast.walk(ast.parse(Path(sys.argv[1]).read_text())):
+            if isinstance(node, ast.FunctionDef):
+                docstring = ast.get_docstring(node) or ""
+                missing = [line for line in ("Why:", "Author:", "Date:") if line not in docstring]
+                if missing:
+                    print(f"{node.name} is missing {', '.join(missing)}")
+        ```
+
+        Then add this to the end of `SKILL.md`:
 
         ```markdown
-        The docstring must end with an `Example:` line that shows how to call the function.
+        When you are done, run `uv run .agents/skills/function-docstring/scripts/check_docstrings.py <file>`.
+        If it lists a function you wrote, fix the docstring and run the script again.
+        Leave the other functions as they are.
         ```
 
-        Then add a second step to the end of `SKILL.md`:
-
-        ```markdown
-        2. Read `references/docstring-policy.md` and make sure the docstring also follows it.
-        ```
-
-8. Start a new session, ask the agent for another small function, and open the file again. Does the docstring follow the
-    rule from your reference file?
-
-    ??? example "Solution"
-
-        ```txt
-        Add a function count_positives(labels) to src/agent_sandbox/metrics.py that returns the number of 1s. We need it
-        to check if the labels are balanced.
-        ```
-
-        The docstring should now also end with an `Example:` of how to call the function.
+        Give the agent another small task in a new session, and check in the conversation that it runs the script.
 
 
 ## Where Skills live
 
-You can store skills in different places depending on who needs them:
 
-* **Personal skills** go in ~/.agents/skills (your home directory). These work in all your projects on this machine. This could be your commit message style or how you like code explained. Cloud sessions don't read this folder. 
+=== "Mac"
 
-* **Project skills** go in .agents/skills inside the root directory of your repository. Anyone who clones the repo gets these skills automatically. This is where team standards live, like your preferred ML setup, documentation standard, pr-review, and colors for website design. 
+        You can store skills in different places depending on who needs them:
 
 
-Find your personal skills on mac by pressing `Shift + Command + G:` and enter `~/.agents/skills`
+    * **Project skills** go in .agents/skills inside the root directory of your repository. Anyone who clones the repo gets these skills automatically. This is where team standards live, like your preferred ML setup, documentation standard, pr-review, and colors for website design. 
+
+    * **Personal skills** go in ~/.agents/skills (your home directory). These work in all your projects on your computer. This could be your commit message style or how you like code explained. Cloud sessions don't read this folder. 
+
+    Find your personal skills by opening `~/.agents/skills` in your file browser by pressing `Shift + Command + G` and enter `~/.agents/skills`.
+
+=== "Windows"
+
+    You can store skills in different places depending on who needs them:
+
+
+    * **Project skills** go in .agents/skills inside the root directory of your repository. Anyone who clones the repo gets these skills automatically. This is where team standards live, like your preferred ML setup, documentation standard, pr-review, and colors for website design. 
+
+    * **Personal skills** go in ~/.agents/skills (your home directory). These work in all your projects on your computer. This could be your commit message style or how you like code explained. Cloud sessions don't read this folder. 
+
+    Find your personal skills by opening `~/.agents/skills` in your file browser by entering `%USERPROFILE%\.agents\skills` in the File Explorer address bar.
+
+=== "Linux"
+
+    You can store skills in different places depending on who needs them:
+
+
+    * **Project skills** go in .agents/skills inside the root directory of your repository. Anyone who clones the repo gets these skills automatically. This is where team standards live, like your preferred ML setup, documentation standard, pr-review, and colors for website design. 
+
+    * **Personal skills** go in ~/.agents/skills (your home directory). These work in all your projects on your computer. This could be your commit message style or how you like code explained. Cloud sessions don't read this folder. 
+
+    Find your personal skills by opening `~/.agents/skills` in your file browser by pressing `Ctrl + L` in your file manager and enter `~/.agents/skills`.
 
 ## HPC
 
-DTU Computing Center provides High Performance Computing (HPC) services to all staff and students at DTU. If you are a compute student, chances are that you already have or will at some point have to deal with setting up a SSH connection and send jobs to the HPC Clusters. This is often considered a dounting task, and is a great usecase for a personal agent skill. 
-
-The HPC documentation can be found on this [website](https://www.hpc.dtu.dk). This skill is build on the [login](https://www.hpc.dtu.dk/?page_id=2501) and [batch job](https://www.hpc.dtu.dk/?page_id=1416) sections.   
+DTU Computing Center provides High Performance Computing (HPC) services to all staff and students at DTU. If you are a compute student, chances are that you already have or will at some point have to deal with setting up a SSH connection and send jobs to the HPC Clusters. This is often considered a dounting task, and is a great usecase for a personal agent skill.  The HPC documentation can be found on this [website](https://www.hpc.dtu.dk). This skill is build on the [login](https://www.hpc.dtu.dk/?page_id=2501) and [batch job](https://www.hpc.dtu.dk/?page_id=1416) sections.   
 
 ### ❔ Exercises
 
+
+
 1. If you intend to use the HPC outside of DTU wifi and you done so already, install the DTU VPN from this [website](https://net.ait.dtu.dk/vpn/)
 
-    ![image](../figures/agent_skill_cisco_vpn.png){ align=right width="300" }
+    ![image](../figures/agent_skill_cisco_vpn.png){ align=right width="200"}
 
-    1. The download will require you to give access to the cisco app in settings, do so. 
+
+    1. The download will require you to give access to the Cisco app in settings, do so. 
 
     2. When you open the Cisco Secure Client, enter vpn.dtu.dk under AnyConnect and press Connect.
 
-    3. Login with your DTU credentials. Be ready with [your multifactor authentication](https://www.inside.dtu.dk/en/it-information-technology/it-access-and-network/multifaktorgodkendelse-mfa#set-up-multi-factor-authentication-mfa) to accept the request. Sometimes Cisco does not send a notification to your phone, so you will have to refresh your microsoft authentication app, when you enter your DTU credentials.
+    3. Login with your DTU credentials. Be ready with [your multifactor authentication](https://www.inside.dtu.dk/en/it-information-technology/it-access-and-network/multifaktorgodkendelse-mfa#set-up-multi-factor-authentication-mfa) to accept the request. Sometimes Cisco does not send a notification to your phone, so you will have to refresh your microsoft authentication app, right after you enter your DTU credentials.
 
     4. You can now connect to the HPC outside of DTU
 
 2. In the terminal, connect to the HPC with the command below and keep the terminal open. The extra options let your
-    agent use the connection until you log out, without seeing your password. On Windows, do this inside WSL.
+    agent use the connection until you log out, without seeing your password.
 
-    ```bash
-    ssh -M -S ~/.ssh/dtu-hpc <userid>@login2.gbar.dtu.dk
-    ```
+    === "Mac"
 
-    You can see your active jobs with the command `bstat`.
+        ```bash
+        ssh -M -S ~/.ssh/dtu-hpc <enter dtu username here>@login2.gbar.dtu.dk
+        ```
+
+    === "Windows"
+
+        Run this command inside WSL:
+
+        ```bash
+        ssh -M -S ~/.ssh/dtu-hpc <enter dtu username here>@login2.gbar.dtu.dk
+        ```
+
+    === "Linux"
+
+        ```bash
+        ssh -M -S ~/.ssh/dtu-hpc <enter dtu username here>@login2.gbar.dtu.dk
+        ```
+
+    
 
     !!! warning "The agent can act as you on the HPC"
 
         While you are logged in, the agent can do everything you can do on the HPC, including deleting your files. Keep
         an eye on what it runs, and log out with `exit` when you are done.
 
-3. Open the `.agents/skills` folder using the shortcut explained in the "Where Skills live" section above. Create two
-    new folders named `submit-job-to-hpc` and `fetch-result-from-hpc`.
+3. Confirm that you have no active using the command `bstat`.
+4. Open the `.agents/skills` folder on your computer (Not the HPC terminal) using the shortcut explained in the "Where Skills live" section above. Create two new folders named `submit-job-to-hpc` and `fetch-result-from-hpc`.
 
-4. In the `submit-job-to-hpc` folder, copy this `SKILL.md` file and create a `references` folder with the `jobscript.sh`
+5. In the `submit-job-to-hpc` folder, copy this `SKILL.md` file and create a `references` folder with the `jobscript.sh`
     file below. Replace `<userid>` with your own. Read through them and try to make sense of how they work.
 
     ??? example "SKILL.md"
@@ -313,7 +367,7 @@ The HPC documentation can be found on this [website](https://www.hpc.dtu.dk). Th
         python3 my_script.py
         ```
 
-5. In the `fetch-result-from-hpc` folder, copy this `SKILL.md` file and replace `<userid>` again. Read through this as
+6. In the `fetch-result-from-hpc` folder, copy this `SKILL.md` file and replace `<userid>` again. Read through this as
     well.
 
     ??? example "SKILL.md"
@@ -336,40 +390,16 @@ The HPC documentation can be found on this [website](https://www.hpc.dtu.dk). Th
         5. Read both files, and tell the user if the job succeeded and what the result was.
         ```
 
-6. Open up opencode in an empty folder. Ask it to write a Python script that prints the first 1000 prime numbers and run
-    it on the DTU HPC cluster.
+7. Open up opencode in new terminal. Ask it to write a Python script that prints the first 1000 prime numbers and run
+    it on the DTU HPC cluster`.
 
-7. In the terminal connected to the HPC, list the jobs again and confirm you see the latest job. A short job may already
+8. In the terminal connected to the HPC, list the jobs again and confirm you see the latest job. A short job may already
     be done.
 
-8. The HPC sends you an email when the job is done. When you receive it, ask opencode to fetch the result. Open the
-    output file yourself. The last prime number should be 7919.
+9. The HPC sends you an email when the job is done. When you receive it, ask opencode to fetch the result. Open the
+    output file yourself. 
 
-9. (Optional) Run a real training job with `train_solution.py` from the [Code structure](code_structure.md) module:
-
-    * Make a new folder with `train_solution.py`, `data_solution.py` and `model_solution.py` from the `exercise_files`
-        folder, and your `data/processed` folder. Rename `data_solution.py` to `data.py` and `model_solution.py` to
-        `model.py`, since those are the names the training script imports.
-
-    * In the terminal connected to the HPC, run `linuxsh` to move away from the login node, and install the packages the
-        script needs. They take up around 6 GB. Leave again with `exit`.
-
-        ```bash
-        curl -LsSf https://astral.sh/uv/install.sh | sh
-        ~/.local/bin/uv venv ~/hpc_env --python 3.12
-        ~/.local/bin/uv pip install --python ~/hpc_env/bin/python torch torchvision matplotlib typer
-        ```
-
-    * Open up opencode in the new folder and give it the task below. Read the job script before you say yes. Did
-        the agent change the memory and time limits?
-
-        ```txt
-        Run train_solution.py as a job on the DTU HPC with ~/hpc_env/bin/python. It needs data.py, model.py and the
-        data folder, 2 GB of memory and 15 minutes.
-        ```
-
-    * When you receive the email, ask opencode to fetch the result together with
-        `reports/figures/training_statistics.png`. Open the figure. Does the training loss go down?
+10. (Optional) Try to get opencode to transfer and run the hpc_train_small_nn.py file on the HPC then fetch the results to the exercise folder. 
 
 
 ## Agent Skills in Code
@@ -383,18 +413,14 @@ beginning of this module, and each stage can be written as one small function:
 | 2. Activate | `read_skill_instructions` | The model, when a task matches a description | The full `SKILL.md` of that skill |
 | 3. Execute | `read_skill_resource` | The model, when the instructions mention a file | The content of that file |
 
-The first function is not a tool. The harness runs it before the conversation starts and puts the result in the system
-prompt, so the model always knows which skills exist. The other two are tools, so the model decides when to call them.
-Real harnesses work in the same way. In opencode, the tool for the second stage is the `skill` tool you saw in the
-first exercises.
 
 ### ❔ Exercises
 
 1. (Optional) Give your tiny agent the ability to use skills. Start from the agent you wrote in module A1, or from a copy
     of [tiny_agent.py][tiny-agent].
 
-    1. Write `load_skill_catalog()`. It should find every `.agents/skills/*/SKILL.md` file and return a text with the
-        name and description of each skill. Add the text to the system prompt.
+    1. Write `load_skill_catalog()` function. It should find every `.agents/skills/*/SKILL.md` file and return a text with the
+        name and description of each skill. 
 
         ??? example "Solution"
 
@@ -414,8 +440,21 @@ first exercises.
                 return catalog
             ```
 
-    2. Write the two tools `read_skill_instructions(skill)` and `read_skill_resource(skill, path)`, and add them to the
-        `TOOLS` dictionary. The model sees the docstring of each tool, so use it to say when the tool should be used.
+
+    2. Add the text that `load_skill_catalog()` returns to the system prompt.
+
+        ??? example "Solution"
+
+            ```python
+            system_prompt = (
+                f"You are a coding assistant working in {Path.cwd()}. Use the tools to inspect and edit files.\n"
+                f"You have these skills:\n{load_skill_catalog()}"
+            )
+            ```
+
+    3. Write the two tools `read_skill_instructions(skill)` and `read_skill_resource(skill, path)`, and add them to the
+        `TOOLS` dictionary next to the tools you already have. The model sees the docstring of each tool, so use it to
+        say when the tool should be used.
 
         ??? example "Solution"
 
@@ -430,8 +469,8 @@ first exercises.
                 return (SKILLS_FOLDER / skill / path).read_text()
             ```
 
-    3. Compare your agent with the full solution. To keep it short, it only looks for skills in the project
-        folder, and it only has the two skill tools, not the tools for listing, reading and editing files.
+    4. Compare your agent with the full solution. It can still list, read and edit files like `tiny_agent.py`, and the
+        skill functions come on top. To keep it short, it only looks for skills in the project folder.
 
         ??? example "Solution"
 
@@ -448,21 +487,13 @@ first exercises.
     uv run tiny_agent_with_skills.py
     ```
 
-    The agent cannot run commands or edit files, so tell it your name and ask it to show the function in the chat. Which
-    tools does it call, and in which order?
+    Give it a task where it should use your skill and edit a file. Remember the agent cannot run commands, so it cannot look up information
 
     ??? example "Solution"
 
         ```txt
-        Write a Python function random_labels(n) that returns n random 0/1 labels. We need it to test the metrics. My
-        name is <your-name>. Only show the function here.
+        Add a function random_letters(n) to src/agent_sandbox/metrics.py that returns n random letters. Use the function-docstring skill to add a docstring for the function. My name is <your-name> and the date is <today>.
         ```
-
-        With the `function-docstring` skill, the agent should first call `read_skill_instructions` and then
-        `read_skill_resource`, since the last step in `SKILL.md` says to read `references/docstring-policy.md`. The
-        docstring should have a `Why:` and an `Author:` line, and end with an `Example:`. If the agent does not use the
-        skill, name the skill in your prompt or run it again, since `openrouter/free` can pick a different model each
-        time.
 
 [tiny-agent]: https://github.com/SkafteNicki/dtu_mlops/blob/dbb5ba342bdfa6fdc3fcb95e4ef1e9e5792c46be/s1_development_environment/exercise_files/tiny_agent.py
 
@@ -472,17 +503,25 @@ first exercises.
 
     ??? success "Solution"
 
-        An agent skill is a folder of reusable instructions for a specific task. It requires a `SKILL.md` file with
-        metadata and instructions. It can also contain scripts, reference material, templates, assets, and other
-        supporting resources.
+        An agent skill is a folder of reusable instructions for a specific task. It can contain:
+
+        * `SKILL.md` (required): the metadata and the instructions.
+        * `scripts/` (optional): code the agent can run.
+        * `references/` (optional): documentation the agent can read when it needs it.
+        * `assets/` (optional): templates and other resources.
 
 2. Explain progressive disclosure and why skills help keep an agent's context focused.
 
     ??? success "Solution"
 
-        The agent loads only skill metadata at startup. When a skill matches the current task, it loads the full
-        `SKILL.md` instructions and can then read bundled files or run scripts as needed. This exposes specialized
-        knowledge only when it is relevant instead of filling the context window with every skill up front.
+        A skill is loaded in three stages:
+
+        * **Discover**: at startup, only the name and description of every skill are loaded.
+        * **Activate**: when a task matches a description, the agent loads the full `SKILL.md` of that skill.
+        * **Execute**: the agent reads bundled files or runs scripts when the instructions mention them.
+
+        Specialized knowledge only enters the context window when it is relevant, so you can have many skills without
+        filling the context up front.
 
 3. Which parts of `SKILL.md` help the agent decide when to use a skill?
 
@@ -496,28 +535,58 @@ first exercises.
 
     ??? success "Solution"
 
-        Put a reusable personal preference or workflow in `~/.agents/skills`, since that collection works across
-        projects on the same machine. Put team standards and project-specific procedures in `.agents/skills` in the
-        repository, so collaborators receive the skills when they clone the project.
+        Ask who needs the skill:
+
+        * **Only you, in all your projects**: put it in `~/.agents/skills`. It works across projects on the same
+            machine.
+        * **Everyone on the project**: put it in `.agents/skills` in the repository. Collaborators get it when they
+            clone the project.
 
 5. What are good ways to keep a skill focused and reliable?
 
     ??? success "Solution"
 
-        Give one skill one clearly defined task, keep its instructions modular and reusable, and write a specific
-        description with clear trigger phrases. Distinct descriptions prevent overlapping skills from competing. Add
-        scripts or references only when they support the task, and test the skill in the harness after changing it.
+        * Give each skill one clearly defined task.
+        * Write a specific description with clear trigger phrases, and make it distinct from your other skills.
+        * Add scripts or references only when they support the task, and say in `SKILL.md` when to use them.
+        * Test the skill in a new session after you change it.
 
 6. A skill is not triggering or is using the wrong instructions. What should you check?
 
     ??? success "Solution"
 
-        Check YAML syntax and trigger description first, then verify the skill is in the correct location and that
-        `SKILL.md` has the expected name and file name. If the wrong skill is selected, make the descriptions more
-        distinct. For a runtime failure, check dependencies, permissions, paths, and the priority or shadowing rules
-        of the harness.
+        It depends on the problem:
 
-You now have the concepts and practical workflow needed to create and maintain agent skills. You know how skills use
-progressive disclosure, how to structure and locate them, and how to write focused, reusable instructions. Use the
-exercise skill you created as a starting point, then improve it with references or scripts and test that it activates
-from the scenarios your agent should handle.
+        * **The skill is not in the list**: check the folder, the file name `SKILL.md` and the YAML syntax.
+        * **The skill is in the list, but not used**: make the description clearer and add trigger phrases.
+        * **The wrong skill is used**: make the descriptions more distinct, and check if another skill has the same
+            name.
+        * **The skill is used, but fails**: check dependencies, permissions and paths.
+
+7. How can you check that the agent used your skill and followed it, without asking the agent?
+
+    ??? success "Solution"
+
+        * **Was it loaded?** Look for a call to the `skill` tool in the conversation.
+        * **Was it followed?** Look at the result itself. For the docstring skill, open the file and check that the
+            docstring has a `Why:` and an `Author:` line.
+
+        Loading a skill does not guarantee that the agent follows every step, so check both.
+
+8. Why are the HPC skills well suited as personal skills, and why is the work split into `submit-job-to-hpc` and
+    `fetch-result-from-hpc` instead of one skill?
+
+    ??? success "Solution"
+
+        * **Personal**: you log in with your own DTU user, and you will want to use the HPC from many projects.
+        * **Two skills**: submitting a job and fetching its result are two separate tasks. A job can take hours, so you
+            will often do them in different sessions, and each session then only loads the instructions it needs.
+
+9. A harness can support skills with the functions `load_skill_catalog`, `read_skill_instructions` and
+    `read_skill_resource`. Which of them are tools the model can call, and why is one of them not a tool?
+
+    ??? success "Solution"
+
+        `read_skill_instructions` and `read_skill_resource` are tools, because the model decides when a task needs
+        them. `load_skill_catalog` is not a tool. The harness calls it once at startup and puts the result in the
+        system prompt. Without it, the model would not know which skills exist, and so not know what to ask for.
