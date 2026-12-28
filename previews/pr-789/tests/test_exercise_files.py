@@ -62,6 +62,12 @@ SKIP_IMPORT: dict[str, str] = {
         "imports the cookiecutter package my_project, which students create in the exercise"
     ),
     # Files from a standalone project that students copy out and install themselves.
+    "s1_development_environment/exercise_files/practice_project/check_exports.py": (
+        "imports practice_project, a separate uv project that students install with uv sync inside the project"
+    ),
+    "s1_development_environment/exercise_files/practice_project/tests/test_metrics.py": (
+        "imports practice_project, a separate uv project that students install with uv sync inside the project"
+    ),
     "s3_reproducibility/exercise_files/agent_safety/src/agent_safety/__main__.py": (
         "imports agent_safety, a separate uv project that students install with uv sync inside the project"
     ),
