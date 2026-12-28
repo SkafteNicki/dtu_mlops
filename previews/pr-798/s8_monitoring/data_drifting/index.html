@@ -4297,16 +4297,19 @@ dataset is the versioned output of your <a href="../../s4_data_foundations/">Dat
 <h3 id="exercises_2">❔ Exercises</h3>
 <ol>
 <li>
-<p>Train again, this time with the lineage recorded in W&amp;B. You need to be logged in (<code>uv run wandb login</code>), and the
-    model has to be logged to a team entity, because a model in your personal entity can't be linked to the registry
-    (see <a href="../../s3_reproducibility/logging/">Logging</a>). Set <code>WANDB_ENTITY</code> to your team if it isn't your default. This
-    takes as long as before, plus a few seconds to upload about 30 MB:</p>
+<p>Train again, this time with the lineage recorded in W&amp;B. If you set up your own environment in System monitoring, add
+    W&amp;B first (<code>uv add wandb</code>). You need to be logged in (<code>uv run wandb login</code>). The run goes to your default entity,
+    your username or a team; set <code>WANDB_ENTITY</code> to log it somewhere else. It can't be the name of your organization: W&amp;B
+    refuses runs logged directly to an organization. If linking to the registry fails from your personal entity, use a
+    team entity (see <a href="../../s3_reproducibility/logging/">Logging</a>). This takes as long as before, plus a few seconds to
+    upload about 30 MB:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>train.py<span class="w"> </span>--wandb
 </span></code></pre></div>
-<p>The new checkpoint is a new model version, so restart the API to serve it: ++ctrl+c++ in its terminal, then the
-same command as before. In W&amp;B, open the <a href="https://wandb.ai/registry">Registry</a>, then <em>Model</em> → <code>rps-classifier</code>,
-the version with the alias <code>production</code>, and its lineage. <strong>What does the graph show? Which question about the
-model can you answer from it that you couldn't answer from the checkpoint file?</strong></p>
+<p>Restart the API so that it serves the checkpoint you just logged: ++ctrl+c++ in its terminal, then the same command
+as before. Training is seeded, so on the same machine you often get the same model version as before; on another
+machine the version can change. In W&amp;B, open the <a href="https://wandb.ai/registry">Registry</a>, then <em>Model</em> →
+<code>rps-classifier</code>, the version with the alias <code>production</code>, and its lineage. <strong>What does the graph show? Which
+question about the model can you answer from it that you couldn't answer from the checkpoint file?</strong></p>
 <details class="success">
 <summary>Solution</summary>
 <p>Three nodes and two edges: the dataset <code>rps-training-data</code> → the training run → the model <code>rps-classifier</code>,
@@ -5126,7 +5129,8 @@ Monitor, compute similar statistics for models served on their own platforms.</p
 <h2 id="optional-a-second-opinion-with-evidently">Optional: a second opinion with Evidently</h2>
 <p><a href="https://www.evidentlyai.com/">Evidently</a> is an open-source library that runs many drift tests at once and writes an
 HTML report. Its API has changed a lot between versions (0.7.0 broke most code written for 0.6), so the course pins it
-in <code>pyproject.toml</code> to the exact version the script is written for, 0.7.23.</p>
+in <code>pyproject.toml</code> to the exact version the script is written for, 0.7.23. If you set up your own environment in
+System monitoring, add it with the same pin: <code>uv add evidently==0.7.23</code>.</p>
 <h3 id="exercises_6">❔ Exercises</h3>
 <ol>
 <li>
@@ -5534,7 +5538,7 @@ with the VM. The bucket costs cents per month and can stay.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 21, 2026 22:20:54">December 21, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 28, 2026 20:47:29">December 28, 2026</span>
   </span>
 
     
