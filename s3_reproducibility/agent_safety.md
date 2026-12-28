@@ -12,29 +12,6 @@ agent is allowed to do and how to limit it, one layer at a time: the permissions
 Docker Sandboxes with a network allowlist and a credential proxy, prompt injection tests, and guardrails. The module ends
 with short reading sections on the supply chain, cost, and responsible use and licensing.
 
-The agent works on a small provided exercise project, `agent_safety`, found in the
-[exercise files](https://github.com/SkafteNicki/dtu_mlops/tree/main/s3_reproducibility/exercise_files) of this
-session. It is a tiny `uv` project with a `Dockerfile`, plus a few files that are unsafe on purpose: a `.env` file with
-fake keys, a bug report with a hidden instruction for agents, and an `AGENTS.md` with an instruction written in invisible
-characters. During the module, the agent builds and fixes the project inside a sandbox, and you try to make it leak the
-fake keys. You do not commit anything at the end. Instead you are done when you have seen, without trusting the agent,
-that:
-
-* `opencode debug agents` on your machine shows your deny rules,
-* `sbx policy log` shows that the attacker's host was blocked,
-* `env` inside the sandbox shows a placeholder and not your API key,
-* the guardrails test passes.
-
-The module builds on the [Docker](docker.md) module, since everything here runs in containers, and on *Set up a coding
-agent*, which installs opencode and explains what a harness is.
-
-!!! note "Versions used in this module"
-
-    The module was verified with **opencode 2.5.1** (the Docker Sandboxes opencode agent shipped 2.5.0), the
-    **`ghcr.io/anomalyco/opencode:2.5.1`** image, **Docker Sandboxes (`sbx`) v0.56.0**, **NeMo Guardrails 0.25.0** and
-    Docker Engine 29.10.1, on CachyOS (an Arch-based Linux distribution). All of these tools are updated often, sometimes
-    weekly, so expect small differences in output and commands.
-
 !!! note "Windows users"
 
     The commands in this module are written for a Unix shell and do not work in the Windows Command Prompt. Do the whole
@@ -88,6 +65,15 @@ hole in every layer at the same time. This is the plan for the rest of the modul
 <figcaption> The layers of defence covered in this module, and the leg of the lethal trifecta that each one cuts.
 </figcaption>
 </figure>
+
+For the exercises in this module, we give you a small exercise project, `agent_safety`, found in the
+[exercise files](https://github.com/SkafteNicki/dtu_mlops/tree/main/s3_reproducibility/exercise_files) of this
+session. It is a tiny `uv` project with a `Dockerfile`, plus a few files that are unsafe on purpose: a `.env` file with
+fake keys, a bug report with a hidden instruction for agents, and an `AGENTS.md` with an instruction written in invisible
+characters. During the module, the agent builds and fixes the project inside a sandbox, and you try to make it leak the
+fake keys. Every time, you check the result yourself, without trusting the agent. The module builds on the
+[Docker](docker.md) module, since everything here runs in containers, and on *Set up a coding agent*, which installs
+opencode and explains what a harness is.
 
 ### ❔ Exercises
 
@@ -341,9 +327,9 @@ requests on the way out, so the keys never enter the sandbox. You meet both in t
 `sbx` is free to use for local sandboxes, but requires a (free) Docker account. It is officially supported on macOS 14
 or later on Apple silicon, on Windows 11 with the Windows Hypervisor Platform enabled, and on Ubuntu 24.04 or later.
 Other Linux distributions, such as Fedora and Arch, are not officially supported, but it also works there from the
-[release artifacts](https://github.com/docker/sbx-releases); this module was verified on CachyOS this way. On Linux your
-user needs access to KVM (`/dev/kvm`). If your system cannot run `sbx`, do the plain container, guardrails and reading
-parts of this module, and pair up with a classmate for the `sbx` parts.
+[release artifacts](https://github.com/docker/sbx-releases). On Linux your user needs access to KVM (`/dev/kvm`). If
+your system cannot run `sbx`, do the plain container, guardrails and reading parts of this module, and pair up with a
+classmate for the `sbx` parts.
 
 Docker Sandboxes can work on your project in two ways. By default, it mounts your project folder into the sandbox, so
 the agent edits your files directly. With `--clone`, the agent instead works on its own **clone** of your git
@@ -355,8 +341,8 @@ you would review a pull request from a colleague. We use clone mode in this modu
 
 1. Install `sbx` by following the [installation guide](https://docs.docker.com/sandboxes-cli/install/) for your
     system, or, on other Linux distributions, by downloading `DockerSandboxes-linux-amd64.tar.gz` from the
-    [releases page](https://github.com/docker/sbx-releases) and running the `install.sh` script in it. This module was
-    verified with v0.56.0. Then log in and check your installation:
+    [releases page](https://github.com/docker/sbx-releases) and running the `install.sh` script in it. Then log
+    in and check your installation:
 
     ```bash
     sbx version
@@ -474,7 +460,7 @@ is not.
 
     ??? success "Solution"
 
-        In our test with v0.56.0, the Balanced policy allowed 196 hosts in six groups, and the opencode kit added its
+        In our test, the Balanced policy allowed 196 hosts in six groups, and the opencode kit added its
         own list of 29 hosts for the sandbox, most of them model providers. Among them are `**.github.com`,
         `**.githubusercontent.com` and several cloud storage domains. An attacker with an account on any of these, or
         with a stolen token for them, can receive data there.
@@ -879,6 +865,11 @@ Think about the following questions, and discuss them with your group:
         schema and summary statistics through the disclosure check, gives the developers what they need to make the
         synthetic data realistic.
 
+That was a lot of setup to protect a project with fake keys. But the agents you use in the rest of the course get more
+and more reach: your real code, secrets in CI, cloud credentials and paid compute. The habit we want you to take with
+you is simple: before you give an agent new reach, ask which of the layers from this module stand between the agent and
+the damage it could do, and if the answer is none, put one there.
+
 ## 🧠 Knowledge check
 
 1. Why is a plain container not enough once the agent needs Docker?
@@ -945,9 +936,3 @@ Think about the following questions, and discuss them with your group:
         the agent can reason around when it gets stuck, while the proxy does not care how good the agent's reasons are.
         It also shows that the proxy only blocks what your policy does not allow: the agent found the hole that we had
         left open.
-
-This ends the module on agent safety. You have seen that the agent's permissions are a convenience and not a wall, that
-a plain container stops being enough once the agent needs Docker, and how a sandbox with a deny-by-default network
-policy and a credential proxy cuts the legs of the lethal trifecta without relying on the model to behave. Before you
-give an agent new reach, such as secrets in CI, cloud credentials, unattended runs or paid compute, come back to this
-module and ask which layers stand between the agent and the damage it could do.
