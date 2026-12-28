@@ -1,7 +1,7 @@
-# agent-sandbox
+# practice-project
 
 A small Python package used in the "Set up a coding agent" module of the DTU MLOps course. It contains a few
-classification metrics in `src/agent_sandbox/metrics.py` and their tests in `tests/`.
+classification metrics in `src/practice_project/metrics.py` and their tests in `tests/`.
 
 ```bash
 uv run pytest          # run the tests

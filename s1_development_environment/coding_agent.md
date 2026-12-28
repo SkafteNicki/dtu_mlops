@@ -11,17 +11,6 @@ language model. In this module, you set up a coding agent and learn the concepts
 actually is, how to pick a model, how sessions and the context window work, what tokens you are spending, and how to
 give the agent standing instructions through an `AGENTS.md` file.
 
-The agent works on a small provided sandbox project, `agent_sandbox`, found in the
-[exercise files](https://github.com/SkafteNicki/dtu_mlops/tree/main/s1_development_environment/exercise_files) of this
-session. During the module, the agent will add new classification metrics with tests to it and help you write an
-`AGENTS.md` for it. You end with your own copy of the sandbox containing the agent's work, an `AGENTS.md`
-file and an `opencode.json` config file, and checks you can run yourself that do not depend on the agent. The module
-builds on [the command line](command_line.md) and [package managers](package_manager.md) modules, because the agent runs
-in a terminal and everything is checked with `uv run`.
-
-This module is long by design. Many of you have already used a coding agent, so feel free to skim the parts you know
-and jump to the exercises that are new to you.
-
 ## What is an agent?
 
 A good mental model, used by most people building these tools, is
@@ -64,14 +53,15 @@ interface of the same agent.
 <figcaption> The agent loop: the LLM plans, the harness acts, the result is observed, repeat. </figcaption>
 </figure>
 
-There is an ongoing debate about how much the harness matters. The IBM video argues that most of the recent gains in
+There is an ongoing debate about how much the harness matters. One side argues that most of the recent gains in
 real-world performance come from better harnesses, so asking "is AI good at X?" only makes sense if you name both the
-model and the harness. Theo argues that the differences between the major harnesses are now down to a few percent,
-because the model providers train their models to work well inside harnesses. Both agree on the definition above, and
-on the practical point that you should pick a harness you like and learn it well.
+model and the harness. Another side argues that the differences between the major harnesses are now down to a few
+percent, because the model providers train their models to work well inside harnesses. The current best evidence for how
+much the harness matters is [this leaderboard](https://huggingface.co/spaces/harness-hub/harness-leaderboard) on Hugging
+Face, which shows that for a fixed model, many harnesses perform essentially the same.
 
-If you want to see how little magic there is in a harness, the *where to go from here* section at the end of this
-module has an optional exercise where you build your own coding agent in around 130 lines of Python.
+If you want to see how little magic there is in a harness, the end of this module points to a blog post that builds a
+working coding agent in around 200 lines of code.
 
 ## The basics
 
@@ -93,7 +83,7 @@ def get_github_stars(owner_repo):
     else:
         return None
 
-table =  "| 🤖 Harness | 🏢 Made by | 🔓 Open source | 🖥️ Main interfaces | 📂 Repository | ⭐ GitHub Stars |\n"
+table = "| 🤖 Harness | 🏢 Made by | 🔓 Open source | 🖥️ Main interfaces | 📂 Repository | ⭐ GitHub Stars |\n"
 table += "|------------|-----------|----------------|-------------------|---------------|-----------------|\n"
 
 data = [
@@ -147,27 +137,23 @@ run without a human in the loop (headless), which some of the later agentic modu
         | Instruction file | `AGENTS.md` | `CLAUDE.md` or `AGENTS.md` | `AGENTS.md` | `AGENTS.md` | `GEMINI.md` |
         | Run headless | `opencode run "…"` | `claude -p "…"` | `codex exec "…"` | `copilot -p "…"` | `gemini -p "…"` |
 
-**Installing opencode.** opencode exists in two major versions. Version 2 is the current one, and version 1 now only
-receives a few updates and offers to upgrade itself to version 2. **This module uses opencode v2 and was verified with
-version 2.4.5**. You should install the newest version available; small differences in the user interface to what is
-described here are expected, since opencode is updated several times a week.
-
-You can choose between two interfaces to the same agent: the **terminal user interface (CLI)**, which runs inside your
-terminal, and the **desktop app**, which is a normal application window. If you are unsure, we recommend the CLI, since
-it is what the rest of the course uses, and it is what this module was verified with. The desktop app is still labeled
-beta.
+If you already have opencode installed, make sure that it is at least version 2, since the instructions in this module
+are written for it. You can choose between two interfaces to the same agent: the **terminal user interface (CLI)**,
+which runs inside your terminal, and the **desktop app**, which is a normal application window. If you are unsure, we
+recommend the CLI, since it is what the rest of the course uses, and it is what this module was verified with. The
+desktop app is still labeled beta.
 
 **Choosing a model.** The harness is only half of the agent. The model matters just as much, and you can switch between
-models at any time, even in the middle of a session.
-
-opencode comes with a set of **free models** that you can use without an account. Which models are free changes often,
-sometimes from week to week, so we cannot tell you which one to use. Some things to keep in mind:
+models at any time, even in the middle of a session. opencode comes with a set of **free models** that you can use
+without an account. Which models are free changes often, sometimes from week to week, so we cannot tell you which one to
+use. Some things to keep in mind:
 
 * **Free is not guaranteed.** A model that is free today may not be tomorrow, and each free model has a daily usage
     limit. When you hit it, switch to another free model.
 * **Free models may use your data.** Some free models are offered on the condition that your prompts can be logged and
     used for training. The [opencode Zen page](https://opencode.ai/docs/zen/) lists the data policy of each free model.
-    Never paste secrets, passwords or private data into a free model, and see this as a reason to stick to the sandbox.
+    Never paste secrets, passwords or private data into a free model, and see this as a reason to stick to the practice
+    project.
 * **There are more free options.** If you run out, the
     [free-coding-models](https://github.com/vava-nessa/free-coding-models) project keeps track of free models from many
     providers. To use models from another provider, connect it with `/connect` in opencode. Many of you will also have
@@ -181,7 +167,7 @@ sometimes from week to week, so we cannot tell you which one to use. Some things
     cheapest plans below are all around 10 to 20 dollars a month, and each comes with a harness of its own:
 
     | Plan | Price per month | Comes with |
-    |------|-----------------|------------|
+    |------|--------------------|------------|
     | [OpenCode Go](https://opencode.ai/go) | $10 | Open models in opencode |
     | [Mistral Pro](https://mistral.ai/pricing) | $14.99 | Mistral models in Mistral Vibe |
     | [ChatGPT Plus](https://chatgpt.com/pricing) | $20 | OpenAI models in Codex |
@@ -190,6 +176,15 @@ sometimes from week to week, so we cannot tell you which one to use. Some things
     Prices are in US dollars without VAT and were checked in December 2026. They change often, so check the pricing
     pages before you buy. All four plans have usage limits, and the more expensive tiers of each mainly give you more
     usage.
+
+For the exercises below, we give you a small practice project you can try out that has some code to get started with
+(fully written by an agent). It can be found in the [exercise
+files](https://github.com/SkafteNicki/dtu_mlops/tree/main/s1_development_environment/exercise_files) of this session.
+During the module, the agent will add new classification metrics with tests to it and help you write an `AGENTS.md` for
+it. You end with your own copy of the practice project containing the agent's work, an `AGENTS.md` file and an
+`opencode.json` config file, and checks you can run yourself that do not depend on the agent. The module builds on [the
+command line](command_line.md) and [package managers](package_manager.md) modules, because the agent runs in a terminal
+and everything is checked with `uv run`.
 
 ### ❔ Exercises
 
@@ -220,48 +215,48 @@ sometimes from week to week, so we cannot tell you which one to use. Some things
     Check that the installation worked: in the CLI, `opencode --version` should print a version starting with `2.`. In
     the desktop app, the version is shown in the settings.
 
-2. Get the sandbox project. If you have not done so already, download the
+2. Get the practice project. If you have not done so already, download the
     [course repository](https://github.com/SkafteNicki/dtu_mlops) (the green *Code* button on GitHub has a *Download
-    ZIP* option). Copy the `s1_development_environment/exercise_files/agent_sandbox` folder to a new location outside
+    ZIP* option). Copy the `s1_development_environment/exercise_files/practice_project` folder to a new location outside
     the course material, for example your home folder:
 
     ```bash
-    cp -r dtu_mlops/s1_development_environment/exercise_files/agent_sandbox ~/agent_sandbox
-    cd ~/agent_sandbox
+    cp -r dtu_mlops/s1_development_environment/exercise_files/practice_project ~/practice_project
+    cd ~/practice_project
     ```
 
-    The sandbox is a tiny `uv` project with a single function `accuracy` in `src/agent_sandbox/metrics.py` and tests for
-    it in `tests/`. Check that it works before letting any agent near it:
+    The practice project is a tiny `uv` project with a single function `accuracy` in `src/practice_project/metrics.py`
+    and tests for it in `tests/`. Check that it works before letting any agent near it:
 
     ```bash
     uv run pytest
     ```
 
     You should see 4 tests pass. Since you work on a copy, you can always start over: if the agent makes a mess,
-    delete the folder and copy the sandbox again.
+    delete the folder and copy the practice project again.
 
-3. Start opencode inside the sandbox folder.
+3. Start opencode inside the practice project folder.
 
     === "CLI"
 
         ```bash
-        cd ~/agent_sandbox
+        cd ~/practice_project
         opencode
         ```
 
         <figure markdown>
         ![Image](../figures/opencode_tui.png){ width="700" }
-        <figcaption> opencode in the terminal, started inside the sandbox folder. </figcaption>
+        <figcaption> opencode in the terminal, started inside the practice project folder. </figcaption>
         </figure>
 
     === "Desktop"
 
         Open the app. Below the prompt box you see the current project (`Default Project` on a fresh install).
-        Click it, choose *Add project* (`ctrl+o`) and select your `agent_sandbox` folder.
+        Click it, choose *Add project* (`ctrl+o`) and select your `practice_project` folder.
 
         <figure markdown>
         ![Image](../figures/opencode_desktop.png){ width="700" }
-        <figcaption> The opencode desktop app with the sandbox opened as a project. </figcaption>
+        <figcaption> The opencode desktop app with the practice project opened. </figcaption>
         </figure>
 
     Look around the interface. Under the prompt you should see the current *agent* (`Build`) and the current *model*. In
@@ -274,7 +269,7 @@ sometimes from week to week, so we cannot tell you which one to use. Some things
     following task:
 
     ```txt
-    Add precision, recall and f1_score functions to src/agent_sandbox/metrics.py, following the style of
+    Add precision, recall and f1_score functions to src/practice_project/metrics.py, following the style of
     accuracy, and add tests for them in tests/test_metrics.py. Run the tests with uv run pytest.
     ```
 
@@ -298,8 +293,8 @@ sometimes from week to week, so we cannot tell you which one to use. Some things
     happy, ask the agent to fix it, or fix it yourself.
 
     Note that in our test, opencode ran `uv run pytest` and `uv run ruff` without asking for permission first. By
-    default, the agent can do quite a lot on your machine. This is fine in a throwaway copy of a sandbox, but it is
-    worth thinking about before you point an agent at something important. The *Agent safety* module covers
+    default, the agent can do quite a lot on your machine. This is fine in a throwaway copy of a practice project, but
+    it is worth thinking about before you point an agent at something important. The *Agent safety* module covers
     permissions, sandboxing and secrets in detail. Also note that opencode's `/undo` command takes back your last
     message, but in our tests it did not revert the files the agent had already changed.
 
@@ -327,8 +322,8 @@ sometimes from week to week, so we cannot tell you which one to use. Some things
         measure yourself, for example as done in the *Simple evaluations* module. Also, speed matters a lot for coding
         agents, because the agent loop calls the model many times for a single task.
 
-8. Switch to the model you chose, and make it the default for the sandbox project by creating an `opencode.json` file in
-    the root of the sandbox:
+8. Switch to the model you chose, and make it the default for the practice project by creating an `opencode.json` file in
+    the root of the practice project:
 
     ```json
     {
@@ -339,7 +334,7 @@ sometimes from week to week, so we cannot tell you which one to use. Some things
 
     where `<model-id>` is the id of the model, for example `flint-40b-free`. The id is shown in the model selector, or
     you can list all models with `opencode models`. Check that opencode picks up the config, without asking the agent:
-    run `opencode run "Reply with only: ok"` in the sandbox folder. The first line of the output should name your
+    run `opencode run "Reply with only: ok"` in the practice project folder. The first line of the output should name your
     model, for example `> build · flint-40b-free`.
 
 9. Some models can think for longer before answering. In opencode this is called the model *variant* or *effort*, and
@@ -406,10 +401,11 @@ sometimes from week to week, so we cannot tell you which one to use. Some things
         The first command should list `campusai/chat` and `campusai/chat:think`, and the second should print
         `> build · chat:think` followed by `ok`.
 
-    5. Give the agent the task from exercise 4 again, on a fresh copy of the sandbox, using `campusai/chat:think`. How
-        does it compare to the free model you picked? Expect it to be weaker: the models CampusAI can run on its own GPUs
-        are much smaller than most of the free models opencode offers. If you change the effort, note that CampusAI
-        only accepts `none`, `low`, `medium` and `xhigh`; asking for `high` gives an error.
+    5. Give the agent the task from exercise 4 again, on a fresh copy of the practice project, using
+        `campusai/chat:think`. How does it compare to the free model you picked? Expect it to be weaker: the models
+        CampusAI can run on its own GPUs are much smaller than most of the free models opencode offers. If you change
+        the effort, note that CampusAI only accepts `none`, `low`, `medium` and `xhigh`; asking for `high` gives an
+        error.
 
 ## Context engineering
 
@@ -528,8 +524,8 @@ be sent as new input tokens again.
     Rule: every Python function you write must have a name starting with dtu_. Reply only with: ready
     ```
 
-    Then fill up the context with something big. The sandbox contains a script that generates synthetic server logs,
-    with each file being around 47 thousand tokens:
+    Then fill up the context with something big. The practice project contains a script that generates synthetic server
+    logs, with each file being around 47 thousand tokens:
 
     ```bash
     uv run make_logs.py
@@ -595,13 +591,13 @@ be sent as new input tokens again.
 6. Let's see the effect of a rule. Add the following line to your `AGENTS.md`:
 
     ```markdown
-    - Every public function in `src/agent_sandbox/metrics.py` must also be imported in
-      `src/agent_sandbox/__init__.py` and listed in its `__all__`.
+    - Every public function in `src/practice_project/metrics.py` must also be imported in
+      `src/practice_project/__init__.py` and listed in its `__all__`.
     ```
 
     Start a **new** session (so the agent sees the updated file), and ask it to `Add a function specificity to the
-    metrics module, with a test.` When it is done, check whether it followed the rule. The sandbox has a script that
-    checks this, without involving the agent:
+    metrics module, with a test.` When it is done, check whether it followed the rule. The practice project has a script
+    that checks this, without involving the agent:
 
     ```bash
     uv run check_exports.py
@@ -639,8 +635,8 @@ be sent as new input tokens again.
     uv run ruff check --select D,ANN src
     ```
 
-8. opencode can print its output as JSON, which includes the token usage of each call to the model. The sandbox has a
-    small script, `tokens.py`, that summarizes it:
+8. opencode can print its output as JSON, which includes the token usage of each call to the model. The practice project
+    has a small script, `tokens.py`, that summarizes it:
 
     ```bash
     opencode run --format json "Say hi" | uv run tokens.py
@@ -680,58 +676,21 @@ be sent as new input tokens again.
     ```
 
     Compare the number of cached and new input tokens to the first call. Then attach a file to the prompt with
-    `-f src/agent_sandbox/metrics.py` and ask a question about it. What happens to the input tokens?
+    `-f src/practice_project/metrics.py` and ask a question about it. What happens to the input tokens?
 
 11. Take a look at the [pricing of the models](https://opencode.ai/docs/zen/) that opencode offers through its own
     provider, and estimate what the session from your first task would have cost with one of the paid models. You can
     see the token usage of all your sessions with `opencode stats`.
 
-## Where to go from here
+That was a small introduction to using a coding agent. We highly recommend that you use one throughout the course. It
+may feel like cheating at times, but there is no way around it: managing these clankers is becoming a huge part of what
+a modern engineer does on a daily basis, so being able to use them is a necessary skill.
 
-You now have a sandbox repository where an agent has added code that you have checked yourself, an `AGENTS.md` with
-standing instructions, and an `opencode.json` with your choice of model. Before you move on, check that everything is
-in place without involving the agent (exercise 1 below).
-
-If you want to go deeper, the best way to understand a harness is to build one. In the blog post
-[The Emperor Has No Clothes: How to Code Claude Code in 200 Lines of Code](https://www.mihaileric.com/The-Emperor-Has-No-Clothes/),
-Mihail Eric builds a working coding agent with three tools (list files, read a file and edit a file) and a simple agent
-loop. The point of the post is that "the LLM never actually touches your filesystem. It just *asks* for things to
-happen", and that everything else in a production harness is refinement of the same loop.
-
-### ❔ Exercises
-
-1. Check that you are done, without involving the agent. The first three commands should
-    succeed, and the last one should list both files:
-
-    ```bash
-    uv run pytest                          # all tests pass
-    uv run ruff check --select D,ANN src   # type hints and docstrings everywhere
-    uv run check_exports.py                # all metrics are exported
-    ls AGENTS.md opencode.json             # both files exist
-    ```
-
-2. (Optional) Read the blog post and implement your own version of the agent. The post uses a paid Anthropic model, so
-    to keep it free, create an account on [OpenRouter](https://openrouter.ai), create an API key, and use one of the
-    free models there (the model id `openrouter/free` picks one for you). OpenRouter is compatible with the OpenAI API,
-    so you can use the `openai` Python package with `base_url="https://openrouter.ai/api/v1"`.
-
-    The blog post makes the model call tools by writing lines such as `tool: read_file({"filename": "a.py"})` in its
-    answer. In our tests, free models often ignore such a text protocol and use their own built-in format for tool
-    calls instead. Try both, and if the text protocol does not work, use the *native tool calling* of the API (the
-    `tools` argument), which is what real harnesses use.
-
-    ??? example "Solution"
-
-        Run it from the folder you want the agent to work in, with your key in the `OPENROUTER_API_KEY` environment
-        variable: `uv run tiny_agent.py`.
-
-        ```python linenums="1" title="tiny_agent.py"
-        --8<-- "s1_development_environment/exercise_files/tiny_agent.py"
-        ```
-
-3. (Optional) Try your agent on the sandbox. Each call prints the number of tokens used. How does it compare to
-    opencode's roughly 8 to 10 thousand tokens for "say hi"? What would you add next to make your agent more useful, and
-    which of the three parts of a harness (tools, memory and context, the loop) does it belong to?
+If you want to go deeper, the best way to understand a harness is to build one. In the blog post [The Emperor Has No
+Clothes: How to Code Claude Code in 200 Lines of Code](https://www.mihaileric.com/The-Emperor-Has-No-Clothes/), Mihail
+Eric builds a working coding agent with three tools (list files, read a file and edit a file) and a simple agent loop.
+The point of the post is that "the LLM never actually touches your filesystem. It just *asks* for things to happen", and
+that everything else in a production harness is refinement of the same loop.
 
 ## 🧠 Knowledge check
 
@@ -781,20 +740,3 @@ happen", and that everything else in a production harness is refinement of the s
         `__all__` exercise), and claims that something was done or tested when it was not. In all cases, the way to
         find out was a check that does not depend on the agent: reading the changed code, running `uv run pytest`, the linter
         or the `check_exports.py` script.
-
-6. One of the videos in this module argues that the harness is now the main reason one agent outperforms another,
-    while the other argues that the differences between harnesses are only a few percent. How could you find out which
-    is true for the kind of tasks you care about?
-
-    ??? success "Solution"
-
-        By measuring it: pick a few representative tasks with a clear way to check the result (for example tests that
-        must pass), and run them several times with the same model in different harnesses and with different models
-        in the same harness. Then compare the success rate, time and token usage. Since agents are not deterministic,
-        a single run of each tells you very little. The *Simple evaluations* module does exactly this kind of
-        comparison.
-
-This ends the module on setting up a coding agent. You have an agent that you know how to steer: you know what it is
-made of, how to choose its model, how to manage its sessions and context, and how to give it standing instructions.
-Most importantly, you have practiced checking its work yourself instead of trusting it. The next agentic module,
-*Agent safety*, looks at what an agent is allowed to do on your machine, and how to limit it.

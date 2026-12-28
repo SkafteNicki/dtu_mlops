@@ -3,9 +3,9 @@ build-backend = "uv_build"
 requires = [ "uv-build>=0.9,<1" ]
 
 [project]
-name = "agent-sandbox"
+name = "practice-project"
 version = "0.1.0"
-description = "Small sandbox project for the coding agent module of the DTU MLOps course"
+description = "Small practice project for the coding agent module of the DTU MLOps course"
 readme = "README.md"
 requires-python = ">=3.11"
 classifiers = [
