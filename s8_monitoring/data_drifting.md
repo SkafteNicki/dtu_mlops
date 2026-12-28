@@ -597,7 +597,8 @@ created or copied anywhere. Each gets its own service account, with only the acc
     ```
 
     `--scopes=cloud-platform` lets the VM ask for any Google API; what it may actually do is decided by the roles
-    above.
+    above. SSH takes about half a minute longer than `start` to come up: if the next `scp` fails with return code
+    255, wait a moment and run it again.
 
 5. Prepare the files for the VM on your laptop. Your `prometheus.cloud.yml` from System monitoring needs the
     Pushgateway job: copy the last block of the course's file below into yours, below the `api` job. Then write the
