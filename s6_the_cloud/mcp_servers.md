@@ -92,8 +92,10 @@ The SDK builds a tool definition from the server file and gives it to your codin
 The function's name became the tool's name, and the docstring became the description. The input schema lists the inputs LLM client can send and their type, which the SDK also converts from the type hints, such as int in hour: int. Like agent skills, the description is very important for the tool to be identified correctly.
 
 
-??? tip "Logging Tip" 
-        if you want to print use a `logging module` instead. Otherwise the output will go to the client instead of you. 
+??? tip "Logging Tip"
+
+    Use the `logging` module instead of `print` in your server, because printed text is sent to the client and can break
+    the connection.
 
 **(Optional) Where MCP is heading**
 
