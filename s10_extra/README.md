@@ -23,4 +23,10 @@ Some of them may still be under construction and may in the future be moved into
 
     [:octicons-arrow-right-24: M34: High Performance Clusters](high_performance_clusters.md)
 
+- ![](../figures/mlops_cycle.png){align=right : style="height:100px;width:100px"}
+
+    Learn how to design a machine learning system before you build it, using the MLOps canvas
+
+    [:octicons-arrow-right-24: M35: Designing ML systems](design.md)
+
 </div>
