@@ -22,8 +22,8 @@ def simulate(seed: int = 42) -> list[dict[str, float]]:
             {
                 "week": week,
                 "forecast": forecast,
-                "mae": np.abs(forecast - sales).mean(),  # what the dashboard shows
-                "lost_sales": 100 * (demand - sales).sum() / demand.sum(),  # what the dashboard cannot show
+                "mae": np.abs(forecast - sales).mean(),  # the error the company can measure
+                "lost_sales": 100 * (demand - sales).sum() / demand.sum(),  # only known because we simulate the demand
                 "leftover": (order - sales).mean(),
             },
         )
