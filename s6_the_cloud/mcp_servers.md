@@ -92,7 +92,7 @@ The SDK builds a tool definition from the server file and gives it to your codin
 The function's name became the tool's name, and the docstring became the description. The input schema lists the inputs LLM client can send and their type, which the SDK also converts from the type hints, such as int in hour: int. Like agent skills, the description is very important for the tool to be identified correctly.
 
 
-??? Logging Tip 
+??? tip "Logging Tip" 
         if you want to print use a `logging module` instead. Otherwise the output will go to the client instead of you. 
 
 **(Optional) Where MCP is heading**
@@ -210,3 +210,79 @@ Remote Model Context Protocol (MCP) servers let you use Google and Google Cloud 
 
 
 ## 🧠 Knowledge check
+
+1. What problem does MCP solve compared to connecting an agent to each API directly?
+
+    ??? success "Solution"
+
+        Without MCP, every system needs its own custom connector. MCP is one standard way to connect agents to external
+        tools and data, so the same server works with any agent that supports MCP.
+
+2. What is the difference between an MCP host, client, server and tool?
+
+    ??? success "Solution"
+
+        * **Host**: the AI application with the language model, such as opencode.
+        * **Client**: the part of the host that handles the connection to one server.
+        * **Server**: the program that offers the tools.
+        * **Tool**: a function the model can ask to have called.
+
+3. What happens from the moment opencode connects to your server until the agent answers a question about rooms?
+
+    ??? success "Solution"
+
+        1. The client asks the server which tools it has (`tools/list`).
+        2. The server returns the name, description and input schema of each tool.
+        3. The host adds these to the model's context.
+        4. The model asks for a call to `find_available_rooms` with arguments that fit your question.
+        5. The client sends the call to the server (`tools/call`). The server runs the function and returns the result.
+        6. The model uses the result to write the answer.
+
+4. Which parts of your Python function does the agent see, and why does the docstring matter?
+
+    ??? success "Solution"
+
+        * The function name becomes the tool name.
+        * The docstring becomes the description.
+        * The type hints become the input schema.
+
+        The model uses these to decide when and how to call the tool. With a vague docstring, it may skip the tool, pick
+        the wrong one or send the wrong arguments.
+
+5. Why is one tool `send_payment(user_email)` often better than three tools that each do one step?
+
+    ??? success "Solution"
+
+        The tool matches what the user wants to get done. The agent makes one call instead of three, so there are fewer
+        steps that can go wrong and fewer tool definitions and results in the context window.
+
+6. When would you use an MCP server, and when would you use an agent skill?
+
+    ??? success "Solution"
+
+        * **MCP server**: the agent needs access to something outside itself, such as live data or another system.
+        * **Agent skill**: the agent needs to know how to do a task.
+
+        They work well together. The server gives access to Google Cloud, and a skill explains how your team uses it.
+
+7. You want an agent to read files in your bucket, but never delete them. Why is it not enough to write "never delete
+    anything" in the prompt?
+
+    ??? success "Solution"
+
+        A prompt is only an instruction, and the agent can misunderstand or ignore it. If the agent uses a service
+        account with only the `Storage Object Viewer` role, Google Cloud rejects the delete request, no matter what the
+        agent tries.
+
+8. Where did the agent go wrong when it used your tools, and how did you find out?
+
+    ??? success "Solution"
+
+        This depends on your session. Typical mistakes are:
+
+        * It answered without calling the tool.
+        * It sent the wrong arguments, for example the wrong date for "tomorrow".
+        * It described the result of the tool incorrectly.
+
+        You find them by looking at the tool call in the conversation and by calling the tool yourself with the same
+        arguments, not by asking the agent.
