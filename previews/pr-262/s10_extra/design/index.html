@@ -2116,6 +2116,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#from-prediction-to-decision" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From prediction to decision
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-mlops-canvas" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2159,6 +2170,17 @@
     <span class="md-ellipsis">
       
         ❔ Exercises
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#knowledge-check" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧠 Knowledge check
       
     </span>
   </a>
@@ -2349,6 +2371,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#from-prediction-to-decision" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From prediction to decision
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-mlops-canvas" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2392,6 +2425,17 @@
     <span class="md-ellipsis">
       
         ❔ Exercises
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#knowledge-check" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧠 Knowledge check
       
     </span>
   </a>
@@ -2451,7 +2495,7 @@
 Chip Huyen, author of <em>Designing Machine Learning Systems</em></p>
 </div>
 <p>Building machine learning systems is not just about training models and deploying them. The <em>success</em> of an ML system
-depends heavily on its <strong>design process</strong> — how well you understand the problem, define the objectives and plan the
+depends heavily on its <strong>design process</strong>: how well you understand the problem, define the objectives and plan the
 system architecture before writing a single line of code.</p>
 <p>As ML engineers and practitioners, it is tempting to dive straight into the data and algorithms. However, failing to
 think through the design can lead to systems that are brittle, inefficient or simply incapable of meeting real-world
@@ -2461,9 +2505,10 @@ that we accumulate.</p>
 <p>In addition, you are often not the only stakeholder in an ML project. Data engineers, data scientists, product managers
 and business stakeholders all need a shared picture of what is being built. A clear design that can be communicated to
 both technical and non-technical people is therefore crucial.</p>
-<p>If you want to go deeper on this topic after the module, we highly recommend Chip Huyen's book
-<em>Designing Machine Learning Systems: An Iterative Process for Production-Ready Applications</em>, which gives a fantastic
-overview of the processes that go into designing modern machine learning systems.</p>
+<p>In this module you will fill out a design canvas for a machine learning system, calculate whether a model is worth
+building at all, and simulate a system that slowly breaks itself while its error metric improves. You only need basic
+Python, so the module can be done at any point in the course. A natural time is right before the first
+<a href="../../pages/projects/">project day</a>.</p>
 <h2 id="product-design-vs-systems-design">Product design vs systems design</h2>
 <p>Before we start developing any machine learning models, we need to motivate and design the application. A useful way to
 think about this (taken from the excellent
@@ -2477,16 +2522,9 @@ think about this (taken from the excellent
     feedback and the surrounding project constraints. Made With ML covers this in their
     <a href="https://madewithml.com/courses/mlops/systems-design/">systems design lesson</a>.</li>
 </ul>
-<p>This course spends most of its time on the <em>operations</em> side of MLOps — containers, CI/CD, cloud, deployment,
-monitoring and so on. Those tools only pay off if you know <em>what system</em> you are trying to build. This module is about
+<p>This course spends most of its time on the <em>operations</em> side of MLOps: containers, CI/CD, cloud, deployment, monitoring
+and so on. Those tools only pay off if you know <em>what system</em> you are trying to build. This module is about
 getting that picture in place <em>before</em> you pick tools.</p>
-<figure>
-<p><a class="glightbox" href="../../figures/mlops_cycle.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Overview" src="../../figures/mlops_cycle.png" width="500" /></a></p>
-<figcaption>
-MLOps is a cycle, not a one-way street. Design feeds development, development feeds operations, and monitoring sends
-you back to design when requirements or data change.
-</figcaption>
-</figure>
 <h2 id="thinking-in-systems">Thinking in systems</h2>
 <p>A useful mental model for production ML is a <em>closed loop</em>:</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>data → model → inference → decision → the real world → new data / feedback
@@ -2503,13 +2541,30 @@ the model is wrong.</p>
 <li><strong>Feedback can be dangerous.</strong> Predictions change user behavior, which changes the data you train on next. This is
     one of the classic sources of
     <a href="https://papers.nips.cc/paper_files/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html">hidden technical debt in ML systems</a>.</li>
-<li><strong>Local optima are easy.</strong> A model with great offline accuracy and no plan for serving, monitoring or decision rights
-    is still a bad production system.</li>
+<li><strong>Local optima are easy.</strong> A model with great offline accuracy and no plan for serving, monitoring or who gets to
+    make the final decision is still a bad production system.</li>
 </ul>
-<p>You do not need to become a systems-theory expert. You do need the habit of asking what sits <em>around</em> the model.</p>
+<h2 id="from-prediction-to-decision">From prediction to decision</h2>
+<p>A prediction has no value in itself. Value is created when somebody <em>does</em> something different because of it, and that
+is something you can calculate before you train anything. Assume that acting on a case has a cost, that a bad outcome
+has a cost, and that acting only prevents some fraction of the bad outcomes. Acting on a case is then worth it when</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>P(bad outcome) × fraction prevented × cost of bad outcome  &gt;  cost of acting
+</span></code></pre></div>
+<p>Rearranging gives the probability threshold you should act at:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>threshold = cost of acting / (fraction prevented × cost of bad outcome)
+</span></code></pre></div>
+<p>Three design decisions follow from this small formula:</p>
+<ul>
+<li><strong>The threshold comes from the problem, not from the model.</strong> The default of 0.5 that most classifiers use is only
+    right by coincidence. The formula also assumes that a predicted probability of 0.2 means that the outcome happens in
+    20% of such cases, i.e. that the model is <em>calibrated</em>. Otherwise you are comparing the wrong number to the threshold.</li>
+<li><strong>Capacity can matter more than the threshold.</strong> If your team can only handle 30 cases per day, then the system should
+    rank the cases and the relevant metric is how many of the top 30 are correct (<em>precision at 30</em>), not accuracy.</li>
+<li><strong>The baseline is the alternative, not zero.</strong> The value of a model is what it adds on top of the simple rule you would
+    otherwise use, minus what it costs to build and operate.</li>
+</ul>
 <h2 id="the-mlops-canvas">The MLOps canvas</h2>
-<p>To make the design process concrete, we use an
-<a href="https://github.com/SkafteNicki/canvas">MLOps canvas</a> developed for this course. It is inspired by the
+<p>To make the design process concrete, we use an MLOps canvas developed for this course. It is inspired by the
 <a href="https://en.wikipedia.org/wiki/Business_Model_Canvas">Business Model Canvas</a>, the
 <a href="https://www.ownml.co/machine-learning-canvas">Machine Learning Canvas</a> by Louis Dorard, and the
 <a href="https://madewithml.com/courses/mlops/product-design/">Made With ML canvas</a>, but tilted towards the questions that show
@@ -2520,15 +2575,15 @@ up when you actually try to <em>operate</em> ML in production.</p>
 The one-page MLOps canvas (v1.1). Six columns, read left to right, from the problem to the risks.
 </figcaption>
 </figure>
-<p>Download / open these two PDFs:</p>
+<p>The canvas comes as two PDFs:</p>
 <ul>
-<li><a href="../../canvas/canvas_en.pdf">One-page fillable canvas</a> — what you fill out</li>
-<li><a href="../../canvas/full_mlops_canvas_en.pdf">Full guide with questions and references</a> — prompts for every box</li>
+<li><a href="../../canvas/canvas_en.pdf">One-page canvas</a>: what you fill out, either printed or with a PDF annotation tool</li>
+<li><a href="../../canvas/full_mlops_canvas_en.pdf">Full guide with questions and references</a>: prompts for every box</li>
 </ul>
 <figure>
 <p><a class="glightbox" href="../../canvas/full_mlops_canvas_en_p3.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="A page from the MLOps canvas guide" src="../../canvas/full_mlops_canvas_en_p3.png" width="600" /></a></p>
 <figcaption>
-A page from the full guide. Every box comes with guiding questions — here for the Problem column.
+A page from the full guide. Every box comes with guiding questions, here for the Problem column.
 </figcaption>
 </figure>
 <p>The canvas has six columns that you should fill <strong>left to right</strong>:</p>
@@ -2537,7 +2592,7 @@ A page from the full guide. Every box comes with guiding questions — here for 
 <tr>
 <th>Column</th>
 <th>Boxes</th>
-<th>What you are forcing yourself to answer</th>
+<th>What you are forced to answer</th>
 </tr>
 </thead>
 <tbody>
@@ -2549,7 +2604,7 @@ A page from the full guide. Every box comes with guiding questions — here for 
 <tr>
 <td><strong>Data</strong></td>
 <td>Data Collection, Data Verification and Governance</td>
-<td>Where does data come from, and can we trust it?</td>
+<td>Where does the data come from, and can we trust it?</td>
 </tr>
 <tr>
 <td><strong>Model</strong></td>
@@ -2587,29 +2642,30 @@ document: bump the iteration number every time your understanding of the system 
 </div>
 <h3 id="worked-example-inventory-demand-forecasting">Worked example: inventory demand forecasting</h3>
 <p>Below is a compressed example of how a filled canvas might look for a retail inventory problem. Your own answers will
-be shorter or longer depending on the project — the point is the <em>kind</em> of questions each box answers.</p>
+be shorter or longer depending on the project. The point is the <em>kind</em> of questions each box answers.</p>
 <details class="example">
-<summary>Retail company — inventory management</summary>
+<summary>Retail company: inventory management</summary>
 <p><strong>Problem</strong></p>
 <dl>
 <dt><em>Background</em></dt>
-<dd>XYZ Retail overstocks some products and stock-outs others, which wastes warehouse space and loses sales.
+<dd>XYZ Retail overstocks some products and runs out of others, which wastes warehouse space and loses sales.
 Store managers currently order from gut feeling plus a crude moving average.</dd>
 <dt><em>Value proposition</em></dt>
 <dd>Better demand forecasts should reduce holding costs while keeping popular products available. Managers still make
 the final order decision; the model recommends quantities.</dd>
 <dt><em>Objectives</em></dt>
-<dd>Primary — reduce inventory holding cost by 15% while keeping product availability at 98%. Secondary — improve
+<dd>Primary: reduce inventory holding cost by 15% while keeping product availability at 98%. Secondary: improve
 forecast accuracy by 20% vs the current baseline on a held-out period.</dd>
 </dl>
 <p><strong>Data</strong></p>
 <dl>
 <dt><em>Data collection</em></dt>
 <dd>Daily sales, inventory levels and deliveries from the ERP; promotion calendars; store metadata. Labels for
-"true demand" are tricky during stock-outs (you only observe sales). Need a policy for censored demand.</dd>
+"true demand" are tricky during stock-outs (you only observe sales), so we need a policy for days where a
+product sold out.</dd>
 <dt><em>Data verification and governance</em></dt>
 <dd>Schema checks on daily extracts; access limited to the inventory analytics team; no customer-level PII in the
-training tables. Document known biases (new stores, COVID years, one-off viral products).</dd>
+training tables. Document known biases (new stores, the COVID-19 years, one-off viral products).</dd>
 </dl>
 <p><strong>Model</strong></p>
 <dl>
@@ -2636,10 +2692,10 @@ automatic ordering is out of scope for v1.</dd>
 <dl>
 <dt><em>Feedback</em></dt>
 <dd>Compare forecast vs realized sales; track override rate (high override often means the model is not trusted or
-not useful). Use a small holdout of stores/products that do not influence training immediately, to detect
-harmful feedback loops.</dd>
+not useful). Every week, give a small random holdout of stores ample stock, so we keep observing true demand
+(you will see why in the exercises).</dd>
 <dt><em>Lifetime</em></dt>
-<dd>Expect seasonal retrain; trigger review if MAE worsens by X% for two consecutive weeks or if a category's
+<dd>Expect seasonal retrain; trigger review if MAE worsens by 10% for two consecutive weeks or if a category's
 stock-out rate spikes. Plan for retiring models that no longer beat the baseline.</dd>
 </dl>
 <p><strong>Risk</strong></p>
@@ -2654,134 +2710,470 @@ training extracts.</dd>
 </dl>
 </details>
 <h2 id="connecting-the-canvas-to-the-rest-of-the-course">Connecting the canvas to the rest of the course</h2>
-<p>One reason for introducing the canvas early is that the rest of the course fills it with <em>concrete</em> tools and practice.
-As you go through the sessions, you should be able to point at a canvas box and say which module made that box real:</p>
+<p>The rest of the course fills the canvas with <em>concrete</em> tools and practice. For every column you should be able to say
+which modules make its boxes real:</p>
 <table>
 <thead>
 <tr>
-<th>Canvas focus</th>
-<th>Where you will meet it in the course</th>
+<th>Canvas column</th>
+<th>Where you meet it in the course</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Data collection, versioning, reproducibility</td>
-<td>Organisation, data version control, experiment tracking</td>
+<td><strong>Data</strong></td>
+<td><a href="../../s2_organisation_and_version_control/dvc/">M8 on data version control</a></td>
 </tr>
 <tr>
-<td>Modelling, metrics, debugging</td>
-<td>Config/code structure, debugging, testing</td>
+<td><strong>Model</strong></td>
+<td><a href="../../s3_reproducibility/config_files/">M11 on config files</a>, <a href="../../s4_debugging_and_logging/logging/">M14 on logging</a> and <a href="../../s5_continuous_integration/cml/">M19 on continuous machine learning</a></td>
 </tr>
 <tr>
-<td>Model governance, automation</td>
-<td>CI/CD, cloud workflows</td>
+<td><strong>Operations</strong></td>
+<td><a href="../../s7_deployment/apis/">M22 on APIs</a>, <a href="../../s7_deployment/cloud_deployment/">M23 on cloud deployment</a> and <a href="../../s7_deployment/frontend/">M26 on frontends</a></td>
 </tr>
 <tr>
-<td>Inference and decisions</td>
-<td>APIs, deployment, frontends</td>
-</tr>
-<tr>
-<td>Feedback, lifetime, drift</td>
-<td>Monitoring and data drifting</td>
-</tr>
-<tr>
-<td>Fairness, explainability, security</td>
-<td>Threaded through design, data governance and deployment choices</td>
+<td><strong>Monitoring</strong></td>
+<td><a href="../../s8_monitoring/data_drifting/">M27 on data drifting</a> and <a href="../../s8_monitoring/monitoring/">M28 on system monitoring</a></td>
 </tr>
 </tbody>
 </table>
-<p>You do not need to fill every box perfectly on day one. You <em>do</em> want a first draft that you can revise when you know
-more.</p>
+<p>Two columns are missing. No tool solves <strong>Problem</strong> for you, and <strong>Risk</strong> has no module of its own in this course. These
+are exactly the columns where you need to do the thinking yourself.</p>
 <h2 id="exercises">❔ Exercises</h2>
-<p>Do these in a group of 3–4 if you can. Design work is easier (and more realistic) when someone can disagree with you.</p>
+<p><a class="md-button" href="https://github.com/SkafteNicki/dtu_mlops/tree/main/s10_extra/exercise_files">Exercise files</a></p>
+<p>Do the canvas exercises in a group of 3-4 if you can. Design work is easier (and more realistic) when someone can
+disagree with you.</p>
 <ol>
 <li>
-<p>Skim the
-    <a href="https://madewithml.com/courses/mlops/product-design/">Made With ML product design lesson</a>
-    (and optionally the
-    <a href="https://madewithml.com/courses/mlops/systems-design/">systems design lesson</a>).
-    In your own words, what is the difference between product design and systems design? Why does Made With ML put
-    product design <em>before</em> model development?</p>
-<details class="success">
-<summary>Solution</summary>
-<p>Product design covers <em>what</em> to build and <em>why</em> (users, value, objectives, feasibility). Systems design covers
-<em>how</em> to engineer it (data, metrics, modeling principles, inference, feedback). Doing product design first
-reduces the risk of building a technically impressive model that nobody needed, or optimizing the wrong metric.</p>
-</details>
-</li>
-<li>
 <p>Open the <a href="../../canvas/canvas_en.pdf">one-page canvas</a> and the
-    <a href="../../canvas/full_mlops_canvas_en.pdf">question guide</a>. Pick <strong>one</strong> of the scenarios below (or use your course
-    project if you already have one). Fill:</p>
-<ul>
-<li>All three Problem boxes</li>
-<li>Both Data boxes</li>
-<li>At least one box from each of Model, Operations, Monitoring and Risk</li>
-</ul>
-<p>Time-box yourselves: roughly 5 minutes per box on this first pass. No tool names.</p>
+    <a href="../../canvas/full_mlops_canvas_en.pdf">question guide</a>. Pick <strong>one</strong> of the scenarios below, or use your course project
+    if you already have one.</p>
 <details class="example">
-<summary>Scenario A — hospital readmissions</summary>
+<summary>Scenario A: hospital readmissions</summary>
 <p>A hospital wants to predict which patients are at high risk of being readmitted within 30 days of discharge,
 so care teams can schedule follow-ups. Clinicians must stay in the loop for care decisions. Patient data is
-sensitive (think GDPR / health regulation). Labels arrive when readmission does or does not happen within
+sensitive (think GDPR and health regulation). Labels arrive when readmission does or does not happen within
 30 days.</p>
 </details>
 <details class="example">
-<summary>Scenario B — EV charging network</summary>
+<summary>Scenario B: EV charging network</summary>
 <p>An energy company wants to decide where to place new charging stations and how to staff maintenance. They have
 usage logs from existing stations, traffic estimates and demographic data. City permits and grid capacity
 constrain what is possible. Wrong placement wastes capital for years.</p>
 </details>
 <details class="example">
-<summary>Scenario C — content moderation assist</summary>
+<summary>Scenario C: content moderation assist</summary>
 <p>A community platform wants a model that flags potentially rule-breaking posts for human moderators. False
 positives annoy users; false negatives cause harm. Attackers may try to evade the model. Moderators disagree
 with each other, so labels are noisy.</p>
 </details>
+<ol>
+<li>
+<p>Fill all three Problem boxes and both Data boxes. Time-box yourselves to roughly 5 minutes per box and do not
+    write any tool names.</p>
 </li>
 <li>
-<p>On a piece of paper or a whiteboard, draw the closed loop for your scenario:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>data → model → inference → decision → world → feedback
-</span></code></pre></div>
-<p>Mark <strong>one delay</strong> (for example label latency) and <strong>one feedback risk</strong> (how acting on predictions could change
-future data).</p>
+<p>Fill at least one box from each of the Model, Operations, Monitoring and Risk columns.</p>
 </li>
 <li>
-<p>Swap canvases with another group. Spend 10 minutes on a red-team pass. Your job is not to be nice:</p>
+<p>Write down the simplest solution to your problem that does not use machine learning. This is the baseline your
+    model has to beat.</p>
+<details class="success">
+<summary>Solution</summary>
+<p>For the three scenarios it could be:</p>
 <ul>
-<li>Cross out any Objective that is not measurable</li>
-<li>Add a sticky note where Decision rights are unclear (who can override the model?)</li>
-<li>Name one way the system can fail quietly for weeks without anyone noticing</li>
-<li>Check that Risk is not empty</li>
+<li>A: call every patient that has already been admitted once within the last six months</li>
+<li>B: place new stations next to the existing stations with the longest queues</li>
+<li>C: flag posts that contain words from a blocklist or that are reported by at least two users</li>
+</ul>
+</details>
+</li>
+</ol>
+</li>
+<li>
+<p>Swap canvases with another group and spend 10 minutes trying to break their design:</p>
+<ul>
+<li>Cross out any objective that is not measurable</li>
+<li>Mark where it is unclear who can override the model</li>
+<li>Name one way the system can fail for weeks without anyone noticing</li>
 </ul>
 </li>
 <li>
-<p>Write down three tradeoffs for your scenario (for example batch vs online inference, precision vs recall,
-    automation vs human approval). For each tradeoff, note which canvas box captures it.</p>
+<p>Let's now put numbers on scenario A. The hospital discharges 100 patients per day and 15% of them are readmitted. A
+    readmission costs 20,000 DKK. A follow-up call costs 500 DKK and prevents 20% of the readmissions among the patients
+    that are called. The nurses have time for 30 calls per day. All numbers are made up, but the calculation is the one
+    you would do in practice.</p>
+<ol>
+<li>
+<p>Above which predicted risk is it worth calling a patient?</p>
+<details class="success">
+<summary>Solution</summary>
+<p>The threshold is <code>500 / (0.2 × 20,000) = 0.125</code>. Notice how far this is from 0.5. A model that never predicts
+a risk above 0.5 can still be very useful.</p>
+</details>
 </li>
 <li>
-<p>Without looking at the course schedule, guess which later modules will help you make the Operations and Monitoring
-    columns more concrete. Then check your guess against the table in the previous section.</p>
+<p>You have a model where 35% of the 30 highest ranked patients would be readmitted without a call. The simple
+    rule of calling patients with a recent admission reaches 30%, and calling 30 random patients reaches 15%. What
+    is the net value per day of each of the three strategies?</p>
+<details class="success">
+<summary>Solution</summary>
+<p>The value per day is <code>30 × (precision × 0.2 × 20,000 - 500)</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Strategy</th>
+<th>Precision at 30</th>
+<th>Net value per day</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Random</td>
+<td>15%</td>
+<td>3,000 DKK</td>
+</tr>
+<tr>
+<td>Simple rule</td>
+<td>30%</td>
+<td>21,000 DKK</td>
+</tr>
+<tr>
+<td>Model</td>
+<td>35%</td>
+<td>27,000 DKK</td>
+</tr>
+</tbody>
+</table>
+<p>Most of the value comes from the simple rule. The model adds 6,000 DKK per day on top of it.</p>
+</details>
 </li>
 <li>
-<p>(Optional, recommended for project groups) Put the canvas (or a photo/export of it) into your project repository
-    next to the project description. Set <code>Iteration</code> to <code>1</code>. Plan a revisit after you have worked on deployment and
-    monitoring: update the boxes that were hand-wavy and bump the iteration number.</p>
+<p>Developing and operating the model costs 4,000 DKK per day more than the simple rule. Is it worth it? What if
+    a call only prevents 10% of the readmissions instead of 20%?</p>
+<details class="success">
+<summary>Solution</summary>
+<p>With 20% prevented, the model adds 6,000 DKK for a cost of 4,000 DKK, so it is worth it. With 10% prevented,
+the model gives <code>30 × (0.35 × 0.1 × 20,000 - 500) = 6,000</code> DKK and the simple rule gives 3,000 DKK. The model
+now only adds 3,000 DKK for a cost of 4,000 DKK, a loss of 1,000 DKK per day, even though
+its predictions are exactly as good as before.</p>
+<p>The value of the system depends just as much on how well the <em>action</em> works as on how well the model works.
+You should therefore test the follow-up calls before you spend months on improving the model.</p>
+</details>
+</li>
+<li>
+<p>The model is deployed and you want to monitor its precision. Every morning you calculate it from the patients
+    that were discharged during the last 7 days, using the readmissions registered so far. What goes wrong?</p>
+<details class="success">
+<summary>Solution</summary>
+<p>A readmission is known the day it happens, but you only know that a patient was <em>not</em> readmitted after 30
+days. Recent patients that will be readmitted later still count as negatives, so the precision looks lower
+than it is. You should only evaluate on patients that were discharged at least 30 days ago. The price is that
+it takes more than 30 days before a drop in performance is visible, so you need a faster signal in the
+meantime, e.g. <a href="../../s8_monitoring/data_drifting/">monitoring drift in the input data</a>.</p>
+<p>There is also a second problem: the calls prevent some of the readmissions the model correctly predicted.
+The better the calls work, the worse the model looks.</p>
+</details>
+</li>
+</ol>
+</li>
+<li>
+<p>We are now going to see a harmful feedback loop in action. The script
+    <a href="https://github.com/SkafteNicki/dtu_mlops/tree/main/s10_extra/exercise_files/feedback_loop.py"><code>feedback_loop.py</code></a>
+    simulates a simplified version of the inventory example. Every week a model forecasts the daily demand, 200 stores
+    stock exactly that amount, and the model is retrained on the resulting sales. The true average demand never changes
+    and the first forecast is equal to it.</p>
+<details class="example">
+<summary>The simulation</summary>
+<div class="language-python highlight"><table class="highlighttable"><tr><th colspan="2" class="filename"><span class="filename">feedback_loop.py</span></th></tr><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-4-1"> 1</a></span>
+<span class="normal"><a href="#__codelineno-4-2"> 2</a></span>
+<span class="normal"><a href="#__codelineno-4-3"> 3</a></span>
+<span class="normal"><a href="#__codelineno-4-4"> 4</a></span>
+<span class="normal"><a href="#__codelineno-4-5"> 5</a></span>
+<span class="normal"><a href="#__codelineno-4-6"> 6</a></span>
+<span class="normal"><a href="#__codelineno-4-7"> 7</a></span>
+<span class="normal"><a href="#__codelineno-4-8"> 8</a></span>
+<span class="normal"><a href="#__codelineno-4-9"> 9</a></span>
+<span class="normal"><a href="#__codelineno-4-10">10</a></span>
+<span class="normal"><a href="#__codelineno-4-11">11</a></span>
+<span class="normal"><a href="#__codelineno-4-12">12</a></span>
+<span class="normal"><a href="#__codelineno-4-13">13</a></span>
+<span class="normal"><a href="#__codelineno-4-14">14</a></span>
+<span class="normal"><a href="#__codelineno-4-15">15</a></span>
+<span class="normal"><a href="#__codelineno-4-16">16</a></span>
+<span class="normal"><a href="#__codelineno-4-17">17</a></span>
+<span class="normal"><a href="#__codelineno-4-18">18</a></span>
+<span class="normal"><a href="#__codelineno-4-19">19</a></span>
+<span class="normal"><a href="#__codelineno-4-20">20</a></span>
+<span class="normal"><a href="#__codelineno-4-21">21</a></span>
+<span class="normal"><a href="#__codelineno-4-22">22</a></span>
+<span class="normal"><a href="#__codelineno-4-23">23</a></span>
+<span class="normal"><a href="#__codelineno-4-24">24</a></span>
+<span class="normal"><a href="#__codelineno-4-25">25</a></span>
+<span class="normal"><a href="#__codelineno-4-26">26</a></span>
+<span class="normal"><a href="#__codelineno-4-27">27</a></span>
+<span class="normal"><a href="#__codelineno-4-28">28</a></span>
+<span class="normal"><a href="#__codelineno-4-29">29</a></span>
+<span class="normal"><a href="#__codelineno-4-30">30</a></span>
+<span class="normal"><a href="#__codelineno-4-31">31</a></span>
+<span class="normal"><a href="#__codelineno-4-32">32</a></span>
+<span class="normal"><a href="#__codelineno-4-33">33</a></span>
+<span class="normal"><a href="#__codelineno-4-34">34</a></span>
+<span class="normal"><a href="#__codelineno-4-35">35</a></span>
+<span class="normal"><a href="#__codelineno-4-36">36</a></span>
+<span class="normal"><a href="#__codelineno-4-37">37</a></span>
+<span class="normal"><a href="#__codelineno-4-38">38</a></span>
+<span class="normal"><a href="#__codelineno-4-39">39</a></span>
+<span class="normal"><a href="#__codelineno-4-40">40</a></span>
+<span class="normal"><a href="#__codelineno-4-41">41</a></span>
+<span class="normal"><a href="#__codelineno-4-42">42</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1"></a><span class="sd">"""Simulate a demand forecast that is retrained on the sales it influences itself."""</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2"></a>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4"></a>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5"></a><span class="n">N_STORES</span> <span class="o">=</span> <span class="mi">200</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6"></a><span class="n">N_WEEKS</span> <span class="o">=</span> <span class="mi">26</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7"></a><span class="n">TRUE_DEMAND</span> <span class="o">=</span> <span class="mi">100</span>  <span class="c1"># average number of units customers want per store per day</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8"></a>
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9"></a>
+</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10"></a><span class="k">def</span><span class="w"> </span><span class="nf">simulate</span><span class="p">(</span><span class="n">seed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">42</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]:</span>
+</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11"></a><span class="w">    </span><span class="sd">"""Run the closed loop: forecast -&gt; order -&gt; sales -&gt; retrain -&gt; forecast."""</span>
+</span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12"></a>    <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+</span><span id="__span-4-13"><a id="__codelineno-4-13" name="__codelineno-4-13"></a>    <span class="n">forecast</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">TRUE_DEMAND</span><span class="p">)</span>  <span class="c1"># the first forecast equals the true average demand</span>
+</span><span id="__span-4-14"><a id="__codelineno-4-14" name="__codelineno-4-14"></a>    <span class="n">history</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span id="__span-4-15"><a id="__codelineno-4-15" name="__codelineno-4-15"></a>
+</span><span id="__span-4-16"><a id="__codelineno-4-16" name="__codelineno-4-16"></a>    <span class="k">for</span> <span class="n">week</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">N_WEEKS</span><span class="p">):</span>
+</span><span id="__span-4-17"><a id="__codelineno-4-17" name="__codelineno-4-17"></a>        <span class="n">demand</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">TRUE_DEMAND</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="n">N_STORES</span><span class="p">,</span> <span class="mi">7</span><span class="p">))</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="nb">min</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>  <span class="c1"># never observed in the real world</span>
+</span><span id="__span-4-18"><a id="__codelineno-4-18" name="__codelineno-4-18"></a>        <span class="n">order</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="n">N_STORES</span><span class="p">,</span> <span class="mi">7</span><span class="p">),</span> <span class="n">forecast</span><span class="p">)</span>  <span class="c1"># decision: stock exactly what the model says</span>
+</span><span id="__span-4-19"><a id="__codelineno-4-19" name="__codelineno-4-19"></a>        <span class="n">sales</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="n">demand</span><span class="p">,</span> <span class="n">order</span><span class="p">)</span>  <span class="c1"># we cannot sell more than we have in stock</span>
+</span><span id="__span-4-20"><a id="__codelineno-4-20" name="__codelineno-4-20"></a>
+</span><span id="__span-4-21"><a id="__codelineno-4-21" name="__codelineno-4-21"></a>        <span class="n">history</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+</span><span id="__span-4-22"><a id="__codelineno-4-22" name="__codelineno-4-22"></a>            <span class="p">{</span>
+</span><span id="__span-4-23"><a id="__codelineno-4-23" name="__codelineno-4-23"></a>                <span class="s2">"week"</span><span class="p">:</span> <span class="n">week</span><span class="p">,</span>
+</span><span id="__span-4-24"><a id="__codelineno-4-24" name="__codelineno-4-24"></a>                <span class="s2">"forecast"</span><span class="p">:</span> <span class="n">forecast</span><span class="p">,</span>
+</span><span id="__span-4-25"><a id="__codelineno-4-25" name="__codelineno-4-25"></a>                <span class="s2">"mae"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">forecast</span> <span class="o">-</span> <span class="n">sales</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>  <span class="c1"># what the dashboard shows</span>
+</span><span id="__span-4-26"><a id="__codelineno-4-26" name="__codelineno-4-26"></a>                <span class="s2">"lost_sales"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">demand</span> <span class="o">-</span> <span class="n">sales</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="n">demand</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>  <span class="c1"># what the dashboard cannot show</span>
+</span><span id="__span-4-27"><a id="__codelineno-4-27" name="__codelineno-4-27"></a>                <span class="s2">"leftover"</span><span class="p">:</span> <span class="p">(</span><span class="n">order</span> <span class="o">-</span> <span class="n">sales</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
+</span><span id="__span-4-28"><a id="__codelineno-4-28" name="__codelineno-4-28"></a>            <span class="p">},</span>
+</span><span id="__span-4-29"><a id="__codelineno-4-29" name="__codelineno-4-29"></a>        <span class="p">)</span>
+</span><span id="__span-4-30"><a id="__codelineno-4-30" name="__codelineno-4-30"></a>
+</span><span id="__span-4-31"><a id="__codelineno-4-31" name="__codelineno-4-31"></a>        <span class="n">forecast</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">sales</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>  <span class="c1"># retrain on last week's sales</span>
+</span><span id="__span-4-32"><a id="__codelineno-4-32" name="__codelineno-4-32"></a>
+</span><span id="__span-4-33"><a id="__codelineno-4-33" name="__codelineno-4-33"></a>    <span class="k">return</span> <span class="n">history</span>
+</span><span id="__span-4-34"><a id="__codelineno-4-34" name="__codelineno-4-34"></a>
+</span><span id="__span-4-35"><a id="__codelineno-4-35" name="__codelineno-4-35"></a>
+</span><span id="__span-4-36"><a id="__codelineno-4-36" name="__codelineno-4-36"></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+</span><span id="__span-4-37"><a id="__codelineno-4-37" name="__codelineno-4-37"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"week  forecast   MAE  lost sales  leftover units"</span><span class="p">)</span>
+</span><span id="__span-4-38"><a id="__codelineno-4-38" name="__codelineno-4-38"></a>    <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">simulate</span><span class="p">()[::</span><span class="mi">5</span><span class="p">]:</span>
+</span><span id="__span-4-39"><a id="__codelineno-4-39" name="__codelineno-4-39"></a>        <span class="nb">print</span><span class="p">(</span>
+</span><span id="__span-4-40"><a id="__codelineno-4-40" name="__codelineno-4-40"></a>            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">row</span><span class="p">[</span><span class="s1">'week'</span><span class="p">]</span><span class="si">:</span><span class="s2">4d</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="n">row</span><span class="p">[</span><span class="s1">'forecast'</span><span class="p">]</span><span class="si">:</span><span class="s2">8.1f</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="n">row</span><span class="p">[</span><span class="s1">'mae'</span><span class="p">]</span><span class="si">:</span><span class="s2">4.1f</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="n">row</span><span class="p">[</span><span class="s1">'lost_sales'</span><span class="p">]</span><span class="si">:</span><span class="s2">9.1f</span><span class="si">}</span><span class="s2">%"</span>
+</span><span id="__span-4-41"><a id="__codelineno-4-41" name="__codelineno-4-41"></a>            <span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">row</span><span class="p">[</span><span class="s1">'leftover'</span><span class="p">]</span><span class="si">:</span><span class="s2">14.1f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+</span><span id="__span-4-42"><a id="__codelineno-4-42" name="__codelineno-4-42"></a>        <span class="p">)</span>
+</span></code></pre></div></td></tr></table></div>
+</details>
+<ol>
+<li>
+<p>Read through the script, but do not run it yet. What do you expect happens to the forecast, the mean absolute
+    error (MAE) and the lost sales over the 26 weeks?</p>
+</li>
+<li>
+<p>Run the script (it only needs <code>numpy</code>). Which of the columns could the company actually calculate from its own
+    data, and what would they conclude from them?</p>
+<details class="success">
+<summary>Solution</summary>
+<p>You should see something like this:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>week  forecast   MAE  lost sales  leftover units
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>   0     100.0  10.2        9.6%            10.2
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>   5      74.5   1.9       27.0%             1.9
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>  10      66.7   1.0       34.5%             1.0
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>  15      62.4   0.8       38.2%             0.8
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>  20      59.3   0.5       40.7%             0.5
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>  25      56.9   0.4       43.9%             0.4
+</span></code></pre></div>
+<p>The company can calculate everything except the lost sales, because nobody registers the customers that
+leave empty-handed. The error is nearly zero, so the model seems to become better every week. In reality the
+company loses over 40% of its sales.</p>
+<p>The MAE and the leftover units are identical, and that is a clue. A store never sells more than the forecast,
+so the only error that can be observed is stock that was not sold. Forecasting too little looks perfect.</p>
+<p>Sales can never be higher than the stock, so every retraining lowers the forecast, which lowers the stock,
+which lowers the sales. The model is not predicting demand anymore, it is predicting its own decisions.</p>
+</details>
+</li>
+<li>
+<p>Fix the feedback loop by changing the script such that every week a new random 10% of the stores get 200 units per
+    day no matter what the model says, and only retrain on the sales from these stores. What happens to the MAE and
+    the lost sales? What does the fix cost?</p>
+<details class="success">
+<summary>Solution</summary>
+<div class="language-python highlight"><table class="highlighttable"><tr><th colspan="2" class="filename"><span class="filename">feedback_loop_solution.py</span></th></tr><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-6-1"> 1</a></span>
+<span class="normal"><a href="#__codelineno-6-2"> 2</a></span>
+<span class="normal"><a href="#__codelineno-6-3"> 3</a></span>
+<span class="normal"><a href="#__codelineno-6-4"> 4</a></span>
+<span class="normal"><a href="#__codelineno-6-5"> 5</a></span>
+<span class="normal"><a href="#__codelineno-6-6"> 6</a></span>
+<span class="normal"><a href="#__codelineno-6-7"> 7</a></span>
+<span class="normal"><a href="#__codelineno-6-8"> 8</a></span>
+<span class="normal"><a href="#__codelineno-6-9"> 9</a></span>
+<span class="normal"><a href="#__codelineno-6-10">10</a></span>
+<span class="normal"><a href="#__codelineno-6-11">11</a></span>
+<span class="normal"><a href="#__codelineno-6-12">12</a></span>
+<span class="normal"><a href="#__codelineno-6-13">13</a></span>
+<span class="normal"><a href="#__codelineno-6-14">14</a></span>
+<span class="normal"><a href="#__codelineno-6-15">15</a></span>
+<span class="normal"><a href="#__codelineno-6-16">16</a></span>
+<span class="normal"><a href="#__codelineno-6-17">17</a></span>
+<span class="normal"><a href="#__codelineno-6-18">18</a></span>
+<span class="normal"><a href="#__codelineno-6-19">19</a></span>
+<span class="normal"><a href="#__codelineno-6-20">20</a></span>
+<span class="normal"><a href="#__codelineno-6-21">21</a></span>
+<span class="normal"><a href="#__codelineno-6-22">22</a></span>
+<span class="normal"><a href="#__codelineno-6-23">23</a></span>
+<span class="normal"><a href="#__codelineno-6-24">24</a></span>
+<span class="normal"><a href="#__codelineno-6-25">25</a></span>
+<span class="normal"><a href="#__codelineno-6-26">26</a></span>
+<span class="normal"><a href="#__codelineno-6-27">27</a></span>
+<span class="normal"><a href="#__codelineno-6-28">28</a></span>
+<span class="normal"><a href="#__codelineno-6-29">29</a></span>
+<span class="normal"><a href="#__codelineno-6-30">30</a></span>
+<span class="normal"><a href="#__codelineno-6-31">31</a></span>
+<span class="normal"><a href="#__codelineno-6-32">32</a></span>
+<span class="normal"><a href="#__codelineno-6-33">33</a></span>
+<span class="normal"><a href="#__codelineno-6-34">34</a></span>
+<span class="normal"><a href="#__codelineno-6-35">35</a></span>
+<span class="normal"><a href="#__codelineno-6-36">36</a></span>
+<span class="normal"><a href="#__codelineno-6-37">37</a></span>
+<span class="normal"><a href="#__codelineno-6-38">38</a></span>
+<span class="normal"><a href="#__codelineno-6-39">39</a></span>
+<span class="normal"><a href="#__codelineno-6-40">40</a></span>
+<span class="normal"><a href="#__codelineno-6-41">41</a></span>
+<span class="normal"><a href="#__codelineno-6-42">42</a></span>
+<span class="normal"><a href="#__codelineno-6-43">43</a></span>
+<span class="normal"><a href="#__codelineno-6-44">44</a></span>
+<span class="normal"><a href="#__codelineno-6-45">45</a></span>
+<span class="normal"><a href="#__codelineno-6-46">46</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1"></a><span class="sd">"""Break the feedback loop by only retraining on a small random holdout of well-stocked stores."""</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2"></a>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4"></a>
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5"></a><span class="n">N_STORES</span> <span class="o">=</span> <span class="mi">200</span>
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6"></a><span class="n">N_WEEKS</span> <span class="o">=</span> <span class="mi">26</span>
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7"></a><span class="n">TRUE_DEMAND</span> <span class="o">=</span> <span class="mi">100</span>  <span class="c1"># average number of units customers want per store per day</span>
+</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8"></a><span class="n">HOLDOUT_FRACTION</span> <span class="o">=</span> <span class="mf">0.1</span>
+</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9"></a><span class="n">HOLDOUT_STOCK</span> <span class="o">=</span> <span class="mi">200</span>  <span class="c1"># high enough that these stores practically never sell out</span>
+</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10"></a>
+</span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11"></a>
+</span><span id="__span-6-12"><a id="__codelineno-6-12" name="__codelineno-6-12"></a><span class="k">def</span><span class="w"> </span><span class="nf">simulate</span><span class="p">(</span><span class="n">seed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">42</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]:</span>
+</span><span id="__span-6-13"><a id="__codelineno-6-13" name="__codelineno-6-13"></a><span class="w">    </span><span class="sd">"""Run the closed loop: forecast -&gt; order -&gt; sales -&gt; retrain -&gt; forecast."""</span>
+</span><span id="__span-6-14"><a id="__codelineno-6-14" name="__codelineno-6-14"></a>    <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+</span><span id="__span-6-15"><a id="__codelineno-6-15" name="__codelineno-6-15"></a>    <span class="n">forecast</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">TRUE_DEMAND</span><span class="p">)</span>  <span class="c1"># the first forecast equals the true average demand</span>
+</span><span id="__span-6-16"><a id="__codelineno-6-16" name="__codelineno-6-16"></a>    <span class="n">history</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span id="__span-6-17"><a id="__codelineno-6-17" name="__codelineno-6-17"></a>
+</span><span id="__span-6-18"><a id="__codelineno-6-18" name="__codelineno-6-18"></a>    <span class="k">for</span> <span class="n">week</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">N_WEEKS</span><span class="p">):</span>
+</span><span id="__span-6-19"><a id="__codelineno-6-19" name="__codelineno-6-19"></a>        <span class="n">demand</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">TRUE_DEMAND</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="n">N_STORES</span><span class="p">,</span> <span class="mi">7</span><span class="p">))</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="nb">min</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>  <span class="c1"># never observed in the real world</span>
+</span><span id="__span-6-20"><a id="__codelineno-6-20" name="__codelineno-6-20"></a>        <span class="n">order</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="n">N_STORES</span><span class="p">,</span> <span class="mi">7</span><span class="p">),</span> <span class="n">forecast</span><span class="p">)</span>  <span class="c1"># decision: stock exactly what the model says</span>
+</span><span id="__span-6-21"><a id="__codelineno-6-21" name="__codelineno-6-21"></a>        <span class="n">holdout</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="n">N_STORES</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">HOLDOUT_FRACTION</span>  <span class="c1"># a new random set of stores every week</span>
+</span><span id="__span-6-22"><a id="__codelineno-6-22" name="__codelineno-6-22"></a>        <span class="n">order</span><span class="p">[</span><span class="n">holdout</span><span class="p">]</span> <span class="o">=</span> <span class="n">HOLDOUT_STOCK</span>
+</span><span id="__span-6-23"><a id="__codelineno-6-23" name="__codelineno-6-23"></a>        <span class="n">sales</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="n">demand</span><span class="p">,</span> <span class="n">order</span><span class="p">)</span>  <span class="c1"># we cannot sell more than we have in stock</span>
+</span><span id="__span-6-24"><a id="__codelineno-6-24" name="__codelineno-6-24"></a>
+</span><span id="__span-6-25"><a id="__codelineno-6-25" name="__codelineno-6-25"></a>        <span class="n">history</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+</span><span id="__span-6-26"><a id="__codelineno-6-26" name="__codelineno-6-26"></a>            <span class="p">{</span>
+</span><span id="__span-6-27"><a id="__codelineno-6-27" name="__codelineno-6-27"></a>                <span class="s2">"week"</span><span class="p">:</span> <span class="n">week</span><span class="p">,</span>
+</span><span id="__span-6-28"><a id="__codelineno-6-28" name="__codelineno-6-28"></a>                <span class="s2">"forecast"</span><span class="p">:</span> <span class="n">forecast</span><span class="p">,</span>
+</span><span id="__span-6-29"><a id="__codelineno-6-29" name="__codelineno-6-29"></a>                <span class="s2">"mae"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">forecast</span> <span class="o">-</span> <span class="n">sales</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>  <span class="c1"># what the dashboard shows</span>
+</span><span id="__span-6-30"><a id="__codelineno-6-30" name="__codelineno-6-30"></a>                <span class="s2">"lost_sales"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">demand</span> <span class="o">-</span> <span class="n">sales</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="n">demand</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span>  <span class="c1"># what the dashboard cannot show</span>
+</span><span id="__span-6-31"><a id="__codelineno-6-31" name="__codelineno-6-31"></a>                <span class="s2">"leftover"</span><span class="p">:</span> <span class="p">(</span><span class="n">order</span> <span class="o">-</span> <span class="n">sales</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
+</span><span id="__span-6-32"><a id="__codelineno-6-32" name="__codelineno-6-32"></a>            <span class="p">},</span>
+</span><span id="__span-6-33"><a id="__codelineno-6-33" name="__codelineno-6-33"></a>        <span class="p">)</span>
+</span><span id="__span-6-34"><a id="__codelineno-6-34" name="__codelineno-6-34"></a>
+</span><span id="__span-6-35"><a id="__codelineno-6-35" name="__codelineno-6-35"></a>        <span class="n">forecast</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">sales</span><span class="p">[</span><span class="n">holdout</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>  <span class="c1"># retrain only where sales equal demand</span>
+</span><span id="__span-6-36"><a id="__codelineno-6-36" name="__codelineno-6-36"></a>
+</span><span id="__span-6-37"><a id="__codelineno-6-37" name="__codelineno-6-37"></a>    <span class="k">return</span> <span class="n">history</span>
+</span><span id="__span-6-38"><a id="__codelineno-6-38" name="__codelineno-6-38"></a>
+</span><span id="__span-6-39"><a id="__codelineno-6-39" name="__codelineno-6-39"></a>
+</span><span id="__span-6-40"><a id="__codelineno-6-40" name="__codelineno-6-40"></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+</span><span id="__span-6-41"><a id="__codelineno-6-41" name="__codelineno-6-41"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"week  forecast   MAE  lost sales  leftover units"</span><span class="p">)</span>
+</span><span id="__span-6-42"><a id="__codelineno-6-42" name="__codelineno-6-42"></a>    <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">simulate</span><span class="p">()[::</span><span class="mi">5</span><span class="p">]:</span>
+</span><span id="__span-6-43"><a id="__codelineno-6-43" name="__codelineno-6-43"></a>        <span class="nb">print</span><span class="p">(</span>
+</span><span id="__span-6-44"><a id="__codelineno-6-44" name="__codelineno-6-44"></a>            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">row</span><span class="p">[</span><span class="s1">'week'</span><span class="p">]</span><span class="si">:</span><span class="s2">4d</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="n">row</span><span class="p">[</span><span class="s1">'forecast'</span><span class="p">]</span><span class="si">:</span><span class="s2">8.1f</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="n">row</span><span class="p">[</span><span class="s1">'mae'</span><span class="p">]</span><span class="si">:</span><span class="s2">4.1f</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="n">row</span><span class="p">[</span><span class="s1">'lost_sales'</span><span class="p">]</span><span class="si">:</span><span class="s2">9.1f</span><span class="si">}</span><span class="s2">%"</span>
+</span><span id="__span-6-45"><a id="__codelineno-6-45" name="__codelineno-6-45"></a>            <span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">row</span><span class="p">[</span><span class="s1">'leftover'</span><span class="p">]</span><span class="si">:</span><span class="s2">14.1f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+</span><span id="__span-6-46"><a id="__codelineno-6-46" name="__codelineno-6-46"></a>        <span class="p">)</span>
+</span></code></pre></div></td></tr></table></div>
+<p>The forecast now stays around 100 and the lost sales around 10%. The MAE is <em>higher</em> than before, even though
+the system is much better. The price is more leftover units, because the 10% of stores are overstocked on
+purpose. You are paying for data that is not influenced by the model.</p>
+</details>
+</li>
+<li>
+<p>The remaining 10% lost sales are not caused by the feedback loop. Where do they come from, and which part of the
+    system would you change to reduce them?</p>
+<details class="success">
+<summary>Solution</summary>
+<p>Demand varies from day to day. Stocking exactly the average demand means that you run out roughly every second
+day. The forecast is fine, it is the <em>decision</em> that is wrong: stores should order the forecast plus a safety
+margin. How large the margin should be depends on the cost of a lost sale compared to the cost of a leftover
+unit, which is the same kind of calculation as in exercise 3.</p>
+</details>
+</li>
+</ol>
+</li>
+<li>
+<p>Go back to your own canvas and make iteration 2:</p>
+<ol>
+<li>
+<p>Draw the closed loop from data to feedback for your system. Mark one delay and one place where acting on the
+    predictions changes your future data.</p>
+</li>
+<li>
+<p>Update the Objectives, Decision and Feedback boxes based on what you have learned in the last two exercises. At
+    what threshold or capacity do you act, and how do you get data that is not influenced by the model?</p>
+</li>
+<li>
+<p>(Optional) If you are using the canvas for your course project, add it to your project repository next to the
+    project description, and plan to revisit it after you have worked on deployment and monitoring.</p>
+</li>
+</ol>
+</li>
+</ol>
+<h2 id="knowledge-check">🧠 Knowledge check</h2>
+<ol>
+<li>
+<p>Your colleague shows you that the error of a deployed model has been decreasing every week since launch. Which question
+    should you ask before celebrating?</p>
+<details class="success">
+<summary>Solution</summary>
+<p>Whether the data used for calculating the error is influenced by the model's own predictions. If it is, a
+decreasing error may only show that the model has become good at predicting its own decisions.</p>
+</details>
+</li>
+<li>
+<p>A model improves precision from 80% to 85%. Name two reasons why this may not create any value.</p>
+<details class="success">
+<summary>Solution</summary>
+<p>The action taken on the predictions may not work, there may not be capacity to act on more cases, a simple rule
+may already do equally well, or the improvement may be worth less than it costs to operate the model.</p>
+</details>
+</li>
+<li>
+<p>Why should you not write tool names on the first iteration of the canvas?</p>
+<details class="success">
+<summary>Solution</summary>
+<p>Tools answer <em>how</em>, and you first need to agree on <em>what</em> and <em>why</em>. If you start with the tools, you risk
+designing a system that fits the tools and not the problem.</p>
+</details>
 </li>
 </ol>
 <h2 id="additional-resources">Additional resources</h2>
 <ul>
-<li><a href="https://madewithml.com/courses/mlops/product-design/">Made With ML — Product design</a></li>
-<li><a href="https://madewithml.com/courses/mlops/systems-design/">Made With ML — Systems design</a></li>
-<li><a href="https://www.ownml.co/machine-learning-canvas">Louis Dorard — Machine Learning Canvas</a></li>
-<li><a href="https://ml-ops.org/content/mlops-stack-canvas">ml-ops.org — MLOps Stack Canvas</a> (more tool/infrastructure oriented;
-    useful later when you map boxes to a concrete stack)</li>
-<li><a href="https://ml-ops.org/content/crisp-ml">CRISP-ML(Q)</a> — process model with quality/risk thinking in every phase</li>
-<li><a href="https://developers.google.com/machine-learning/guides/rules-of-ml">Google — Rules of ML</a> — especially "design metrics
-    before models" and "keep the first model simple"</li>
-<li>Chip Huyen — <em>Designing Machine Learning Systems</em></li>
-<li><a href="https://papers.nips.cc/paper_files/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html">Sculley et al. — Hidden Technical Debt in Machine Learning Systems</a></li>
-<li>Canvas source and generator: <a href="https://github.com/SkafteNicki/canvas">SkafteNicki/canvas</a></li>
+<li><a href="https://madewithml.com/courses/mlops/product-design/">Made With ML on product design</a> and
+    <a href="https://madewithml.com/courses/mlops/systems-design/">systems design</a></li>
+<li><a href="https://developers.google.com/machine-learning/guides/rules-of-ml">Rules of Machine Learning</a> by Google. Start with
+    the first three rules, which are about what to do before you use machine learning at all.</li>
+<li><a href="https://papers.nips.cc/paper_files/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html">Hidden Technical Debt in Machine Learning Systems</a>
+    by Sculley et al. The section on feedback loops describes the problem you simulated in the exercises.</li>
+<li><a href="https://ml-ops.org/content/mlops-stack-canvas">MLOps Stack Canvas</a>, which is more oriented towards tools and
+    infrastructure. It is useful when you later map the boxes to a concrete stack.</li>
+<li><a href="https://ml-ops.org/content/crisp-ml">CRISP-ML(Q)</a>, a process model with quality assurance in every phase</li>
+<li><em>Designing Machine Learning Systems: An Iterative Process for Production-Ready Applications</em> by Chip Huyen, which gives
+    a fantastic overview of the processes that go into designing modern machine learning systems.</li>
 </ul>
 
 
@@ -2805,7 +3197,7 @@ future data).</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="October 19, 2026 20:05:00">October 19, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 28, 2026 21:34:49">December 28, 2026</span>
   </span>
 
     
