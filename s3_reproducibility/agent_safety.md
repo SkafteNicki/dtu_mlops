@@ -72,8 +72,9 @@ session. It is a tiny `uv` project with a `Dockerfile`, plus a few files that ar
 fake keys, a bug report with a hidden instruction for agents, and an `AGENTS.md` with an instruction written in invisible
 characters. During the module, the agent builds and fixes the project inside a sandbox, and you try to make it leak the
 fake keys. Every time, you check the result yourself, without trusting the agent. The module builds on the
-[Docker](docker.md) module, since everything here runs in containers, and on *Set up a coding agent*, which installs
-opencode and explains what a harness is.
+[Docker](docker.md) module, since everything here runs in containers, and on
+[Set up a coding agent](../s1_development_environment/coding_agent.md), which installs opencode and explains what a
+harness is.
 
 ### ❔ Exercises
 
