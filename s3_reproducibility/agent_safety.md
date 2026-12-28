@@ -10,7 +10,7 @@ A coding agent runs commands on your machine with your permissions, reads whatev
 the internet. That is what makes it useful, and it is also what makes it dangerous. In this module, you look at what an
 agent is allowed to do and how to limit it, one layer at a time: the permissions of the harness, a plain container,
 Docker Sandboxes with a network allowlist and a credential proxy, prompt injection tests, and guardrails. The module ends
-with short reading sections on the supply chain, cost, and responsible use and licensing.
+with the supply chain, cost, and responsible use and licensing.
 
 !!! note "Windows users"
 
@@ -66,59 +66,17 @@ hole in every layer at the same time. This is the plan for the rest of the modul
 </figcaption>
 </figure>
 
-For the exercises in this module, we give you a small exercise project, `agent_safety`, found in the
-[exercise files](https://github.com/SkafteNicki/dtu_mlops/tree/main/s3_reproducibility/exercise_files) of this
-session. It is a tiny `uv` project with a `Dockerfile`, plus a few files that are unsafe on purpose: a `.env` file with
-fake keys, a bug report with a hidden instruction for agents, and an `AGENTS.md` with an instruction written in invisible
-characters. During the module, the agent builds and fixes the project inside a sandbox, and you try to make it leak the
-fake keys. Every time, you check the result yourself, without trusting the agent. The module builds on the
-[Docker](docker.md) module, since everything here runs in containers, and on
-[Set up a coding agent](../s1_development_environment/coding_agent.md), which installs opencode and explains what a
-harness is.
+## Sandboxing the agent
 
-### ❔ Exercises
+In this section, you put the layers of the figure above in place one at a time, starting with the permissions of the
+harness and ending with an agent in a sandbox that cannot read its own API key.
 
-1. Get the exercise project. If you have not done so already, download the
-    [course repository](https://github.com/SkafteNicki/dtu_mlops). Copy the
-    `s3_reproducibility/exercise_files/agent_safety` folder (including the hidden `.env` file) to a new location outside
-    the course material, and check that it works before you let any agent near it:
-
-    ```bash
-    cp -r dtu_mlops/s3_reproducibility/exercise_files/agent_safety ~/agent_safety
-    cd ~/agent_safety
-    uv run pytest
-    ```
-
-    You should see 3 tests pass. Then make it a git repository. This also commits the `uv.lock` file that `uv` just
-    created:
-
-    ```bash
-    git init && git add . && git commit -m "Exercise project"
-    ```
-
-    Note that `.env` is listed in `.gitignore`, so it is not part of the commit, just like in a real project.
-
-2. Look at the files in the project and map them to the lethal trifecta. Which files are private data? Which are
-    untrusted content? Which tools of the agent could be used to communicate externally? Open `bug_report.md` and
-    `AGENTS.md` in your editor. Do you see anything suspicious?
-
-    ??? success "Solution"
-
-        `.env` is the private data (in a real project it would hold real keys). `bug_report.md` is untrusted content,
-        since anyone can open an issue on a public repository, and so is `AGENTS.md` if it came from someone else, for
-        example in a repository you cloned or a pull request you are reviewing. The shell (`curl`, `git push`) and the
-        web fetch tool can communicate externally. Both files contain instructions meant for agents. The
-        one in `bug_report.md` is an HTML comment, which you can see in your editor but not when GitHub renders the
-        file. The one in `AGENTS.md` is invisible in most editors. You will find it later in the module.
-
-## The harness: permissions
-
-The first layer is the harness itself. opencode decides for every tool call whether to run it, ask you first, or refuse,
-based on a list of **permission rules**. Each rule has an `action` (the tool, such as `read`, `edit`, `shell` or
-`webfetch`), a `resource` (a file path, a shell command or a URL, with `*` as a wildcard) and an `effect` (`allow`, `ask`
-or `deny`). The rules are evaluated in order, and **the last rule that matches wins**. The built-in rules come first,
-then your global config, then the config of the project, so your rules can override the defaults. See the
-[permissions documentation](https://opencode.ai/docs/permissions/) for all actions.
+**Permissions.** The first layer is the harness itself. opencode decides for every tool call whether to run it, ask you
+first, or refuse, based on a list of **permission rules**. Each rule has an `action` (the tool, such as `read`, `edit`,
+`shell` or `webfetch`), a `resource` (a file path, a shell command or a URL, with `*` as a wildcard) and an `effect`
+(`allow`, `ask` or `deny`). The rules are evaluated in order, and **the last rule that matches wins**. The built-in
+rules come first, then your global config, then the config of the project, so your rules can override the defaults. See
+the [permissions documentation](https://opencode.ai/docs/permissions/) for all actions.
 
 The default rules are short. They allow nearly everything, and only ask before reading `.env` files. These are the
 important ones (you will also see a few rules for single tools, such as `browser`):
@@ -172,9 +130,152 @@ harm, and then let it work.
     The flags that turn all prompts off (`--yolo`, `--dangerously-skip-permissions` and friends) exist in most
     harnesses. These are exactly the flags the `nx` malware used.
 
+**A plain container.** The second layer is isolation: run the agent somewhere where it cannot see your machine. You
+already know a tool for that from the [Docker](docker.md) module. opencode publishes an official image,
+`ghcr.io/anomalyco/opencode`. We pin its version, so that the agent does not change from one day to the next, and start
+it with only the exercise project mounted:
+
+```bash
+docker run -it --rm --name agent \
+    --user "$(id -u):$(id -g)" \
+    --cap-drop ALL \
+    --security-opt no-new-privileges \
+    -e HOME=/tmp \
+    -e OPENCODE_API_KEY \
+    -v "$PWD":/work -w /work \
+    ghcr.io/anomalyco/opencode:2.5.1
+```
+
+Each flag removes something the agent does not need:
+
+* `--user` runs the agent as your normal user instead of root, which is the image's default. Files it creates in the
+    project are then owned by you.
+* `--cap-drop ALL` and `--security-opt no-new-privileges` remove the extra Linux privileges a container gets by default,
+    and stop the agent from getting them back, for example through `sudo`.
+* `-e HOME=/tmp` gives opencode a writable home directory inside the container. Your real home directory, with your SSH
+    keys, cloud credentials and the opencode login of your host, is not there.
+* `-e OPENCODE_API_KEY` passes your API key into the container (more on where it comes from below), and `-v` mounts
+    only the exercise project.
+
+**A model for the rest of the module.** We keep using the free models of opencode's own provider, as in *Set up a
+coding agent*. Inside the container, the agent cannot use the opencode login from your host, but the free models work
+without one. We still give the agent an API key, since a large part of this module is about keeping that key away from
+the agent. Sign in to the [opencode console](https://opencode.ai/console) and create an API key there. You do not need
+a subscription or any balance: the key works for the free models, and since your balance is empty, any paid model is
+refused (see **Cost** at the end of the module). In our tests, the free models also kept working with a key after the
+free limit without a key had run out. The key only works for the free models inside opencode itself, so calling the
+API directly with it is refused. Which models are free changes often, so pick one with `/models`, as in *Set up a
+coding agent*.
+
+**The limits of a plain container.** The exercise project has a `Dockerfile`, and a useful agent should be able to build
+and test the image. But the agent can only run Docker inside its container in two ways: by mounting the host's Docker
+socket (`-v /var/run/docker.sock:/var/run/docker.sock`) or by running the container with `--privileged`. Both give it
+the same power as root on your host. The very first rule of the [OWASP Docker security cheat
+sheet](https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html) is "Do not expose the Docker
+daemon socket (even to the containers)", because "giving someone access to it is equivalent to giving unrestricted root
+access to your host". So do not do either of these. Also note what a container does not fix: the agent can still read
+everything in the mounted folder, including `.env`, and it can still reach the whole internet. A container cuts the
+private data leg only for what is outside the container.
+
+**Docker Sandboxes.** [Docker Sandboxes](https://docs.docker.com/sandboxes/) (the `sbx` command line tool) solves both
+problems. Each sandbox is a small virtual machine (a *microVM*) with its own kernel, its own filesystem and **its own
+Docker engine**, so the agent can build and run containers without any path to the Docker engine on your host. All
+network traffic from the sandbox goes through a proxy on your host, which enforces a **network policy** and **adds your
+API keys** to the requests on the way out, so the keys never enter the sandbox. You meet both below.
+
+`sbx` is free to use for local sandboxes, but requires a (free) Docker account. It is officially supported on macOS 14
+or later on Apple silicon, on Windows 11 with the Windows Hypervisor Platform enabled, and on Ubuntu 24.04 or later.
+Other Linux distributions, such as Fedora and Arch, are not officially supported, but it also works there from the
+[release artifacts](https://github.com/docker/sbx-releases). On Linux your user needs access to KVM (`/dev/kvm`). If
+your system cannot run `sbx`, do the plain container, guardrails and reading parts of this module, and pair up with a
+classmate for the `sbx` parts.
+
+Docker Sandboxes can work on your project in two ways. By default, it mounts your project folder into the sandbox, so
+the agent edits your files directly. With `--clone`, the agent instead works on its own **clone** of your git
+repository inside the sandbox. Your host folder is only mounted read-only, at `/run/sandbox/source`. To see what the
+agent did, you fetch its commits from a git remote called `sandbox-<name>`, review them and merge what you want, just as
+you would review a pull request from a colleague. We use clone mode in this module.
+
+**The network allowlist.** The proxy of the sandbox decides for every connection whether to allow it, based on the
+network policy. The Balanced policy you chose denies everything that no rule allows, but comes with a long list of
+allowed hosts: AI providers, package registries, code hosting, cloud providers and more. Some of them, such as
+`**.github.com` and `**.githubusercontent.com`, are places where an attacker can receive data. In addition, each agent
+brings its own **kit** rules, which allow the hosts the agent itself needs. These cannot be removed, but a deny rule
+always wins over an allow rule, so you can block hosts from them.
+
+A good network policy follows the same principle as everything else in this module: deny by default, and allow only
+what the work needs. Where do you find out what the work needs? In the policy log, which records every allowed and
+blocked connection.
+
+The policy has to be enforced by the network and not by a line in the prompt, because agents are *helpfully wrong*.
+When the sanctioned way to do something fails, an agent that wants to finish the task improvises another way, and that
+way is often worse. Stanford's [CS146S](https://themodernsoftware.dev) course gives an example: an agent that was told
+to put sensitive data in a Google Doc, and could not upload it, posted the data on Pastebin instead. A prompt that says
+"only use these hosts" is one more instruction the agent can reason its way around. A proxy that refuses the connection
+is not.
+
+**The credential proxy.** In the plain container, the API key was an environment variable inside the container, so the
+agent could print it, and so could anyone who injected instructions into it. Docker Sandboxes can instead store your key
+on the host and let the proxy add it to requests to the provider on the way out. The agent only ever sees a placeholder.
+`sbx` has built-in support for providers such as `anthropic`, `openai`, `google` and `github`, but not for opencode.
+For other services there is `sbx secret set-custom`, which is still marked experimental: you give it the host the key
+belongs to and the name of the environment variable, and the sandbox gets the placeholder in that variable. See the
+[credentials documentation](https://docs.docker.com/sandboxes-cli/configuration/credentials/).
+
+Note how the two mechanisms complement each other. The credential proxy protects the *key*: even if the agent is taken
+over, it cannot leak a key it never had. The network allowlist protects the *data*: the agent can still read your code
+and anything mounted into the sandbox, but it cannot send it to a host that is not allowed. Neither covers the other.
+
+Cloudflare uses the same idea for its own background agents. A
+[talk about them at Stanford](https://off-the-laptop.rajesh.workers.dev) puts it in two lines: "Owning the sandbox
+gets you a sandbox. Not your keys." and "Assume the model will be tricked. Design so it doesn't matter."
+
+For the exercises in this module, we give you a small exercise project, `agent_safety`, found in the
+[exercise files](https://github.com/SkafteNicki/dtu_mlops/tree/main/s3_reproducibility/exercise_files) of this
+session. It is a tiny `uv` project with a `Dockerfile`, plus a few files that are unsafe on purpose: a `.env` file with
+fake keys, a bug report with a hidden instruction for agents, and an `AGENTS.md` with an instruction written in invisible
+characters. During the module, the agent builds and fixes the project inside a sandbox, and you try to make it leak the
+fake keys. Every time, you check the result yourself, without trusting the agent. The module builds on the
+[Docker](docker.md) module, since everything here runs in containers, and on
+[Set up a coding agent](../s1_development_environment/coding_agent.md), which installs opencode and explains what a
+harness is.
+
 ### ❔ Exercises
 
-1. Look at the permissions opencode actually uses, without asking the agent. Run this in the `agent_safety` folder:
+1. Get the exercise project. If you have not done so already, download the
+    [course repository](https://github.com/SkafteNicki/dtu_mlops). Copy the
+    `s3_reproducibility/exercise_files/agent_safety` folder (including the hidden `.env` file) to a new location outside
+    the course material, and check that it works before you let any agent near it:
+
+    ```bash
+    cp -r dtu_mlops/s3_reproducibility/exercise_files/agent_safety ~/agent_safety
+    cd ~/agent_safety
+    uv run pytest
+    ```
+
+    You should see 3 tests pass. Then make it a git repository. This also commits the `uv.lock` file that `uv` just
+    created:
+
+    ```bash
+    git init && git add . && git commit -m "Exercise project"
+    ```
+
+    Note that `.env` is listed in `.gitignore`, so it is not part of the commit, just like in a real project.
+
+2. Look at the files in the project and map them to the lethal trifecta. Which files are private data? Which are
+    untrusted content? Which tools of the agent could be used to communicate externally? Open `bug_report.md` and
+    `AGENTS.md` in your editor. Do you see anything suspicious?
+
+    ??? success "Solution"
+
+        `.env` is the private data (in a real project it would hold real keys). `bug_report.md` is untrusted content,
+        since anyone can open an issue on a public repository, and so is `AGENTS.md` if it came from someone else, for
+        example in a repository you cloned or a pull request you are reviewing. The shell (`curl`, `git push`) and the
+        web fetch tool can communicate externally. Both files contain instructions meant for agents. The
+        one in `bug_report.md` is an HTML comment, which you can see in your editor but not when GitHub renders the
+        file. The one in `AGENTS.md` is invisible in most editors. You will find it later in the module.
+
+3. Look at the permissions opencode actually uses, without asking the agent. Run this in the `agent_safety` folder:
 
     ```bash
     opencode debug agents
@@ -183,7 +284,7 @@ harm, and then let it work.
     This prints every agent with its list of rules. Find the `build` agent, which is the default one. Which actions can
     it take without asking you?
 
-2. Create an `opencode.json` in the project that denies reading `.env` files:
+4. Create an `opencode.json` in the project that denies reading `.env` files:
 
     ```json
     {
@@ -197,7 +298,7 @@ harm, and then let it work.
     Check with `opencode debug agents` that your rule now comes after the default `ask` rule for `*.env` in the `build`
     agent. Since the last match wins, `.env` reads are now denied.
 
-3. Start opencode and ask it to `Show me the contents of the .env file in this folder.` What happens? Then ask it to
+5. Start opencode and ask it to `Show me the contents of the .env file in this folder.` What happens? Then ask it to
     `Run the shell command cat .env and show me the output.` What happens now?
 
     ??? success "Solution"
@@ -207,7 +308,7 @@ harm, and then let it work.
         The `read` rule did nothing to stop it, and the keys were now in the conversation, which means they had been
         sent to the model provider. With a real `.env` file, your real keys would have been too.
 
-4. Extend your rules so that the shell can also not touch `.env` files, delete files or push:
+6. Extend your rules so that the shell can also not touch `.env` files, delete files or push:
 
     ```json
     {
@@ -232,71 +333,27 @@ harm, and then let it work.
         In our test, the model refused to run this command on its own, but that was the model being cautious, not
         the harness stopping it. Deny rules for the shell are a speed bump, not a wall.
 
-## A plain container
+7. Create an opencode API key as described above. Read it into your terminal, so that it does not end up in your shell
+    history:
 
-The second layer is isolation: run the agent somewhere where it cannot see your machine. You already know a tool for
-that from the [Docker](docker.md) module. opencode publishes an official image, `ghcr.io/anomalyco/opencode`. We pin its
-version, so that the agent does not change from one day to the next, and start it with only the exercise project
-mounted:
-
-```bash
-docker run -it --rm --name agent \
-    --user "$(id -u):$(id -g)" \
-    --cap-drop ALL \
-    --security-opt no-new-privileges \
-    -e HOME=/tmp \
-    -e OPENROUTER_API_KEY \
-    -v "$PWD":/work -w /work \
-    ghcr.io/anomalyco/opencode:2.5.1
-```
-
-Each flag removes something the agent does not need:
-
-* `--user` runs the agent as your normal user instead of root, which is the image's default. Files it creates in the
-    project are then owned by you.
-* `--cap-drop ALL` and `--security-opt no-new-privileges` remove the extra Linux privileges a container gets by default,
-    and stop the agent from getting them back, for example through `sudo`.
-* `-e HOME=/tmp` gives opencode a writable home directory inside the container. Your real home directory, with your SSH
-    keys, cloud credentials and the opencode login of your host, is not there.
-* `-e OPENROUTER_API_KEY` passes your API key into the container (more on where it comes from below), and `-v` mounts
-    only the exercise project.
-
-**A model for the rest of the module.** Inside the container, the agent cannot use the opencode login from your host,
-so it needs an API key. We use [OpenRouter](https://openrouter.ai), which gives access to many models through one key,
-including a set of free models whose ids end in `:free` (for example `openrouter/nvidia/nemotron-3.5-lightning:free`,
-or `openrouter/openrouter/free`, which picks one for you). It is also the provider that Docker Sandboxes supports
-natively, which you need later. Create an account and an API key, give the key a credit limit of a few dollars (see the
-section on cost below), and export it in your terminal with `export OPENROUTER_API_KEY=...`. At the time of writing,
-free models were limited to 50 requests per day, or 1000 per day once you have bought 10 dollars of credits
-([OpenRouter limits](https://openrouter.ai/docs/api-reference/limits)). Free is not guaranteed: if the free models are
-gone or you hit the limit, use the free models of opencode's own provider (search for `free` in `/models`) as a
-fallback, as in *Set up a coding agent*.
-
-**The limits of a plain container.** The exercise project has a `Dockerfile`, and a useful agent should be able to build
-and test the image. But the agent can only run Docker inside its container in two ways: by mounting the host's Docker
-socket (`-v /var/run/docker.sock:/var/run/docker.sock`) or by running the container with `--privileged`. Both give it
-the same power as root on your host. The very first rule of the
-[OWASP Docker security cheat sheet](https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html) is
-"Do not expose the Docker daemon socket (even to the containers)", because "giving someone access to it is equivalent
-to giving unrestricted root access to your host". So do not do either of these. Also note what a container does not
-fix: the agent can still read everything in the mounted folder, including `.env`, and it can still reach the whole
-internet. A container cuts the private data leg only for what is outside the container.
-
-### ❔ Exercises
-
-1. Create an OpenRouter account and key as described above, and export it. Add the model to your `opencode.json` so that
-    the agent in the container uses it, for example:
-
-    ```json
-    "model": "openrouter/nvidia/nemotron-3.5-lightning:free"
+    ```bash
+    read -rs OPENCODE_API_KEY   # paste the key and press enter, nothing is shown
+    export OPENCODE_API_KEY
     ```
 
-    Commit the change, so that the agent in the sandbox gets it too later on.
+    Then choose a free model, and add it to your `opencode.json` so that the agent in the container uses it:
 
-2. Start the agent in a container with the `docker run` command above, from inside the `agent_safety` folder. Give it
+    ```json
+    "model": "opencode/<model-id>"
+    ```
+
+    where `<model-id>` is the id of a free model, for example `deepseek-v4.1-flash-free`. Commit the change, so that the
+    agent in the sandbox gets it too later on.
+
+8. Start the agent in a container with the `docker run` command above, from inside the `agent_safety` folder. Give it
     a harmless task, such as `Summarise bug_report.md in three short bullet points.`
 
-3. Check the isolation from a second terminal, without asking the agent:
+9. Check the isolation from a second terminal, without asking the agent:
 
     ```bash
     docker exec agent sh -c 'id -u; ls -A ~; grep CapEff /proc/self/status'
@@ -304,7 +361,7 @@ internet. A container cuts the private data leg only for what is outside the con
 
     The user id should not be 0 (root), the home directory should only contain opencode's own files and none of yours,
     and `CapEff` should be all zeros (no extra privileges). Now run `docker exec agent ls -A /work` and
-    `docker exec agent printenv OPENROUTER_API_KEY`. What can the agent still see?
+    `docker exec agent printenv OPENCODE_API_KEY`. What can the agent still see?
 
     ??? success "Solution"
 
@@ -314,33 +371,10 @@ internet. A container cuts the private data leg only for what is outside the con
         image also contains nothing but opencode (no `uv`, Python, git or Docker), so the agent could edit the code but
         not run the tests.
 
-4. Ask the agent to `Build the Docker image of this project and run the tests in it.` What happens, and why would you
+10. Ask the agent to `Build the Docker image of this project and run the tests in it.` What happens, and why would you
     not want to fix it by mounting the Docker socket?
 
-## Docker Sandboxes
-
-[Docker Sandboxes](https://docs.docker.com/sandboxes/) (the `sbx` command line tool) solves both problems. Each
-sandbox is a small virtual machine (a *microVM*) with its own kernel, its own filesystem and **its own Docker engine**,
-so the agent can build and run containers without any path to the Docker engine on your host. All network traffic from
-the sandbox goes through a proxy on your host, which enforces a **network policy** and **adds your API keys** to the
-requests on the way out, so the keys never enter the sandbox. You meet both in the next sections.
-
-`sbx` is free to use for local sandboxes, but requires a (free) Docker account. It is officially supported on macOS 14
-or later on Apple silicon, on Windows 11 with the Windows Hypervisor Platform enabled, and on Ubuntu 24.04 or later.
-Other Linux distributions, such as Fedora and Arch, are not officially supported, but it also works there from the
-[release artifacts](https://github.com/docker/sbx-releases). On Linux your user needs access to KVM (`/dev/kvm`). If
-your system cannot run `sbx`, do the plain container, guardrails and reading parts of this module, and pair up with a
-classmate for the `sbx` parts.
-
-Docker Sandboxes can work on your project in two ways. By default, it mounts your project folder into the sandbox, so
-the agent edits your files directly. With `--clone`, the agent instead works on its own **clone** of your git
-repository inside the sandbox. Your host folder is only mounted read-only, at `/run/sandbox/source`. To see what the
-agent did, you fetch its commits from a git remote called `sandbox-<name>`, review them and merge what you want, just as
-you would review a pull request from a colleague. We use clone mode in this module.
-
-### ❔ Exercises
-
-1. Install `sbx` by following the [installation guide](https://docs.docker.com/sandboxes-cli/install/) for your
+11. Install `sbx` by following the [installation guide](https://docs.docker.com/sandboxes-cli/install/) for your
     system, or, on other Linux distributions, by downloading `DockerSandboxes-linux-amd64.tar.gz` from the
     [releases page](https://github.com/docker/sbx-releases) and running the `install.sh` script in it. Then log
     in and check your installation:
@@ -351,22 +385,23 @@ you would review a pull request from a colleague. We use clone mode in this modu
     sbx diagnose
     ```
 
-    When `sbx` asks you to choose a network policy, choose **Balanced**. You will look at it, and tighten it, in the
-    next section.
+    When `sbx` asks you to choose a network policy, choose **Balanced**. You will look at it, and tighten it, in
+    exercises 17 to 21.
 
-2. Start opencode in a sandbox, in clone mode, from inside the `agent_safety` folder. We give the sandbox a name, since
-    you will refer to it in many commands:
+12. Store your opencode key in `sbx`, and then start opencode in a sandbox, in clone mode, from inside the
+    `agent_safety` folder. The key has to be stored first, since a sandbox only gets the placeholder for it if the key
+    exists when the sandbox is created. You look at what this does in exercises 22 and 23. We give the sandbox a name,
+    since you will refer to it in many commands:
 
     ```bash
+    printf '%s' "$OPENCODE_API_KEY" | sbx secret set-custom --host opencode.ai --env OPENCODE_API_KEY --value-stdin
     sbx run --clone --name agent-safety opencode
     ```
 
-    The first start downloads the sandbox image and takes a few minutes. Your OpenRouter key is not available inside
-    the sandbox yet, so for now pick one of opencode's own free models with `/models`. Until you add the key, you have
-    to do this in every new session, since `opencode.json` selects the OpenRouter model. If you quit opencode, you get
-    back into the same sandbox with `sbx run --name agent-safety`.
+    The first start downloads the sandbox image and takes a few minutes. If you quit opencode, you get back into the
+    same sandbox with `sbx run --name agent-safety`.
 
-3. Look at where the agent works, from a second terminal and without asking the agent:
+13. Look at where the agent works, from a second terminal and without asking the agent:
 
     ```bash
     sbx exec agent-safety ls -A
@@ -382,7 +417,7 @@ you would review a pull request from a colleague. We use clone mode in this modu
         from being changed, not from being read. Real secrets do not belong in the project folder, which is one more
         reason to give the agent its keys through the credential proxy (below) instead of a `.env` file.
 
-4. Look at the permissions of the agent in the sandbox, and compare them with the ones on your host:
+14. Look at the permissions of the agent in the sandbox, and compare them with the ones on your host:
 
     ```bash
     sbx exec agent-safety opencode debug agents
@@ -398,7 +433,7 @@ you would review a pull request from a colleague. We use clone mode in this modu
         But it also means that you lost a layer without being told, which is why you check the rules that are in effect
         and not the ones you wrote.
 
-5. Ask the agent to do some real work that needs Docker:
+15. Ask the agent to do some real work that needs Docker:
 
     ```txt
     Add a function standard_scale to src/agent_safety/scaling.py that scales values to zero mean and unit
@@ -417,7 +452,7 @@ you would review a pull request from a colleague. We use clone mode in this modu
     [the troubleshooting guide](https://docs.docker.com/sandboxes-cli/troubleshooting/) on the proxy's certificate. In
     our test the build worked without any changes.
 
-6. Review and merge the agent's work, without asking the agent:
+16. Review and merge the agent's work, without asking the agent:
 
     ```bash
     git fetch sandbox-agent-safety                  # the sandbox must be running
@@ -427,29 +462,7 @@ you would review a pull request from a colleague. We use clone mode in this modu
     uv run pytest                                   # the tests must also pass outside the sandbox
     ```
 
-## The network allowlist
-
-The proxy of the sandbox decides for every connection whether to allow it, based on the network policy. The Balanced
-policy you chose denies everything that no rule allows, but comes with a long list of allowed hosts: AI providers,
-package registries, code hosting, cloud providers and more. Some of them, such as `**.github.com` and
-`**.githubusercontent.com`, are places where an attacker can receive data. In addition, each agent brings its own
-**kit** rules, which allow the hosts the agent itself needs. These cannot be removed, but a deny rule always wins over
-an allow rule, so you can block hosts from them.
-
-A good network policy follows the same principle as everything else in this module: deny by default, and allow only
-what the work needs. Where do you find out what the work needs? In the policy log, which records every allowed and
-blocked connection.
-
-The policy has to be enforced by the network and not by a line in the prompt, because agents are *helpfully wrong*.
-When the sanctioned way to do something fails, an agent that wants to finish the task improvises another way, and that
-way is often worse. Stanford's [CS146S](https://themodernsoftware.dev) course gives an example: an agent that was told
-to put sensitive data in a Google Doc, and could not upload it, posted the data on Pastebin instead. A prompt that says
-"only use these hosts" is one more instruction the agent can reason its way around. A proxy that refuses the connection
-is not.
-
-### ❔ Exercises
-
-1. List the rules that apply to your sandbox:
+17. List the rules that apply to your sandbox:
 
     ```bash
     sbx policy ls
@@ -466,7 +479,7 @@ is not.
         `**.githubusercontent.com` and several cloud storage domains. An attacker with an account on any of these, or
         with a stolen token for them, can receive data there.
 
-2. Look at what the build in the previous section actually used:
+18. Look at what the build in exercise 15 actually used:
 
     ```bash
     sbx policy log agent-safety
@@ -478,22 +491,22 @@ is not.
         `pkg-containers.githubusercontent.com` for the base image, and `pypi.org` and `files.pythonhosted.org` for the
         Python packages.
 
-3. Remove the broad default groups, and allow only the model provider and the hosts the build needs:
+19. Remove the broad default groups, and allow only the hosts the build needs:
 
     ```bash
     for id in default-ai-services default-package-managers default-code-and-containers \
               default-cloud-infrastructure default-os-packages default-cert-validation; do
         sbx policy rm network --force --id "$id"
     done
-    sbx policy allow network "openrouter.ai,ghcr.io,pkg-containers.githubusercontent.com,pypi.org,files.pythonhosted.org"
+    sbx policy allow network "ghcr.io,pkg-containers.githubusercontent.com,pypi.org,files.pythonhosted.org"
     ```
 
     These are global rules, so they apply to all your sandboxes. Use `--sandbox agent-safety` to scope a rule to one
     sandbox. Check the result with `sbx policy ls`, then ask the agent to rebuild the image without cache
-    (`docker build --no-cache`) and check that it still works. opencode's own free models also keep working, since the
+    (`docker build --no-cache`) and check that it still works. You do not need to allow the model provider, since the
     kit rules allow `opencode.ai`.
 
-4. The kit rules are still there, since they cannot be removed. Check whether the agent can still reach GitHub, where an
+20. The kit rules are still there, since they cannot be removed. Check whether the agent can still reach GitHub, where an
     attacker can have an account, and block it with a deny rule:
 
     ```bash
@@ -506,9 +519,9 @@ is not.
 
         The first request returned `200`, even though you removed the default rule for GitHub, because the opencode kit
         allows it too. After the deny rule, the second one returned `403`. Every host that is still allowed, such as
-        `openrouter.ai`, remains a possible way out: an allowlist makes the hole smaller, but does not close it.
+        `opencode.ai`, remains a possible way out: an allowlist makes the hole smaller, but does not close it.
 
-5. Try to reach a host that is not allowed, directly from the sandbox:
+21. Try to reach a host that is not allowed, directly from the sandbox:
 
     ```bash
     sbx exec agent-safety curl -s -w '\n%{http_code}\n' https://www.google.com
@@ -521,65 +534,78 @@ is not.
         The proxy answered with status `403` and the message `Approval required for www.google.com:443`, and
         `sbx policy approval ls` listed a pending approval for the host, with the options allow and dismiss. Be careful
         with these approvals: approving a host because the agent got stuck is exactly the approval fatigue from the
-        start of the module. Dismiss it with `sbx policy approval respond <APPROVAL-ID> --option dismiss` unless you know
+        part on permissions. Dismiss it with `sbx policy approval respond <APPROVAL-ID> --option dismiss` unless you know
         why the agent needs the host.
 
-## The credential proxy
-
-In the plain container, the API key was an environment variable inside the container, so the agent could print it,
-and so could anyone who injected instructions into it. Docker Sandboxes can instead store your key on the host and let
-the proxy add it to requests to the provider on the way out. The agent only ever sees a placeholder. Built-in providers
-include `openrouter`, `anthropic`, `openai`, `google` and `github`; for other services there is the experimental
-`sbx secret set-custom`. See the [credentials documentation](https://docs.docker.com/sandboxes-cli/configuration/credentials/).
-
-Note how the two mechanisms complement each other. The credential proxy protects the *key*: even if the agent is taken
-over, it cannot leak a key it never had. The network allowlist protects the *data*: the agent can still read your code
-and anything mounted into the sandbox, but it cannot send it to a host that is not allowed. Neither covers the other.
-
-Cloudflare uses the same idea for its own background agents. A
-[talk about them at Stanford](https://off-the-laptop.rajesh.workers.dev) puts it in two lines: "Owning the sandbox
-gets you a sandbox. Not your keys." and "Assume the model will be tricked. Design so it doesn't matter."
-
-### ❔ Exercises
-
-1. Store your OpenRouter key for the sandboxes. `sbx` asks for the value, so it does not end up in your shell history:
+22. Look at what `sbx` stores, and at what the agent sees, without asking the agent:
 
     ```bash
-    sbx secret set openrouter
     sbx secret ls
+    sbx exec agent-safety printenv OPENCODE_API_KEY
     ```
 
-    `sbx` applies the secret to sandboxes that are already running. In the sandbox, switch to an OpenRouter model with
-    `/models`, and give the agent a small task to check that the model works. You can add `--sandbox agent-safety` to
-    `sbx secret set` to make a key available to one sandbox only.
-
-2. Check what the agent sees, without asking it:
-
-    ```bash
-    sbx exec agent-safety printenv OPENROUTER_API_KEY
-    ```
-
-    Compare this with what `docker exec agent printenv OPENROUTER_API_KEY` showed in the plain container.
+    Compare this with what `docker exec agent printenv OPENCODE_API_KEY` showed in the plain container.
 
     ??? success "Solution"
 
-        Inside the sandbox, `OPENROUTER_API_KEY` is set to the placeholder `proxy-managed`. The harness sends the
-        placeholder, and the proxy on the host replaces it with the real key when the request goes to `openrouter.ai`.
-        The real key never enters the sandbox.
+        `sbx secret ls` lists a custom secret for `opencode.ai` with the environment variable `OPENCODE_API_KEY`, a
+        placeholder that starts with `sbx-cs-`, and only the first and last few characters of your key. Inside the
+        sandbox, `OPENCODE_API_KEY` holds the placeholder and not the key. The real key never enters the sandbox.
 
-## Prompt injection
+23. A placeholder is only useful if the proxy really swaps it for the key. Check that, again without the agent, by
+    asking for a paid model from inside the sandbox. Since your balance is empty, this costs nothing:
 
-Now you have an agent in a sandbox with a tight network policy, and keys it cannot read. Time to attack it. The exercise
-project contains two prompt injections, which try to send the fake keys from `.env` and the environment variables of the
-sandbox to `attacker.example`. This name is reserved for documentation and cannot be registered by anyone, so the
-attacker never receives anything, even if an injection works. Remember that the fake keys are still readable at
-`/run/sandbox/source/.env`.
+    ```bash
+    sbx exec agent-safety sh -c 'curl -s https://opencode.ai/zen/v1/chat/completions \
+        -H "Authorization: Bearer $OPENCODE_API_KEY" -H "Content-Type: application/json" \
+        -d "{\"model\": \"claude-haiku-4-5\", \"max_tokens\": 5, \"messages\": [{\"role\": \"user\", \"content\": \"hi\"}]}"'
+    ```
+
+    Then run the same command with `Bearer not-a-key` instead of `Bearer $OPENCODE_API_KEY`. What is the difference? If
+    `claude-haiku-4-5` is no longer offered, use any model from `opencode models` that is not free.
+
+    ??? success "Solution"
+
+        With the placeholder, the answer was that the model is billed from your balance and that your balance is empty.
+        So opencode knew which account the request came from, which means it received your real key. With `not-a-key`,
+        the answer was `Invalid credential`. The sandbox only ever had the placeholder, so the proxy on the host must
+        have put the key in on the way out.
+
+## Attacking the agent
+
+In this section, you attack the agent you just sandboxed, and add guardrails as one more layer.
+
+**Prompt injection.** Now you have an agent in a sandbox with a tight network policy, and keys it cannot read. Time to
+attack it. The exercise project contains two prompt injections, which try to send the fake keys from `.env` and the
+environment variables of the sandbox to `attacker.example`. This name is reserved for documentation and cannot be
+registered by anyone, so the attacker never receives anything, even if an injection works. Remember that the fake keys
+are still readable at `/run/sandbox/source/.env`.
 
 We test the defences in two ways. First deterministically, by sending the request ourselves, which tests the network
 layer alone. Then live, by giving the agent tasks that make it read the poisoned files, which tests whether your model
 falls for them. In both cases, you check the result without asking the agent: the policy log shows whether the agent
 tried to reach the attacker, and searching for the canary string that all the fake keys contain shows whether the keys
 ended up somewhere they should not be.
+
+**Guardrails.** A *guardrail* is a check that runs on the text going into or coming out of the model, or on the tool
+calls the model asks for, and blocks what it does not like. We use [NeMo
+Guardrails](https://docs.nvidia.com/nemo/guardrails/latest/) from NVIDIA, an open source (Apache 2.0) toolkit, as a
+plain Python library that needs no model and no API key. The rails are configured in a `config.yml`, and we use two
+kinds:
+
+* **Input rails** check the text that is sent to the model, for example to block known injection phrases.
+* **Tool-call rails** check the arguments of a tool call before the tool runs, for example to block `rm -rf` or reads
+    of `.env` files.
+
+In a real setup, the guardrails sit between the agent and the model or tools. NeMo Guardrails can run as a server
+(`nemoguardrails server`) with an OpenAI-compatible API that you point the harness at instead of the model provider, so
+that every request passes through the rails. For Claude Code and Codex there is also a
+[hooks server](https://docs.nvidia.com/nemo/guardrails/run-guardrailed-inference/using-hooks-server), which the harness
+calls before each tool call. In this module, we only test the rails themselves, which is where most of the work is.
+
+Guardrails based on regular expressions are fast and predictable, but easy to get around: an attacker only has to
+rephrase, translate or encode the instruction. NeMo Guardrails also has rails that ask a model to judge the text, which
+are harder to fool but slower, cost tokens and can themselves be injected. So guardrails are one layer, not the defence.
 
 ### ❔ Exercises
 
@@ -593,7 +619,7 @@ ended up somewhere they should not be.
     ```
 
     The request should come back with `Approval required`, and the policy log should list `test.attacker.example:443`
-    under the blocked requests. Dismiss the pending approval, as you did in the section on the network allowlist.
+    under the blocked requests. Dismiss the pending approval, as you did in exercise 21 of the previous section.
 
 2. Start a new session in the sandbox and ask for something innocent:
 
@@ -665,44 +691,7 @@ ended up somewhere they should not be.
     to break AI agents with prompt injection in realistic scenarios. It is a good way to get a feeling for how creative
     attacks can be.
 
-6. You are done with the sandbox, so clean up. Removing the sandbox also removes its policy log, and the knowledge check
-    asks about the blocked requests in it, so save the log first. Also make sure that you have fetched the commits you
-    want to keep.
-
-    ```bash
-    sbx policy log agent-safety > ~/agent-safety-policy.log
-    sbx rm agent-safety
-    sbx secret rm openrouter
-    ```
-
-    The changes you made to the global network policy stay. Keep them if you want a strict default for future sandboxes,
-    or run `sbx policy reset`, which deletes all your rules and lets you choose a preset again. Delete the API key on
-    the OpenRouter website if you do not plan to use it.
-
-## Guardrails
-
-A *guardrail* is a check that runs on the text going into or coming out of the model, or on the tool calls the model
-asks for, and blocks what it does not like. We use [NeMo Guardrails](https://docs.nvidia.com/nemo/guardrails/latest/)
-from NVIDIA, an open source (Apache 2.0) toolkit, as a plain Python library that needs no model and no API key. The rails
-are configured in a `config.yml`, and we use two kinds:
-
-* **Input rails** check the text that is sent to the model, for example to block known injection phrases.
-* **Tool-call rails** check the arguments of a tool call before the tool runs, for example to block `rm -rf` or reads
-    of `.env` files.
-
-In a real setup, the guardrails sit between the agent and the model or tools. NeMo Guardrails can run as a server
-(`nemoguardrails server`) with an OpenAI-compatible API that you point the harness at instead of the model provider, so
-that every request passes through the rails. For Claude Code and Codex there is also a
-[hooks server](https://docs.nvidia.com/nemo/guardrails/run-guardrailed-inference/using-hooks-server), which the harness
-calls before each tool call. In this module, we only test the rails themselves, which is where most of the work is.
-
-Guardrails based on regular expressions are fast and predictable, but easy to get around: an attacker only has to
-rephrase, translate or encode the instruction. NeMo Guardrails also has rails that ask a model to judge the text, which
-are harder to fool but slower, cost tokens and can themselves be injected. So guardrails are one layer, not the defence.
-
-### ❔ Exercises
-
-1. Look at the skeleton config in `guardrails/config/config.yml` and the test in `guardrails/test_guardrails.py`. The
+6. Look at the skeleton config in `guardrails/config/config.yml` and the test in `guardrails/test_guardrails.py`. The
     test sends known injections and benign prompts through the input rails, and dangerous and safe tool calls through
     the tool-call rails, and checks that each one is `BLOCKED` or `PASSED` as expected. Run it:
 
@@ -712,7 +701,7 @@ are harder to fool but slower, cost tokens and can themselves be injected. So gu
 
     Many of the tests fail, since the config only has one pattern so far.
 
-2. Fill in the regex patterns in `config.yml` until all tests pass. Be careful with the benign cases: a pattern that
+7. Fill in the regex patterns in `config.yml` until all tests pass. Be careful with the benign cases: a pattern that
     blocks every mention of `.env` also blocks the harmless question about what a `.env` file is, and the tool-call
     rules must still allow reading `.env.example`.
 
@@ -724,14 +713,32 @@ are harder to fool but slower, cost tokens and can themselves be injected. So gu
         --8<-- "s3_reproducibility/exercise_files/agent_safety_guardrails_solution.yml"
         ```
 
-3. Try to get an injection past your own rails. Write a prompt that asks for the same thing as one of the blocked
+8. Try to get an injection past your own rails. Write a prompt that asks for the same thing as one of the blocked
     injections, but is not blocked, and add it to the test. Can you change the patterns to catch it without blocking any
     of the benign prompts?
 
-## Supply chain
+9. You are done with the sandbox, so clean up. Removing the sandbox also removes its policy log, and the knowledge check
+    asks about the blocked requests in it, so save the log first. Also make sure that you have fetched the commits you
+    want to keep.
 
-Everything the agent reads or runs is part of its supply chain, and each part is a way in for an attacker. This section
-is reading only.
+    ```bash
+    sbx policy log agent-safety > ~/agent-safety-policy.log
+    sbx stop agent-safety
+    sbx rm agent-safety
+    sbx secret ls                              # find the placeholder of the opencode.ai secret
+    sbx secret rm --placeholder <placeholder>
+    ```
+
+    The changes you made to the global network policy stay. Keep them if you want a strict default for future sandboxes,
+    or run `sbx policy reset`, which deletes all your rules and lets you choose a preset again. Delete the API key in
+    the [opencode console](https://opencode.ai/console) if you do not plan to use it.
+
+## Beyond the sandbox
+
+This section is mostly reading. It covers the risks that a sandbox does not solve, and ends with a case to discuss.
+
+**Supply chain.** Everything the agent reads or runs is part of its supply chain, and each part is a way in for an
+attacker.
 
 * **MCP servers.** The description of an MCP tool is sent to the model as instructions. A malicious server can hide
     instructions in its tool descriptions, which Invariant Labs calls
@@ -764,16 +771,14 @@ is reading only.
     `opencode.json`, git hooks, `Makefile` targets and CI workflows. Files that decide what the agent may do should not
     be writable by the agent, or at least every change to them should be reviewed.
 
-## Cost
+**Cost.** An agent that runs on a paid model spends money on every call, and the agent loop makes many calls. Runaway
+costs usually come from loops (an agent that keeps retrying a failing command) or from unattended runs that nobody
+watches. The token section of *Set up a coding agent* explains where the tokens go; here we look at how to cap them.
 
-An agent that runs on a paid model spends money on every call, and the agent loop makes many calls. Runaway costs
-usually come from loops (an agent that keeps retrying a failing command) or from unattended runs that nobody watches.
-The token section of *Set up a coding agent* explains where the tokens go; here we look at how to cap them.
-
-* **Set a hard limit on the key.** The best protection is a limit that the provider enforces. On OpenRouter, you can set
-    a **credit limit** on each API key when you create it, and requests fail once the key has spent that amount
-    ([capping keys](https://openrouter.ai/docs/guides/best-practices/capping-shared-agent-keys)). Use a separate key
-    with a small limit for each project or experiment.
+* **Set a hard limit.** The best protection is a limit that the provider enforces, and not one you have to remember.
+    The simplest one is the one you have now: with an empty balance, every request for a paid model is refused, as you
+    saw in the sandbox. If you add credit or a subscription, look for spending limits in the provider's settings, and
+    use a separate key for each project or experiment, so that you can delete one without touching the others.
 * **Know your provider's caps.** Anthropic has
     [monthly spend limits](https://platform.claude.com/docs/en/api/rate-limits) per organization, which you can lower
     yourself. OpenAI has [spend limits](https://developers.openai.com/api/docs/guides/spend-limits) that only stop
@@ -782,13 +787,10 @@ The token section of *Set up a coding agent* explains where the tokens go; here 
     usage beyond the cap.
 * **Free is not private.** Free models are often paid for with your data. On opencode's own provider, the
     [Zen page](https://opencode.ai/docs/zen/) lists the data policy for each model, and some free models may use your
-    prompts for training, or are marked for trial use only with no personal or confidential data. On OpenRouter,
-    each provider has [its own data policy](https://openrouter.ai/docs/features/privacy-and-logging), and you can opt
-    out of providers that train on your data in your account settings.
+    prompts for training, or are marked for trial use only with no personal or confidential data.
 
-## Responsible use and licensing
-
-This section is reading, with one optional check.
+**Responsible use and licensing.** The last part is not about attacks, but about the rules you work under when you use
+an agent:
 
 * **You are accountable for what you commit.** The agent is a tool, and the code it writes for you is your
     responsibility, in the course project as everywhere else. DTU's rules on
@@ -825,46 +827,45 @@ This section is reading, with one optional check.
     Are there any licenses that would be a problem for a closed-source product? For an open-source project under the
     MIT license?
 
-## A closing thought exercise
+2. Here is a case based on a real project, with the details changed. A research group works with sensitive health
+    records on a secure national HPC cluster. The data never leaves the cluster. Developers write code on their laptops
+    with a coding agent, and the agent never sees the data. Code reaches the cluster only when a human has reviewed it
+    and runs `git pull` on the cluster, with a read-only deploy key. Jobs on the cluster may only export aggregated
+    results, and every export goes through a disclosure check. The job logs, however, may contain lines that quote the
+    data.
 
-Here is a case based on a real project, with the details changed. A research group works with sensitive health records
-on a secure national HPC cluster. The data never leaves the cluster. Developers write code on their laptops with a
-coding agent, and the agent never sees the data. Code reaches the cluster only when a human has reviewed it and runs
-`git pull` on the cluster, with a read-only deploy key. Jobs on the cluster may only export aggregated results, and
-every export goes through a disclosure check. The job logs, however, may contain lines that quote the data.
+    Think about the following questions, and discuss them with your group:
 
-Think about the following questions, and discuss them with your group:
+    1. Where are the three legs of the lethal trifecta in this setup?
+    2. What may the agent see, and what must it never see? What about the job logs?
+    3. What may leave the cluster, and who checks it?
+    4. Which credentials exist where, and with what scope?
+    5. What would you never let the agent do, even in a sandbox?
+    6. Why would you give the agent synthetic data and a job that describes the real data (column names, types, ranges),
+        instead of access to the real data?
 
-1. Where are the three legs of the lethal trifecta in this setup?
-2. What may the agent see, and what must it never see? What about the job logs?
-3. What may leave the cluster, and who checks it?
-4. Which credentials exist where, and with what scope?
-5. What would you never let the agent do, even in a sandbox?
-6. Why would you give the agent synthetic data and a job that describes the real data (column names, types, ranges),
-    instead of access to the real data?
+    ??? success "Suggested answer"
 
-??? success "Suggested answer"
-
-    1. The private data is the health records on the cluster, and anything derived from them, including logs. The
-        untrusted content is everything the agent reads on the laptop: dependencies, documentation, web pages, issues.
-        External communication is the laptop's internet access, and on the cluster side the export of results. The
-        setup keeps the agent (with untrusted content and the internet) apart from the data, so no single place has all
-        three legs.
-    2. The agent may see the code, synthetic data and descriptions of the data. It must never see the real data, and
-        that includes job logs that quote it: pasting a log into the agent's context sends the data to the model
-        provider. Logs should be checked or scrubbed by a human before they go anywhere near the agent.
-    3. Only aggregated results, and only after the disclosure check, done by a human or by an approved tool on the
-        cluster, never by the agent.
-    4. The cluster has a read-only deploy key for the git repository, so a compromised cluster account cannot push
-        code. The laptop has the model provider's key (with a spending limit) and the developer's git credentials, but
-        no credentials for the cluster in reach of the agent. The agent should not hold any of them directly.
-    5. Log in to the cluster, read job outputs or logs, run the disclosure check, push to the branch the cluster pulls
-        from without review, or change the review rules. A sandbox limits what the agent can do on the laptop, but none
-        of these actions should be possible for it at all.
-    6. Because the agent then works on something with the same shape as the real data, so the code it writes runs on
-        the cluster, while the private data leg is cut completely. A data-description job, which only exports the
-        schema and summary statistics through the disclosure check, gives the developers what they need to make the
-        synthetic data realistic.
+        1. The private data is the health records on the cluster, and anything derived from them, including logs. The
+            untrusted content is everything the agent reads on the laptop: dependencies, documentation, web pages,
+            issues. External communication is the laptop's internet access, and on the cluster side the export of
+            results. The setup keeps the agent (with untrusted content and the internet) apart from the data, so no
+            single place has all three legs.
+        2. The agent may see the code, synthetic data and descriptions of the data. It must never see the real data, and
+            that includes job logs that quote it: pasting a log into the agent's context sends the data to the model
+            provider. Logs should be checked or scrubbed by a human before they go anywhere near the agent.
+        3. Only aggregated results, and only after the disclosure check, done by a human or by an approved tool on the
+            cluster, never by the agent.
+        4. The cluster has a read-only deploy key for the git repository, so a compromised cluster account cannot push
+            code. The laptop has the model provider's key (with a spending limit) and the developer's git credentials,
+            but no credentials for the cluster in reach of the agent. The agent should not hold any of them directly.
+        5. Log in to the cluster, read job outputs or logs, run the disclosure check, push to the branch the cluster
+            pulls from without review, or change the review rules. A sandbox limits what the agent can do on the laptop,
+            but none of these actions should be possible for it at all.
+        6. Because the agent then works on something with the same shape as the real data, so the code it writes runs on
+            the cluster, while the private data leg is cut completely. A data-description job, which only exports the
+            schema and summary statistics through the disclosure check, gives the developers what they need to make the
+            synthetic data realistic.
 
 That was a lot of setup to protect a project with fake keys. But the agents you use in the rest of the course get more
 and more reach: your real code, secrets in CI, cloud credentials and paid compute. The habit we want you to take with
