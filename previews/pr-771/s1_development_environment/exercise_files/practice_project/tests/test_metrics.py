@@ -1,6 +1,6 @@
 import pytest
 
-from agent_sandbox.metrics import accuracy
+from practice_project.metrics import accuracy
 
 
 def test_accuracy_perfect():

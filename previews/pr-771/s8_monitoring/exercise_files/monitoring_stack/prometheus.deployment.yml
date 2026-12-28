@@ -1,0 +1,14 @@
+# Prometheus scrapes the two versions as two targets. The `variant` label says which one is which, so a query can
+# compare them: sum by (variant) (predict_errors_total). Version a is the stable (live) model, b the canary.
+global:
+  scrape_interval: 5s
+
+scrape_configs:
+  - job_name: api
+    static_configs:
+      - targets: ["api-a:8000"]
+        labels:
+          variant: stable
+      - targets: ["api-b:8000"]
+        labels:
+          variant: canary
