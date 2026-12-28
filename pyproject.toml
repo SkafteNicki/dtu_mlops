@@ -152,6 +152,8 @@ lint.ignore = [
 lint.exclude = [ "student_repos/" ]
 # pytest is built around assert, the bandit rule does not apply to our own tests.
 lint.per-file-ignores."s*_*/exercise_files/**/test_*.py" = [ "S101" ]
+# starter file: students use the imports when they add their tool.
+lint.per-file-ignores."s6_the_cloud/exercise_files/server.py" = [ "F401" ]
 lint.per-file-ignores."tests/**" = [ "S101" ]
 lint.pydocstyle.convention = "google"
 
