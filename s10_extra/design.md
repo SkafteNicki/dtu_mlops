@@ -244,8 +244,8 @@ are exactly the columns where you need to do the thinking yourself.
 
 [Exercise files](https://github.com/SkafteNicki/dtu_mlops/tree/main/s10_extra/exercise_files){ .md-button }
 
-Do the canvas exercises in a group of 3-4 if you can. Design work is easier (and more realistic) when someone can
-disagree with you.
+All exercises can be done on your own. If you already have a project group, the canvas is a good thing to fill out
+together.
 
 1. Open the [one-page canvas](../canvas/canvas_en.pdf) and the
     [question guide](../canvas/full_mlops_canvas_en.pdf). Pick **one** of the scenarios below, or use your course project
@@ -270,7 +270,7 @@ disagree with you.
         positives annoy users; false negatives cause harm. Attackers may try to evade the model. Moderators disagree
         with each other, so labels are noisy.
 
-    1. Fill all three Problem boxes and both Data boxes. Time-box yourselves to roughly 5 minutes per box and do not
+    1. Fill all three Problem boxes and both Data boxes. Time-box yourself to roughly 5 minutes per box and do not
         write any tool names.
 
     2. Fill at least one box from each of the Model, Operations, Monitoring and Risk columns.
@@ -286,7 +286,7 @@ disagree with you.
             * B: place new stations next to the existing stations with the longest queues
             * C: flag posts that contain words from a blocklist or that are reported by at least two users
 
-2. Swap canvases with another group and spend 10 minutes trying to break their design:
+2. Take a short break, then go back to your canvas and spend 10 minutes trying to break your own design:
 
     * Cross out any objective that is not measurable
     * Mark where it is unclear who can override the model
