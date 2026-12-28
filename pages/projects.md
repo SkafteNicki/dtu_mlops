@@ -214,6 +214,7 @@ checklist for the exam. The parenthesis at the end indicates what module the bul
 * [ ] Instrument your API with a couple of system metrics (M28)
 * [ ] Setup cloud monitoring of your instrumented application (M28)
 * [ ] Create one or more alert systems in GCP to alert you if your app is not behaving correctly (M28)
+* [ ] Roll out a retrained model with a shadow or canary deployment (O9)
 * [ ] If applicable, optimize the performance of your data loading using distributed data loading (M29)
 * [ ] If applicable, optimize the performance of your training pipeline by using distributed training (M30)
 * [ ] Play around with quantization, compilation and pruning for you trained models to increase inference speed (M31)
@@ -230,7 +231,7 @@ checklist for the exam. The parenthesis at the end indicates what module the bul
 ## Exam
 
 From January 2026 the exam only consist of a project report. The report should be handed in at midnight on the final day
-of the course. For January 2026, this means the 23th. We provide template folder called
+of the course. For January 2027, this means the 22nd. We provide template folder called
 [reports](https://github.com/SkafteNicki/dtu_mlops/tree/main/reports). As the first task you should copy the folder and
 all its content to your project repository. Then, you job is to fill out the `README.md` file which contains the report
 template. The file itself contains instructions on how to fill it out and instructions on using the included `report.py`

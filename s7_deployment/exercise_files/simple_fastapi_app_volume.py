@@ -25,7 +25,7 @@ def upload_file(file: UploadFile = File(...)):
     """Upload a file."""
     file_location = os.path.join(FOLDER, file.filename)
     with open(file_location, "wb") as f:
-        f.write(file.read())
+        f.write(file.file.read())
     return {"info": f"file '{file.filename}' saved at '{file_location}'"}
 
 

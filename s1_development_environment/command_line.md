@@ -169,7 +169,7 @@ command line.
 
     ```bash
     gcloud compute instances create-with-container instance-1 \
-        --container-image=gcr.io/<project-id>/gcp_vm_tester
+        --container-image=europe-west1-docker.pkg.dev/<project-id>/<registry>/gcp_vm_tester \
         --zone=europe-west1-b
     ```
 
@@ -178,14 +178,15 @@ command line.
     ??? success "Solution"
 
         * The command is `gcloud compute instances create-with-container`.
-        * The options are `--container-image=gcr.io/<project-id>/gcp_vm_tester` and `--zone=europe-west1-b`.
+        * The options are `--container-image=europe-west1-docker.pkg.dev/<project-id>/<registry>/gcp_vm_tester` and
+            `--zone=europe-west1-b`.
         * The arguments are `instance-1`.
 
         The tricky part of this example is that commands can have subcommands, which are also commands. In this case,
         `compute` is a subcommand to `gcloud`, `instances` is a subcommand to `compute`, and `create-with-container`
         is a subcommand to `instances`.
 
-2. Two common options that nearly all commands have are `-h` and `-V`. What does each of them do?
+2. Two common options that many programs have are `-h` and `-V`. What does each of them do?
 
     ??? success "Solution"
 
