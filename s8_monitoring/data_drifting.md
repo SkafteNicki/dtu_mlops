@@ -288,19 +288,22 @@ dataset is the versioned output of your [Data foundations](../s4_data_foundation
 
 ### ❔ Exercises
 
-1. Train again, this time with the lineage recorded in W&B. You need to be logged in (`uv run wandb login`), and the
-    model has to be logged to a team entity, because a model in your personal entity can't be linked to the registry
-    (see [Logging](../s3_reproducibility/logging.md)). Set `WANDB_ENTITY` to your team if it isn't your default. This
-    takes as long as before, plus a few seconds to upload about 30 MB:
+1. Train again, this time with the lineage recorded in W&B. If you set up your own environment in System monitoring, add
+    W&B first (`uv add wandb`). You need to be logged in (`uv run wandb login`). The run goes to your default entity,
+    your username or a team; set `WANDB_ENTITY` to log it somewhere else. It can't be the name of your organization: W&B
+    refuses runs logged directly to an organization. If linking to the registry fails from your personal entity, use a
+    team entity (see [Logging](../s3_reproducibility/logging.md)). This takes as long as before, plus a few seconds to
+    upload about 30 MB:
 
     ```bash
     uv run python train.py --wandb
     ```
 
-    The new checkpoint is a new model version, so restart the API to serve it: ++ctrl+c++ in its terminal, then the
-    same command as before. In W&B, open the [Registry](https://wandb.ai/registry), then *Model* → `rps-classifier`,
-    the version with the alias `production`, and its lineage. **What does the graph show? Which question about the
-    model can you answer from it that you couldn't answer from the checkpoint file?**
+    Restart the API so that it serves the checkpoint you just logged: ++ctrl+c++ in its terminal, then the same command
+    as before. Training is seeded, so on the same machine you often get the same model version as before; on another
+    machine the version can change. In W&B, open the [Registry](https://wandb.ai/registry), then *Model* →
+    `rps-classifier`, the version with the alias `production`, and its lineage. **What does the graph show? Which
+    question about the model can you answer from it that you couldn't answer from the checkpoint file?**
 
     ??? success "Solution"
 
@@ -718,7 +721,8 @@ Monitor, compute similar statistics for models served on their own platforms.
 
 [Evidently](https://www.evidentlyai.com/) is an open-source library that runs many drift tests at once and writes an
 HTML report. Its API has changed a lot between versions (0.7.0 broke most code written for 0.6), so the course pins it
-in `pyproject.toml` to the exact version the script is written for, 0.7.23.
+in `pyproject.toml` to the exact version the script is written for, 0.7.23. If you set up your own environment in
+System monitoring, add it with the same pin: `uv add evidently==0.7.23`.
 
 ### ❔ Exercises
 
