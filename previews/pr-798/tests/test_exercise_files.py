@@ -61,6 +61,13 @@ SKIP_IMPORT: dict[str, str] = {
     "s3_reproducibility/exercise_files/weights_and_bias_solution3.py": (
         "imports the cookiecutter package my_project, which students create in the exercise"
     ),
+    # Files from a standalone project that students copy out and install themselves.
+    "s1_development_environment/exercise_files/practice_project/check_exports.py": (
+        "imports practice_project, a separate uv project that students install with uv sync inside the project"
+    ),
+    "s1_development_environment/exercise_files/practice_project/tests/test_metrics.py": (
+        "imports practice_project, a separate uv project that students install with uv sync inside the project"
+    ),
     # Trains, downloads or writes files at module level.
     "s3_reproducibility/exercise_files/vae_mnist.py": (
         "trains a VAE for 20 epochs on MNIST (downloaded) at import time and writes checkpoints/figures"
