@@ -2530,8 +2530,8 @@ To build fully autonomous systems like agents, the LLMs need robust ways to feed
 </span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="p">}</span>
 </span></code></pre></div>
 The function's name became the tool's name, and the docstring became the description. The input schema lists the inputs LLM client can send and their type, which the SDK also converts from the type hints, such as int in hour: int. Like agent skills, the description is very important for the tool to be identified correctly.</p>
-<details class="logging tip">
-<summary>Logging</summary>
+<details class="tip">
+<summary>Logging Tip</summary>
 <div class="language-text highlight"><pre><span></span><code>if you want to print use a `logging module` instead. Otherwise the output will go to the client instead of you.
 </code></pre></div>
 </details>
@@ -2754,6 +2754,98 @@ Giving an AI direct access to a server terminal makes it easy for a bad command 
 <li>(Optional) Write a skill about the gcloud quirks you met. Check: use it in a new session.</li>
 </ol>
 <h2 id="knowledge-check">🧠 Knowledge check</h2>
+<ol>
+<li>
+<p>What problem does MCP solve compared to connecting an agent to each API directly?</p>
+<details class="success">
+<summary>Solution</summary>
+<p>Without MCP, every system needs its own custom connector. MCP is one standard way to connect agents to external
+tools and data, so the same server works with any agent that supports MCP.</p>
+</details>
+</li>
+<li>
+<p>What is the difference between an MCP host, client, server and tool?</p>
+<details class="success">
+<summary>Solution</summary>
+<ul>
+<li><strong>Host</strong>: the AI application with the language model, such as opencode.</li>
+<li><strong>Client</strong>: the part of the host that handles the connection to one server.</li>
+<li><strong>Server</strong>: the program that offers the tools.</li>
+<li><strong>Tool</strong>: a function the model can ask to have called.</li>
+</ul>
+</details>
+</li>
+<li>
+<p>What happens from the moment opencode connects to your server until the agent answers a question about rooms?</p>
+<details class="success">
+<summary>Solution</summary>
+<ol>
+<li>The client asks the server which tools it has (<code>tools/list</code>).</li>
+<li>The server returns the name, description and input schema of each tool.</li>
+<li>The host adds these to the model's context.</li>
+<li>The model asks for a call to <code>find_available_rooms</code> with arguments that fit your question.</li>
+<li>The client sends the call to the server (<code>tools/call</code>). The server runs the function and returns the result.</li>
+<li>The model uses the result to write the answer.</li>
+</ol>
+</details>
+</li>
+<li>
+<p>Which parts of your Python function does the agent see, and why does the docstring matter?</p>
+<details class="success">
+<summary>Solution</summary>
+<ul>
+<li>The function name becomes the tool name.</li>
+<li>The docstring becomes the description.</li>
+<li>The type hints become the input schema.</li>
+</ul>
+<p>The model uses these to decide when and how to call the tool. With a vague docstring, it may skip the tool, pick
+the wrong one or send the wrong arguments.</p>
+</details>
+</li>
+<li>
+<p>Why is one tool <code>send_payment(user_email)</code> often better than three tools that each do one step?</p>
+<details class="success">
+<summary>Solution</summary>
+<p>The tool matches what the user wants to get done. The agent makes one call instead of three, so there are fewer
+steps that can go wrong and fewer tool definitions and results in the context window.</p>
+</details>
+</li>
+<li>
+<p>When would you use an MCP server, and when would you use an agent skill?</p>
+<details class="success">
+<summary>Solution</summary>
+<ul>
+<li><strong>MCP server</strong>: the agent needs access to something outside itself, such as live data or another system.</li>
+<li><strong>Agent skill</strong>: the agent needs to know how to do a task.</li>
+</ul>
+<p>They work well together. The server gives access to Google Cloud, and a skill explains how your team uses it.</p>
+</details>
+</li>
+<li>
+<p>You want an agent to read files in your bucket, but never delete them. Why is it not enough to write "never delete
+    anything" in the prompt?</p>
+<details class="success">
+<summary>Solution</summary>
+<p>A prompt is only an instruction, and the agent can misunderstand or ignore it. If the agent uses a service
+account with only the <code>Storage Object Viewer</code> role, Google Cloud rejects the delete request, no matter what the
+agent tries.</p>
+</details>
+</li>
+<li>
+<p>Where did the agent go wrong when it used your tools, and how did you find out?</p>
+<details class="success">
+<summary>Solution</summary>
+<p>This depends on your session. Typical mistakes are:</p>
+<ul>
+<li>It answered without calling the tool.</li>
+<li>It sent the wrong arguments, for example the wrong date for "tomorrow".</li>
+<li>It described the result of the tool incorrectly.</li>
+</ul>
+<p>You find them by looking at the tool call in the conversation and by calling the tool yourself with the same
+arguments, not by asking the agent.</p>
+</details>
+</li>
+</ol>
 
 
 
@@ -2776,7 +2868,7 @@ Giving an AI direct access to a server terminal makes it easy for a bad command 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 28, 2026 14:16:51">December 28, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 28, 2026 14:23:43">December 28, 2026</span>
   </span>
 
     
