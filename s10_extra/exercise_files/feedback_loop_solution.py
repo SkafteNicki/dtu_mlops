@@ -12,7 +12,7 @@ HOLDOUT_STOCK = 200  # high enough that these stores practically never sell out
 def simulate(seed: int = 42) -> list[dict[str, float]]:
     """Run the closed loop: forecast -> order -> sales -> retrain -> forecast."""
     rng = np.random.default_rng(seed)
-    forecast = float(TRUE_DEMAND)  # the first model is perfect
+    forecast = float(TRUE_DEMAND)  # the first forecast equals the true average demand
     history = []
 
     for week in range(N_WEEKS):

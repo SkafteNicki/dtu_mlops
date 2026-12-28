@@ -206,8 +206,8 @@ be shorter or longer depending on the project. The point is the *kind* of questi
 
     *Feedback*
     : Compare forecast vs realized sales; track override rate (high override often means the model is not trusted or
-        not useful). Keep a small random holdout of stores that always get ample stock, so we keep observing true
-        demand (you will see why in the exercises).
+        not useful). Every week, give a small random holdout of stores ample stock, so we keep observing true demand
+        (you will see why in the exercises).
 
     *Lifetime*
     : Expect seasonal retrain; trigger review if MAE worsens by 10% for two consecutive weeks or if a category's
@@ -327,7 +327,8 @@ disagree with you.
 
             With 20% prevented, the model adds 6,000 DKK for a cost of 4,000 DKK, so it is worth it. With 10% prevented,
             the model gives `30 × (0.35 × 0.1 × 20,000 - 500) = 6,000` DKK and the simple rule gives 3,000 DKK. The model
-            now only adds 3,000 DKK per day and loses money, even though its predictions are exactly as good as before.
+            now only adds 3,000 DKK for a cost of 4,000 DKK, a loss of 1,000 DKK per day, even though
+            its predictions are exactly as good as before.
 
             The value of the system depends just as much on how well the *action* works as on how well the model works.
             You should therefore test the follow-up calls before you spend months on improving the model.
@@ -349,8 +350,8 @@ disagree with you.
 4. We are now going to see a harmful feedback loop in action. The script
     [`feedback_loop.py`](https://github.com/SkafteNicki/dtu_mlops/tree/main/s10_extra/exercise_files/feedback_loop.py)
     simulates a simplified version of the inventory example. Every week a model forecasts the daily demand, 200 stores
-    stock exactly that amount, and the model is retrained on the resulting sales. The true demand never changes and the
-    first model is perfect.
+    stock exactly that amount, and the model is retrained on the resulting sales. The true average demand never changes
+    and the first forecast is equal to it.
 
     ??? example "The simulation"
 
@@ -378,16 +379,19 @@ disagree with you.
               25      56.9   0.4       43.9%             0.4
             ```
 
-            The company can calculate everything except the lost sales, because nobody registers the customers that leave
-            empty-handed. The error is nearly zero and almost nothing is left over, so the model seems to become better
-            every week. In reality the company loses over 40% of its sales.
+            The company can calculate everything except the lost sales, because nobody registers the customers that
+            leave empty-handed. The error is nearly zero, so the model seems to become better every week. In reality the
+            company loses over 40% of its sales.
+
+            The MAE and the leftover units are identical, and that is a clue. A store never sells more than the forecast,
+            so the only error that can be observed is stock that was not sold. Forecasting too little looks perfect.
 
             Sales can never be higher than the stock, so every retraining lowers the forecast, which lowers the stock,
             which lowers the sales. The model is not predicting demand anymore, it is predicting its own decisions.
 
-    3. Fix the feedback loop by changing the script such that a random 10% of the stores get 200 units per day no matter
-        what the model says, and only retrain on the sales from these stores. What happens to the MAE and the lost sales?
-        What does the fix cost?
+    3. Fix the feedback loop by changing the script such that every week a new random 10% of the stores get 200 units per
+        day no matter what the model says, and only retrain on the sales from these stores. What happens to the MAE and
+        the lost sales? What does the fix cost?
 
         ??? success "Solution"
 
@@ -407,7 +411,7 @@ disagree with you.
             Demand varies from day to day. Stocking exactly the average demand means that you run out roughly every second
             day. The forecast is fine, it is the *decision* that is wrong: stores should order the forecast plus a safety
             margin. How large the margin should be depends on the cost of a lost sale compared to the cost of a leftover
-            unit, which is the same kind of calculation as in the previous exercise.
+            unit, which is the same kind of calculation as in exercise 3.
 
 5. Go back to your own canvas and make iteration 2:
 
@@ -449,7 +453,7 @@ disagree with you.
 * [Made With ML on product design](https://madewithml.com/courses/mlops/product-design/) and
     [systems design](https://madewithml.com/courses/mlops/systems-design/)
 * [Rules of Machine Learning](https://developers.google.com/machine-learning/guides/rules-of-ml) by Google. Start with
-    the first four rules, which are about what to do before you train a model.
+    the first three rules, which are about what to do before you use machine learning at all.
 * [Hidden Technical Debt in Machine Learning Systems](https://papers.nips.cc/paper_files/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html)
     by Sculley et al. The section on feedback loops describes the problem you simulated in the exercises.
 * [MLOps Stack Canvas](https://ml-ops.org/content/mlops-stack-canvas), which is more oriented towards tools and
