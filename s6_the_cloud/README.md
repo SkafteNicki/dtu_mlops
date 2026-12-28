@@ -16,6 +16,12 @@
 
     [:octicons-arrow-right-24: M15: Cloud Services](using_the_cloud.md)
 
+- ![](../figures/icons/gcp.png){align=right : style="height:100px;width:100px"}
+
+    Learn how to give your coding agent new tools by writing your own MCP server and using the one for Google Cloud.
+
+    [:octicons-arrow-right-24: A7: MCP servers](mcp_servers.md)
+
 </div>
 
 Running computations locally is often sufficient when only playing around with code in the initial phase of development.

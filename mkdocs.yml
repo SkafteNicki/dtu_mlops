@@ -133,6 +133,7 @@ nav:
     - s6_the_cloud/README.md
     - M14 - Cloud Setup: s6_the_cloud/cloud_setup.md
     - M15 - Using the Cloud: s6_the_cloud/using_the_cloud.md
+    - A7 - MCP Servers: s6_the_cloud/mcp_servers.md
   - S7 - Deployment 📦:
     - s7_deployment/README.md
     - M16 - Requests and APIs: s7_deployment/apis.md
