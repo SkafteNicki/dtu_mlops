@@ -12,6 +12,7 @@ The API only writes (``Window.save``). The drift job only reads (``read_window``
 
 import io
 import json
+import mimetypes
 import os
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
@@ -52,7 +53,10 @@ class Storage:
             with path.open("wb" if overwrite else "xb") as f:
                 f.write(data)
         else:
-            self.bucket.blob(self.prefix + name).upload_from_string(data, if_generation_match=None if overwrite else 0)
+            # The content type is stored with the object: a PNG must say image/png, or a browser won't show it.
+            content_type = mimetypes.guess_type(name)[0] or "application/octet-stream"
+            blob = self.bucket.blob(self.prefix + name)
+            blob.upload_from_string(data, content_type=content_type, if_generation_match=None if overwrite else 0)
 
     def names(self, prefix: str) -> list[str]:
         """The names of everything stored under ``prefix``, sorted."""
