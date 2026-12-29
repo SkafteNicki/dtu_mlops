@@ -62,7 +62,6 @@ exercises = [
   # Prefect 2 needs pydantic 1, which breaks W&B artifacts (run.use_artifact); Prefect 3.9.6 needs FastAPI 0.165.
   "prefect>=3.9.6,<4",
   "prometheus-client<=0.26",
-  "prometheus-fastapi-instrumentator<=7.1",
   "ptflops<=0.7.5",
   "pydantic<=2.14.1",
   "pytest<=9.1.1",
