@@ -22,6 +22,13 @@
 
     [:octicons-arrow-right-24: M8: Logging](logging.md)
 
+- ![](../figures/icons/docker.png){align=right : style="height:100px;width:100px"}
+
+    Learn how to limit what a coding agent can do, with permissions, Docker Sandboxes, a network allowlist and
+    guardrails.
+
+    [:octicons-arrow-right-24: A2: Agent safety](agent_safety.md)
+
 </div>
 
 Today is all about reproducibility - one of those concepts that everyone agrees is very important and something should

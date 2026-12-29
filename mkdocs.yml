@@ -6,6 +6,7 @@ exclude_docs: |
   docs/agents/
   docs/adr/
   GLOSSARY.md
+  s3_reproducibility/exercise_files/agent_safety/
 repo_url: https://github.com/SkafteNicki/dtu_mlops
 edit_uri: edit/main/
 copyright: Copyright &copy; 2021 - 2026 Nicki Skafte Detlefsen
@@ -133,6 +134,7 @@ nav:
     - M7 - Docker: s3_reproducibility/docker.md
     - O3 - Config Files: s3_reproducibility/config_files.md
     - M8 - Logging: s3_reproducibility/logging.md
+    - A2 - Agent safety: s3_reproducibility/agent_safety.md
   - S4 - Data foundations 🗄️:
     - s4_data_foundations/README.md
   - S5 - Continuous Integration ✔️:
