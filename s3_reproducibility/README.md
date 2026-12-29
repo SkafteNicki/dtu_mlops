@@ -10,13 +10,6 @@
 
     [:octicons-arrow-right-24: M7: Docker](docker.md)
 
-- ![](../figures/icons/docker.png){align=right : style="height:100px;width:100px"}
-
-    Learn how to limit what a coding agent can do, with permissions, Docker Sandboxes, a network allowlist and
-    guardrails.
-
-    [:octicons-arrow-right-24: A2: Agent safety](agent_safety.md)
-
 - ![](../figures/icons/hydra.png){align=right : style="height:100px;width:100px"}
 
     Learn how to use `hydra` to manage configuration files and how to integrate them into your code.
@@ -28,6 +21,13 @@
     Learn how to systematically log experiments and hyperparameters to make your code reproducible.
 
     [:octicons-arrow-right-24: M8: Logging](logging.md)
+
+- ![](../figures/icons/docker.png){align=right : style="height:100px;width:100px"}
+
+    Learn how to limit what a coding agent can do, with permissions, Docker Sandboxes, a network allowlist and
+    guardrails.
+
+    [:octicons-arrow-right-24: A2: Agent safety](agent_safety.md)
 
 </div>
 

