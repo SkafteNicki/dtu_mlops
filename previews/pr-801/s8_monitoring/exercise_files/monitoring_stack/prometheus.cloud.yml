@@ -1,0 +1,18 @@
+# Prometheus on the VM scrapes the API on Cloud Run, over HTTPS.
+# This is only correct while the service runs exactly one instance (min = max = 1).
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: api
+    scheme: https
+    static_configs:
+      # TODO: the host name of your Cloud Run service, without https:// (gcloud run services describe ...)
+      - targets: ["<your-service>.run.app"]
+
+  # Data drifting: the drift job pushes its result to the Pushgateway, and Prometheus scrapes it from there.
+  # honor_labels keeps the label job="drift" that the job pushed, instead of replacing it with job="pushgateway".
+  - job_name: pushgateway
+    honor_labels: true
+    static_configs:
+      - targets: ["pushgateway:9091"]
