@@ -1,4 +1,5 @@
 site_name: DTU-MLOps
+site_description: DTU course 02476 - Machine Learning Operations.
 docs_dir: .
 site_dir: ../site
 repo_url: https://github.com/SkafteNicki/dtu_mlops
@@ -8,22 +9,28 @@ copyright: Copyright &copy; 2021 - 2026 Nicki Skafte Detlefsen
 theme:
   language: en
   name: material
-  favicon: figures/favicon.png
-  logo: figures/mlops_cycle.png
+  custom_dir: overrides
+  favicon: figures/mlops_favicon.svg
+  logo: figures/mlops_mark.svg
+  font: false
   icon:
     repo: fontawesome/brands/github
     edit: material/pencil
     view: material/eye
   palette:
     # Palette toggle for light mode
-    - scheme: default
-      primary: light blue
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
       toggle:
         icon: material/brightness-7
         name: Switch to dark mode
     # Palette toggle for dark mode
-    - scheme: slate
-      primary: indigo
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
       toggle:
         icon: material/brightness-4
         name: Switch to light mode
@@ -31,6 +38,8 @@ theme:
     - navigation.instant
     - navigation.indexes
     - navigation.footer
+    - navigation.top
+    - toc.follow
     - content.code.copy
     - content.code.annotate
     - content.action.edit
@@ -80,6 +89,9 @@ plugins:
         - s10_extra/quantization.md
         - samples/README.md
         - tools/README.md
+
+extra_css:
+  - stylesheets/extra.css
 
 extra:
   version:
