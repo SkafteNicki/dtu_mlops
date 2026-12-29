@@ -25,9 +25,16 @@ make an alert reach your phone. In [Data drifting](data_drifting.md) you store a
 data and model layers. In Closing the loop, newly labelled data flows back into training and a better model gets
 deployed.
 
-```txt
-traffic.py ──▶ /predict  (FastAPI API, on Cloud Run) ◀── scrapes /metrics ── Prometheus ◀── queries ── Grafana ──▶ Discord
-                                                                             └────── always-on VM ──────┘    (alert)
+```mermaid
+flowchart LR
+    T[traffic.py] -->|POST /predict| API[API on Cloud Run]
+    subgraph VM[always-on monitoring VM]
+        P[Prometheus]
+        G[Grafana]
+    end
+    API -. "/metrics, scraped" .-> P
+    P -. queried .-> G
+    G -->|alert| D[Discord]
 ```
 
 The module takes about 2.5 hours. Steps that take a while say so, so you can plan around them.
