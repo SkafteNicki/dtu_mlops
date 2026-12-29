@@ -11,7 +11,7 @@
       
       
       
-        <link rel="prev" href="../data_drifting/">
+        <link rel="prev" href="../closing_the_loop/">
       
       
         <link rel="next" href="../../s9_scalable_applications/">
@@ -1543,6 +1543,8 @@
       
         
       
+        
+      
     
     
     
@@ -1635,6 +1637,34 @@
     
   
     M20 - Data Drifting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../closing_the_loop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M21 - Closing the Loop
   
 
     
@@ -2601,24 +2631,24 @@
 <div class="admonition info">
 <p class="admonition-title">Optional Module</p>
 </div>
-<p>At the end of Closing the loop, a retrained model is promoted if it beats the live model on the <strong>holdout set</strong>. That
-gate is an <em>offline</em> evaluation: it compares two models on a fixed set of photos before either of them sees a user. No
-matter how good the holdout set is, there is one thing it can never fully capture: real users sending real data. The
-images people send can differ from any fixed set in subtle ways, and we retrain and redeploy models far more often than
-a traditional software team ships new code.</p>
-<p><strong>Deployment testing</strong> (sometimes called <em>testing in production</em> or <em>progressive delivery</em>) covers the strategies we
-can use to expose a <strong>candidate model</strong> to production traffic in a controlled way, compare it with the <strong>live model</strong>
-(the one serving production traffic right now), and either promote it or roll it back. In this module we look at the
-three most common strategies, ordered by how much risk they put on users:</p>
+<p>At the end of <a href="../closing_the_loop/">Closing the loop</a>, a retrained model is promoted if it beats the live model on the
+holdout set. That gate is an <em>offline</em> evaluation: it compares two models on a fixed set of photos before either of
+them sees a user. A holdout set cannot capture real users sending real data. The images people send can differ from any
+fixed set in subtle ways, and we retrain and redeploy models far more often than a traditional software team ships new
+code.</p>
+<p><strong>Deployment testing</strong> (also called <em>testing in production</em> or <em>progressive delivery</em>) covers the strategies for
+exposing a <strong>candidate model</strong> to production traffic in a controlled way, comparing it with the <strong>live model</strong> (the one
+serving production traffic right now), and then either promoting it or rolling it back. This module covers the three
+most common strategies, ordered by how much risk they put on users:</p>
 <ul>
-<li><strong>Shadow deployment</strong>: the candidate receives a <em>copy</em> of live traffic, but its answers are never returned to users.</li>
-<li><strong>Canary deployment</strong>: the candidate serves a small share of the traffic, which grows step by step, with automatic
+<li>Shadow deployment: the candidate receives a copy of live traffic, but its answers are never returned to users.</li>
+<li>Canary deployment: the candidate serves a small share of the traffic, which grows step by step, with automatic
     rollback as soon as a guardrail fails.</li>
-<li><strong>A/B testing</strong>: the live model and the candidate split the traffic for a fixed period, and the split is analysed
+<li>A/B testing: the live model and the candidate split the traffic for a fixed period, and the split is analysed
     statistically to decide which one is better.</li>
 </ul>
-<p>In practice these strategies are often chained together, with each stage exposing the candidate to more users while we
-gain more confidence in it:</p>
+<p>These strategies are often chained together, with each stage exposing the candidate to more users as confidence in it
+grows:</p>
 <pre class="mermaid"><code>flowchart LR
     A[Offline evaluation&lt;br/&gt;holdout set, unit + API tests] --&gt; B[Shadow deployment&lt;br/&gt;0% of users affected]
     B --&gt; C[Canary deployment&lt;br/&gt;5% → 25% → 50%]
@@ -2627,10 +2657,10 @@ gain more confidence in it:</p>
     B -. problems found .-&gt; R[Roll back /&lt;br/&gt;back to development]
     C -. guardrail violated .-&gt; R
     D -. no improvement .-&gt; R</code></pre>
-<p>Before we start, it is worth getting an overview of the different strategies. Google Cloud's architecture guide on
+<p>Google Cloud's architecture guide on
 <a href="https://web.archive.org/web/20240428093229/https://cloud.google.com/architecture/application-deployment-and-testing-strategies">application deployment and testing strategies</a>
-(now only available in the web archive) summarizes them in the following table, which also includes the pure
-<em>deployment</em> strategies (recreate, rolling update, blue/green) for comparison:</p>
+(now only available in the web archive) summarizes these strategies in the following table, which also includes the
+pure <em>deployment</em> strategies (recreate, rolling update, blue/green) for comparison:</p>
 <table>
 <thead>
 <tr>
@@ -2693,41 +2723,30 @@ gain more confidence in it:</p>
 </tr>
 </tbody>
 </table>
-<div class="admonition tip">
-<p class="admonition-title">Learning objectives</p>
-<p>The learning objectives of this module are:</p>
-<ul>
-<li>Know the difference between shadow deployments, canary deployments and A/B tests, and which question each one
-    answers</li>
-<li>Be able to mirror traffic to a candidate model without slowing down users</li>
-<li>Be able to automate a canary rollout with guardrails read from Prometheus, including a rollback</li>
-<li>Be able to plan and analyse an A/B test, including the sample size, the sample ratio check and the peeking problem</li>
-</ul>
-</div>
 <h2 id="setting-up-the-exercises">Setting up the exercises</h2>
-<p>Everything in this module builds on the RPS API and the monitoring stack from <a href="../monitoring/">System monitoring</a>. The
-files for this module are in the same folder, so the <code>monitoring_stack</code> folder you copied there already contains them.
-Everything runs on your laptop, so you can experiment without paying for cloud resources. For all three strategies
-there are optional parts that do the same on <a href="../../s7_deployment/cloud_deployment/">Cloud Run</a>.</p>
+<p>This module builds on the RPS API and the monitoring stack from <a href="../monitoring/">System monitoring</a>. The files for this
+module are in the same folder, so the <code>monitoring_stack</code> folder you copied there already contains them. Everything runs
+on your laptop, so you can experiment without paying for cloud resources. Each of the three strategies also has an
+optional part that does the same on <a href="../../s7_deployment/cloud_deployment/">Cloud Run</a>.</p>
 <p>The scripts need a few more packages. If you work in your own copy of the folder rather than a clone of the course
 repository, add them to its environment:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uv<span class="w"> </span>add<span class="w"> </span>typer<span class="w"> </span>scipy<span class="w"> </span>matplotlib<span class="w"> </span>httpx
 </span></code></pre></div>
-<p>Both versions are served by <em>your</em> <code>api.py</code>, so the gaps in it must be filled in. If you did not finish System
+<p>Both versions are served by your <code>api.py</code>, so the gaps in it must be filled in. If you did not finish System
 monitoring, copy the solution over it with <code>cp api_solution.py api.py</code>.</p>
 <p>We need two model versions:</p>
 <ul>
-<li><strong>v1, the live model</strong>: the model you trained in S2, or with <code>train.py</code> in System monitoring. It has only seen the
+<li>v1, the live model: the model you trained in S2, or with <code>train.py</code> in System monitoring. It has only seen the
     computer-generated images of the RPS dataset. On real phone photos, a model like this predicts <em>rock</em> for nearly
     everything and is no better than chance.</li>
-<li><strong>v2, the candidate model</strong>: the same recipe retrained with a few of your own labelled phone photos mixed in. If you
+<li>v2, the candidate model: the same recipe retrained with a few of your own labelled phone photos mixed in. If you
     trained a candidate in Closing the loop, use that one. Otherwise <code>train_candidate.py</code> trains it on batch-000 plus a
     folder of photos. About 5 photos per class take the model from chance level to above 90% on real photos.</li>
 </ul>
 <p>Both versions are served by the same API as in System monitoring. <code>faulty_api.py</code> wraps it so that we can also inject
-faults, and see what a bad deployment looks like:</p>
+faults and see what a bad deployment looks like:</p>
 <ul>
-<li><code>MODEL_CHECKPOINT</code> selects the checkpoint to serve, exactly as before.</li>
+<li><code>MODEL_CHECKPOINT</code> selects the checkpoint to serve, as before.</li>
 <li><code>FAILURE_RATE</code> makes that share of the requests fail with an HTTP 500.</li>
 <li><code>EXTRA_LATENCY_MS</code> adds that many milliseconds to every prediction.</li>
 </ul>
@@ -2758,16 +2777,16 @@ failure is counted in <code>predict_errors_total</code> with <code>reason="injec
 <summary>Photos from a video</summary>
 <p>A quick way to get many photos is to film each gesture for a few seconds while you move and turn your hand,
 and extract frames with <code>ffmpeg -i rock.mp4 -vf fps=4 frames/rock-%02d.jpg</code>. Neighbouring frames are almost
-identical, so take the training photos from the start of each video and the holdout photos from the end,
-never mixed. Otherwise the holdout photos are near-copies of training photos.</p>
+identical, so take the training photos from the start of each video and the holdout photos from the end, and
+never mix them. Otherwise the holdout photos are near-copies of training photos.</p>
 </details>
-<p>Why is it important that the photos in <code>photos/holdout</code> are never used for training?</p>
+<p>Why must the photos in <code>photos/holdout</code> never be used for training?</p>
 <details class="success">
 <summary>Solution</summary>
-<p>We are going to send <code>photos/holdout</code> as traffic and measure how often each model is right. If the candidate
-had been trained on those photos, we would measure how well it remembers its training data, not how well it
-works on new photos, and the candidate would look better than it is. This is the same reason the holdout set in
-Closing the loop never enters <code>bronze/</code>.</p>
+<p>We send <code>photos/holdout</code> as traffic and measure how often each model is right. If the candidate had been
+trained on those photos, we would measure how well it remembers its training data instead of how well it works
+on new photos, and the candidate would look better than it is. The holdout set in Closing the loop never enters
+<code>bronze/</code> for the same reason.</p>
 </details>
 </li>
 <li>
@@ -3105,8 +3124,8 @@ holds both the router and the shadow proxy (<code>APP</code> picks which one run
 <details class="success">
 <summary>Solution</summary>
 <p>When several versions of an application serve traffic at the same time, we need to know which version produced
-each answer. Otherwise we have no way of attributing errors, latencies or wrong predictions to a specific
-version. Putting the version in the answer (and in the logs and metrics) is the simplest way to do this.</p>
+each answer. Without it, errors, latencies and wrong predictions cannot be attributed to a specific version.
+Putting the version in the answer (and in the logs and metrics) is the simplest way to do this.</p>
 <div class="language-python highlight"><table class="highlighttable"><tr><th colspan="2" class="filename"><span class="filename">user_traffic.py</span></th></tr><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-9-1"> 1</a></span>
 <span class="normal"><a href="#__codelineno-9-2"> 2</a></span>
 <span class="normal"><a href="#__codelineno-9-3"> 3</a></span>
@@ -3312,9 +3331,9 @@ version. Putting the version in the answer (and in the logs and metrics) is the 
 <details class="success">
 <summary>Solution</summary>
 <p>In our runs (5 training photos per class, frames from three short phone videos) both versions were around 90%
-to 95% on the RPS test set. On the photos they were not: v1 predicted <em>rock</em> for every single photo and landed
-at chance level (33%), while v2 got 93% right. Which traffic we compare the two models on matters as much as the
-models themselves: on the test set the candidate looks like a small improvement, on real photos it is a
+to 95% on the RPS test set. On the photos they differed: v1 predicted <em>rock</em> for every photo and landed at
+chance level (33%), while v2 got 93% right. The traffic we compare the models on matters as much as the models
+themselves. On the test set the candidate looks like a small improvement, and on real photos it behaves like a
 different model.</p>
 </details>
 </li>
@@ -3322,9 +3341,9 @@ different model.</p>
 <hr />
 <h2 id="shadow-deployment">Shadow deployment</h2>
 <p>We start with the safest strategy. In a <strong>shadow deployment</strong> (also called <em>traffic mirroring</em> or <em>dark launching</em>)
-the candidate runs alongside the live model. Every incoming request is sent to the live model as usual, and a <em>copy</em> is
-sent to the candidate. Users only ever receive the answer from the live model, while the answer from the candidate is
-logged and compared afterwards.</p>
+the candidate runs alongside the live model. Every incoming request is sent to the live model as usual, and a copy is
+sent to the candidate. Users only receive the answer from the live model, while the answer from the candidate is logged
+and compared afterwards.</p>
 <figure>
 <p><a class="glightbox" href="../../figures/shadow_testing.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../../figures/shadow_testing.svg" width="400" /></a></p>
 <figcaption>
@@ -3334,26 +3353,24 @@ version 1 are returned to the user.
 Image credit </a>
 </figcaption>
 </figure>
-<p>For machine learning models shadow deployments are particularly useful because they let us:</p>
+<p>For machine learning models, a shadow deployment lets us:</p>
 <ul>
-<li>Run the candidate on <strong>real production inputs</strong>, including all the weird edge cases that never made it into the
-    holdout set.</li>
-<li>Directly compare the predictions of the live model and the candidate <strong>on identical inputs</strong>, which is much more
-    informative than comparing two aggregate metrics.</li>
-<li>Measure <strong>latency and resource usage</strong> of the candidate under real production load.</li>
-<li>Do all of this with <strong>zero user impact</strong>, because no user ever sees a shadow prediction.</li>
+<li>Run the candidate on real production inputs, including the edge cases that never made it into the holdout set.</li>
+<li>Compare the predictions of the live model and the candidate on identical inputs, which tells us more than comparing
+    two aggregate metrics.</li>
+<li>Measure the latency and resource usage of the candidate under real production load.</li>
+<li>Do all of this without affecting users, because no user ever sees a shadow prediction.</li>
 </ul>
-<p>The main drawbacks are cost (we are now running two full versions of our model) and complexity. Two things in
-particular need careful thought:</p>
+<p>The main drawbacks are cost (we run two full versions of our model) and complexity. Two things need particular care:</p>
 <ol>
-<li><strong>Side effects.</strong> The shadow version must not change anything that users can observe. If our application writes to
-    a database, sends emails or calls a payment service, the shadow version needs to use stubs instead. Otherwise
-    the customer might, as the Google guide puts it, pay twice for their order. In our case, this includes the
-    production window: if both versions store every request, each image ends up in it twice.</li>
-<li><strong>Latency.</strong> The shadow call must never slow down the user's request. If we naively wait for both the
-    live and the shadow answer before answering, users pay the latency of the slower of the two models.</li>
+<li>Side effects. The shadow version must not change anything that users can observe. If our application writes to a
+    database, sends emails or calls a payment service, the shadow version needs to use stubs instead. Otherwise the
+    customer might, as the Google guide puts it, pay twice for their order. In our case this includes the production
+    window: if both versions store every request, each image ends up in it twice.</li>
+<li>Latency. The shadow call must never slow down the user's request. If the proxy waits for both the live and the
+    shadow answer before answering, users pay the latency of the slower of the two models.</li>
 </ol>
-<p>The second point is best illustrated by comparing the two ways of implementing a shadow proxy:</p>
+<p>The two ways of implementing a shadow proxy differ on this point:</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Naive (synchronous) shadowing</label><label for="__tabbed_1_2">Fire-and-forget (asynchronous) shadowing</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -3391,13 +3408,13 @@ particular need careful thought:</p>
 </div>
 </div>
 <p>In production you usually do not write the shadow proxy yourself. Most load balancers and service meshes can mirror
-traffic for you, for example <a href="https://istio.io/latest/docs/tasks/traffic-management/mirroring/">Istio</a>,
+traffic, for example <a href="https://istio.io/latest/docs/tasks/traffic-management/mirroring/">Istio</a>,
 <a href="https://nginx.org/en/docs/http/ngx_http_mirror_module.html">NGINX</a> or any implementation of the Kubernetes
 <a href="https://gateway-api.sigs.k8s.io/guides/http-request-mirroring/">Gateway API</a>, which can also mirror just a
 percentage of the requests. Some model serving frameworks, such as <a href="https://docs.seldon.ai/seldon-core-2/user-guide/experiment">Seldon Core</a>,
-also have built-in support for shadow models. Cloud Run, however, does not support traffic mirroring, because its traffic
-splitting always sends each request to exactly one revision. We are therefore going to implement a small shadow proxy
-ourselves, which is also a great way to understand what the tools do under the hood.</p>
+also have built-in support for shadow models. Cloud Run does not support traffic mirroring, because its traffic
+splitting always sends each request to exactly one revision. We therefore implement a small shadow proxy ourselves,
+which also shows what the tools do under the hood.</p>
 <h3 id="exercises_1">❔ Exercises</h3>
 <ol>
 <li>
@@ -3406,11 +3423,11 @@ ourselves, which is also a great way to understand what the tools do under the h
 <ul>
 <li>forwards the request to a primary service and returns its answer to the user,</li>
 <li>sends a copy of the request to a shadow service,</li>
-<li>logs both predictions, both latencies and whether they agree, as <strong>one JSON line per request</strong>.</li>
+<li>logs both predictions, both latencies and whether they agree, as one JSON line per request.</li>
 </ul>
 <p>The URLs of the primary and shadow services should be configurable through the environment variables
-<code>PRIMARY_URL</code> and <code>SHADOW_URL</code>. Start by implementing the naive version that uses <code class="language-python highlight"><span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span></code> to call
-both services at the same time and waits for both answers.</p>
+<code>PRIMARY_URL</code> and <code>SHADOW_URL</code>. Start with the naive version that uses <code class="language-python highlight"><span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span></code> to call both
+services at the same time and waits for both answers.</p>
 <details class="tip">
 <summary>Forwarding an upload unchanged</summary>
 <p>The API expects a multipart upload. The proxy does not need to understand it: read the raw body with
@@ -3423,9 +3440,9 @@ the same <code>content-type</code> header:</p>
 <details class="tip">
 <summary>Logging JSON instead of plain text</summary>
 <p>Writing one JSON object per line to standard output (structured logging) is a good habit. Cloud Run (and most
-other log collectors) <a href="https://docs.cloud.google.com/run/docs/logging">automatically parses such lines</a> and
-stores them as a <code>jsonPayload</code>, which means you can later filter and query on individual fields instead of
-writing regular expressions against free text:</p>
+other log collectors) <a href="https://docs.cloud.google.com/run/docs/logging">parses such lines automatically</a> and
+stores them as a <code>jsonPayload</code>, so you can later filter and query on individual fields instead of writing
+regular expressions against free text:</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="nb">print</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s2">"message"</span><span class="p">:</span> <span class="s2">"shadow_comparison"</span><span class="p">,</span> <span class="s2">"primary_prediction"</span><span class="p">:</span> <span class="s2">"rock"</span><span class="p">,</span> <span class="s2">"shadow_prediction"</span><span class="p">:</span> <span class="s2">"paper"</span><span class="p">}))</span>
 </span></code></pre></div>
 </details>
@@ -3442,8 +3459,8 @@ writing regular expressions against free text:</p>
     only waits for the primary model. Measure the user latency again.</p>
 <details class="tip">
 <summary>Fire-and-forget in asyncio</summary>
-<p><code class="language-python highlight"><span class="n">asyncio</span><span class="o">.</span><span class="n">create_task</span><span class="p">(</span><span class="o">...</span><span class="p">)</span></code> schedules a coroutine to run in the background. Be aware that the event
-loop only keeps a <em>weak</em> reference to tasks, so a task that you do not keep a reference to
+<p><code class="language-python highlight"><span class="n">asyncio</span><span class="o">.</span><span class="n">create_task</span><span class="p">(</span><span class="o">...</span><span class="p">)</span></code> schedules a coroutine to run in the background. The event loop only keeps a
+<em>weak</em> reference to tasks, so a task that you do not keep a reference to
 <a href="https://docs.python.org/3/library/asyncio-task.html#asyncio.create_task">may be garbage collected before it finishes</a>.
 The recommended pattern is to store the tasks in a set and remove them when they are done:</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="n">background_tasks</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
@@ -3682,7 +3699,7 @@ your machine.</p>
 </details>
 </li>
 <li>
-<p>Fire-and-forget removed the <em>waiting</em>, but compare the latency with what users see when they call the primary
+<p>Fire-and-forget removed the waiting, but compare the latency with what users see when they call the primary
     directly (<code>--url http://localhost:8001</code>). In our runs that was a median of about 40 ms, so even the fire-and-forget
     proxy is clearly slower. Look at <code>shadow_log.jsonl</code> (or the output of the analysis script in the next exercise):
     what is the latency and the error rate of the shadow? Why does a slow shadow still hurt the users, and what can you
@@ -3690,9 +3707,9 @@ your machine.</p>
 <details class="success">
 <summary>Solution</summary>
 <p>The slow shadow cannot keep up with the traffic. Its requests queue up, its latency grows to seconds and some of
-its calls time out. Meanwhile, every queued shadow call still holds memory, connections and CPU in the proxy, and
-on a laptop the two model containers also compete for the same CPU. Mirroring traffic doubles the load, and that
-load has to go somewhere. Three common remedies, all in the solution:</p>
+its calls time out. Every queued shadow call still holds memory, connections and CPU in the proxy, and on a
+laptop the two model containers also compete for the same CPU. Mirroring traffic doubles the load, and that
+load has to go somewhere. The solution contains three common remedies:</p>
 <ul>
 <li>Give the shadow its own connection pool (a <em>bulkhead</em>), so a slow shadow cannot use up the connections the
     primary needs.</li>
@@ -3703,16 +3720,16 @@ load has to go somewhere. Three common remedies, all in the solution:</p>
 </details>
 </li>
 <li>
-<p>Notice that the solution does not log the uploaded image, only a hash of it. Why could it be a bad idea to log
-    every input in a shadow deployment?</p>
+<p>The solution does not log the uploaded image, only a hash of it. Why could it be a bad idea to log every input in
+    a shadow deployment?</p>
 <details class="success">
 <summary>Solution</summary>
 <p>Production inputs can contain personal or sensitive data (photos of people's hands can show faces, rooms or
 rings), and storing them in logs may violate privacy regulations such as GDPR or your company's data policies.
-In addition, logging every input produces a very large volume of logs, which costs money to store and query. If
-you need the inputs for later analysis (for example, to label the cases where the models disagree), store them
-deliberately in a dedicated, access controlled location with a retention policy, like the production window from
-Data drifting, or sample only a fraction of them.</p>
+Logging every input also produces a very large volume of logs, which costs money to store and query. If you
+need the inputs for later analysis (for example, to label the cases where the models disagree), store them in a
+dedicated, access controlled location with a retention policy, like the production window from Data drifting,
+or sample only a fraction of them.</p>
 </details>
 </li>
 <li>
@@ -3907,26 +3924,26 @@ Data drifting, or sample only a fraction of them.</p>
 <p>Running <code>uv run python shadow_analysis.py shadow_log.jsonl --plot shadow_analysis.png</code> should produce a figure
 like the one below. In our run the two models agreed on 91% of the test images. Almost all disagreements are
 images that the live model calls <em>rock</em> and the candidate calls <em>scissors</em> or <em>paper</em>, or that the live model
-calls <em>scissors</em> and the candidate <em>paper</em>. That is a great starting point for looking at concrete examples.
-Now send your own photos through the proxy instead: in our run the agreement dropped to 32%, and the matrix had
-a single non-empty row, because the live model predicted <em>rock</em> for every photo.</p>
+calls <em>scissors</em> and the candidate <em>paper</em>. These are good images to inspect by hand. If you send your own
+photos through the proxy instead, the agreement drops: in our run it fell to 32%, and the matrix had a single
+non-empty row, because the live model predicted <em>rock</em> for every photo.</p>
 <p><figure markdown>
 <a class="glightbox" href="../../figures/shadow_analysis.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../../figures/shadow_analysis.png" width="800" /></a>
 </figure></p>
 </details>
 </li>
 <li>
-<p>Based on the analysis, can you conclude that the shadow model is <em>better</em> than the primary model? What would you
-    need in order to answer that question?</p>
+<p>Based on the analysis, can you conclude that the shadow model is better than the primary model? What would you
+    need to answer that question?</p>
 <details class="success">
 <summary>Solution</summary>
-<p>No. A shadow deployment tells us <em>how often</em> and <em>where</em> the two models disagree, and whether the candidate is
-fast and stable enough, but not which of them is right. To know which model is more accurate we need ground
-truth labels. In some applications these arrive later (a user corrects a prediction, a transaction turns out to
-be fraudulent), and they can be joined with the shadow logs. Otherwise, a common approach is to label a sample
-of the disagreements by hand, for example in Label Studio as in Closing the loop. If the change is supposed to
-affect user behavior, we need to actually show the candidate to users, which is where canary deployments and
-A/B tests come in.</p>
+<p>No. A shadow deployment tells us how often and where the two models disagree, and whether the candidate is
+fast and stable enough. It does not tell us which of them is right. To know which model is more accurate we
+need ground truth labels. In some applications these arrive later (a user corrects a prediction, a transaction
+turns out to be fraudulent), and they can be joined with the shadow logs. Otherwise, a common approach is to
+label a sample of the disagreements by hand, for example in Label Studio as in Closing the loop. If the change
+is supposed to affect user behavior, the candidate has to be shown to users, which is where canary deployments
+and A/B tests come in.</p>
 </details>
 </li>
 <li>
@@ -3950,10 +3967,10 @@ comparison logs from Cloud Logging (they take up to a minute to show up) and ana
 </ol>
 <hr />
 <h2 id="canary-deployment">Canary deployment</h2>
-<p>A shadow deployment tells us that the candidate <em>works</em>, but users never interact with it. The next step is to let a
-small share of real users receive the candidate. This is called a <strong>canary deployment</strong>, named after the canaries that
-miners took into coal mines: if the canary got sick, the miners knew there was a problem before it affected them.
-Similarly, if something is wrong with the candidate, only the small share of users routed to the canary is affected.</p>
+<p>A shadow deployment tells us that the candidate works, but users never interact with it. The next step is to let a
+small share of real users receive the candidate. This is a <strong>canary deployment</strong>, named after the canaries that miners
+took into coal mines: if the canary got sick, the miners knew there was a problem before it affected them. Likewise, if
+something is wrong with the candidate, only the small share of users routed to the canary is affected.</p>
 <figure>
 <p><a class="glightbox" href="../../figures/canary_deployment.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../../figures/canary_deployment.svg" width="800" /></a></p>
 <figcaption>
@@ -3967,28 +3984,28 @@ Image credit </a>
 <ol>
 <li>Deploy the candidate next to the live model, without sending traffic to it.</li>
 <li>Route a small percentage of the traffic (for example 5%) to the candidate.</li>
-<li>Compare a few key metrics of the canary against the live model for a while.</li>
+<li>Compare a few metrics of the canary against the live model for a while.</li>
 <li>If the metrics look good, increase the traffic (for example 5% → 25% → 50% → 100%). If they do not, immediately
     roll back by sending all traffic to the live model.</li>
 </ol>
 <p>The <a href="https://sre.google/workbook/canarying-releases/">chapter on canarying releases</a> in Google's <em>Site Reliability
-Engineering Workbook</em> contains a lot of good advice on how to do step 3 well. A few of the main points are:</p>
+Engineering Workbook</em> has a lot of advice on how to do step 3 well. The main points are:</p>
 <ul>
-<li><strong>Compare against a concurrent control</strong>, not against how the system behaved yesterday. Metrics naturally change
-    over time (weekday vs. weekend, time of day), so the canary should be compared with the live model serving
-    traffic <em>at the same time</em>.</li>
-<li><strong>Use a small number of metrics that reflect what users experience</strong>, such as error rate and latency. The chapter
+<li>Compare against a concurrent control, not against how the system behaved yesterday. Metrics change over time
+    (weekday vs. weekend, time of day), so the canary should be compared with the live model serving traffic at the
+    same time.</li>
+<li>Use a small number of metrics that reflect what users experience, such as error rate and latency. The chapter
     recommends no more than a dozen, and warns that metrics like CPU usage are often too noisy to be useful.</li>
-<li><strong>Combine relative and absolute checks.</strong> If both versions get worse at the same time (because of a shared
-    dependency), a pure comparison would not catch it, so also check against your service level objectives.</li>
-<li><strong>Run only one canary at a time</strong>, otherwise you cannot tell which change caused a problem.</li>
+<li>Combine relative and absolute checks. If both versions get worse at the same time (because of a shared dependency),
+    a pure comparison would not catch it, so also check against your service level objectives.</li>
+<li>Run only one canary at a time, otherwise you cannot tell which change caused a problem.</li>
 </ul>
-<p>These rules are called <strong>guardrails</strong>: conditions that must hold for the rollout to continue. For ML models, typical
+<p>Conditions that must hold for the rollout to continue are called <strong>guardrails</strong>. For ML models, typical
 guardrails are the error rate, the p95 or p99 latency (averages hide the slow requests that users complain about),
 and properties of the predictions themselves, such as the share of each predicted class or the mean confidence. A
 sudden shift in these can reveal problems like a preprocessing bug long before any labels arrive.</p>
-<p>We already collect exactly these signals: the API from System monitoring exposes a request counter by predicted class,
-a latency histogram and an error counter. All we need is for Prometheus to tell the two versions apart. Locally,
+<p>We already collect these signals: the API from System monitoring exposes a request counter by predicted class, a
+latency histogram and an error counter. Prometheus only needs to tell the two versions apart. Locally,
 <code>prometheus.deployment.yml</code> scrapes them as two targets and labels their series with <code>variant="stable"</code> (version a)
 and <code>variant="canary"</code> (version b).</p>
 <h3 id="exercises_2">❔ Exercises</h3>
@@ -4015,7 +4032,7 @@ share:</p>
 </details>
 <details class="example">
 <summary>Router implementation</summary>
-<p>We are going to come back to how the router assigns users to backends in the A/B testing section.</p>
+<p>The A/B testing section returns to how the router assigns users to backends.</p>
 <div class="language-python highlight"><table class="highlighttable"><tr><th colspan="2" class="filename"><span class="filename">router.py</span></th></tr><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-24-1">  1</a></span>
 <span class="normal"><a href="#__codelineno-24-2">  2</a></span>
 <span class="normal"><a href="#__codelineno-24-3">  3</a></span>
@@ -4268,22 +4285,22 @@ others?</p>
 <summary>Solution</summary>
 <p>At 100% the stable version gets no traffic, so there is no concurrent control to compare with. We would have to
 compare the canary under full load with the stable version as it was measured earlier under part of the load,
-which is exactly what the SRE advice above warns against. Every measured step should have both versions
-serving traffic at the same time; 100% is the promotion that follows when all of them passed.</p>
+which is what the SRE advice above warns against. Every measured step should have both versions serving traffic
+at the same time. The 100% step is the promotion that follows when all of them passed.</p>
 </details>
 <details class="tip">
 <summary>Reading one step from Prometheus</summary>
-<p>A query like <code>rate(...[1m])</code> averages over a fixed window, which mixes the traffic of neighbouring steps. A
-simpler way to get exactly what happened during one step is to read the raw counters with an instant query
+<p>A query like <code>rate(...[1m])</code> averages over a fixed window, which mixes the traffic of neighbouring steps. To get
+what happened during one step, read the raw counters with an instant query
 (<code>sum by (variant) (predict_requests_total)</code>) before and after the step, and take the difference. For the p95,
 do the same with the histogram buckets, <code>sum by (variant, le) (predict_latency_seconds_bucket)</code>. Prometheus has
 an HTTP API for this: <code>GET /api/v1/query?query=&lt;PromQL&gt;</code>.</p>
 </details>
 <details class="success">
 <summary>Solution</summary>
-<p>The solution is structured around a small <code>TrafficBackend</code> interface with two implementations: one that
-talks to our local router and one that uses <code>gcloud</code> to update the traffic split on Cloud Run. The guardrails
-come from Prometheus in both cases, so the rollout logic is the same no matter where the model is deployed.</p>
+<p>The solution is built around a small <code>TrafficBackend</code> interface with two implementations: one that talks to our
+local router and one that uses <code>gcloud</code> to update the traffic split on Cloud Run. The guardrails come from
+Prometheus in both cases, so the rollout logic is the same wherever the model is deployed.</p>
 <div class="language-python highlight"><table class="highlighttable"><tr><th colspan="2" class="filename"><span class="filename">canary_rollout.py</span></th></tr><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-27-1">  1</a></span>
 <span class="normal"><a href="#__codelineno-27-2">  2</a></span>
 <span class="normal"><a href="#__codelineno-27-3">  3</a></span>
@@ -4804,10 +4821,10 @@ bad version? You can try the same with <code>EXTRA_LATENCY_MS=300</code> instead
 <p>Running the solution with <code>--plot canary_rollout.png</code> produces figures like the ones below. With the healthy
 model, the canary passes all guardrails and is promoted to 100%. With the faulty model, the error rate of the
 canary jumps above the guardrail and the rollout is rolled back at one of the first steps. In most of our runs
-that was already the 5% step, where the canary got only around 15 to 20 of the 400 probe requests and one or two
-of them failed. In the run in the figure, none of those few requests happened to fail, and the canary was only
-caught at 25%. With 300 ms of extra latency, the canary's p95 went from about 25 ms to almost 500 ms and it was
-rolled back at 5%.</p>
+that was the 5% step, where the canary got only around 15 to 20 of the 400 probe requests and one or two of
+them failed. In the run in the figure, none of those few requests failed, and the canary was only caught at 25%.
+With 300 ms of extra latency, the canary's p95 went from about 25 ms to almost 500 ms and it was rolled back at
+5%.</p>
 <p><figure markdown>
 <a class="glightbox" href="../../figures/canary_rollout_success.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../../figures/canary_rollout_success.png" width="800" /></a>
 <a class="glightbox" href="../../figures/canary_rollout_rollback.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../../figures/canary_rollout_rollback.png" width="800" /></a>
@@ -4815,41 +4832,40 @@ rolled back at 5%.</p>
 Top: a healthy canary is promoted to 100%. Bottom: a canary with a 5% failure rate is rolled back.
 </figcaption>
 </figure></p>
-<p>Notice in the solution that the latency guardrail also has a small absolute slack (<code>--latency-slack-ms</code>).
-When latencies are only a few tens of milliseconds, the p95 of a few hundred requests is so noisy that a pure
-ratio would sometimes roll back a perfectly healthy canary. For the same reason <code>faulty_api.py</code> runs one
-prediction when it starts: the first forward pass of a fresh container is much slower than the rest, and with
-only a handful of canary requests, that one slow answer was enough to fail the latency guardrail. Also notice
-that a step where Prometheus saw no requests from a version counts as a failure: a canary nobody measured must
-never be promoted. (We found this the hard way, when an API without metrics was "promoted" through every step.)
-Finally, notice how few requests the canary gets at the 5% step: whether a failure rate of a few percent is
-caught there or only at a later step is mostly luck. This is the trade-off of canary deployments: the fewer
-users we expose, the less we can conclude from what we observe.</p>
+<p>The solution gives the latency guardrail a small absolute slack (<code>--latency-slack-ms</code>). When latencies are only
+a few tens of milliseconds, the p95 of a few hundred requests is so noisy that a pure ratio would sometimes roll
+back a healthy canary. For the same reason <code>faulty_api.py</code> runs one prediction when it starts: the first forward
+pass of a fresh container is much slower than the rest, and with only a handful of canary requests, that one
+slow answer was enough to fail the latency guardrail. A step where Prometheus saw no requests from a version
+also counts as a failure, because a canary nobody measured must not be promoted. (We found this when an API
+without metrics was "promoted" through every step.) The canary gets few requests at the 5% step, so whether a
+failure rate of a few percent is caught there or only at a later step is mostly luck. This is the trade-off of
+canary deployments: the fewer users we expose, the less we can conclude from what we observe.</p>
 </details>
 </li>
 <li>
-<p>Our guardrails only look at error rate and latency. Run the rollout once more with a healthy candidate, but probe it
+<p>Our guardrails only look at error rate and latency. Run the rollout once more with a healthy candidate, probe it
     with your own photos (<code>--probe-images photos/holdout</code>), and compare the share of each predicted class per variant in
     Prometheus. Write down at least two ML-specific guardrails you could add to the rollout script, and how you would
     compute them without labels.</p>
 <details class="success">
 <summary>Solution</summary>
 <p>On your photos the stable version predicts <em>rock</em> for nearly every request, while the canary spreads its
-predictions over all three classes. Here the difference is the improvement we wanted, but the same signal is how
-a broken candidate gets caught. A few possibilities:</p>
+predictions over all three classes. Here the difference is the improvement we wanted, but the same signal
+catches a broken candidate. A few possibilities:</p>
 <ul>
-<li><strong>Share of each predicted class</strong>: compare the share of each class from the canary with the stable version,
-    for example with a chi-squared test or the total variation distance, using
+<li>Share of each predicted class: compare the share of each class from the canary with the stable version, for
+    example with a chi-squared test or the total variation distance, using
     <code>sum by (variant, predicted_class) (predict_requests_total)</code>. A preprocessing bug (for example, images that
     are suddenly not scaled to [0, 1]) typically makes a model predict the same class for almost everything.</li>
-<li><strong>Confidence</strong>: compare the mean confidence of the two versions. Be careful with this one: in our real-photo
+<li>Confidence: compare the mean confidence of the two versions. Be careful with this one: in our real-photo
     check the CGI-trained model was <em>more</em> confident on the photos it got wrong than on the test set.</li>
-<li><strong>Input validation failures</strong>: the share of requests that fail validation, <code>predict_errors_total</code> with
-    the reasons <code>empty</code> and <code>not_an_image</code>.</li>
-<li><strong>Delayed feedback</strong>: if some labels arrive later (users correcting predictions), the accuracy on those
-    can be used as a guardrail in later, longer running steps.</li>
+<li>Input validation failures: the share of requests that fail validation, <code>predict_errors_total</code> with the
+    reasons <code>empty</code> and <code>not_an_image</code>.</li>
+<li>Delayed feedback: if some labels arrive later (users correcting predictions), the accuracy on those can be
+    used as a guardrail in later, longer running steps.</li>
 </ul>
-<p>Several of these are exactly the data and model layer signals from <a href="../data_drifting/">Data drifting</a>.</p>
+<p>Several of these are the data and model layer signals from <a href="../data_drifting/">Data drifting</a>.</p>
 </details>
 </li>
 <li>
@@ -4894,8 +4910,8 @@ local stack first (<code>docker compose -f compose.deployment.yaml down</code>).
 </span><span id="__span-32-2"><a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a>gcloud<span class="w"> </span>run<span class="w"> </span>services<span class="w"> </span>update-traffic<span class="w"> </span>classifier-canary<span class="w"> </span>--region<span class="o">=</span><span class="nv">$REGION</span><span class="w"> </span>--to-tags<span class="w"> </span><span class="nv">canary</span><span class="o">=</span><span class="m">100</span><span class="w">            </span><span class="c1"># promote</span>
 </span><span id="__span-32-3"><a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a>gcloud<span class="w"> </span>run<span class="w"> </span>services<span class="w"> </span>update-traffic<span class="w"> </span>classifier-canary<span class="w"> </span>--region<span class="o">=</span><span class="nv">$REGION</span><span class="w"> </span>--to-tags<span class="w"> </span><span class="nv">stable</span><span class="o">=</span><span class="m">100</span>,canary<span class="o">=</span><span class="m">0</span><span class="w">   </span><span class="c1"># roll back</span>
 </span></code></pre></div>
-<p>Notice that the rollback names both tags. <code>--to-tags canary=0</code> on its own fails once the canary serves all the
-traffic: Cloud Run will not leave traffic unassigned, and it does not guess where it should go.</p>
+<p>The rollback names both tags. <code>--to-tags canary=0</code> on its own fails once the canary serves all the traffic,
+because Cloud Run will not leave traffic unassigned and does not guess where it should go.</p>
 </li>
 <li>
 <p>try running the <code>canary_rollout.py</code> script against your service:</p>
@@ -4904,11 +4920,10 @@ traffic: Cloud Run will not leave traffic unassigned, and it does not guess wher
 </span></code></pre></div>
 <p><code>--scrape-wait 35</code> covers two of the VM's 15-second scrape intervals. <code>--concurrency 4</code> sends fewer probes at
 the same time than locally: each revision is a single instance with one CPU, and with 20 requests in flight
-the version that gets most of the traffic queues them. In our run that made the p95 of the <em>same</em> revision
-jump between 25 ms and 250 ms from one step to the next, and a healthy canary was rolled back on latency. With 4
+the version that gets most of the traffic queues them. In our run that made the p95 of the same revision jump
+between 25 ms and 250 ms from one step to the next, and a healthy canary was rolled back on latency. With 4
 requests in flight both versions stayed around 20 ms, the healthy canary was promoted, and a canary with
-<code>FAILURE_RATE=0.05</code> was rolled back at 5%. Guardrails always have to be tuned to the noise of the system they
-watch.</p>
+<code>FAILURE_RATE=0.05</code> was rolled back at 5%. Guardrails have to be tuned to the noise of the system they watch.</p>
 </li>
 </ol>
 <p>In System monitoring we said that scraping a Cloud Run URL is only correct while the service runs exactly one
@@ -4964,17 +4979,17 @@ VM back at the API it was monitoring:</p>
 </span></code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Canaries on a service you keep</p>
-<p>Splitting traffic by tag <em>pins</em> the service to those revisions: from then on a plain <code>gcloud run deploy</code> creates
+<p>Splitting traffic by tag pins the service to those revisions: from then on a plain <code>gcloud run deploy</code> creates
 a revision that gets no traffic. To return to normal, make sure the version you want is the newest revision
-(after a rollback it is not!), then run <code>gcloud run services update-traffic &lt;service&gt; --to-latest
+(after a rollback it is not), then run <code>gcloud run services update-traffic &lt;service&gt; --to-latest
 --remove-tags=stable,canary</code>.</p>
 </div>
 <div class="admonition tip">
 <p class="admonition-title">Managed canary rollouts</p>
-<p>Writing your own rollout script is a great way to understand how canary deployments work, but in production
-you would probably use a managed tool. On Google Cloud, <a href="https://docs.cloud.google.com/deploy/docs/deployment-strategies/canary">Cloud Deploy</a>
-can do canary rollouts to Cloud Run, including running verification jobs between phases and automatically
-advancing the rollout when they pass. On Kubernetes, tools like <a href="https://argoproj.github.io/rollouts/">Argo Rollouts</a>
+<p>Writing your own rollout script shows how canary deployments work, but in production you would probably use a
+managed tool. On Google Cloud, <a href="https://docs.cloud.google.com/deploy/docs/deployment-strategies/canary">Cloud Deploy</a>
+can do canary rollouts to Cloud Run, including running verification jobs between phases and advancing the
+rollout automatically when they pass. On Kubernetes, tools like <a href="https://argoproj.github.io/rollouts/">Argo Rollouts</a>
 and <a href="https://flagger.app/">Flagger</a> do the same, and <a href="https://kserve.github.io/website/docs/model-serving/predictive-inference/rollout-strategies/canary-example">KServe</a>
 supports canary rollouts of models directly.</p>
 </div>
@@ -4982,12 +4997,11 @@ supports canary rollouts of models directly.</p>
 </ol>
 <hr />
 <h2 id="ab-testing">A/B testing</h2>
-<p>A canary deployment answers the question <em>"is the candidate safe?"</em>. An <strong>A/B test</strong> answers a different question:
-<em>"is the candidate better?"</em>. In an A/B test (also called an <em>online controlled experiment</em>) users are randomly
-split into two groups. Group A gets the live model (the <em>control</em>) and group B gets the candidate (the
-<em>treatment</em>). Because the assignment is random, the only systematic difference between the two groups is the version
-they are using, so any difference in our metrics that is larger than what we would expect by chance can be
-attributed to the candidate.</p>
+<p>A canary deployment answers the question "is the candidate safe?". An <strong>A/B test</strong> answers "is the candidate better?".
+In an A/B test (also called an <em>online controlled experiment</em>) users are randomly split into two groups. Group A gets
+the live model (the <em>control</em>) and group B gets the candidate (the <em>treatment</em>). Because the assignment is random, the
+only systematic difference between the two groups is the version they are using, so any difference in our metrics that
+is larger than what we would expect by chance can be attributed to the candidate.</p>
 <figure>
 <p><a class="glightbox" href="../../figures/a_b_testing_example.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../../figures/a_b_testing_example.png" width="500" /></a></p>
 <figcaption>
@@ -5004,24 +5018,23 @@ In an A/B test the load balancer routes users to different versions based on rou
 Image credit </a>
 </figcaption>
 </figure>
-<p>For machine learning, A/B tests are the gold standard for answering questions that offline evaluation cannot, for
-example whether a recommendation model with a better offline score actually makes users buy more, or whether a more
-accurate but slower model leads to more users giving up. There are a few important things to get right.</p>
-<p><strong>Randomize on the right unit and keep assignments sticky.</strong> We usually want to randomize <em>users</em>, not requests,
-such that the same user always sees the same version. Otherwise a user might get different answers to the same
-question, and the measurements of the two groups are no longer independent. Note that Cloud Run's traffic splitting
-assigns <em>requests</em> randomly. It does support <a href="https://docs.cloud.google.com/run/docs/configuring/session-affinity">session affinity</a>,
-but this is cookie based and best effort, so for a proper A/B test we need to do the assignment ourselves. The
-standard trick is to hash the user id together with the name of the experiment:</p>
+<p>For machine learning, A/B tests answer questions that offline evaluation cannot, for example whether a recommendation
+model with a better offline score makes users buy more, or whether a more accurate but slower model leads to more
+users giving up. A few things need to be right for the result to be trustworthy.</p>
+<p>First, randomize on the right unit and keep assignments sticky. We usually want to randomize users instead of requests,
+so that the same user always sees the same version. Otherwise a user might get different answers to the same question,
+and the measurements of the two groups are no longer independent. Cloud Run's traffic splitting assigns requests
+randomly. It supports <a href="https://docs.cloud.google.com/run/docs/configuring/session-affinity">session affinity</a>, but this
+is cookie based and best effort, so for a proper A/B test we need to do the assignment ourselves. The standard method
+is to hash the user id together with the name of the experiment:</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-36-1"><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a><span class="n">bucket</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">experiment</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">user_id</span><span class="si">}</span><span class="s2">"</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">(),</span> <span class="mi">16</span><span class="p">)</span> <span class="o">%</span> <span class="mi">10_000</span>
 </span><span id="__span-36-2"><a id="__codelineno-36-2" name="__codelineno-36-2" href="#__codelineno-36-2"></a><span class="n">variant</span> <span class="o">=</span> <span class="s2">"b"</span> <span class="k">if</span> <span class="n">bucket</span> <span class="o">&lt;</span> <span class="mi">5_000</span> <span class="k">else</span> <span class="s2">"a"</span>
 </span></code></pre></div>
-<p>This is deterministic (the same user always ends up in the same bucket), requires no database, works across many
-replicas of the router, and including the experiment name means that different experiments get independent
-assignments.</p>
-<p><strong>Decide on the metric and sample size before starting.</strong> The statistical test we use depends on the metric. The
-table below (adapted from <a href="https://en.wikipedia.org/wiki/A/B_testing#Common_test_statistics">Wikipedia</a>) gives an
-overview of the most common choices:</p>
+<p>This is deterministic (the same user always ends up in the same bucket), requires no database and works across many
+replicas of the router. Including the experiment name gives different experiments independent assignments.</p>
+<p>Second, decide on the metric and the sample size before starting. The statistical test depends on the metric. The table
+below (adapted from <a href="https://en.wikipedia.org/wiki/A/B_testing#Common_test_statistics">Wikipedia</a>) lists the most
+common choices:</p>
 <table>
 <thead>
 <tr>
@@ -5066,33 +5079,34 @@ overview of the most common choices:</p>
 </table>
 <p>For binomial metrics like accuracy with thousands of samples, the <em>two-proportion z-test</em> is a good approximation to
 Fisher's exact test and is easy to compute by hand. The number of samples you need depends on three choices that must
-be made <em>before</em> the experiment starts:</p>
+be made before the experiment starts:</p>
 <ol>
 <li>The <strong>significance level</strong> α, the probability of a false positive (typically 0.05).</li>
 <li>The <strong>power</strong> 1 - β, the probability of detecting a real effect (typically 0.8).</li>
 <li>The <strong>minimum detectable effect</strong> (MDE), the smallest improvement you care about.</li>
 </ol>
-<p>The smaller the improvement you want to detect, the more samples you need, and the relationship is quadratic: halving
-the MDE requires roughly four times as many samples.</p>
+<p>The smaller the improvement you want to detect, the more samples you need. The relationship is quadratic: halving the
+MDE requires roughly four times as many samples.</p>
 <figure>
 <p><a class="glightbox" href="../../figures/ab_power_curve.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../../figures/ab_power_curve.png" width="600" /></a></p>
 <figcaption>
 Required number of samples per group for detecting an improvement in accuracy from a baseline of 92%, as a function
-of the minimum detectable effect. Note the logarithmic y-axis.
+of the minimum detectable effect. The y-axis is logarithmic.
 </figcaption>
 </figure>
-<p><strong>Do not stop the experiment as soon as the result looks significant.</strong> It is tempting to check the p-value every
-day and stop the experiment once it drops below 0.05. This is called <em>peeking</em>, and it dramatically increases the
-false positive rate, as explained in Evan Miller's classic post
-<a href="https://www.evanmiller.org/how-not-to-run-an-ab-test.html">How Not To Run an A/B Test</a>. Either fix the sample size
-in advance, or use methods designed for continuous monitoring, such as sequential tests.</p>
-<p><strong>Check that the split is what you expected.</strong> If you configured a 50/50 split but observe 5000 users in group A and
-5300 in group B, something is wrong, for example a bug in the routing or one of the versions crashing more often so
-that its requests are never logged. This is called a <a href="https://en.wikipedia.org/wiki/Sample_ratio_mismatch">sample ratio mismatch (SRM)</a>.
-A <a href="https://exp-platform.com/Documents/2019_KDDFabijanGupchupFuptaOmhoverVermeerDmitriev.pdf">study from Microsoft</a>
-found that about 6% of their experiments had an SRM, and the results of such experiments cannot be trusted. It is
-checked with a simple chi-squared test, and because it should essentially never fail, a very low threshold such as
-p &lt; 0.001 is commonly used.</p>
+<p>Third, do not stop the experiment as soon as the result looks significant. It is tempting to check the p-value every
+day and stop once it drops below 0.05. This is called <em>peeking</em>, and it increases the false positive rate a lot, as
+explained in Evan Miller's post
+<a href="https://www.evanmiller.org/how-not-to-run-an-ab-test.html">How Not To Run an A/B Test</a>. Either fix the sample size in
+advance, or use methods designed for continuous monitoring, such as sequential tests.</p>
+<p>Finally, check that the split is what you expected. If you configured a 50/50 split but observe 5000 users in group A
+and 5300 in group B, something is wrong, for example a bug in the routing or one of the versions crashing more often
+so that its requests are never logged. This is called a
+<a href="https://en.wikipedia.org/wiki/Sample_ratio_mismatch">sample ratio mismatch (SRM)</a>. A
+<a href="https://exp-platform.com/Documents/2019_KDDFabijanGupchupFuptaOmhoverVermeerDmitriev.pdf">study from Microsoft</a> found
+that about 6% of their experiments had an SRM, and the results of such experiments cannot be trusted. An SRM is checked
+with a chi-squared test. Because the check should almost never fail, a very low threshold such as p &lt; 0.001 is commonly
+used.</p>
 <h3 id="exercises_3">❔ Exercises</h3>
 <ol>
 <li>
@@ -5713,11 +5727,11 @@ p &lt; 0.001 is commonly used.</p>
 <p>a couple of times. Why would this be a bad choice for assigning users in an A/B test?</p>
 <details class="success">
 <summary>Solution</summary>
-<p>Since Python 3.3, the hash of strings is randomized with a salt that is chosen when the Python process
-starts (see <a href="https://docs.python.org/3/using/cmdline.html#envvar-PYTHONHASHSEED"><code>PYTHONHASHSEED</code></a>), to
-protect against denial-of-service attacks. This means that every time the router restarts, and on every
-replica of the router, the same user would get a different variant. Assignments would no longer be sticky.
-Cryptographic hashes like SHA-256 always give the same result.</p>
+<p>Since Python 3.3, the hash of strings is randomized with a salt that is chosen when the Python process starts
+(see <a href="https://docs.python.org/3/using/cmdline.html#envvar-PYTHONHASHSEED"><code>PYTHONHASHSEED</code></a>), to protect against
+denial-of-service attacks. Every time the router restarts, and on every replica of the router, the same user
+would get a different variant, so assignments would no longer be sticky. Cryptographic hashes like SHA-256
+always give the same result.</p>
 </details>
 </li>
 <li>
@@ -5987,8 +6001,8 @@ pooled success rate of both groups:</p>
 <li>Yes. The z-statistic is about 5.5 and the p-value is around 3·10⁻⁸, far below 0.05.</li>
 <li>Around 10,900 samples per group (with α = 0.05 and a power of 0.8).</li>
 <li>With 1000 samples per group the z-statistic drops to about 1.75 and the p-value to about 0.08, so the
-    same 2 percentage point difference would <em>not</em> be significant. The size of the effect is the same, but
-    there is much more uncertainty about it.</li>
+    same 2 percentage point difference would not be significant. The size of the effect is the same, but there
+    is much more uncertainty about it.</li>
 </ol>
 </details>
 </li>
@@ -6011,21 +6025,20 @@ On our photos the same users and the same split gave</p>
 </span><span id="__span-45-2"><a id="__codelineno-45-2" name="__codelineno-45-2" href="#__codelineno-45-2"></a>Difference: +0.5897  95% CI [+0.5565, +0.6230]
 </span><span id="__span-45-3"><a id="__codelineno-45-3" name="__codelineno-45-3" href="#__codelineno-45-3"></a>z = 27.464, p-value = 0.00000 -&gt; significant at 5%
 </span></code></pre></div>
-<p>which is a completely different size of effect. Which traffic an A/B test sees decides what it finds. That is
-why A/B tests run on real production traffic and not on a test set. (Our photo traffic sends the same 45 photos
-many times, so its confidence interval is too narrow: the requests are not independent samples. Real users send
-new images.)</p>
-<p>Notice that the SRM check is done on the number of <em>users</em> in each group and not on the number of requests.
-Users are the unit we randomize, and because some users send many more requests than others, the number of
-requests per group can deviate from 50/50 far more than pure chance would suggest, even when the assignment
-works perfectly.</p>
+<p>which is a completely different size of effect. The traffic an A/B test sees decides what it finds, which is why
+A/B tests run on real production traffic and not on a test set. (Our photo traffic sends the same 45 photos many
+times, so its confidence interval is too narrow: the requests are not independent samples. Real users send new
+images.)</p>
+<p>The SRM check is done on the number of users in each group, not on the number of requests. Users are the unit
+we randomize, and because some users send many more requests than others, the number of requests per group can
+deviate from 50/50 far more than chance would suggest, even when the assignment works.</p>
 </details>
 </li>
 <li>
-<p>Let's convince ourselves that peeking is a problem. Write a simulation of many <em>A/A tests</em>: experiments where both
-    variants are identical (for example, both have a true accuracy of 92%). For each simulated experiment, compute the
-    p-value every 100 samples, up to 10000 samples per group. Compare the fraction of experiments that are
-    (wrongly) declared significant when</p>
+<p>Check that peeking is a problem with a simulation of many <em>A/A tests</em>: experiments where both variants are
+    identical (for example, both have a true accuracy of 92%). For each simulated experiment, compute the p-value every
+    100 samples, up to 10000 samples per group. Compare the fraction of experiments that are (wrongly) declared
+    significant when</p>
 <ol>
 <li>testing only once, at the end of the experiment,</li>
 <li>stopping as soon as any of the intermediate p-values is below 0.05.</li>
@@ -6162,9 +6175,9 @@ works perfectly.</p>
 </span><span id="__span-46-64"><a id="__codelineno-46-64" name="__codelineno-46-64"></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
 </span><span id="__span-46-65"><a id="__codelineno-46-65" name="__codelineno-46-65"></a>    <span class="n">main</span><span class="p">()</span>
 </span></code></pre></div></td></tr></table></div>
-<p>Testing once at the end gives a false positive rate of 5%, exactly as expected with
-α = 0.05. Stopping at the first significant p-value gives a false positive rate of almost 40%, even
-though there is no difference at all between the two variants.</p>
+<p>Testing once at the end gives a false positive rate of 5%, as expected with α = 0.05. Stopping at the first
+significant p-value gives a false positive rate of almost 40%, even though there is no difference between the
+two variants.</p>
 <p><figure markdown>
 <a class="glightbox" href="../../figures/ab_peeking.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../../figures/ab_peeking.png" width="800" /></a>
 </figure></p>
@@ -6198,8 +6211,8 @@ to the other modules of this session, and System monitoring shows how to
 <a href="../monitoring/">stop what is billed</a>.</p>
 <hr />
 <h2 id="choosing-a-strategy">Choosing a strategy</h2>
-<p>Now that we have looked at all three strategies, the figure below summarizes when to use which. Remember that they
-are not mutually exclusive: a careful rollout of a new model often goes through all of them.</p>
+<p>The figure below summarizes when to use which strategy. They are not mutually exclusive: a rollout of a new model often
+goes through all of them.</p>
 <pre class="mermaid"><code>flowchart TD
     Q1{Can any user be exposed&lt;br/&gt;to the candidate yet?}
     Q1 --&gt;|No, we first need to know if it&lt;br/&gt;works on real traffic| S[Shadow deployment]
@@ -6218,37 +6231,37 @@ are not mutually exclusive: a careful rollout of a new model often goes through 
 </thead>
 <tbody>
 <tr>
-<td><strong>Question answered</strong></td>
+<td>Question answered</td>
 <td>Does it work on production data?</td>
 <td>Is it safe to roll out?</td>
 <td>Is it better?</td>
 </tr>
 <tr>
-<td><strong>Users exposed</strong></td>
+<td>Users exposed</td>
 <td>None</td>
 <td>Small, growing share</td>
 <td>A fixed share (often 50%)</td>
 </tr>
 <tr>
-<td><strong>Unit of assignment</strong></td>
+<td>Unit of assignment</td>
 <td>Every request is mirrored</td>
 <td>Usually requests</td>
 <td>Usually users (sticky)</td>
 </tr>
 <tr>
-<td><strong>Typical duration</strong></td>
+<td>Typical duration</td>
 <td>Hours to days</td>
 <td>Minutes to hours</td>
 <td>Days to weeks</td>
 </tr>
 <tr>
-<td><strong>Decision based on</strong></td>
+<td>Decision based on</td>
 <td>Agreement, errors, latency</td>
 <td>Guardrail metrics</td>
 <td>Statistical test on target metric</td>
 </tr>
 <tr>
-<td><strong>Main cost</strong></td>
+<td>Main cost</td>
 <td>Running two full versions</td>
 <td>Good monitoring</td>
 <td>Large sample sizes</td>
@@ -6257,24 +6270,23 @@ are not mutually exclusive: a careful rollout of a new model often goes through 
 </table>
 <hr />
 <h2 id="beyond-the-basics">Beyond the basics</h2>
-<p>A few related ideas are worth knowing by name, even though we do not build them here.</p>
-<p><strong>Blue/green deployments.</strong> In a <a href="https://martinfowler.com/bliki/BlueGreenDeployment.html">blue/green deployment</a> two
-complete environments run side by side: <em>blue</em> (the live version) and <em>green</em> (the new version). Green is tested in
-isolation, and then <em>all</em> traffic is switched over at once; rolling back is switching back. On Cloud Run this is the
-canary exercise without the intermediate steps: deploy with <code>--no-traffic --tag green</code>, test the tag URL, then
+<p>A few related ideas are worth knowing by name. They are not covered by the exercises.</p>
+<p>In a <a href="https://martinfowler.com/bliki/BlueGreenDeployment.html">blue/green deployment</a> two complete environments run
+side by side: <em>blue</em> (the live version) and <em>green</em> (the new version). Green is tested in isolation, and then all
+traffic is switched over at once. Rolling back means switching back. On Cloud Run this is the canary exercise without
+the intermediate steps: deploy with <code>--no-traffic --tag green</code>, test the tag URL, then
 <code>gcloud run services update-traffic &lt;service&gt; --to-tags green=100</code>.</p>
-<p><strong>Feature flags.</strong> A <a href="https://martinfowler.com/articles/feature-toggles.html">feature flag</a> moves the decision of which
-version a user gets from the infrastructure into the application code, so both models can live in the same deployment
-and be switched at runtime without redeploying. Under the hood a flag service does what <code>assign_variant</code> does: it hashes
-the user id. Open source options include <a href="https://www.getunleash.io/">Unleash</a> and <a href="https://www.growthbook.io/">GrowthBook</a>
-(which also does the statistical analysis of A/B tests), and <a href="https://openfeature.dev/">OpenFeature</a> is a
-vendor-neutral standard API for them.</p>
-<p><strong>Multi-armed bandits.</strong> A classic A/B test keeps sending a fixed share of the traffic to each variant, even once it is
-clear that one of them is worse. <a href="https://en.wikipedia.org/wiki/Multi-armed_bandit">Multi-armed bandit</a> algorithms such
-as epsilon-greedy and Thompson sampling instead shift traffic towards the best variant while it runs, which loses fewer
-successes along the way. The price is that they do not give a clean statistical answer to <em>how much</em> better one variant
-is, so bandits are popular for recommendations and ads, and A/B tests are preferred when the decision needs to be well
-founded.</p>
+<p>A <a href="https://martinfowler.com/articles/feature-toggles.html">feature flag</a> moves the decision of which version a user
+gets from the infrastructure into the application code, so both models can live in the same deployment and be switched
+at runtime without redeploying. A flag service does what <code>assign_variant</code> does: it hashes the user id. Open source
+options include <a href="https://www.getunleash.io/">Unleash</a> and <a href="https://www.growthbook.io/">GrowthBook</a> (which also does the
+statistical analysis of A/B tests), and <a href="https://openfeature.dev/">OpenFeature</a> is a vendor-neutral standard API for
+them.</p>
+<p>A classic A/B test keeps sending a fixed share of the traffic to each variant, even once it is clear that one of them
+is worse. <a href="https://en.wikipedia.org/wiki/Multi-armed_bandit">Multi-armed bandit</a> algorithms such as epsilon-greedy and
+Thompson sampling instead shift traffic towards the best variant while it runs, which loses fewer successes along the
+way. The drawback is that they do not give a clean statistical answer to how much better one variant is. Bandits are
+therefore popular for recommendations and ads, and A/B tests are preferred when the decision needs to be well founded.</p>
 <hr />
 <h2 id="knowledge-check">🧠 Knowledge check</h2>
 <ol>
@@ -6285,10 +6297,10 @@ founded.</p>
 <details class="success">
 <summary>Solution</summary>
 <p>Cloud Run assigns each <em>request</em> randomly to a revision (session affinity only makes this sticky on a best
-effort basis), so the same user can see both versions. In an A/B test this breaks the independence between
-the two groups and makes it impossible to measure user-level metrics like retention. For a canary deployment
-the goal is to detect technical problems (errors, latency), which can be measured per request, so random
-per-request assignment is usually fine.</p>
+effort basis), so the same user can see both versions. In an A/B test this breaks the independence between the
+two groups and makes it impossible to measure user-level metrics like retention. A canary deployment aims to
+detect technical problems (errors, latency), which can be measured per request, so random per-request
+assignment is usually fine.</p>
 </details>
 </li>
 <li>
@@ -6308,11 +6320,10 @@ needs to have this action disabled or stubbed out.</p>
 <details class="success">
 <summary>Solution</summary>
 <p>Not yet. With 500 samples per group, the two-proportion z-test gives a p-value of about 0.75, so the
-difference is nowhere near significant. Detecting a difference of 0.5 percentage points at 80% power would
-require around 40,000 samples per group. The right thing to do is to decide on the minimum detectable effect,
-compute the required sample size <em>before</em> continuing, and only make a decision once that sample size has been
-reached. If such a small improvement does not matter, the test can instead be used to check that model B is
-<em>not worse</em> than model A.</p>
+difference is far from significant. Detecting a difference of 0.5 percentage points at 80% power would require
+around 40,000 samples per group. Decide on the minimum detectable effect, compute the required sample size
+before continuing, and make a decision once that sample size has been reached. If such a small improvement does
+not matter, the test can instead be used to check that model B is not worse than model A.</p>
 </details>
 </li>
 <li>
@@ -6321,10 +6332,9 @@ reached. If such a small improvement does not matter, the test can instead be us
 <details class="success">
 <summary>Solution</summary>
 <p>Run an SRM check first. A chi-squared test of 10,000 vs. 9,600 against an expected 50/50 split gives a p-value
-of about 0.004, so there is good reason to suspect a sample ratio mismatch. A common cause is that version B
-fails on some requests, which are then never logged, so the requests it fails on (likely the hard ones) are
-missing from its accuracy calculation. The accuracy comparison cannot be trusted until the cause of the
-mismatch has been found.</p>
+of about 0.004, which points to a sample ratio mismatch. A common cause is that version B fails on some
+requests, which are then never logged, so the requests it fails on (likely the hard ones) are missing from its
+accuracy calculation. The accuracy comparison cannot be trusted until the cause of the mismatch has been found.</p>
 </details>
 </li>
 <li>
@@ -6335,8 +6345,8 @@ mismatch has been found.</p>
 <p>The holdout gate is offline: it says the candidate is better on a fixed set of photos. It cannot say how the
 candidate behaves on the images real users send tomorrow, whether it is fast and stable under real load, or
 whether it breaks something the holdout set does not cover (a different image size, a preprocessing difference
-in the serving image). A shadow deployment or a canary checks exactly those things, with little or no risk to
-users, and turns "the gate passed" into "the new model works in production".</p>
+in the serving image). A shadow deployment or a canary checks those things with little or no risk to users, and
+shows whether the candidate that passed the gate also works in production.</p>
 </details>
 </li>
 <li>
@@ -6422,9 +6432,9 @@ users, and turns "the gate passed" into "the new model works in production".</p>
 </details>
 </li>
 </ol>
-<p>This ends the module on deployment testing. If you want to go deeper into A/B testing, the book
-<a href="https://experimentguide.com/">Trustworthy Online Controlled Experiments</a> by Kohavi, Tang and Xu is the standard
-reference, written by people who ran the experimentation platforms at Microsoft, Google and LinkedIn.</p>
+<p>This ends the module on deployment testing. For more on A/B testing, see the book
+<a href="https://experimentguide.com/">Trustworthy Online Controlled Experiments</a> by Kohavi, Tang and Xu, who ran the
+experimentation platforms at Microsoft, Google and LinkedIn.</p>
 
 
 
@@ -6447,7 +6457,7 @@ reference, written by people who ran the experimentation platforms at Microsoft,
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 21, 2026 21:42:30">December 21, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 29, 2026 21:54:43">December 29, 2026</span>
   </span>
 
     
@@ -6494,7 +6504,7 @@ reference, written by people who ran the experimentation platforms at Microsoft,
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../data_drifting/" class="md-footer__link md-footer__link--prev" aria-label="Previous: M20 - Data Drifting">
+          <a href="../closing_the_loop/" class="md-footer__link md-footer__link--prev" aria-label="Previous: M21 - Closing the Loop">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -6504,7 +6514,7 @@ reference, written by people who ran the experimentation platforms at Microsoft,
                 Previous
               </span>
               <div class="md-ellipsis">
-                M20 - Data Drifting
+                M21 - Closing the Loop
               </div>
             </div>
           </a>
