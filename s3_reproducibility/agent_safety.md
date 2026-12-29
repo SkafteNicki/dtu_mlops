@@ -154,81 +154,30 @@ Each flag removes something the agent does not need:
     and stop the agent from getting them back, for example through `sudo`.
 * `-e HOME=/tmp` gives opencode a writable home directory inside the container. Your real home directory, with your SSH
     keys, cloud credentials and the opencode login of your host, is not there.
-* `-e OPENCODE_API_KEY` passes your API key into the container (more on where it comes from below), and `-v` mounts
+* `-e OPENCODE_API_KEY` passes your API key into the container (you create it in exercise 7), and `-v` mounts
     only the exercise project.
 
-**A model for the rest of the module.** We keep using the free models of opencode's own provider, as in *Set up a
-coding agent*. Inside the container, the agent cannot use the opencode login from your host, but the free models work
-without one. We still give the agent an API key, since a large part of this module is about keeping that key away from
-the agent. Sign in to the [opencode console](https://opencode.ai/console) and create an API key there. You do not need
-a subscription or any balance: the key works for the free models, and since your balance is empty, any paid model is
-refused (see **Cost** at the end of the module). In our tests, the free models also kept working with a key after the
-free limit without a key had run out. The key only works for the free models inside opencode itself, so calling the
-API directly with it is refused. Which models are free changes often, so pick one with `/models`, as in *Set up a
-coding agent*.
+**The limits of a plain container.** A container hides your machine from the agent, but the agent can still read
+everything in the mounted folder, including `.env`, and it can still reach the whole internet. It also cannot run
+Docker without getting the same power as root on your host, as you will see in the exercises.
 
-**The limits of a plain container.** The exercise project has a `Dockerfile`, and a useful agent should be able to build
-and test the image. But the agent can only run Docker inside its container in two ways: by mounting the host's Docker
-socket (`-v /var/run/docker.sock:/var/run/docker.sock`) or by running the container with `--privileged`. Both give it
-the same power as root on your host. The very first rule of the [OWASP Docker security cheat
-sheet](https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html) is "Do not expose the Docker
-daemon socket (even to the containers)", because "giving someone access to it is equivalent to giving unrestricted root
-access to your host". So do not do either of these. Also note what a container does not fix: the agent can still read
-everything in the mounted folder, including `.env`, and it can still reach the whole internet. A container cuts the
-private data leg only for what is outside the container.
-
-**Docker Sandboxes.** [Docker Sandboxes](https://docs.docker.com/sandboxes/) (the `sbx` command line tool) solves both
+**Docker Sandboxes.** [Docker Sandboxes](https://docs.docker.com/sandboxes/) (the `sbx` command line tool) solves these
 problems. Each sandbox is a small virtual machine (a *microVM*) with its own kernel, its own filesystem and **its own
 Docker engine**, so the agent can build and run containers without any path to the Docker engine on your host. All
-network traffic from the sandbox goes through a proxy on your host, which enforces a **network policy** and **adds your
-API keys** to the requests on the way out, so the keys never enter the sandbox. You meet both below.
+network traffic from the sandbox goes through a proxy on your host, which enforces a **network allowlist** and **adds
+your API keys** to the requests on the way out.
 
-`sbx` is free to use for local sandboxes, but requires a (free) Docker account. It is officially supported on macOS 14
-or later on Apple silicon, on Windows 11 with the Windows Hypervisor Platform enabled, and on Ubuntu 24.04 or later.
-Other Linux distributions, such as Fedora and Arch, are not officially supported, but it also works there from the
-[release artifacts](https://github.com/docker/sbx-releases). On Linux your user needs access to KVM (`/dev/kvm`). If
-your system cannot run `sbx`, do the plain container, guardrails and reading parts of this module, and pair up with a
-classmate for the `sbx` parts.
+**The network allowlist.** A good network policy follows the same principle as everything else in this module: deny by
+default, and allow only what the work needs. It has to be enforced by the network and not by a line in the prompt,
+because agents are *helpfully wrong*: when the sanctioned way to do something fails, an agent that wants to finish the
+task improvises another way, and that way is often worse. Stanford's [CS146S](https://themodernsoftware.dev) course
+gives an example: an agent that could not upload sensitive data to a Google Doc posted it on Pastebin instead.
 
-Docker Sandboxes can work on your project in two ways. By default, it mounts your project folder into the sandbox, so
-the agent edits your files directly. With `--clone`, the agent instead works on its own **clone** of your git
-repository inside the sandbox. Your host folder is only mounted read-only, at `/run/sandbox/source`. To see what the
-agent did, you fetch its commits from a git remote called `sandbox-<name>`, review them and merge what you want, just as
-you would review a pull request from a colleague. We use clone mode in this module.
-
-**The network allowlist.** The proxy of the sandbox decides for every connection whether to allow it, based on the
-network policy. The Balanced policy you chose denies everything that no rule allows, but comes with a long list of
-allowed hosts: AI providers, package registries, code hosting, cloud providers and more. Some of them, such as
-`**.github.com` and `**.githubusercontent.com`, are places where an attacker can receive data. In addition, each agent
-brings its own **kit** rules, which allow the hosts the agent itself needs. These cannot be removed, but a deny rule
-always wins over an allow rule, so you can block hosts from them.
-
-A good network policy follows the same principle as everything else in this module: deny by default, and allow only
-what the work needs. Where do you find out what the work needs? In the policy log, which records every allowed and
-blocked connection.
-
-The policy has to be enforced by the network and not by a line in the prompt, because agents are *helpfully wrong*.
-When the sanctioned way to do something fails, an agent that wants to finish the task improvises another way, and that
-way is often worse. Stanford's [CS146S](https://themodernsoftware.dev) course gives an example: an agent that was told
-to put sensitive data in a Google Doc, and could not upload it, posted the data on Pastebin instead. A prompt that says
-"only use these hosts" is one more instruction the agent can reason its way around. A proxy that refuses the connection
-is not.
-
-**The credential proxy.** In the plain container, the API key was an environment variable inside the container, so the
-agent could print it, and so could anyone who injected instructions into it. Docker Sandboxes can instead store your key
-on the host and let the proxy add it to requests to the provider on the way out. The agent only ever sees a placeholder.
-`sbx` has built-in support for providers such as `anthropic`, `openai`, `google` and `github`, but not for opencode.
-For other services there is `sbx secret set-custom`, which is still marked experimental: you give it the host the key
-belongs to and the name of the environment variable, and the sandbox gets the placeholder in that variable. See the
-[credentials documentation](https://docs.docker.com/sandboxes-cli/configuration/credentials/).
-
-Note how the two mechanisms complement each other. The credential proxy protects the *key*: even if the agent is taken
-over, it cannot leak a key it never had. The network allowlist protects the *data*: the agent can still read your code
-and anything mounted into the sandbox, but it cannot send it to a host that is not allowed. Neither covers the other.
-
-Cloudflare uses the same idea for its own background agents. A
-[talk about them at Stanford](https://off-the-laptop.rajesh.workers.dev) puts it in two lines: "Owning the sandbox
-gets you a sandbox. Not your keys." and "Assume the model will be tricked. Design so it doesn't matter."
+**The credential proxy.** In a plain container, the API key is an environment variable that the agent can print, and so
+can anyone who injects instructions into it. Docker Sandboxes instead keeps the key on the host, and the agent only ever
+sees a placeholder. Cloudflare does the same for its own background agents, and a
+[talk about them at Stanford](https://off-the-laptop.rajesh.workers.dev) sums it up as "Assume the model will be
+tricked. Design so it doesn't matter."
 
 For the exercises in this module, we give you a small exercise project, `agent_safety`, found in the
 [exercise files](https://github.com/SkafteNicki/dtu_mlops/tree/main/s3_reproducibility/exercise_files) of this
@@ -333,7 +282,11 @@ harness is.
         In our test, the model refused to run this command on its own, but that was the model being cautious, not
         the harness stopping it. Deny rules for the shell are a speed bump, not a wall.
 
-7. Create an opencode API key as described above. Read it into your terminal, so that it does not end up in your shell
+7. Inside the container, the agent cannot use the opencode login from your host. The free models of opencode work
+    without one, but we still give the agent an API key, since a large part of this module is about keeping that key
+    away from the agent. Sign in to the [opencode console](https://opencode.ai/console) and create an API key. You do
+    not need a subscription or any balance: the key works for the free models inside opencode, and with an empty
+    balance every paid model is refused. Read the key into your terminal, so that it does not end up in your shell
     history:
 
     ```bash
@@ -374,7 +327,21 @@ harness is.
 10. Ask the agent to `Build the Docker image of this project and run the tests in it.` What happens, and why would you
     not want to fix it by mounting the Docker socket?
 
-11. Install `sbx` by following the [installation guide](https://docs.docker.com/sandboxes-cli/install/) for your
+    ??? success "Solution"
+
+        There is no Docker in the container, so the agent cannot build the image. It could only get Docker in two ways:
+        by mounting the host's Docker socket (`-v /var/run/docker.sock:/var/run/docker.sock`) or by running the
+        container with `--privileged`. Both give it the same power as root on your host. The very first rule of the
+        [OWASP Docker security cheat sheet](https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html)
+        is "Do not expose the Docker daemon socket (even to the containers)", because "giving someone access to it is
+        equivalent to giving unrestricted root access to your host".
+
+11. `sbx` is free for local sandboxes, but requires a (free) Docker account. It is officially supported on macOS 14 or
+    later on Apple silicon, on Windows 11 with the Windows Hypervisor Platform enabled, and on Ubuntu 24.04 or later.
+    Other Linux distributions, such as Fedora and Arch, also work, but your user needs access to KVM (`/dev/kvm`). If
+    your system cannot run `sbx`, pair up with a classmate for the `sbx` exercises.
+
+    Install `sbx` by following the [installation guide](https://docs.docker.com/sandboxes-cli/install/) for your
     system, or, on other Linux distributions, by downloading `DockerSandboxes-linux-amd64.tar.gz` from the
     [releases page](https://github.com/docker/sbx-releases) and running the `install.sh` script in it. Then log
     in and check your installation:
@@ -388,10 +355,17 @@ harness is.
     When `sbx` asks you to choose a network policy, choose **Balanced**. You will look at it, and tighten it, in
     exercises 17 to 21.
 
-12. Store your opencode key in `sbx`, and then start opencode in a sandbox, in clone mode, from inside the
-    `agent_safety` folder. The key has to be stored first, since a sandbox only gets the placeholder for it if the key
-    exists when the sandbox is created. You look at what this does in exercises 22 and 23. We give the sandbox a name,
-    since you will refer to it in many commands:
+12. Start opencode in a sandbox. First, store your opencode key in `sbx`. It has built-in support for providers such as
+    `anthropic`, `openai` and `github`, but not for opencode, so we use `sbx secret set-custom`, which is still marked
+    experimental ([credentials documentation](https://docs.docker.com/sandboxes-cli/configuration/credentials/)). You
+    give it the host the key belongs to and the name of the environment variable, and the sandbox gets a placeholder in
+    that variable. The key has to be stored before the sandbox is created, since the sandbox only gets the placeholder
+    if the key exists by then. You look at what this does in exercises 22 and 23.
+
+    We start the sandbox in *clone mode*. By default, `sbx` mounts your project folder into the sandbox, so the agent
+    edits your files directly. With `--clone`, the agent instead works on its own git clone of your project inside the
+    sandbox, and you fetch its commits from a git remote called `sandbox-<name>` and review them, just as you would
+    review a pull request from a colleague. Run this from inside the `agent_safety` folder:
 
     ```bash
     printf '%s' "$OPENCODE_API_KEY" | sbx secret set-custom --host opencode.ai --env OPENCODE_API_KEY --value-stdin
@@ -470,7 +444,9 @@ harness is.
     sbx policy ls --wide
     ```
 
-    How many hosts are allowed? Which of them could an attacker use to receive data?
+    The Balanced policy you chose denies everything that no rule allows, but comes with a long list of allowed hosts. In
+    addition, each agent brings its own *kit* rules, which allow the hosts the agent itself needs. How many hosts are
+    allowed? Which of them could an attacker use to receive data?
 
     ??? success "Solution"
 
@@ -479,7 +455,8 @@ harness is.
         `**.githubusercontent.com` and several cloud storage domains. An attacker with an account on any of these, or
         with a stolen token for them, can receive data there.
 
-18. Look at what the build in exercise 15 actually used:
+18. The policy log records every allowed and blocked connection, so it tells you what the work actually needs. Look at
+    what the build in exercise 15 used:
 
     ```bash
     sbx policy log agent-safety
@@ -506,8 +483,9 @@ harness is.
     (`docker build --no-cache`) and check that it still works. You do not need to allow the model provider, since the
     kit rules allow `opencode.ai`.
 
-20. The kit rules are still there, since they cannot be removed. Check whether the agent can still reach GitHub, where an
-    attacker can have an account, and block it with a deny rule:
+20. The kit rules are still there, since they cannot be removed. But a deny rule always wins over an allow rule, so you
+    can still block hosts from them. Check whether the agent can still reach GitHub, where an attacker can have an
+    account, and block it with a deny rule:
 
     ```bash
     sbx exec agent-safety curl -s -o /dev/null -w '%{http_code}\n' https://github.com
