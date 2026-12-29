@@ -3,14 +3,14 @@ name = "dtu-mlops"
 version = "0.1.0"
 description = "DTU MLOps course"
 readme = "README.md"
-# Python 3.14 is excluded because onnxruntime<=1.23.2 in the exercises group has no cp314
-# wheels (see #604). Lift this cap once onnxruntime supports Python 3.14.
-requires-python = ">=3.11,<3.14"
+# Python 3.15 is excluded because onnxruntime has no cp315 wheels yet.
+requires-python = ">=3.11,<3.15"
 classifiers = [
   "Programming Language :: Python :: 3 :: Only",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
 ]
 dependencies = [
   "codespell<=2.4.1",
@@ -48,8 +48,9 @@ exercises = [
   "mkdocs-material<=9.7.7",
   "mypy<=1.18.2",
   "nbconvert<=7.17",
-  "neural-compressor<=3.6",
-  "onnxruntime<=1.23.2",
+  "neural-compressor<=3.10",
+  "onnxruntime<=1.25.1",
+  "opencv-python-headless<=5.0.0.93",
   "optuna<=4.6",
   "pandas<3",
   "pipreqs<=0.4.13",
@@ -77,8 +78,6 @@ exercises = [
 ]
 
 [tool.uv]
-# pyarrow>=22 requires NumPy 2, but other dependencies still pin NumPy 1.x
-constraint-dependencies = [ "pyarrow<22" ]
 # pydrive2 (via dvc-gdrive) pins pyOpenSSL<=24.2.1, which blocks security fixes for pyopenssl and cryptography
 override-dependencies = [
   "cryptography>=46.0.6",
