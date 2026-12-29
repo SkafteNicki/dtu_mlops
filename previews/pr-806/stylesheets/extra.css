@@ -228,6 +228,7 @@ body {
   color: var(--md-default-fg-color);
   font-weight: 700;
   letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 
 .md-typeset h1 {
@@ -914,6 +915,28 @@ body {
   .md-typeset p > a.glightbox > img:not([align="right"]),
   .md-typeset p > img:only-child:not([align="right"]) {
     padding: 0.15rem;
+  }
+}
+
+/* Large screens: use the window instead of a fixed column, while keeping
+ * prose at a comfortable measure. Borrowed from the DTU thesis guide. */
+@media screen and (min-width: 90em) {
+  .md-grid {
+    max-width: min(92vw, 88rem);
+  }
+
+  .md-sidebar {
+    width: clamp(12.1rem, 14vw, 16rem);
+  }
+
+  .md-content {
+    padding-inline: clamp(0rem, 2vw - 1rem, 2rem);
+  }
+
+  .md-content > .md-content__inner {
+    /* Material sets fixed gutter margins beside the sidebars. */
+    max-width: min(38rem, 100% - 2.4rem);
+    margin-inline: auto !important;
   }
 }
 
