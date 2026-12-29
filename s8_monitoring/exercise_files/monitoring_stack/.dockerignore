@@ -5,3 +5,5 @@ __pycache__/
 *.pyc
 test_*.py
 storage/
+artifacts/
+wandb/

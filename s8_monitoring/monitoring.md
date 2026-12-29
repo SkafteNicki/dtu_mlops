@@ -14,12 +14,12 @@ trained on. Monitoring is how you find out before your users tell you. We look a
 
 | Layer | The question it answers | Example signal |
 | --- | --- | --- |
-| **System** | Is the machine and the process healthy? | Is the target up, memory, CPU |
-| **Service** | Are requests answered, how fast, and how often do they fail? | Request rate, p95 latency, error rate |
-| **Data** | Does the input still look like what the model was trained on? | Drift of image features against the **reference data** |
-| **Model** | Are the predictions still good? | Share of each predicted class, mean confidence, accuracy once labels arrive |
+| System | Is the machine and the process healthy? | Is the target up, memory, CPU |
+| Service | Are requests answered, how fast, and how often do they fail? | Request rate, p95 latency, error rate |
+| Data | Does the input still look like what the model was trained on? | Drift of image features against the **reference data** |
+| Model | Are the predictions still good? | Share of each predicted class, mean confidence, accuracy once labels arrive |
 
-This session has three modules. In this one, **System monitoring**, you cover the system and service layers: you
+This session has three modules. In this one, System monitoring, you cover the system and service layers: you
 instrument an image classifier API with Prometheus metrics, look at it in Grafana, move the whole thing to the cloud and
 make an alert reach your phone. In [Data drifting](data_drifting.md) you store a **production window** and fill in the
 data and model layers. In Closing the loop, newly labelled data flows back into training and a better model gets
@@ -45,7 +45,7 @@ The module takes about 2.5 hours. Steps that take a while say so, so you can pla
     * Be able to run a monitoring stack on a VM you sized yourself, with no monitoring ports open to the
         internet, and send an alert to a channel
 
-## The API we monitor
+## Instrumenting the API
 
 Everything in this module happens in one self-contained folder:
 [`s8_monitoring/exercise_files/monitoring_stack`](https://github.com/SkafteNicki/dtu_mlops/tree/main/s8_monitoring/exercise_files/monitoring_stack).
@@ -66,6 +66,12 @@ files are:
 | `prometheus.yml`, `prometheus.cloud.yml`, `grafana/` | Configuration for Prometheus and Grafana |
 | `test_api.py` | Tests for the solution API |
 | `window.py`, `drift.py`, `reference.py` and the rest | The production window and the drift job of [Data drifting](data_drifting.md) |
+
+[Prometheus](https://prometheus.io/) is the standard open-source system for metrics. It works by **pulling**: your
+application keeps its metrics in memory and exposes their current values on an HTTP endpoint, usually `/metrics`, in a
+simple [text format](https://prometheus.io/docs/instrumenting/exposition_formats/). Every few seconds the Prometheus
+server fetches ("scrapes") that endpoint and stores the values as time series. The application never sends anything
+anywhere; it only counts.
 
 ### ❔ Exercises
 
@@ -107,9 +113,9 @@ files are:
     `models/model.pth` you trained there, you can copy it in and skip training: it is the same architecture and the
     same plain state dict.
 
-3. Look through `dataset.py` and `model.py`. **Why do the API and the training script both import `preprocess` from
+3. Look through `dataset.py` and `model.py`. Why do the API and the training script both import `preprocess` from
     `dataset.py` instead of each having their own copy? What does the API answer with, and where does the model
-    version come from?**
+    version come from?
 
     ??? success "Solution"
 
@@ -122,42 +128,32 @@ files are:
         file's SHA-256 hash (`sha-1a2b3c4d`), so two different models practically never report the same version. In the
         Closing the loop module the model comes from the W&B model registry instead, and the version with it.
 
-## Instrumenting the API with Prometheus
-
-[Prometheus](https://prometheus.io/) is the standard open-source system for metrics. It works by **pulling**: your
-application keeps its metrics in memory and exposes their current values on an HTTP endpoint, usually `/metrics`, in a
-simple [text format](https://prometheus.io/docs/instrumenting/exposition_formats/). Every few seconds the Prometheus
-server fetches ("scrapes") that endpoint and stores the values as time series. The application never sends anything
-anywhere; it only counts.
-
-### ❔ Exercises
-
-1. Read about the [metric types](https://prometheus.io/docs/concepts/metric_types/). **What is the difference between
+4. Read about the [metric types](https://prometheus.io/docs/concepts/metric_types/). What is the difference between
     a counter, a gauge, a histogram and a summary? Which type would you use for the number of answered requests, for
-    the time each request takes, and for the current number of images in a queue?**
+    the time each request takes, and for the current number of images in a queue?
 
     ??? success "Solution"
 
-        * A **counter** only goes up (or resets to zero when the process restarts). Use it for things that happen: the
+        * A counter only goes up (or resets to zero when the process restarts). Use it for things that happen: the
             number of answered requests, the number of errors. You almost never look at a counter's raw value, but at
             how fast it grows: `rate(...)`.
-        * A **gauge** goes up and down. Use it for things that *are*: memory in use, the number of images in a queue,
+        * A gauge goes up and down. Use it for things that *are*: memory in use, the number of images in a queue,
             the temperature.
-        * A **histogram** counts observations in buckets (for example "answered in under 10 ms") plus their sum and
+        * A histogram counts observations in buckets (for example "answered in under 10 ms") plus their sum and
             count. Use it for durations and sizes. Prometheus can compute quantiles such as p95 from the buckets, and
             the buckets of many instances can be added up.
-        * A **summary** computes quantiles inside the application. They cannot be added up across instances, so
+        * A summary computes quantiles inside the application. They cannot be added up across instances, so
             histograms are usually the better choice.
 
         The number of requests is a counter, the time per request a histogram, the queue length a gauge.
 
-2. Open `api.py` and fill in `TODO` 1 to 3 with the
+5. Open `api.py` and fill in `TODO` 1 to 3 with the
     [`prometheus_client`](https://prometheus.github.io/client_python/instrumenting/) library (`TODO` 4 belongs to
     [Data drifting](data_drifting.md)):
 
-    1. a **counter** `predict_requests_total` of answered requests, labelled with the predicted class;
-    2. a **histogram** `predict_latency_seconds` of how long each answer takes;
-    3. a **counter** `predict_errors_total` of rejected requests, labelled with the reason.
+    1. a counter `predict_requests_total` of answered requests, labelled with the predicted class;
+    2. a histogram `predict_latency_seconds` of how long each answer takes;
+    3. a counter `predict_errors_total` of rejected requests, labelled with the reason.
 
     Prometheus measures time in seconds, so the histogram is in seconds too. Our answers take milliseconds, so the
     default buckets (5 ms up to 10 s) would put almost everything in the first few. Use the millisecond-scale buckets
@@ -179,15 +175,15 @@ anywhere; it only counts.
 
         If you are stuck, `cp api_solution.py api.py` and carry on: the rest of the module works with either.
 
-3. Start the API and send it an image:
+6. Start the API and send it an image:
 
     ```bash
     uv run uvicorn api:app --port 8000
     ```
 
     Open <http://localhost:8000/docs>, choose `POST /predict` → *Try it out*, upload an image from
-    `data/rps/test/` and *Execute*. Then open <http://localhost:8000/metrics>. **Which of your three metrics have a
-    value already? Why does one of them show only its `# HELP` and `# TYPE` lines?**
+    `data/rps/test/` and *Execute*. Then open <http://localhost:8000/metrics>. Which of your three metrics have a
+    value already? Why does one of them show only its `# HELP` and `# TYPE` lines?
 
     ??? success "Solution"
 
@@ -201,18 +197,18 @@ anywhere; it only counts.
         This matters later: until the first error, a query such as `sum(rate(predict_errors_total[1m]))` returns *no
         data*, not zero. Dashboards show an empty panel, and alerts have to be told what "no data" means.
 
-4. **Why are there many more metrics on `/metrics` than the three you added? Which monitoring layer do they belong to?**
+7. Why are there many more metrics on `/metrics` than the three you added? Which monitoring layer do they belong to?
 
     ??? success "Solution"
 
         `prometheus_client` registers some collectors in its default registry by itself: `python_*` (garbage collector,
         interpreter version) and, on Linux only, `process_*` (resident memory, CPU seconds, open file descriptors, start
         time). On macOS and Windows you will see the `process_*` metrics once the API runs in a Linux container, in the
-        next section. They describe the process, not the requests, so they belong to the **system** layer. The three
-        metrics you added are the **service** layer. (If you only want your own metrics, you can create your own
+        next part. They describe the process, not the requests, so they belong to the system layer. The three
+        metrics you added are the service layer. (If you only want your own metrics, you can create your own
         `CollectorRegistry` and expose that instead.)
 
-5. Replay the RPS test set through the API, in a second terminal:
+8. Replay the RPS test set through the API, in a second terminal:
 
     ```bash
     uv run python traffic.py data/rps/test
@@ -220,8 +216,8 @@ anywhere; it only counts.
 
     `traffic.py` sends the images in shuffled order under a neutral file name, so the API can't read the class from
     the file name, and mixes in a malformed request (not an image, a cut-off image, an empty file) about once every
-    50 images, as real clients do. **How many requests were rejected, and for which reasons? Without the error
-    counter, where would you have noticed them?**
+    50 images, as real clients do. How many requests were rejected, and for which reasons? Without the error
+    counter, where would you have noticed them?
 
     ??? example "The traffic script: `traffic.py`"
 
@@ -236,15 +232,15 @@ anywhere; it only counts.
         not at all if you don't read the log. A client that is silently failing is a service problem the model's
         accuracy will never show.
 
-6. The solution comes with tests that run the API in-process with a tiny untrained model and synthetic images, with
+9. The solution comes with tests that run the API in-process with a tiny untrained model and synthetic images, with
     no data, network or Docker needed. Run them:
 
     ```bash
     uv run pytest test_api.py
     ```
 
-    **Change the import in the `client` fixture from `api_solution` to `api` and run them against your own version.
-    Which tests fail if you forget to count the errors?**
+    Change the import in the `client` fixture from `api_solution` to `api` and run them against your own version.
+    Which tests fail if you forget to count the errors?
 
     ??? success "Solution"
 
@@ -252,7 +248,7 @@ anywhere; it only counts.
         increment it, `test_metrics_expose_the_three_service_metrics` still passes, because `/metrics` shows the
         `# HELP` and `# TYPE` lines anyway. Only if you never define the counter does that test fail too.
 
-## The local stack: Prometheus and Grafana
+## Running Prometheus and Grafana
 
 Prometheus stores the metrics and lets you query them with **PromQL**. [Grafana](https://grafana.com/oss/grafana/)
 draws dashboards from those queries and sends alerts. Both run as containers next to the API, started by one compose
@@ -284,8 +280,8 @@ also starts a Pushgateway, and has a drift service that `up` leaves out: both be
     docker compose ps
     ```
 
-    Open Prometheus at <http://localhost:9090>, then *Status* → *Target health*. The `api` target should be **UP**.
-    **The Prometheus configuration scrapes `api:8000`, not `localhost:8000`. Why?**
+    Open Prometheus at <http://localhost:9090>, then *Status* → *Target health*. The `api` target should be UP.
+    The Prometheus configuration scrapes `api:8000`, not `localhost:8000`. Why?
 
     ??? success "Solution"
 
@@ -308,18 +304,18 @@ also starts a Pushgateway, and has a drift service that `up` leaves out: both be
     sum by (predicted_class) (rate(predict_requests_total[1m]))
     ```
 
-    **What does each query show, in which unit? What is the p95 latency? Is the service healthy?**
+    What does each query show, in which unit? What is the p95 latency? Is the service healthy?
 
     ??? success "Solution"
 
-        1. The **request rate**: answered requests per second, averaged over the last minute. `rate()` turns an
+        1. The request rate: answered requests per second, averaged over the last minute. `rate()` turns an
             ever-growing counter into a per-second speed, and handles the counter resetting when the API restarts.
-        2. The **p95 latency** in seconds: 95% of the requests in the last minute were answered faster than this.
+        2. The p95 latency in seconds: 95% of the requests in the last minute were answered faster than this.
             `histogram_quantile` estimates it from the buckets, so it is only as precise as the buckets around it.
             Expect a few milliseconds to a few tens of milliseconds on a laptop.
-        3. The **error rate**: rejected requests per second. Divide it by the total to get the share of requests that
+        3. The error rate: rejected requests per second. Divide it by the total to get the share of requests that
             fail, which is what you alert on later.
-        4. The **requests by predicted class**, one line per class. This one sits on the border between the service
+        4. The requests by predicted class, one line per class. This one sits on the border between the service
             and the model layer: it is counted per request, but a change in the mix of predictions is an early hint
             that the input has changed.
 
@@ -328,8 +324,8 @@ also starts a Pushgateway, and has a drift service that `up` leaves out: both be
 
 3. Open Grafana at <http://localhost:3000>. The Prometheus data source is already there: Grafana loads it at every
     start from `grafana/provisioning/datasources/prometheus.yml`. Build a dashboard (*Dashboards* → *New* → *New
-    dashboard*, then *Add row* in the edit pane on the right) with four **rows**, one per monitoring layer: system,
-    service, data and model. **Which of the metrics and queries from above belongs in which row?** The data and model
+    dashboard*, then *Add row* in the edit pane on the right) with four rows, one per monitoring layer: system,
+    service, data and model. Which of the metrics and queries from above belongs in which row? The data and model
     rows stay placeholders until the next module.
 
     ??? success "Solution"
@@ -346,7 +342,7 @@ also starts a Pushgateway, and has a drift service that `up` leaves out: both be
 
 4. Your dashboard lives only in Grafana's database, inside the `grafana-data` volume. Make it reproducible: save it,
     leave edit mode, and export it with the *Export* icon in the right-hand sidebar → *Export as code* → *Download
-    file*, with the default format and *Share dashboard with another instance* left **off**. Save the file as
+    file*, with the default format and *Share dashboard with another instance* left off. Save the file as
     `grafana/dashboards/monitoring.json`, then throw away everything and start again:
 
     ```bash
@@ -354,7 +350,7 @@ also starts a Pushgateway, and has a drift service that `up` leaves out: both be
     docker compose up -d
     ```
 
-    **Is your dashboard still there? Why does this matter once the stack moves to another machine?**
+    Is your dashboard still there? Why does this matter once the stack moves to another machine?
 
     ??? success "Solution"
 
@@ -375,25 +371,21 @@ also starts a Pushgateway, and has a drift service that `up` leaves out: both be
         --8<-- "s8_monitoring/exercise_files/monitoring_stack/grafana/dashboard_solution.json"
         ```
 
-## Moving the stack to the cloud
+5. Move the stack to the cloud. There the API runs on Cloud Run, as in
+    [Cloud Deployment](../s7_deployment/cloud_deployment.md). Prometheus and Grafana can't run there: Cloud Run scales
+    to zero and restarts containers whenever it likes, and a monitoring system has to be running exactly when
+    everything else is not. So they run on an always-on Compute Engine VM, which you size yourself.
 
-In the cloud the API runs on **Cloud Run**, as in [Cloud Deployment](../s7_deployment/cloud_deployment.md).
-Prometheus and Grafana can't run there: Cloud Run scales to zero and restarts containers whenever it likes, and a
-monitoring system has to be running exactly when everything else is not. So they run on an always-on **Compute Engine
-VM**, which you size yourself.
+    !!! warning "This part costs money"
 
-!!! warning "This part costs money"
+        The VM and the Cloud Run service with a minimum of one instance are billed every hour they exist, whether you
+        use them or not. The next modules reuse both, so keep them until the end of the day, but stop them as described
+        in *Stop what is billed* at the end of this module when you are done.
 
-    The VM and the Cloud Run service with a minimum of one instance are billed every hour they exist, whether you use
-    them or not. The next modules reuse both, so keep them until the end of the day, but stop them as described in
-    [Stop what is billed](#stop-what-is-billed) when you are done.
-
-### ❔ Exercises
-
-1. Build the API image for `linux/amd64` (needed on Apple Silicon, harmless elsewhere) and push it to Artifact Registry.
-    The upload is about 300 MB, so this takes from under a minute to about 10 minutes, depending on your connection.
-    `gcloud services enable` turns on the three APIs this module uses; in a project where they are already on, it
-    does nothing.
+    First build the API image for `linux/amd64` (needed on Apple Silicon, harmless elsewhere) and push it to Artifact
+    Registry. The upload is about 300 MB, so this takes from under a minute to about 10 minutes, depending on your
+    connection. `gcloud services enable` turns on the three APIs this module uses; in a project where they are already
+    on, it does nothing.
 
     ```bash
     export PROJECT=$(gcloud config get-value project) REGION=europe-west1 ZONE=europe-west1-b
@@ -405,7 +397,7 @@ VM**, which you size yourself.
     docker push $IMAGE
     ```
 
-2. Deploy it to Cloud Run with **exactly one instance** and **instance-based billing** (about 2 minutes):
+6. Deploy it to Cloud Run with exactly one instance and instance-based billing (about 2 minutes):
 
     ```bash
     gcloud run deploy classifier-api --image=$IMAGE --region=$REGION \
@@ -422,7 +414,7 @@ VM**, which you size yourself.
     curl -s $API_URL/metrics | grep predict_
     ```
 
-    **Why do we pin the service to exactly one instance, and why instance-based billing?**
+    Why do we pin the service to exactly one instance, and why instance-based billing?
 
     ??? success "Solution"
 
@@ -435,37 +427,35 @@ VM**, which you size yourself.
         instance all the time in both models: at one rate with instance-based billing, and at a lower rate while it is
         idle with request-based billing.
 
-!!! warning "Why scraping a Cloud Run URL breaks once the service autoscales"
+    !!! warning "Why scraping a Cloud Run URL breaks once the service autoscales"
 
-    Prometheus scrapes one URL, but behind it Cloud Run load-balances over all running instances. With three instances,
-    each scrape reaches a random one, and each instance has its own counters: one scrape sees 120 requests, the next
-    40, the next 300. `rate()` reads every drop as a counter reset and the graphs turn into noise. When an instance is
-    shut down, its counts disappear with it. The setup in this module is therefore only correct while
-    `max-instances=1`, which is fine for learning and wrong for a real service. Production setups do one of two
-    things instead:
+        Prometheus scrapes one URL, but behind it Cloud Run load-balances over all running instances. With three
+        instances, each scrape reaches a random one, and each instance has its own counters: one scrape sees 120
+        requests, the next 40, the next 300. `rate()` reads every drop as a counter reset and the graphs turn into
+        noise. When an instance is shut down, its counts disappear with it. The setup in this module is therefore only
+        correct while `max-instances=1`, which is fine for learning and wrong for a real service. Production setups do
+        one of two things instead:
 
-    * collect inside each instance: a collector runs as a **sidecar** container next to every instance, for example
-        the [Managed Service for Prometheus sidecar for Cloud Run](https://cloud.google.com/stackdriver/docs/managed-prometheus/cloudrun-sidecar),
-        and labels the metrics with the instance they came from;
-    * **push** instead of being pulled: each instance sends its metrics with OTLP (see [OpenTelemetry](#opentelemetry)
-        below) to a collector or to Prometheus' OTLP receiver.
+        * collect inside each instance: a collector runs as a sidecar container next to every instance, for example
+            the [Managed Service for Prometheus sidecar for Cloud Run](https://cloud.google.com/stackdriver/docs/managed-prometheus/cloudrun-sidecar),
+            and labels the metrics with the instance they came from;
+        * push instead of being pulled: each instance sends its metrics with OTLP (see the note on OpenTelemetry at the
+            end of this module) to a collector or to Prometheus' OTLP receiver.
 
-!!! danger "Everything is public, `/metrics` included"
+    !!! danger "Everything is public, `/metrics` included"
 
-    `--allow-unauthenticated` makes every endpoint public. Anyone with the URL can read how much traffic you get and
-    what your model predicts, and Cloud Run serves a container on a single port, so you can't hide `/metrics` on a
-    second one. That is acceptable for these exercises. In a real service you would require authentication on the
-    endpoint, or use the sidecar or push setups above, which don't expose metrics on the public URL at all.
+        `--allow-unauthenticated` makes every endpoint public. Anyone with the URL can read how much traffic you get and
+        what your model predicts, and Cloud Run serves a container on a single port, so you can't hide `/metrics` on a
+        second one. That is acceptable for these exercises. In a real service you would require authentication on the
+        endpoint, or use the sidecar or push setups above, which don't expose metrics on the public URL at all.
 
-    Anyone can also send anything to `/predict`. A file of a few hundred kB can unpack to gigabytes, and older versions
-    of the packages that parse uploads have known vulnerabilities. That is why `decode` in `dataset.py` only accepts
-    JPEG and PNG images of up to 25 megapixels, and why you should keep the versions in `requirements.txt` up to date.
-    The limit is per request: many large images at once can still use up the memory and restart the instance, which is
-    one more reason to require authentication in a real service.
+        Anyone can also send anything to `/predict`. A file of a few hundred kB can unpack to gigabytes, and older
+        versions of the packages that parse uploads have known vulnerabilities. That is why `decode` in `dataset.py`
+        only accepts JPEG and PNG images of up to 25 megapixels, and why you should keep the versions in
+        `requirements.txt` up to date. The limit is per request: many large images at once can still use up the memory
+        and restart the instance, which is one more reason to require authentication in a real service.
 
-### ❔ Exercises
-
-1. Before you create the VM, decide how big it has to be. Measure what Prometheus and Grafana use on your laptop while
+7. Before you create the VM, decide how big it has to be. Measure what Prometheus and Grafana use on your laptop while
     traffic runs:
 
     ```bash
@@ -475,9 +465,9 @@ VM**, which you size yourself.
     gcloud compute machine-types list --zones=$ZONE --filter="name~'^e2-'"
     ```
 
-    Click around your Grafana dashboard while you measure: Grafana uses most when someone is looking. **How much CPU
+    Click around your Grafana dashboard while you measure: Grafana uses most when someone is looking. How much CPU
     and memory does the stack use? What else runs on the VM, and how much headroom do you add? Which machine type do
-    you choose, and what does it cost per month?** Write the numbers down; you will check them on the VM.
+    you choose, and what does it cost per month? Write the numbers down; you will check them on the VM.
 
     ??? success "Solution"
 
@@ -499,7 +489,7 @@ VM**, which you size yourself.
         If you guessed wrong, you can change the machine type later: stop the VM,
         `gcloud compute instances set-machine-type`, start it again.
 
-2. Create the VM with the machine type you chose and install Docker on it. This takes a few minutes. The first
+8. Create the VM with the machine type you chose and install Docker on it. This takes a few minutes. The first
     `gcloud compute ssh` also creates an SSH key for you and asks for a passphrase.
 
     ```bash
@@ -509,11 +499,11 @@ VM**, which you size yourself.
         "sudo apt-get update && sudo apt-get install -y docker.io docker-compose-v2 && sudo usermod -aG docker \$USER"
     ```
 
-    We create **no firewall rules**. The only way into the VM from the internet is SSH, through the
+    We create no firewall rules. The only way into the VM from the internet is SSH, through the
     `default-allow-ssh` rule of the default network (which also allows RDP on port 3389, but nothing listens on it on
     Ubuntu), and Prometheus and Grafana listen on the VM's `127.0.0.1` only.
 
-3. On your laptop, fill in the `TODO` in `prometheus.cloud.yml` with the host name of your Cloud Run service:
+9. On your laptop, fill in the `TODO` in `prometheus.cloud.yml` with the host name of your Cloud Run service:
 
     ```yaml linenums="1" title="prometheus.cloud.yml"
     --8<-- "s8_monitoring/exercise_files/monitoring_stack/prometheus.cloud.yml"
@@ -550,14 +540,14 @@ VM**, which you size yourself.
         file on the VM after starting, restart Prometheus:
         `PROMETHEUS_CONFIG=./prometheus.cloud.yml docker compose up -d --force-recreate prometheus`.
 
-4. Leave the VM (`exit`) and reach Grafana through an **SSH tunnel** from your laptop. Stop your local stack first
+10. Leave the VM (`exit`) and reach Grafana through an **SSH tunnel** from your laptop. Stop your local stack first
     (`docker compose down`), because the tunnel uses the same ports:
 
     ```bash
     gcloud compute ssh monitoring-vm --zone=$ZONE -- -N -L 3000:localhost:3000 -L 9090:localhost:9090
     ```
 
-    The command prints nothing and has to keep running, so use a **second terminal** on your laptop, in the same
+    The command prints nothing and has to keep running, so use a second terminal on your laptop, in the same
     folder, for everything that follows. It does not know your variables yet, so set them again:
 
     ```bash
@@ -567,8 +557,8 @@ VM**, which you size yourself.
 
     While the tunnel runs, <http://localhost:3000> on your laptop is Grafana on the VM, and <http://localhost:9090> is
     its Prometheus. Check that the `api` target is up (the `pushgateway` target stays down until the next module) and
-    that your provisioned dashboard is there, then replay traffic against Cloud Run and watch it arrive. **Who on the
-    internet can reach Grafana now? What happens to the monitoring when you close the tunnel?**
+    that your provisioned dashboard is there, then replay traffic against Cloud Run and watch it arrive. Who on the
+    internet can reach Grafana now? What happens to the monitoring when you close the tunnel?
 
     ??? success "Solution"
 
@@ -583,13 +573,13 @@ VM**, which you size yourself.
         port 22 from the proxy's range `35.235.240.0/20`, then delete `default-allow-ssh` and connect with
         `--tunnel-through-iap`. The VM's SSH port is then no longer open to the internet.
 
-5. Check your sizing. Replay traffic in the second terminal and click around the dashboard:
+11. Check your sizing. Replay traffic in the second terminal and click around the dashboard:
 
     ```bash
     uv run python traffic.py data/rps/test --url $API_URL --repeat 3 --delay 0.03
     ```
 
-    Meanwhile, log in to the VM from a **third terminal**, look at what the stack uses, and leave again with `exit`:
+    Meanwhile, log in to the VM from a third terminal, look at what the stack uses, and leave again with `exit`:
 
     ```bash
     gcloud compute ssh monitoring-vm --zone=europe-west1-b     # or the zone you chose
@@ -597,7 +587,7 @@ VM**, which you size yourself.
     free -m
     ```
 
-    **Was your estimate right?**
+    Was your estimate right?
 
 ## Alerting
 
@@ -606,7 +596,7 @@ message when the result crosses a threshold for long enough. The hard part is no
 deserves to wake someone up. Too many alerts and people stop reading them (alert fatigue); too few and real problems
 go unnoticed.
 
-The rule of thumb is **alert on symptoms, put drift on dashboards.** Page a human for what users feel right now: the
+The rule of thumb is "alert on symptoms, put drift on dashboards". Page a human for what users feel right now: the
 service fails requests, or answers slowly. Those are symptoms, they are clear-cut, and someone can act on them at once.
 Data drift and model-layer signals are different: a drift statistic crossing a threshold does not mean that users are
 affected, the thresholds are judgement calls, and the right response (look into it, collect labels, retrain) is days of
@@ -619,13 +609,13 @@ them.
     → *Webhooks* → *New Webhook* → *Copy Webhook URL*. Treat the URL as a secret: anyone who has it can post to your
     channel. Don't commit it.
 
-2. In the VM's Grafana, through the tunnel, add a **contact point**: *Alerting* → *Contact points* → *Create contact
-    point*, integration **Discord**, paste the webhook URL. Use *Test* to check that a message arrives. The contact
+2. In the VM's Grafana, through the tunnel, add a contact point: *Alerting* → *Contact points* → *Create contact
+    point*, integration Discord, paste the webhook URL. Use *Test* to check that a message arrives. The contact
     point is stored in the `grafana-data` volume on the VM, not in your files.
 
-3. Create an **alert rule** on the share of failing requests (*Alerting* → *Alert rules* → *New alert rule*). Fire
-    when more than 5% of requests fail for a minute, and send it to your Discord contact point. **What do you set for
-    "no data", and why?**
+3. Create an alert rule on the share of failing requests (*Alerting* → *Alert rules* → *New alert rule*). Fire
+    when more than 5% of requests fail for a minute, and send it to your Discord contact point. What do you set for
+    "no data", and why?
 
     ??? success "Solution"
 
@@ -643,7 +633,7 @@ them.
         * Alert condition: the query is above `0.05` (in the advanced options: *Reduce* with *Last*, then
             *Threshold* is above `0.05`).
         * Folder and evaluation group: any, evaluated every `1m`, with a pending period of `1m`.
-        * *Configure no data and error handling*: set **Alert state if no data** to **Normal**. Until the first error
+        * *Configure no data and error handling*: set *Alert state if no data* to *Normal*. Until the first error
             the error counter has no series at all (the `# HELP`/`# TYPE` exercise), so the query returns no data,
             which here means that nothing has failed. When the traffic stops after some errors, the share becomes
             `0/0 = NaN`, which is not above the threshold either. If the API itself is down, this rule sees nothing.
@@ -665,8 +655,8 @@ them.
     ```
 
     Watch the rule go from *Normal* to *Pending* to *Firing* under *Alerting* → *Alert rules*, and the message arrive
-    in Discord. A few minutes after the traffic stops, a *Resolved* message follows. **How long did it take from the
-    first bad request to the message? Which settings add up to that delay?**
+    in Discord. A few minutes after the traffic stops, a *Resolved* message follows. How long did it take from the
+    first bad request to the message? Which settings add up to that delay?
 
     ??? success "Solution"
 
@@ -675,19 +665,15 @@ them.
         min) and the notification policy's group wait (30 s by default). Each of them trades speed against false alarms:
         a shorter pending period pages you for every short blip.
 
-## OpenTelemetry
-
 Prometheus metrics are one kind of telemetry; logs and traces (the path of one request through several services) are
 the other two. [OpenTelemetry](https://opentelemetry.io/) (OTel) is the vendor-neutral standard for producing all
-three: you instrument your code once with the OTel SDK, and send the data with its protocol, **OTLP**, to an
-**OpenTelemetry Collector** that processes it and forwards it to whatever backend you use. Prometheus itself can take
+three: you instrument your code once with the OTel SDK, and send the data with its protocol, OTLP, to an
+OpenTelemetry Collector that processes it and forwards it to whatever backend you use. Prometheus itself can take
 metrics pushed over OTLP through its [OTLP receiver](https://prometheus.io/docs/guides/opentelemetry/), which is the
 push answer to the autoscaling problem above. We use `prometheus_client` in this course because pull-based metrics are
 the simplest to see and reason about, but in a new production system OTel is a good default.
 
-## Apply it to your project
-
-Do these in project time, not during the module:
+To apply this to your project, do these in project time, not during the module:
 
 1. Instrument your project's API with a request counter, a latency histogram with buckets that fit your latencies, and
     an error counter by reason.
@@ -695,23 +681,23 @@ Do these in project time, not during the module:
     SSH tunnel, with the dashboard and data source provisioned from files in your repository.
 3. Add a Grafana alert on a service metric that notifies a channel your group reads.
 
-## Stop what is billed
+!!! warning "Stop what is billed"
 
-The next module, [Data drifting](data_drifting.md), adds to the same VM and service. When you are done for the day:
+    The next module, [Data drifting](data_drifting.md), adds to the same VM and service. When you are done for the day:
 
-```bash
-export REGION=europe-west1 ZONE=europe-west1-b     # again, if you opened a new terminal
-# The API: allow it to scale to zero (it then costs nothing while idle) ...
-gcloud run services update classifier-api --region=$REGION --min-instances=0
-# ... and stop the VM (you still pay a little for its disk, and for the image in Artifact Registry).
-gcloud compute instances stop monitoring-vm --zone=$ZONE
-```
+    ```bash
+    export REGION=europe-west1 ZONE=europe-west1-b     # again, if you opened a new terminal
+    # The API: allow it to scale to zero (it then costs nothing while idle) ...
+    gcloud run services update classifier-api --region=$REGION --min-instances=0
+    # ... and stop the VM (you still pay a little for its disk, and for the image in Artifact Registry).
+    gcloud compute instances stop monitoring-vm --zone=$ZONE
+    ```
 
-To continue, `gcloud compute instances start monitoring-vm --zone=$ZONE` (the containers start by themselves) and set
-`--min-instances=1` again. When you are done with the session for good, delete everything:
+    To continue, `gcloud compute instances start monitoring-vm --zone=$ZONE` (the containers start by themselves) and set
+    `--min-instances=1` again. When you are done with the session for good, delete everything:
 
-```bash
-gcloud run services delete classifier-api --region=$REGION
-gcloud compute instances delete monitoring-vm --zone=$ZONE
-gcloud artifacts repositories delete monitoring --location=$REGION
-```
+    ```bash
+    gcloud run services delete classifier-api --region=$REGION
+    gcloud compute instances delete monitoring-vm --zone=$ZONE
+    gcloud artifacts repositories delete monitoring --location=$REGION
+    ```
