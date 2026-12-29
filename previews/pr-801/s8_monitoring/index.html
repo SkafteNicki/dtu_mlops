@@ -751,6 +751,8 @@
       
         
       
+        
+      
     
     
     
@@ -871,6 +873,34 @@
     
   
     M8 - Logging
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../s3_reproducibility/agent_safety/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A2 - Agent safety
   
 
     
@@ -2344,10 +2374,13 @@ do those in project time, not during the module.</p>
 <li>Know the four monitoring layers and which signals belong to each</li>
 <li>Be able to instrument an API with Prometheus metrics, run Prometheus and Grafana on an always-on VM that you sized
     yourself, and send an alert on a service metric to a channel</li>
+<li>Understand why scraping a serverless service only works while it runs one instance, and what production systems
+    do instead</li>
 <li>Be able to store a production window and detect data drift against the reference data with a scheduled drift job
     that reports to your monitoring stack, with thresholds you can explain</li>
 <li>Be able to close the loop: turn a production window into labelled data, rerun the data pipeline, retrain, and
     redeploy behind a tested promotion gate, first by hand and then with GitHub Actions</li>
+<li>Know why the holdout set must never enter the training data, and how to keep it out</li>
 <li>Understand what a human approval step before promotion adds and costs</li>
 <li>Be able to roll out a new model with shadow deployments, canary deployments and A/B tests</li>
 </ul>

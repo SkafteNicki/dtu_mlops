@@ -751,6 +751,8 @@
       
         
       
+        
+      
     
     
     
@@ -871,6 +873,34 @@
     
   
     M8 - Logging
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../s3_reproducibility/agent_safety/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A2 - Agent safety
   
 
     
@@ -2530,20 +2560,6 @@ better model gets deployed.</p>
     P -. queried .-&gt; G
     G --&gt;|alert| D[Discord]</code></pre>
 <p>The module takes about 2.5 hours. Steps that take a while say so, so you can plan around them.</p>
-<div class="admonition tip">
-<p class="admonition-title">Learning objectives</p>
-<p>The learning objectives of this module are:</p>
-<ul>
-<li>Know the four monitoring layers and which signals belong to each</li>
-<li>Be able to instrument a Python API with Prometheus counters and histograms, and read the result with PromQL</li>
-<li>Be able to run Prometheus and Grafana with docker compose, with the Grafana data source and dashboard provisioned
-    from files</li>
-<li>Understand why scraping a serverless service only works while it runs one instance, and what production systems
-    do instead</li>
-<li>Be able to run a monitoring stack on a VM you sized yourself, with no monitoring ports open to the
-    internet, and send an alert to a channel</li>
-</ul>
-</div>
 <h2 id="instrumenting-the-api">Instrumenting the API</h2>
 <p>Everything in this module happens in one self-contained folder:
 <a href="https://github.com/SkafteNicki/dtu_mlops/tree/main/s8_monitoring/exercise_files/monitoring_stack"><code>s8_monitoring/exercise_files/monitoring_stack</code></a>.
@@ -3671,7 +3687,7 @@ is easy to misread; <code>4 ms</code> is not.</p>
 <p>Yes: at start-up Grafana loads every JSON file in <code>/etc/grafana/dashboards</code>, which <code>compose.yaml</code> mounts from
 <code>grafana/dashboards/</code> (the provider is configured in <code>grafana/provisioning/dashboards/dashboards.yml</code>). A
 dashboard clicked together by hand would have been deleted with the volume. What lives in files can be
-reviewed, kept in git and moved to a new machine; that is exactly what you do next, when the stack moves to a
+reviewed, kept in git and moved to a new machine, and that is what you do next, when the stack moves to a
 VM. The panels refer to the data source by its uid, <code>prometheus</code>, which is fixed in the provisioning file, so
 the dashboard works on any machine with the same file.</p>
 <p>Grafana 13 exports a dashboard built in its editor as a <em>v2 resource</em> (it starts with
@@ -5121,8 +5137,8 @@ Grafana loads both from the provisioning folder.</p>
 <li>
 <p>Move the stack to the cloud. There the API runs on Cloud Run, as in
     <a href="../../s7_deployment/cloud_deployment/">Cloud Deployment</a>. Prometheus and Grafana can't run there: Cloud Run scales
-    to zero and restarts containers whenever it likes, and a monitoring system has to be running exactly when
-    everything else is not. So they run on an always-on Compute Engine VM, which you size yourself.</p>
+    to zero and restarts containers whenever it likes, and a monitoring system has to keep running while the rest is
+    down. So they run on an always-on Compute Engine VM, which you size yourself.</p>
 <div class="admonition warning">
 <p class="admonition-title">This part costs money</p>
 <p>The VM and the Cloud Run service with a minimum of one instance are billed every hour they exist, whether you
@@ -5217,7 +5233,7 @@ you choose, and what does it cost per month? Write the numbers down; you will ch
     drift job loads images into memory. Prometheus also grows with the number of time series and how long it
     keeps them (15 days by default); <code>docker system df -v</code> tells you the disk side.</li>
 <li>Add headroom, for example 50%: a VM that swaps or kills Prometheus for lack of memory stops monitoring
-    exactly when you need it.</li>
+    under the highest load.</li>
 <li>Pick the smallest machine type above that, and look up its price in the
     <a href="https://cloud.google.com/products/calculator">pricing calculator</a>. Shared-core types (<code>e2-micro</code>,
     <code>e2-small</code>, <code>e2-medium</code>) are cheap and fine for bursty, light load, but check their memory against your
