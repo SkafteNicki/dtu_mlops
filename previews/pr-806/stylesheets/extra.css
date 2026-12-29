@@ -239,6 +239,15 @@ body {
   line-height: 1.25;
 }
 
+/* Module logos float right before the title; on wide screens keep the title
+ * box beside them so its rule does not run through the icons. On phones the
+ * logos take the full row and the title already sits below them. */
+@media screen and (min-width: 45em) {
+  .md-typeset > p:has(img[align="right"]) + h1 {
+    display: flow-root;
+  }
+}
+
 /* Pages that add a horizontal rule right after the title do not need a
  * second line under the heading. */
 .md-typeset h1 + hr {
@@ -831,7 +840,7 @@ body {
 }
 
 /* Module logo top-right: give it a little more breathing room */
-.md-typeset > p:first-child img[align="right"] {
+.md-typeset > p:first-of-type img[align="right"] {
   margin: 0 0 0.5rem 1rem;
 }
 
@@ -915,6 +924,17 @@ body {
   .md-typeset p > a.glightbox > img:not([align="right"]),
   .md-typeset p > img:only-child:not([align="right"]) {
     padding: 0.15rem;
+  }
+
+  /* Module logos form a right-aligned row above the title instead of
+   * squeezing it between floats. */
+  .md-typeset > p:first-of-type:has(img[align="right"]) {
+    text-align: right;
+  }
+
+  .md-typeset > p:first-of-type img[align="right"] {
+    float: none;
+    margin: 0 0 0.5rem 0.5rem;
   }
 }
 
