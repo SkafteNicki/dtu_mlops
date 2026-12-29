@@ -23,7 +23,7 @@ import torch
 from dataset import CLASSES
 from export_labels_solution import snapshot_rows, to_csv, write_snapshot
 from gate_solution import decide
-from label_batch import holdout_fingerprints, land, select, window_images
+from label_batch import create_project, holdout_fingerprints, land, select, window_images
 from PIL import Image
 from pipeline import build, main, read_bronze, split_of  # imports Prefect, which sets up its logging once
 from train_loop import batch_weights, holdout_metrics, load_holdout, store_reference, train_batches, write_evaluation
@@ -72,6 +72,30 @@ def test_landing_writes_a_new_pending_batch_and_skips_holdout_photos(tmp_path: P
     names = land(data_root, BATCH, selected)
     assert sorted(names) == sorted(f"bronze/images/{BATCH}/{i}.png" for i in selected)
     assert data_root.names("bronze/labels/") == []  # pending: no label snapshot yet
+
+
+def test_an_unreadable_holdout_file_stops_the_landing(tmp_path: Path) -> None:
+    """A file in holdout/ that is not an image cannot protect anything: the run stops and names it."""
+    data_root = Storage(str(tmp_path / "data"))
+    data_root.write("holdout/rock/notes.txt", b"not an image")
+    with pytest.raises(SystemExit, match="holdout/rock/notes.txt is not an image"):
+        holdout_fingerprints(data_root)
+
+
+def test_a_project_whose_import_falls_short_is_reported(monkeypatch: pytest.MonkeyPatch) -> None:
+    """If Label Studio never shows every image as a task, the run stops instead of announcing a complete project."""
+    from types import SimpleNamespace
+
+    gcs = SimpleNamespace(create=lambda **_: SimpleNamespace(id=1), sync=lambda **_: None)
+    ls = SimpleNamespace(
+        projects=SimpleNamespace(
+            create=lambda **_: SimpleNamespace(id=7), get=lambda **_: SimpleNamespace(task_number=4)
+        ),
+        import_storage=SimpleNamespace(gcs=gcs),
+    )
+    monkeypatch.setattr("label_batch.time.sleep", lambda _: None)
+    with pytest.raises(SystemExit, match="project 7 has 4 tasks, not 5"):
+        create_project(ls, BATCH, BUCKET, n_images=5)
 
 
 def test_bronze_is_append_only(tmp_path: Path, window: tuple) -> None:

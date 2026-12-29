@@ -69,7 +69,13 @@ def window_images(window: Storage, since: datetime, until: datetime) -> dict[str
 
 def holdout_fingerprints(data_root: Storage) -> dict[str, np.ndarray]:
     """The fingerprint of every image in the holdout set, by its name."""
-    return {name: fingerprint(data) for name, data in data_root.read(data_root.names("holdout/")).items()}
+    fingerprints = {}
+    for name, data in data_root.read(data_root.names("holdout/")).items():
+        try:
+            fingerprints[name] = fingerprint(data)
+        except BadImageError:
+            sys.exit(f"{name} is not an image: remove it from the holdout set")  # it could not protect anything
+    return fingerprints
 
 
 def silver_hashes(data_root: Storage) -> set[str]:
@@ -155,10 +161,10 @@ def create_project(ls, batch: str, data_root: str, n_images: int) -> int:  # noq
     )
     ls.import_storage.gcs.sync(id=storage.id)
     for _ in range(30):  # the import runs in the background; it takes a few seconds
-        if ls.projects.get(id=project.id).task_number == n_images:
-            break
+        if (tasks := ls.projects.get(id=project.id).task_number) == n_images:
+            return project.id
         time.sleep(2)
-    return project.id
+    sys.exit(f"project {project.id} has {tasks} tasks, not {n_images}: check its cloud storage in Label Studio")
 
 
 def main() -> None:
