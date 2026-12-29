@@ -1,0 +1,182 @@
+# The loop, automated: a label snapshot lands in bronze/ -> the pipeline rebuilds silver and gold -> Vertex AI trains
+# and evaluates a candidate -> the promotion gate -> promote and deploy. The same commands you ran by hand.
+# It belongs in YOUR repository (your copy of monitoring_stack) as .github/workflows/loop.yaml.
+name: loop
+run-name: loop for ${{ github.event.client_payload.batch || inputs.batch }}
+
+on:
+  repository_dispatch:
+    types: [new-labels] # fired by export_labels.py --dispatch, or by hand with dispatch.py
+  workflow_dispatch: # or from the Actions tab: loop -> Run workflow
+    inputs:
+      batch:
+        description: The batch whose label snapshot has landed, for example batch-002
+        required: true
+        type: string
+
+# One loop at a time: a run trains on rps-gold:latest, which must be the gold its own pipeline job built.
+concurrency:
+  group: loop
+  cancel-in-progress: false
+
+permissions: {} # nothing by default; each job asks for what it needs
+
+env:
+  BATCH: ${{ github.event.client_payload.batch || inputs.batch }} # untrusted until the first step has checked it
+  PROJECT: ${{ vars.GCP_PROJECT }}
+  REGION: ${{ vars.GCP_REGION }}
+  BUCKET: ${{ vars.GCP_PROJECT }}-monitoring
+  DATA_ROOT: gs://${{ vars.GCP_PROJECT }}-data
+  REPO: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT }}/monitoring
+  WANDB_PROJECT: ${{ vars.WANDB_PROJECT }}
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      id-token: write # to ask GitHub for the token that Workload Identity Federation exchanges
+    outputs:
+      labelled: ${{ steps.snapshot.outputs.labelled }}
+    steps:
+      - name: Check the batch name
+        run: |
+          if [[ ! "$BATCH" =~ ^[a-z0-9][a-z0-9-]{2,62}$ ]]; then
+            echo "::error::the batch name in the event is not lowercase letters, digits and dashes (3 to 63)"
+            exit 1
+          fi
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: ${{ vars.GCP_PROJECT }}
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.DEPLOYER_SA }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Look for the label snapshot
+        id: snapshot
+        run: |
+          gcloud storage ls "$DATA_ROOT" > /dev/null # fails the job if the bucket can't be read
+          if gcloud storage ls "$DATA_ROOT/bronze/labels/$BATCH/labels.csv"; then
+            echo "labelled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "labelled=false" >> "$GITHUB_OUTPUT"
+            echo "$BATCH has no label snapshot yet (a pending batch): nothing to do." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Run the pipeline (Cloud Run job)
+        id: pipeline
+        if: steps.snapshot.outputs.labelled == 'true'
+        run: gcloud run jobs execute rps-pipeline --region="$REGION" --wait
+      - name: Explain a failed pipeline
+        if: failure() && steps.pipeline.outcome == 'failure'
+        run: |
+          echo "The pipeline failed for $BATCH, so nothing was trained. If pandera refused the batch, the log of" \
+            "the execution (linked in the step's output) names the rows. Fix it with a reviewed rule in the" \
+            "pipeline's rules file, never by editing bronze/, then run the loop again." >> "$GITHUB_STEP_SUMMARY"
+
+  train:
+    needs: pipeline
+    if: needs.pipeline.outputs.labelled == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      id-token: write # for Workload Identity Federation
+    outputs:
+      evaluation: ${{ steps.train.outputs.evaluation }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: ${{ vars.GCP_PROJECT }}
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.DEPLOYER_SA }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Train and evaluate a candidate (Vertex AI custom job)
+        id: train
+        run: |
+          EVALUATION="$DATA_ROOT/evaluations/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.json"  # new for every attempt
+          echo "evaluation=$EVALUATION" >> "$GITHUB_OUTPUT"
+          bash train_on_vertex.sh "$EVALUATION"
+
+  gate:
+    needs: train
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write # for Workload Identity Federation
+    outputs:
+      decision: ${{ steps.gate.outputs.decision }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: ${{ vars.GCP_PROJECT }}
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.DEPLOYER_SA }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Download the evaluation
+        env:
+          EVALUATION: ${{ needs.train.outputs.evaluation }}
+        run: gcloud storage cp "$EVALUATION" evaluation.json
+      - name: Apply the promotion gate
+        id: gate
+        run: python3 gate.py evaluation.json | tee -a "$GITHUB_STEP_SUMMARY" # the standard library is enough
+      - name: Show the evaluation
+        run: |
+          jq -r '"", "| | model version | holdout accuracy | n |", "| --- | --- | --- | --- |",
+            (("candidate", "live") as $m | "| \($m) | \(.[$m].model_version) | \(.[$m].accuracy) | \(.[$m].n) |"),
+            "", "W&B evaluate run: \(.wandb_run)"' evaluation.json >> "$GITHUB_STEP_SUMMARY"
+
+  promote:
+    needs: [train, gate]
+    if: needs.gate.outputs.decision == 'promote'
+    environment: production # the job waits until a required reviewer approves it
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write # for Workload Identity Federation
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: ${{ vars.GCP_PROJECT }}
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.DEPLOYER_SA }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Download the evaluation
+        env:
+          EVALUATION: ${{ needs.train.outputs.evaluation }}
+        run: gcloud storage cp "$EVALUATION" evaluation.json
+      - name: Fetch the candidate's checkpoint
+        id: promote
+        env:
+          WANDB_API_KEY: ${{ secrets.WANDB_API_KEY }}
+        run: uv run --no-project --with wandb==0.23.0 python promote.py fetch evaluation.json
+      - name: Build, push and deploy the API with the promoted model
+        env:
+          MODEL_VERSION: ${{ steps.promote.outputs.model_version }}
+        run: |
+          [[ "$MODEL_VERSION" =~ ^sha-[0-9a-f]{8}$ ]] || { echo "::error::not a model version"; exit 1; }
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+          docker build --platform linux/amd64 -f api.dockerfile -t "$REPO/classifier-api:$MODEL_VERSION" .
+          docker push "$REPO/classifier-api:$MODEL_VERSION"
+          gcloud run deploy classifier-api --image="$REPO/classifier-api:$MODEL_VERSION" --region="$REGION"
+      - name: Move the production alias to the candidate, now that it serves
+        env:
+          WANDB_API_KEY: ${{ secrets.WANDB_API_KEY }}
+          MODEL_VERSION: ${{ steps.promote.outputs.model_version }}
+        run: |
+          uv run --no-project --with wandb==0.23.0 python promote.py alias evaluation.json
+          echo "Promoted $MODEL_VERSION: deployed, and the alias production moved." >> "$GITHUB_STEP_SUMMARY"
