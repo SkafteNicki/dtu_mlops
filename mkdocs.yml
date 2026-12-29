@@ -1,4 +1,5 @@
 site_name: DTU-MLOps
+site_description: DTU course 02476 - Machine Learning Operations.
 docs_dir: .
 site_dir: ../site
 repo_url: https://github.com/SkafteNicki/dtu_mlops
@@ -18,14 +19,16 @@ theme:
     view: material/eye
   palette:
     # Palette toggle for light mode
-    - scheme: default
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
       primary: custom
       accent: custom
       toggle:
         icon: material/brightness-7
         name: Switch to dark mode
     # Palette toggle for dark mode
-    - scheme: slate
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
       primary: custom
       accent: custom
       toggle:
@@ -35,6 +38,8 @@ theme:
     - navigation.instant
     - navigation.indexes
     - navigation.footer
+    - navigation.top
+    - toc.follow
     - content.code.copy
     - content.code.annotate
     - content.action.edit
