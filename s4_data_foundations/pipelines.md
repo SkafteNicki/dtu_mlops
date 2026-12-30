@@ -173,7 +173,9 @@ We split our pipeline into two flows, and later run the second one in a containe
     ??? success "Solution"
 
         ```python
-        download_batches = step(layers.download_batches, retries=3, retry_delay_seconds=[1, 2, 4])
+        download_batches = task(
+            layers.download_batches, cache_policy=NO_CACHE, retries=3, retry_delay_seconds=[1, 2, 4]
+        )
         ```
 
         ```txt
@@ -259,7 +261,7 @@ We split our pipeline into two flows, and later run the second one in a containe
 
     <figure markdown>
     ![A failed build in the Prefect UI](../figures/prefect_failed_run.png){ width="800" }
-    <figcaption> The build with the broken batch. Below the timeline are the logs of the run. </figcaption>
+    <figcaption> The build with the broken batch. In the UI, the logs of the run are below this timeline. </figcaption>
     </figure>
 
     ??? success "Solution"
@@ -310,6 +312,8 @@ The image takes the data root as an argument, so that the same image can work on
 
 2. Write `pipeline.dockerfile` in the root of your project. Start from your `train.dockerfile`:
 
+    * Use a `uv` image with a Python version that `requires-python` in your `pyproject.toml` allows. Otherwise
+        `uv` installs another Python in a folder that only `root` can read, and exercise 4 fails.
     * Copy `pyproject.toml`, `uv.lock` and `README.md`, install the packages, and only then copy `src/`. No `data/`.
     * Install with `uv sync --locked --no-dev`. `--locked` stops the build if `uv.lock` does not fit `pyproject.toml`,
         instead of choosing new versions.

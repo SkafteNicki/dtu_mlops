@@ -350,8 +350,8 @@ and the commit that W&B stores with every run also tells which rules were used.
 
 4. (Optional) Not every surprise is an error. A batch with hardly any `scissors` may be a mistake, or somebody took
     their photos that way. Write a check that every class makes up at least 10% of every batch, and let it warn instead
-    of fail, with `@pa.dataframe_check(raise_warning=True)`. Turn W&B off again, and try it on the scratch data root.
-    Which of your other checks could be a warning?
+    of fail, with `@pa.dataframe_check(raise_warning=True)`. Turn W&B off again, try it on the scratch data root, and
+    turn W&B back on. Which of your other checks could be a warning?
 
     ??? success "Solution"
 

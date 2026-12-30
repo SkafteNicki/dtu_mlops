@@ -148,7 +148,9 @@ export WANDB_PROJECT=s8-monitoring
             exported does.
         * Build the image in your own project too, with your own `pipeline.dockerfile`. The entrypoint takes the same
             arguments, so the Cloud Run job is created with the same command. To have W&B record your commit, run
-            `COMMIT=$(git rev-parse HEAD)` in your project and add `,WANDB_GIT_COMMIT=$COMMIT` to `--set-env-vars`.
+            `COMMIT=$(git rev-parse HEAD)` in your project and add `,WANDB_GIT_COMMIT=$COMMIT` to `--set-env-vars`. The
+            job keeps that value when it gets a new image. Set `COMMIT` again after you commit a new rule, and add
+            `--update-env-vars=WANDB_GIT_COMMIT=$COMMIT` to `gcloud run jobs update`.
         * The rules are in `src/<project_name>/silver_rules.csv`, and there is no `--rules` option. The small experiment
             with the label `lizard` is written for the stand-in: run it with that one.
         * Your schema refuses images smaller than 64 x 64 pixels, which the stand-in accepts.

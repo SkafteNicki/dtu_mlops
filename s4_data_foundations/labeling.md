@@ -277,7 +277,8 @@ edit, and could contain half a batch. We write our own script, which has two rul
         bronze/labels/batch-001/labels.csv exists: a label snapshot is written once and never changed
         ```
 
-5. Rebuild the layers. You don't have to change `layers.py`. Keep the old silver table, commit, and build:
+5. Rebuild the layers. You don't have to change `layers.py`. Keep the old silver table (on Windows with `copy` and
+    backslashes in the paths), commit, and build:
 
     ```bash
     cp data/silver/images.parquet data/old_silver.parquet
