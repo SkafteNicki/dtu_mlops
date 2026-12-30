@@ -9,6 +9,13 @@
 
     [:octicons-arrow-right-24: M9: Data layers & versioning](data_layers.md)
 
+- ![](../figures/icons/labelstudio.png){align=right : style="height:100px;width:100px"}
+
+    Learn how to label a batch of images in Label Studio, and how to store the labels such that you always know
+    which labels a model was trained on
+
+    [:octicons-arrow-right-24: M10: Labeling](labeling.md)
+
 </div>
 
 So far the data has been the part of our project that never changed. We downloaded a folder of images on the first day
@@ -39,4 +46,5 @@ with your training, and in [Monitoring](../s8_monitoring/README.md) you rerun it
     * Know what the bronze, silver and gold layers hold, and why bronze is append-only
     * Be able to write a deterministic data pipeline and check that it is deterministic
     * Be able to split a dataset such that the split survives new data
+    * Be able to label a batch of images and store the labels as a snapshot that never changes
     * Be able to record the lineage from bronze to trained model, and use it to find the data behind a model

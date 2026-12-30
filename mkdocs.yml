@@ -59,6 +59,7 @@ markdown_extensions:
       line_spans: __span
       pygments_lang_class: true
   - pymdownx.inlinehilite
+  - pymdownx.keys
   - pymdownx.snippets
   - pymdownx.superfences:
       custom_fences:
@@ -138,6 +139,7 @@ nav:
   - S4 - Data foundations 🗄️:
     - s4_data_foundations/README.md
     - M9 - Data layers & versioning: s4_data_foundations/data_layers.md
+    - M10 - Labeling: s4_data_foundations/labeling.md
   - S5 - Continuous Integration ✔️:
     - s5_continuous_integration/README.md
     - M12 - Unit testing: s5_continuous_integration/unittesting.md

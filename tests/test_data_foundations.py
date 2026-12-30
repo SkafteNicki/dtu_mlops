@@ -361,3 +361,177 @@ def test_train_gold(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     assert (artifact.name, artifact.type, list(artifact.files)) == ("rps-classifier", "model", ["model.pth"])
     assert artifact.metadata == {"test_accuracy": run.summary["test_accuracy"]}
     model.MyAwesomeModel().load_state_dict(torch.load(tmp_path / "models/model.pth"))
+
+
+# --- labeling ------------------------------------------------------------------------------------------------------
+BATCH_IMAGES = [f"bronze/images/batch-001/img-{i:03d}.png" for i in range(5)]
+
+
+def annotation(label: str = "rock", **changes: object) -> dict:
+    """An annotation as Label Studio 1.23.2 exports it."""
+    result = {"value": {"choices": [label]}, "from_name": "label", "to_name": "image", "type": "choices"}
+    exported = {"completed_by": 1, "was_cancelled": False, "updated_at": "2026-12-30T14:37:53.401466Z"}
+    return exported | {"result": [result]} | changes
+
+
+def label_task(path: str, *annotations: dict) -> dict:
+    """A task as Label Studio 1.23.2 exports it."""
+    return {"id": 1, "data": {"image": f"/data/local-files/?d={path}"}, "annotations": list(annotations)}
+
+
+@pytest.fixture
+def labeled() -> list[dict]:
+    """The export of a completely labeled batch, not in the order of the images."""
+    return [label_task(path, annotation()) for path in reversed(BATCH_IMAGES)]
+
+
+def run_snapshot(monkeypatch: pytest.MonkeyPatch, tasks: list[dict], data_root: str) -> object:
+    """Run the command as a student does, with ``tasks`` as the export of Label Studio."""
+    import snapshot_labels
+
+    monkeypatch.setattr(snapshot_labels, "export_tasks", lambda batch: tasks)
+    app = typer.Typer()
+    app.command()(snapshot_labels.main)
+    return CliRunner().invoke(app, ["--batch", "batch-001", "--data-root", data_root])
+
+
+def test_snapshot_is_complete_sorted_and_in_utc(
+    monkeypatch: pytest.MonkeyPatch, download: Path, data_root: str, labeled: list[dict]
+) -> None:
+    """The snapshot has the format of batch-000, a skipped annotation does not count, and the batch joins silver."""
+    layers.land_batches(str(download), data_root)
+    before = files(data_root)
+    skipped = annotation(was_cancelled=True, result=[])
+    late = annotation("paper", completed_by=7, updated_at="2026-12-31T00:30:00+01:00")
+    labeled[-1] = label_task(BATCH_IMAGES[0], skipped, late)
+    result = run_snapshot(monkeypatch, labeled, data_root)
+    assert result.exit_code == 0, result.output
+    after = files(data_root)
+    snapshot = after.pop("bronze/labels/batch-001/labels.csv").decode()
+    assert after == before
+    assert snapshot.splitlines() == [
+        before["bronze/labels/batch-000/labels.csv"].decode().splitlines()[0],
+        f"{BATCH_IMAGES[0]},paper,label-studio:7,2026-12-30T23:30:00Z",
+        *[f"{path},rock,label-studio:1,2026-12-30T14:37:53Z" for path in BATCH_IMAGES[1:]],
+    ]
+    assert len(silver_of(data_root)) == 3 * PER_CLASS + 5
+
+
+def test_snapshot_is_written_once(
+    monkeypatch: pytest.MonkeyPatch, download: Path, data_root: str, labeled: list[dict]
+) -> None:
+    """A second run fails and keeps the first snapshot."""
+    layers.land_batches(str(download), data_root)
+    assert run_snapshot(monkeypatch, labeled, data_root).exit_code == 0
+    before = files(data_root)
+    changed = [label_task(path, annotation("scissors")) for path in BATCH_IMAGES]
+    result = run_snapshot(monkeypatch, changed, data_root)
+    assert result.exit_code == 1
+    assert "written once and never changed" in result.output
+    assert files(data_root) == before
+
+
+@pytest.mark.parametrize(
+    ("broken", "problem"),
+    [
+        ([], f"{BATCH_IMAGES[0]} has no task"),
+        ([label_task(BATCH_IMAGES[0])], "has 0 annotations"),
+        ([label_task(BATCH_IMAGES[0], annotation(), annotation())], "has 2 annotations"),
+        ([label_task(BATCH_IMAGES[0], annotation(was_cancelled=True))], "has 0 annotations"),
+        ([label_task(BATCH_IMAGES[0], annotation("lizard"))], "lizard"),
+        ([label_task(BATCH_IMAGES[0], annotation(result=[]))], "has the label []"),
+        ([label_task(BATCH_IMAGES[0].replace("batch-001", "batch-000"), annotation())], "not an image of this batch"),
+        ([label_task(BATCH_IMAGES[0], annotation())] * 2, f"{BATCH_IMAGES[0]} is in 2 tasks"),
+    ],
+    ids=["no task", "no annotation", "two", "cancelled", "unknown label", "no choice", "other batch", "two tasks"],
+)
+def test_incomplete_batch_writes_nothing(
+    monkeypatch: pytest.MonkeyPatch, download: Path, data_root: str, labeled: list[dict], broken: list, problem: str
+) -> None:
+    """Every kind of broken task is named, and bronze does not change."""
+    layers.land_batches(str(download), data_root)
+    before = files(data_root)
+    result = run_snapshot(monkeypatch, labeled[:-1] + broken, data_root)
+    assert result.exit_code == 1
+    assert problem in result.output
+    assert files(data_root) == before
+
+
+def test_snapshot_needs_a_batch_in_bronze(monkeypatch: pytest.MonkeyPatch, data_root: str) -> None:
+    """A misspelled batch does not become an empty snapshot."""
+    result = run_snapshot(monkeypatch, [], data_root)
+    assert result.exit_code == 1
+    assert "no images in bronze/images/batch-001" in result.output
+    assert files(data_root) == {}
+
+
+def test_image_path_from_windows_and_with_escapes() -> None:
+    """Label Studio escapes the path, and on Windows it has backslashes."""
+    import snapshot_labels
+
+    assert snapshot_labels.image_path(label_task("bronze%5Cimages%5Cbatch-001%5Cimg%20000.png")) == (
+        "bronze/images/batch-001/img 000.png"
+    )
+
+
+def test_export_uses_the_project_of_the_batch(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The project is found by its name, and a missing or ambiguous one stops the script."""
+    import snapshot_labels
+
+    titles = ["batch-000", "batch-001", "batch-002", "batch-002"]
+    projects = SimpleNamespace(
+        list=lambda: [SimpleNamespace(id=i, title=title) for i, title in enumerate(titles)],
+        exports=SimpleNamespace(as_json=lambda project_id: [project_id]),
+    )
+    monkeypatch.setenv("LABEL_STUDIO_API_KEY", "x")
+    monkeypatch.setattr(snapshot_labels, "LabelStudio", lambda **kwargs: SimpleNamespace(projects=projects))
+    assert snapshot_labels.export_tasks("batch-001") == [1]
+    for batch, found in [("batch-002", 2), ("batch-003", 0)]:
+        with pytest.raises(SystemExit, match=f"named {batch}, found {found}"):
+            snapshot_labels.export_tasks(batch)
+
+
+def test_label_config_offers_the_classes_of_the_pipeline() -> None:
+    """The choices in Label Studio are spelled as the labels of batch-000."""
+    import xml.etree.ElementTree as ET
+
+    config = ET.parse(EXERCISE_FILES / "rps_label_config.xml")  # noqa: S314  (our own file)
+    assert [choice.get("value") for choice in config.iter("Choice")] == layers.CLASSES
+
+
+def test_label_agreement(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture) -> None:
+    """The images are matched by path, and kappa corrects for chance."""
+    import label_agreement
+
+    def labels_csv(labels: list[str]) -> str:
+        rows = [f"img-{i}.png,{label}" for i, label in enumerate(labels)]
+        return "\n".join(["image,label", *rows]) + "\n"
+
+    (tmp_path / "bronze/labels/batch-001").mkdir(parents=True)
+    (tmp_path / "bronze/labels/batch-001/labels.csv").write_text(labels_csv(["paper", "rock", "scissors", "rock"] * 3))
+    (tmp_path / "reference.csv").write_text(labels_csv(["paper", "rock", "scissors", "paper"] * 3))
+    monkeypatch.setattr(label_agreement, "hf_hub_download", lambda *args, **kwargs: tmp_path / "reference.csv")
+    label_agreement.main(str(tmp_path))
+    out = capsys.readouterr().out
+    assert [line.split()[0] for line in out.splitlines()[1:4]] == ["img-3.png", "img-7.png", "img-11.png"]
+    assert "agreement: 0.750, Cohen's kappa: 0.636" in out
+
+
+def test_label_quality_finds_a_wrong_label(tmp_path: Path, capsys: pytest.CaptureFixture) -> None:
+    """The one wrong label among easy images is ranked first."""
+    import label_quality
+
+    rows = []
+    for i in range(90):
+        color = [0, 0, 0]
+        color[i % 3] = 200 + i % 50
+        buf = io.BytesIO()
+        Image.new("RGB", (64, 64), tuple(color)).save(buf, format="PNG")
+        path = f"bronze/images/batch-000/img-{i:03d}.png"
+        write(str(tmp_path), path, buf.getvalue())
+        rows.append({"path": path, "label": layers.CLASSES[(i + (i == 40)) % 3], "split": layers.SPLITS[i % 5 % 3]})
+    silver = pd.DataFrame(rows)
+    layers.save_silver(silver, str(tmp_path))
+    layers.save_gold(layers.build_gold(silver, str(tmp_path)), str(tmp_path))
+    label_quality.main(str(tmp_path), top=1)
+    assert capsys.readouterr().out.splitlines()[1].split()[:3] == [rows[40]["path"], "scissors", "rock"]

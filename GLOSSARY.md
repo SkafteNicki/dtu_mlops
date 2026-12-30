@@ -22,6 +22,11 @@ _Avoid_: processed data, features, training set (that is only its train split)
 The folder or bucket that holds `bronze/`, `silver/` and `gold/`; every path in the pipeline is relative to it.
 _Avoid_: data directory, base path
 
+**Reference labels**:
+The labels of `batch-001` that come with the dataset, under `reference/`; a second annotator to compare with, not the
+truth, and the catch-up path for whoever can't label.
+_Avoid_: ground truth, gold labels
+
 **Silver rule**:
 A git-tracked row in `silver_rules.csv` that drops or relabels one image on the way from bronze to silver, and says
 why.
