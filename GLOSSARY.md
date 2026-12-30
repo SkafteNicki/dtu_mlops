@@ -20,9 +20,34 @@ _Avoid_: production data, request log, live data, inference log
 The data the live model was trained on, found through the model's lineage; drift is measured against it.
 _Avoid_: baseline, training distribution, reference dataset
 
+**Drift job**:
+The scheduled batch job that compares a production window with the reference data of the model version that answered
+it, and pushes the result to a Prometheus Pushgateway.
+_Avoid_: drift detector, drift service, drift API
+
 **Holdout set**:
 A fixed set of real photos used only to compare a candidate model with the live model; it never enters `bronze/`.
 _Avoid_: test set, validation set, evaluation set
+
+## Closing the loop
+
+**Pending batch**:
+A batch of images in `bronze/` that has no label snapshot yet; the pipeline skips it until it is labelled.
+_Avoid_: unlabelled batch, raw batch, new data
+
+**Label snapshot**:
+The `bronze/labels/<batch>/labels.csv` file written once from a labelling export, after the whole batch has been
+labelled and checked; it is never edited, and wrong labels are fixed by reviewed rules in the pipeline.
+_Avoid_: label export, annotations file, label sync
+
+**Promotion gate**:
+The pure function that compares the holdout metrics of the candidate model and the live model and returns `promote` or
+`keep`; missing, invalid or incomparable metrics keep the live model.
+_Avoid_: quality gate, model check, champion-challenger test
+
+**Promotion**:
+Deploying the candidate model as the new live model and moving the W&B `production` alias to it, in that order.
+_Avoid_: release, rollout, model push
 
 ## Deployment
 

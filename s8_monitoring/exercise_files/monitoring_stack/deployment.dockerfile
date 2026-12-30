@@ -10,7 +10,8 @@ COPY requirements.txt .
 RUN uv pip install --system --no-cache torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu \
     && uv pip install --system --no-cache -r requirements.txt
 
-COPY dataset.py model.py api.py faulty_api.py ./
+# api.py imports window.py (the production window from Data drifting); it stays off unless STORAGE_URI is set.
+COPY dataset.py model.py window.py api.py faulty_api.py ./
 # Both checkpoints are baked into the image: models/v1.pth (live) and models/v2.pth (candidate).
 COPY models/v1.pth models/v2.pth models/
 
