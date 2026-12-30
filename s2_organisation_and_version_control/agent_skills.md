@@ -37,7 +37,9 @@ description, the agent reads the full SKILL.md instructions. The agent follows t
 bundled code or loading referenced files into its context window only as needed. This 3-stage process is called
 *progressive disclosure*.
 
-**Why use agent skills.** Skills' primary reason to exist is to avoid filling up the context window with unnecessary
+**Why use agent skills.** 
+
+Skills' primary reason to exist is to avoid filling up the context window with unnecessary
 information. Without them, your AI agent would reach the 'Dumb Zone' mentioned in the
 [Set up a coding agent](../s1_development_environment/coding_agent.md) module a lot faster. However, skills also give
 the agent:
@@ -90,7 +92,9 @@ The file should contain name and description encapsulated by three hyphen-minuse
           opencode/autoinvoke: false  # Set to false to prevent the agent from calling it by itself
         ```
 
-**Best practices.** Skills are essential for utilizing agents to their fullest potential. However, they are a tool
+**Best practices.** 
+
+Skills are essential for utilizing agents to their fullest potential. However, they are a tool
 designed for a specific purpose and they should be written with that in mind. Here are some best practices designed by
 [Mihail Eric](https://docs.google.com/presentation/d/15bPu5c-i8D8McTh6l7SpUPk2n9M_Y-CdDQLfyzL8RD8/edit?slide=id.g37c53c6a7a5_0_3#slide=id.g37c53c6a7a5_0_3).
 
@@ -110,7 +114,9 @@ designed for a specific purpose and they should be written with that in mind. He
     - Put requirements that must always happen in hooks or tests
     - Leave documentation as a last resort
 
-**Debugging best practices.** Most problems with a skill have a simple fix:
+**Debugging best practices.** 
+
+Most problems with a skill have a simple fix:
 
 | Problem | Fix |
 | ------- | --- |
