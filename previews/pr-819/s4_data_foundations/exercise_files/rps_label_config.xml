@@ -1,0 +1,8 @@
+<View>
+  <Image name="image" value="$image"/>
+  <Choices name="label" toName="image" choice="single" required="true" showInline="true">
+    <Choice value="paper" hotkey="1"/>
+    <Choice value="rock" hotkey="2"/>
+    <Choice value="scissors" hotkey="3"/>
+  </Choices>
+</View>
