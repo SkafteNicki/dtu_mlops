@@ -44,13 +44,13 @@ information. Without them, your AI agent would reach the 'Dumb Zone' mentioned i
 [Set up a coding agent](../s1_development_environment/coding_agent.md) module a lot faster. However, skills also give
 the agent:
 
-* **Domain expertise.** Capture specialised knowledge - from connecting to DTU HPC to getting the correct
+* Domain expertise: Capture specialised knowledge - from connecting to DTU HPC to getting the correct
     Overleaf-formatted text
-* **Reproducible workflows.** Turn multi-step tasks into consistent, auditable procedures. Even when a
+* Reproducible workflows: Turn multi-step tasks into consistent, auditable procedures. Even when a
     new session, or the agent of a teammate, gets the same task, the result has the same structure.
-* **Cross-product reuse.** The skills you build can be reused by yourself in different projects or shared across your
+* Cross-product reuse: The skills you build can be reused by yourself in different projects or shared across your
     project team in for instance the MLOps course.
-* **Modular.** Replace or upgrade skills without changing the whole system - You can plug & play with skills from
+* Modular: Replace or upgrade skills without changing the whole system - You can plug & play with skills from
     different authors. ALWAYS read a skill before installing it, since it can contain dangerous scripts that your agent
     will follow automatically.
 
@@ -60,9 +60,9 @@ Creating a skill is as simple as creating one file `.agents/skills/<skill-name>/
 
 The file should contain name and description encapsulated by three hyphen-minuses `---` and then the body.
 
-1. `name`: A short identifier for the skill. Must match the folder name.
-2. `description`: Tells the agent when to use this skill. This is how the agent decides whether to activate it.
-3. **The body**: Instructions the agent follows when the skill activates. In the example below, the agent is told how to
+1. name: A short identifier for the skill. Must match the folder name.
+2. description: Tells the agent when to use this skill. This is how the agent decides whether to activate it.
+3. The body: Instructions the agent follows when the skill activates. In the example below, the agent is told how to
     review code.
 
 ??? note ".agents/skills/code-review/SKILL.md Example"
@@ -105,8 +105,7 @@ designed for a specific purpose and they should be written with that in mind. He
     default? If not, delete the sentence.
 * Don't put all information in the SKILL.md file, but use references so the agent can load them when it needs them.
 * Keep a verification skill so the agent checks its own work
-* Maintain your own collection of skills that you can easily port across projects and keep updating them. This course
-    recommends the [AIHero Skills](https://www.aihero.dev/skills)
+* Maintain your own collection of skills that you can easily port across projects and keep updating them.
 
 !!! tip "What does not belong in a skill"
 
