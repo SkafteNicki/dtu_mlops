@@ -5,6 +5,7 @@ exclude_docs: |
   docs/agents/
   docs/adr/
   GLOSSARY.md
+  s9_scalable_applications/exercise_files/autoresearch_*
 repo_url: https://github.com/SkafteNicki/dtu_mlops
 edit_uri: edit/main/
 copyright: Copyright &copy; 2021 - 2026 Nicki Skafte Detlefsen
@@ -151,6 +152,7 @@ nav:
     - M22 - Distributed Data Loading: s9_scalable_applications/data_loading.md
     - O11 - Distributed Training: s9_scalable_applications/distributed_training.md
     - O12 - Scalable Inference: s9_scalable_applications/inference.md
+    - A10 - Autoresearch-style Optimisation: s9_scalable_applications/autoresearch-style-optimisation.md
   - S10 - Extra 🔥:
     - s10_extra/README.md
     - O13 - Debugging: s10_extra/debugging.md

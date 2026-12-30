@@ -29,6 +29,12 @@
 
     [:octicons-arrow-right-24: O12: Scalable Inference](inference.md)
 
+- ![](../figures/icons/profiler.png){align=right : style="height:100px;width:100px"}
+
+    Learn how to let a coding agent optimise your training code in a loop where every change is measured
+
+    [:octicons-arrow-right-24: A10: Autoresearch-style Optimisation](autoresearch-style-optimisation.md)
+
 </div>
 
 This module is all about scaling the applications that we are building. Here we are going to use a very narrow
