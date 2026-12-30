@@ -188,9 +188,8 @@ metrics. This allows for better iteration of models and training procedure.
         * The exact command used to launch the run.
         * The exact system environment (OS, Python version, installed packages, etc.) used for the run.
 
-        If you go to the `Files` tab you will also find that it has taken a snapshot of the script that was run (but
-        not the full source code) and created a `requirements.txt` file with the installed packages. The steps to
-        reproduce the run would then be:
+        If you go to the `Files` tab you will also find that it has created a `requirements.txt` file with the
+        installed packages. The steps to reproduce the run would then be:
 
         * Git clone the repository.
         * Checkout the specific commit hash.
