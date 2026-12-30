@@ -224,7 +224,7 @@ sent to the candidate. Users only receive the answer from the live model, while 
 and compared afterwards.
 
 <figure markdown>
-![Image](../figures/shadow_testing.svg){ width="400" }
+![Image](figures/shadow_testing.svg){ width="400" }
 <figcaption>
 In a shadow deployment the load balancer mirrors production traffic to the new version. Only the responses from
 version 1 are returned to the user.
@@ -434,7 +434,7 @@ which also shows what the tools do under the hood.
         non-empty row, because the live model predicted *rock* for every photo.
 
         <figure markdown>
-        ![Image](../figures/shadow_analysis.png){ width="800" }
+        ![Image](figures/shadow_analysis.png){ width="800" }
         </figure>
 
 7. Based on the analysis, can you conclude that the shadow model is better than the primary model? What would you
@@ -482,7 +482,7 @@ took into coal mines: if the canary got sick, the miners knew there was a proble
 something is wrong with the candidate, only the small share of users routed to the canary is affected.
 
 <figure markdown>
-![Image](../figures/canary_deployment.svg){ width="800" }
+![Image](figures/canary_deployment.svg){ width="800" }
 <figcaption>
 A canary deployment gradually moves traffic from version 1 to version 2: (A) all users are on version 1, (B) a few
 users are routed to version 2, (C) most users are routed to version 2, and (D) all users are on version 2.
@@ -635,8 +635,8 @@ and `variant="canary"` (version b).
         5%.
 
         <figure markdown>
-        ![Image](../figures/canary_rollout_success.png){ width="800" }
-        ![Image](../figures/canary_rollout_rollback.png){ width="800" }
+        ![Image](figures/canary_rollout_success.png){ width="800" }
+        ![Image](figures/canary_rollout_rollback.png){ width="800" }
         <figcaption>
         Top: a healthy canary is promoted to 100%. Bottom: a canary with a 5% failure rate is rolled back.
         </figcaption>
@@ -792,7 +792,7 @@ only systematic difference between the two groups is the version they are using,
 is larger than what we would expect by chance can be attributed to the candidate.
 
 <figure markdown>
-![Image](../figures/a_b_testing_example.png){ width="500" }
+![Image](figures/a_b_testing_example.png){ width="500" }
 <figcaption>
 A classic A/B test from web development: does the color of the button affect how many users click it? Users are
 randomly split into two groups, and the click rates are compared with a statistical test.
@@ -801,7 +801,7 @@ randomly split into two groups, and the click rates are compared with a statisti
 </figure>
 
 <figure markdown>
-![Image](../figures/a_b_testing.svg){ width="500" }
+![Image](figures/a_b_testing.svg){ width="500" }
 <figcaption>
 In an A/B test the load balancer routes users to different versions based on routing rules.
 <a href="https://web.archive.org/web/20240428093229/https://cloud.google.com/architecture/application-deployment-and-testing-strategies">
@@ -852,7 +852,7 @@ The smaller the improvement you want to detect, the more samples you need. The r
 MDE requires roughly four times as many samples.
 
 <figure markdown>
-![Image](../figures/ab_power_curve.png){ width="600" }
+![Image](figures/ab_power_curve.png){ width="600" }
 <figcaption>
 Required number of samples per group for detecting an improvement in accuracy from a baseline of 92%, as a function
 of the minimum detectable effect. The y-axis is logarithmic.
@@ -1032,7 +1032,7 @@ used.
         two variants.
 
         <figure markdown>
-        ![Image](../figures/ab_peeking.png){ width="800" }
+        ![Image](figures/ab_peeking.png){ width="800" }
         </figure>
 
 8. (Optional) Run an A/B test on Cloud Run. Deploy the router as its own Cloud Run service, from the same image as the

@@ -20,7 +20,7 @@ offers. We are going to be working with around 10 of these services throughout t
 the exercises early I highly recommend that you deep dive more into the Google Cloud Platform.
 
 <figure markdown>
-![Image](../figures/gcp_services.png){ width="1000"  }
+![Image](figures/gcp_services.png){ width="1000"  }
 <figcaption> <a href="https://github.com/priyankavergadia/google-cloud-4-words"> Image credit </a> </figcaption>
 </figure>
 
@@ -40,13 +40,13 @@ As the first step, we are going to get you some Google Cloud credits.
 2. Log in to the homepage of GCP. It should look like this:
 
     <figure markdown>
-    ![Image](../figures/gcp1.PNG){ width="800"  }
+    ![Image](figures/gcp1.png){ width="800"  }
     </figure>
 
 3. Go to billing and make sure that your account is showing $50 of cloud credit.
 
     <figure markdown>
-    ![Image](../figures/gcp2.PNG){ width="800"  }
+    ![Image](figures/gcp2.png){ width="800"  }
     </figure>
 
     Make sure to also check out the `Reports` throughout the course. When you are starting to use some of the cloud
@@ -56,7 +56,7 @@ As the first step, we are going to get you some Google Cloud credits.
 4. One way to stay organized within GCP is to create projects.
 
     <figure markdown>
-        ![Image](../figures/gcp3.PNG){ width="800"  }
+        ![Image](figures/gcp3.png){ width="800"  }
     </figure>
 
     Create a new project called `dtumlops`. When you click `Create` you should get a notification that the project
@@ -177,7 +177,7 @@ person you want to share the project with and give them either `Viewer`, `Editor
 you want them to be able to do. The figure below shows how to do this.
 
 <figure markdown>
-![Image](../figures/gcp_iam_group.png){ width="1000" }
+![Image](figures/gcp_iam_group.png){ width="1000" }
 </figure>
 
 What we are going to go through right now is how to increase the quotas for how many GPUs you have available for your
@@ -222,7 +222,7 @@ sometimes change). We will in the exercises below try to increase it.
     6. After sending your request you can try clicking the `Increase Requests` tab to see the status of your request.
 
         <figure markdown>
-        ![Image](../figures/quotas.PNG){ width="1000" }
+        ![Image](figures/quotas.png){ width="1000" }
         <figcaption>
         Note that the exact name of the quota in the screenshot may have changed since Google sometimes updates their
         naming convention.
@@ -237,7 +237,7 @@ machine learning models using Vertex AI in the [next module](using_the_cloud.md)
 need to ask for a quota increase for that service as well.
 
 <figure markdown>
-![Image](../figures/gcp_quotas.png){ width="1000" }
+![Image](figures/gcp_quotas.png){ width="1000" }
 </figure>
 
 Finally, we want to note that a quota increase is sometimes not allowed within 24 hours of creating an account. If your

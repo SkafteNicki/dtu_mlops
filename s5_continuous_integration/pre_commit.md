@@ -26,7 +26,7 @@ Pre-commit simply works by inserting whatever workflow we want to automate in be
 afterwards would do a `git push`.
 
 <figure markdown>
-![Image](../figures/pre_commit.png){ width="700" }
+![Image](figures/pre_commit.png){ width="700" }
 <figcaption>
 <a href="https://ljvmiranda921.github.io/notebook/2018/06/21/precommits-using-black-and-flake8/"> Image credit </a>
 </figcaption>

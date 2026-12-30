@@ -17,7 +17,7 @@ keep in mind when we are talking about good coding practice is *consistency*. In
 how you choose to style your code, etc., the important part is that you are consistent about it.
 
 <figure markdown>
-![Image](../figures/understand_code_joke.jpg){ width="500" }
+![Image](figures/understand_code_joke.jpg){ width="500" }
 <figcaption>
 <a href="https://www.reddit.com/r/ProgrammerHumor/comments/8pdebc/only_god_and_i_knew/"> Image credit </a>
 </figcaption>
@@ -335,7 +335,7 @@ probably always want the highest level of logging, whereas users of our code nee
 differentiate this based on users.
 
 <figure markdown>
-![Image](../figures/logging_level.drawio.png){ width="800" }
+![Image](figures/logging_level.drawio.png){ width="800" }
 </figure>
 
 It is also important to understand the difference between logging and error handling. Error handling in

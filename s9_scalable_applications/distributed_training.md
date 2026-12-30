@@ -45,7 +45,7 @@ pipeline.
 The figure below shows both the *forward* and *backward* steps in the data parallel paradigm.
 
 <figure markdown>
-![Image](../figures/data_parallel.png){ width="1000" }
+![Image](figures/data_parallel.png){ width="1000" }
 </figure>
 
 The steps are the following:
@@ -120,7 +120,7 @@ the model needs to be replicated on each pass (because it is destroyed in the en
 of data. This is the main problem that distributed data parallel tries to solve.
 
 <figure markdown>
-![Image](../figures/distributed_data_parallel.png){ width="800" }
+![Image](figures/distributed_data_parallel.png){ width="800" }
 </figure>
 
 The key difference between distributed data parallel and data parallel is that we move the model update

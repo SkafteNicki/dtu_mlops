@@ -44,7 +44,7 @@ or in general storing any large *artifact* files, we instead store a pointer to 
 control the pointer instead of the artifact.
 
 <figure markdown>
-![Image](../figures/git_artifact.png){ width="700" }
+![Image](figures/git_artifact.png){ width="700" }
 <figcaption>
 <a href="https://madewithml.com/courses/mlops/versioning/"> Image credit </a>
 </figcaption>
@@ -63,7 +63,7 @@ essentially work as placeholders for your data files. Your large data files are 
 as Google Drive or an `S3` bucket from Amazon.
 
 <figure markdown>
-![Image](../figures/dvc.png){ width="700" }
+![Image](figures/dvc.png){ width="700" }
 <figcaption>
 <a href="https://www.analyticsvidhya.com/blog/2021/06/mlops-versioning-datasets-with-git-dvc/"> Image credit </a>
 </figcaption>
@@ -111,7 +111,7 @@ it contains excellent tutorials.
     belonging to that folder as shown in the figure below
 
     <figure markdown>
-    ![Image](../figures/google_drive.PNG){ width="1000" }
+    ![Image](figures/google_drive.png){ width="1000" }
     </figure>
 
     Using this identifier, add it as remote storage.

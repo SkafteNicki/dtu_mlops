@@ -23,7 +23,7 @@ or even exascale machines, Tier 1 are National centers of supercomputers, and Ti
 the Tier, the larger applications it is possible to run.
 
 <figure markdown>
-![Image](../figures/hpc_tiers.png){ width="800" }
+![Image](figures/hpc_tiers.png){ width="800" }
 </figure>
 
 ## Cluster architectures
@@ -37,7 +37,7 @@ on your application you may need one module more than another. For example in de
 important but in physics simulation the general compute module / storage model is probably more important.
 
 <figure markdown>
-![Image](../figures/meluxina_overview.png){ width="800" }
+![Image](figures/meluxina_overview.png){ width="800" }
 <figcaption> Overview of the Meluxina supercomputer that's part of EuroHPC.
 <a href="https://hpc.uni.lu/old/blog/2019/luxembourg-meluxina-supercomputer-part-of-eurohpc/"> Image credit </a>
 </figcaption>

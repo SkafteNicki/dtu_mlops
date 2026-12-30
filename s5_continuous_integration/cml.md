@@ -35,7 +35,7 @@ behind the MLOps maturity model is to help organizations understand where they a
 journey and what the next logical steps are. The model is divided into five stages:
 
 <figure markdown>
-![Image](../figures/mlops_maturity_model.png){ width="1000" }
+![Image](figures/mlops_maturity_model.png){ width="1000" }
 <figcaption>
 <a href="https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/mlops-maturity-model"> Image credit </a>
 </figcaption>
@@ -94,7 +94,7 @@ repository.
         is not being actively developed anymore.
 
     <figure markdown>
-    ![Image](../figures/cml.jpeg){ width="1000" }
+    ![Image](figures/cml.jpg){ width="1000" }
     <figcaption>
     <a href="https://towardsdatascience.com/continuous-machine-learning-e1ffb847b8da"> Image credit </a>
     </figcaption>
@@ -244,7 +244,7 @@ repository.
         this if you have done everything correctly:
 
         <figure markdown>
-        ![Image](../figures/cml_pr_comment.png){ width="600" }
+        ![Image](figures/cml_pr_comment.png){ width="600" }
         </figure>
 
     8. (Optional) Feel free to add more checks to the workflow. For example, you could add a check that runs a small
@@ -279,7 +279,7 @@ repository.
         `Tokens (classic)` or `Fine-grained tokens` (which is the safer option, which is also what the link points to).
 
         <figure markdown>
-        ![Image](../figures/personal_access_token.png){ width="500" }
+        ![Image](figures/personal_access_token.png){ width="500" }
         </figure>
 
         Give it a name, set what repositories it should have access to and select the permissions you want it to have.
@@ -330,7 +330,7 @@ repository.
         Finally, on the next page give the automation a name and click `Create automation`.
 
         <figure markdown>
-        ![Image](../figures/wandb_automation.png){ width="500" }
+        ![Image](figures/wandb_automation.png){ width="500" }
         </figure>
 
         Make sure you understand overall what is happening here.

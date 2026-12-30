@@ -7,7 +7,7 @@
 !!! info "Core Module"
 
 <figure markdown>
-![Image](../figures/terminal_power.jpg){ width="500" }
+![Image](figures/terminal_power.jpg){ width="500" }
 <figcaption> <a href="https://twitter.com/rorypreddy/status/1257336536477171712"> Image credit </a> </figcaption>
 </figure>
 
@@ -25,7 +25,7 @@ Note that if you're already a terminal wizard then feel free to skip the exercis
 Regardless of the operating system, all command lines look more or less the same:
 
 <figure markdown>
-![Image](../figures/terminal.PNG){ width="800" }
+![Image](figures/terminal.png){ width="800" }
 </figure>
 
 As the image illustrates, executing a command involves several components:
@@ -41,7 +41,7 @@ As the image illustrates, executing a command involves several components:
 Generally, options are optional modifiers, while arguments provide the necessary inputs for the command.
 
 <figure markdown>
-![Image](../figures/terminal_anatomy.png){ width="800" }
+![Image](figures/terminal_anatomy.png){ width="800" }
 <figcaption> <a href="https://www.learnenough.com/command-line-tutorial/basics"> Image credit </a> </figcaption>
 </figure>
 
