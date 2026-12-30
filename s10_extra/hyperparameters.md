@@ -206,6 +206,12 @@ the most for your model and problem, and spending your time on those.
             compared to 49%. Both trained the network 25 times, but Optuna could also change the four other
             hyperparameters.
 
+            Keep in mind that a small difference can just be luck. With only 2,000 validation images, an accuracy around
+            50% is uncertain by about 2 percentage points. If you have little data,
+            [cross-validation](https://scikit-learn.org/stable/modules/cross_validation.html) gives a more reliable
+            number, because it is an average over several splits of the data, but you then need to train the network
+            several times in every trial.
+
     5. To really see what Optuna learns, let's give it more trials. The part of Optuna that picks the next values is
         called a [*sampler*](https://optuna.readthedocs.io/en/stable/reference/samplers/index.html). The default one is
         `TPESampler`, which does the Bayesian optimization we mentioned in the beginning, after picking the first 10
@@ -282,10 +288,11 @@ the most for your model and problem, and spending your time on those.
     2. Change your objective function such that it sends the trial to `train`. It should also train for 20 epochs
         instead of 10, because pruning saves more time when the training is long. Then run two studies with 30 trials
         each: one with the pruner `optuna.pruners.NopPruner()`, which never stops a trial, and one with
-        `optuna.pruners.MedianPruner()`, which Optuna also uses if you do not choose a pruner. Measure how long each
-        study takes, and print the best accuracy and hyperparameters. Finally, use `plot_intermediate_values` to save a
-        plot of the study with pruning, which we need in the next step. Without a GPU, this takes around 10-15 minutes.
-        What do you gain from pruning?
+        `optuna.pruners.MedianPruner()`, which Optuna also uses if you do not choose a pruner. Give both studies a new
+        `optuna.samplers.TPESampler(seed=42)`, such that they start with the same 10 random trials and the comparison is
+        fair. Measure how long each study takes, and print the best accuracy and hyperparameters. Finally, use
+        `plot_intermediate_values` to save a plot of the study with pruning, which we need in the next step. Without a
+        GPU, this takes around 10-15 minutes. What do you gain from pruning?
 
         ??? success "Solution"
 
@@ -296,7 +303,8 @@ the most for your model and problem, and spending your time on those.
 
             for pruner in [optuna.pruners.NopPruner(), optuna.pruners.MedianPruner()]:
                 start = time.time()
-                study = optuna.create_study(direction="maximize", pruner=pruner)
+                sampler = optuna.samplers.TPESampler(seed=42)
+                study = optuna.create_study(direction="maximize", sampler=sampler, pruner=pruner)
                 study.optimize(objective, n_trials=30)
                 print(f"{time.time() - start:.0f} seconds", study.best_value, study.best_params)
 
@@ -476,7 +484,8 @@ the most for your model and problem, and spending your time on those.
         use `MedianPruner(n_warmup_steps=5)`, which never stops a trial in the first 5 epochs. Pruning also needs
         results along the way, so it does not work for a model that only gives you a result at the very end.
 
-This ends the module on hyperparameter optimization. If you want to log every trial to W&B, use the
+This ends the module on hyperparameter optimization. Now try the same on your own model: search on a validation set, and
+save the test set for the very end. If you want to log every trial to W&B, use the
 [callback on OptunaHub](https://hub.optuna.org/callbacks/wandb/), because the older one in `optuna-integration` is
 deprecated. Also keep an eye on [Rustuna](https://github.com/optuna/rustuna), a faster version of Optuna written in
 Rust. It is still experimental and does not support pruning yet, so I recommend sticking with Optuna for now.
