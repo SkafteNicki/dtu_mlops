@@ -535,3 +535,289 @@ def test_label_quality_finds_a_wrong_label(tmp_path: Path, capsys: pytest.Captur
     layers.save_gold(layers.build_gold(silver, str(tmp_path)), str(tmp_path))
     label_quality.main(str(tmp_path), top=1)
     assert capsys.readouterr().out.splitlines()[1].split()[:3] == [rows[40]["path"], "scissors", "rock"]
+
+
+# --- validation ----------------------------------------------------------------------------------------------------
+RULES_HEADER = "path,action,label,reason\n"
+NEW = "bronze/images/batch-002"
+BROKEN_BATCH_RULES = (
+    f"{NEW}/img-003.png,drop,,the file is truncated\n"
+    f"{NEW}/img-006.png,drop,,a copy of an image in batch-000\n"
+    f"{NEW}/img-008.png,relabel,paper,lizard is not a class\n"
+    f"{NEW}/img-011.png,relabel,rock,the label was missing\n"
+)
+
+
+def one_image(**changes: object) -> pd.DataFrame:
+    """A silver table with one valid row, changed."""
+    row = {"path": f"{NEW}/a.png", "sha256": "0" * 64, "batch": "batch-002", "label": "rock"}
+    row |= {"width": 300, "height": 300, "split": "train"}
+    return pd.DataFrame([row | changes]).astype({"width": "Int64", "height": "Int64"})
+
+
+def big_bronze(data_root: str, per_class: int = 60) -> None:
+    """Bronze with one batch that is large enough to have every class in every split."""
+    rows = ["image,label,annotator,labeled_at"]
+    for i in range(3 * per_class):
+        path = f"bronze/images/batch-000/img-{i:03d}.png"
+        write(data_root, path, png(i))
+        rows.append(f"{path},{layers.CLASSES[i % 3]},original,2019-02-01T00:00:00Z")
+    write(data_root, "bronze/labels/batch-000/labels.csv", ("\n".join(rows) + "\n").encode())
+
+
+def validated_build(monkeypatch: pytest.MonkeyPatch, data_root: str, rules_csv: Path) -> object:
+    """Run the new ``build`` with the rules in ``rules_csv``."""
+    import layers_validated
+    import rules
+
+    monkeypatch.setattr(layers_validated, "read_rules", lambda: rules.read_rules(rules_csv))
+    return CliRunner().invoke(layers_validated.app, ["build", "--data-root", data_root])
+
+
+def make_broken_batch(source: Path, target: Path, *args: str) -> object:
+    """Run the script as a student does."""
+    import make_broken_batch
+
+    app = typer.Typer()
+    app.command()(make_broken_batch.main)
+    return CliRunner().invoke(app, ["--source", str(source), "--target", str(target), *args])
+
+
+def test_validated_build_saves_the_same_layers(monkeypatch: pytest.MonkeyPatch, data_root: str) -> None:
+    """Without rules, valid data gives the same bytes as before: W&B logs no new versions."""
+    import rules
+
+    big_bronze(data_root)
+    assert CliRunner().invoke(layers.app, ["build", "--data-root", data_root]).exit_code == 0
+    before = files(data_root)
+    result = validated_build(monkeypatch, data_root, rules.RULES_FILE)
+    assert result.exit_code == 0, result.output
+    assert files(data_root) == before
+
+
+def test_shipped_rules_file_is_empty() -> None:
+    """Students who skip Validation start with a valid file without rules."""
+    import rules
+
+    assert rules.RULES_FILE.read_bytes() == RULES_HEADER.encode()
+    assert rules.read_rules().empty
+
+
+def test_broken_batch_fails_and_rules_fix_it(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """Four problems in six rows, nothing saved, bronze untouched, and four rules that repair the batch."""
+    source, target, rules_csv = tmp_path / "data", tmp_path / "scratch", tmp_path / "rules.csv"
+    big_bronze(str(source), per_class=300)
+    source_files = files(str(source))
+    assert make_broken_batch(source, target).exit_code == 0
+    assert files(str(source)) == source_files
+    bronze = files(str(target))
+
+    rules_csv.write_text(RULES_HEADER)
+    result = validated_build(monkeypatch, str(target), rules_csv)
+    assert result.exit_code == 1
+    lines = result.output.splitlines()
+    assert lines[0] == "SilverSchema found 6 problems:"
+    rows = [(line.split()[1], line.split()[0].rsplit("/", 1)[-1]) for line in lines[2:-1]]
+    assert sorted(rows)[:4] == [
+        ("height", "img-003.png"),
+        ("label", "img-008.png"),
+        ("label", "img-011.png"),
+        ("sha256", "img-006.png"),
+    ]
+    assert files(str(target)) == bronze
+
+    rules_csv.write_text(RULES_HEADER + BROKEN_BATCH_RULES)
+    result = validated_build(monkeypatch, str(target), rules_csv)
+    assert result.exit_code == 0, result.output
+    after = files(str(target))
+    assert {path: data for path, data in after.items() if not path.startswith(("silver/", "gold/"))} == bronze
+    silver = pd.read_parquet(io.BytesIO(after["silver/images.parquet"])).set_index("path")
+    assert (silver["batch"] == "batch-002").sum() == 12
+    assert silver.loc[[f"{NEW}/img-008.png", f"{NEW}/img-011.png"], "label"].tolist() == ["paper", "rock"]
+
+
+def test_broken_batch_never_touches_the_source(tmp_path: Path) -> None:
+    """A target that is, contains or lies in the source is refused, and so is a folder the script did not make."""
+    source = tmp_path / "project/data"
+    big_bronze(str(source), per_class=300)
+    (tmp_path / "mine").mkdir()
+    (tmp_path / "mine/thesis.txt").write_text("x")
+    # even a marker does not make a folder with the source in it replaceable
+    (tmp_path / "project/made_by_make_broken_batch.txt").write_text("x")
+    before = files(str(tmp_path))
+    for target in [source, source / "scratch", source.parent, tmp_path / "mine"]:
+        assert make_broken_batch(source, target).exit_code == 1
+    for batch in ["batch-000", "../x", ""]:
+        assert make_broken_batch(source, tmp_path / "scratch", "--batch", batch).exit_code == 1
+    assert files(str(tmp_path)) == before
+
+
+def test_broken_batch_can_be_made_again_under_another_name(tmp_path: Path) -> None:
+    """The scratch root is replaced, also when bronze is read-only."""
+    source, target = tmp_path / "data", tmp_path / "scratch"
+    big_bronze(str(source), per_class=300)
+    for path in [*source.rglob("*.png"), source / "bronze/images/batch-000"]:
+        path.chmod(0o555)
+    try:
+        assert make_broken_batch(source, target).exit_code == 0
+        result = make_broken_batch(source, target, "--batch", "batch-003")
+        assert result.exit_code == 0, result.output
+    finally:
+        (source / "bronze/images/batch-000").chmod(0o755)
+    assert {path.name for path in (target / "bronze/images").iterdir()} == {"batch-000", "batch-003"}
+
+
+@pytest.mark.parametrize(
+    ("changes", "column"),
+    [
+        ({"path": "data/a.png"}, "path"),
+        ({"sha256": "abc"}, "sha256"),
+        ({"batch": None}, "batch"),
+        ({"label": "Rock"}, "label"),
+        ({"label": None}, "label"),
+        ({"width": 63}, "width"),
+        ({"height": None}, "height"),
+        ({"split": "test"}, "split"),
+    ],
+)
+def test_schema_reports_each_problem_once(changes: dict, column: str) -> None:
+    """Every kind of bad value is one line in the report, with the column and the path."""
+    import schemas
+
+    schemas.validate_silver(one_image())
+    with pytest.raises(schemas.SchemaErrors) as caught:
+        schemas.validate_silver(one_image(**changes))
+    reported = [line.split() for line in schemas.report(caught.value).splitlines()[2:]]
+    path = changes.get("path", f"{NEW}/a.png")
+    assert (column, path) in {(line[1], line[0]) for line in reported}
+    assert {line[1] for line in reported} == {column}
+
+
+def test_schema_reports_columns_and_shortens_long_reports() -> None:
+    """A problem with a column has no path, and thousands of problems do not fill the screen."""
+    import schemas
+
+    with pytest.raises(schemas.SchemaErrors) as caught:
+        schemas.validate_silver(one_image().drop(columns="path").assign(extra=1))
+    text = schemas.report(caught.value)
+    assert "column_in_schema" in text
+    assert "column_in_dataframe" in text
+
+    silver = pd.concat([one_image(path=f"{NEW}/{i}.png", sha256=f"{i:064x}", label="lizard") for i in range(30)])
+    with pytest.raises(schemas.SchemaErrors) as caught:
+        schemas.validate_silver(silver.reset_index(drop=True))
+    assert schemas.report(caught.value).endswith("... and 10 more")
+
+
+def test_schema_and_pipeline_agree_on_the_split() -> None:
+    """The schema has its own copy of the split and the classes, and they are the same."""
+    import schemas
+
+    hashes = [f"{i:064x}" for i in range(100)]
+    assert [schemas.expected_split(h) for h in hashes] == [layers.assign_split(h) for h in hashes]
+    assert (schemas.CLASSES, schemas.SPLITS) == (layers.CLASSES, layers.SPLITS)
+
+
+def test_gold_check() -> None:
+    """Gold must have the right types and shapes, as many images as silver, and every class."""
+    import schemas
+
+    silver = pd.DataFrame({"split": [split for split in layers.SPLITS for _ in range(6)]})
+
+    def gold(images: object = None, labels: object = None) -> dict:
+        good = {"images": torch.zeros((6, 3, 64, 64), dtype=torch.uint8), "labels": torch.arange(6) % 3}
+        bad = {"images": good["images"] if images is None else images, "labels": good["labels"]}
+        return {"train": good, "val": bad if labels is None else bad | {"labels": labels}, "test": good}
+
+    schemas.validate_gold(gold(), silver)
+    with pytest.raises(ValueError, match="val: images"):
+        schemas.validate_gold(gold(images=torch.zeros((6, 3, 64, 64))), silver)
+    with pytest.raises(ValueError, match="val: images"):
+        schemas.validate_gold(gold(images=torch.zeros((5, 3, 64, 64), dtype=torch.uint8)), silver)
+    with pytest.raises(ValueError, match="val: labels"):
+        schemas.validate_gold(gold(labels=torch.arange(6, dtype=torch.int32) % 3), silver)
+    with pytest.raises(ValueError, match="val: labels"):
+        schemas.validate_gold(gold(labels=torch.arange(6) % 2), silver)
+
+
+def test_unquoted_comma_in_a_later_rule(tmp_path: Path) -> None:
+    """Pandas itself refuses a row with more fields than the rows above it."""
+    import rules
+
+    row = f"{NEW}/a.png,drop,,x\n{NEW}/b.png,drop,,a comma, without quotes\n"
+    (tmp_path / "rules.csv").write_text(RULES_HEADER + row)
+    with pytest.raises(pd.errors.ParserError):
+        rules.read_rules(tmp_path / "rules.csv")
+
+
+@pytest.mark.parametrize("other_batch", ["batch-000", "batch-009"])
+def test_relabel_replaces_a_label_from_another_batch(other_batch: str) -> None:
+    """The labels.csv of another batch names the image too: the row with the image stays, wherever it is sorted."""
+    import rules
+
+    stray = one_image(batch=other_batch, label="paper", sha256=None, width=None, height=None, split=None)
+    silver = pd.concat([one_image(), stray]).sort_values("batch", ignore_index=True)
+    table = pd.DataFrame([{"path": f"{NEW}/a.png", "action": "relabel", "label": "scissors", "reason": "x"}])
+    pd.testing.assert_frame_equal(rules.apply_rules(silver, table), one_image(label="scissors"))
+
+
+def test_a_reason_may_start_with_a_space(tmp_path: Path) -> None:
+    """People write a space after a comma."""
+    import rules
+
+    (tmp_path / "rules.csv").write_text(f"{RULES_HEADER}{NEW}/a.png,drop,, the file is truncated\n")
+    assert len(rules.read_rules(tmp_path / "rules.csv")) == 1
+
+
+def test_rules_semantics() -> None:
+    """The semantics of S8's stand-in: one row per relabeled image, and unknown paths do nothing."""
+    import rules
+
+    silver = pd.concat(
+        [
+            one_image(path="bronze/images/b/keep.png"),
+            one_image(path="bronze/images/b/twice.png", label="rock"),
+            one_image(path="bronze/images/b/twice.png", label="paper"),
+            one_image(path="bronze/images/b/drop.png"),
+            one_image(path="bronze/images/b/only-a-label.png", sha256=None, width=None, height=None, split=None),
+        ],
+        ignore_index=True,
+    )
+    table = pd.DataFrame(
+        [
+            ("bronze/images/b/twice.png", "relabel", "scissors", "x"),
+            ("bronze/images/b/drop.png", "drop", "", "x"),
+            ("bronze/images/b/only-a-label.png", "relabel", "paper", "x"),
+            ("bronze/images/other/none.png", "relabel", "paper", "x"),
+            ("bronze/images/other/none2.png", "drop", "", "x"),
+        ],
+        columns=["path", "action", "label", "reason"],
+    )
+    result = rules.apply_rules(silver, rules.RuleSchema.validate(table))
+    assert list(zip(result["path"].str.split("/").str[-1], result["label"], strict=True)) == [
+        ("keep.png", "rock"),
+        ("twice.png", "scissors"),
+        ("only-a-label.png", "rock"),
+    ]
+    assert list(result.index) == [0, 1, 2]
+    pd.testing.assert_frame_equal(rules.apply_rules(silver, table.iloc[:0]), silver)
+
+
+@pytest.mark.parametrize(
+    "row",
+    [
+        f"{NEW}/a.png,delete,,x",
+        f"{NEW}/a.png,relabel,lizard,x",
+        f"{NEW}/a.png,relabel,,x",
+        f"{NEW}/a.png,drop,, ",
+        "img-000.png,drop,,x",
+        f"{NEW}/a.png,drop,,x\n{NEW}/a.png,relabel,rock,x",
+        f"{NEW}/a.png,drop,,a comma, without quotes",
+    ],
+)
+def test_invalid_rules_stop_the_build(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, row: str) -> None:
+    """A rules file with a mistake in it is never applied in part."""
+    (tmp_path / "rules.csv").write_text(f"{RULES_HEADER}{row}\n")
+    result = validated_build(monkeypatch, str(tmp_path / "data"), tmp_path / "rules.csv")
+    assert result.exit_code == 1
+    assert "RuleSchema found" in result.output

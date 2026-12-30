@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1160 372" width="1160" height="372" font-family="Arial, Helvetica, sans-serif" role="img">
+<title>The pipeline with its two checks, and what happens to a batch that fails one of them</title>
+<defs><marker id="validation-dark-a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#6fb0e0"/></marker></defs>
+<defs><marker id="v-dark-r" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#f0645f"/></marker></defs>
+<rect x="10" y="28" width="150" height="124" rx="10" fill="#26272e" stroke="#45464f" stroke-width="1.5" />
+<circle cx="34" cy="56" r="10" fill="#d08a4e"/>
+<text x="52" y="62" font-size="18" font-weight="700" text-anchor="start" fill="#ecebea">Bronze</text>
+<text x="24" y="92" font-size="13" text-anchor="start" fill="#a5a3a0">images and labels,</text>
+<text x="24" y="113" font-size="13" text-anchor="start" fill="#a5a3a0">never changed</text>
+<rect x="204" y="52" width="132" height="76" rx="7" fill="#1c1d22" stroke="#6fb0e0" stroke-width="1.5" />
+<text x="270.0" y="84" font-size="14" font-weight="700" text-anchor="middle" fill="#ecebea">build_silver</text>
+<text x="270.0" y="106" font-size="14" font-weight="700" text-anchor="middle" fill="#ecebea">apply_rules</text>
+<circle cx="430" cy="90" r="24" fill="#1c1d22" stroke="#6fc592" stroke-width="3"/><path d="M420 91l7 8 14-17" fill="none" stroke="#6fc592" stroke-width="3.5"/>
+<text x="430" y="40" font-size="14" font-weight="700" text-anchor="middle" fill="#ecebea">validate_silver</text>
+<rect x="530" y="28" width="150" height="124" rx="10" fill="#26272e" stroke="#45464f" stroke-width="1.5" />
+<circle cx="554" cy="56" r="10" fill="#a9b4c2"/>
+<text x="572" y="62" font-size="18" font-weight="700" text-anchor="start" fill="#ecebea">Silver</text>
+<text x="544" y="92" font-size="13" text-anchor="start" fill="#a5a3a0">saved only if the</text>
+<text x="544" y="113" font-size="13" text-anchor="start" fill="#a5a3a0">table is valid</text>
+<rect x="724" y="52" width="112" height="76" rx="7" fill="#1c1d22" stroke="#6fb0e0" stroke-width="1.5" />
+<text x="780.0" y="86" font-size="14" font-weight="700" text-anchor="middle" fill="#ecebea">build_gold</text>
+<text x="780.0" y="108" font-size="12.5" text-anchor="middle" fill="#a5a3a0">64 x 64 tensors</text>
+<circle cx="916" cy="90" r="24" fill="#1c1d22" stroke="#6fc592" stroke-width="3"/><path d="M906 91l7 8 14-17" fill="none" stroke="#6fc592" stroke-width="3.5"/>
+<text x="916" y="40" font-size="14" font-weight="700" text-anchor="middle" fill="#ecebea">validate_gold</text>
+<rect x="1000" y="28" width="150" height="124" rx="10" fill="#26272e" stroke="#45464f" stroke-width="1.5" />
+<circle cx="1024" cy="56" r="10" fill="#e0b53a"/>
+<text x="1042" y="62" font-size="18" font-weight="700" text-anchor="start" fill="#ecebea">Gold</text>
+<text x="1014" y="92" font-size="13" text-anchor="start" fill="#a5a3a0">saved only if the</text>
+<text x="1014" y="113" font-size="13" text-anchor="start" fill="#a5a3a0">tensors are valid</text>
+<path d="M164 90H200" fill="none" stroke="#6fb0e0" stroke-width="2"  marker-end="url(#validation-dark-a)"/>
+<path d="M340 90H402" fill="none" stroke="#6fb0e0" stroke-width="2"  marker-end="url(#validation-dark-a)"/>
+<path d="M458 90H526" fill="none" stroke="#6fb0e0" stroke-width="2"  marker-end="url(#validation-dark-a)"/>
+<path d="M684 90H720" fill="none" stroke="#6fb0e0" stroke-width="2"  marker-end="url(#validation-dark-a)"/>
+<path d="M840 90H888" fill="none" stroke="#6fb0e0" stroke-width="2"  marker-end="url(#validation-dark-a)"/>
+<path d="M944 90H996" fill="none" stroke="#6fb0e0" stroke-width="2"  marker-end="url(#validation-dark-a)"/>
+<text x="492" y="80" font-size="12.5" font-weight="700" text-anchor="middle" fill="#6fc592">pass</text>
+<text x="969" y="80" font-size="12.5" font-weight="700" text-anchor="middle" fill="#6fc592">pass</text>
+<path d="M430 118V236" fill="none" stroke="#f0645f" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#v-dark-r)"/>
+<path d="M916 118V236" fill="none" stroke="#f0645f" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#v-dark-r)"/>
+<text x="442" y="184" font-size="12.5" font-weight="700" text-anchor="start" fill="#f0645f">fail</text>
+<text x="928" y="184" font-size="12.5" font-weight="700" text-anchor="start" fill="#f0645f">fail</text>
+<rect x="396" y="242" width="560" height="118" rx="10" fill="#26272e" stroke="#f0645f" stroke-width="1.5" />
+<text x="414" y="272" font-size="18" font-weight="700" text-anchor="start" fill="#ecebea">The build stops</text>
+<text x="938" y="272" font-size="13" text-anchor="end" fill="#a5a3a0">exit code 1</text>
+<text x="414" y="300" font-size="13" text-anchor="start" fill="#a5a3a0">The report says what is wrong, and in which image or split.</text>
+<text x="414" y="322" font-size="13" text-anchor="start" fill="#a5a3a0">The layer that failed is not saved, and nothing is logged to W&amp;B.</text>
+<text x="414" y="344" font-size="13" text-anchor="start" fill="#a5a3a0">Training keeps using the last gold that passed.</text>
+<rect x="10" y="242" width="326" height="118" rx="10" fill="#26272e" stroke="#6fb0e0" stroke-width="1.5" />
+<text x="28" y="272" font-size="18" font-weight="700" text-anchor="start" fill="#ecebea">silver_rules.csv</text>
+<text x="320" y="272" font-size="13" text-anchor="end" fill="#a5a3a0">in git</text>
+<text x="28" y="300" font-size="13" text-anchor="start" fill="#a5a3a0">If the data is wrong, a person adds a rule:</text>
+<text x="28" y="322" font-size="13" text-anchor="start" fill="#a5a3a0">drop or relabel the image, with a reason.</text>
+<text x="28" y="344" font-size="13" text-anchor="start" fill="#a5a3a0">Then the build runs again.</text>
+<path d="M392 301H342" fill="none" stroke="#f0645f" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#v-dark-r)"/>
+<path d="M270 238V134" fill="none" stroke="#6fb0e0" stroke-width="2"  marker-end="url(#validation-dark-a)"/>
+</svg>

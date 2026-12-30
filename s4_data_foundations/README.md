@@ -16,6 +16,13 @@
 
     [:octicons-arrow-right-24: M10: Labeling](labeling.md)
 
+- ![](../figures/icons/pandera.png){align=right : style="height:100px;width:100px"}
+
+    Learn how to stop bad data before it reaches your model, and how to correct it with a rule in git
+    that says what was changed and why
+
+    [:octicons-arrow-right-24: O4: Validation](validation.md)
+
 </div>
 
 So far the data has been the part of our project that never changed. We downloaded a folder of images on the first day
@@ -47,4 +54,5 @@ with your training, and in [Monitoring](../s8_monitoring/README.md) you rerun it
     * Be able to write a deterministic data pipeline and check that it is deterministic
     * Be able to split a dataset such that the split survives new data
     * Be able to label a batch of images and store the labels as a snapshot that never changes
+    * Be able to check a dataset before it is used, and correct it without editing the original data
     * Be able to record the lineage from bronze to trained model, and use it to find the data behind a model

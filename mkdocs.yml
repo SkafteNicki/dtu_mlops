@@ -140,6 +140,7 @@ nav:
     - s4_data_foundations/README.md
     - M9 - Data layers & versioning: s4_data_foundations/data_layers.md
     - M10 - Labeling: s4_data_foundations/labeling.md
+    - O4 - Validation: s4_data_foundations/validation.md
   - S5 - Continuous Integration ✔️:
     - s5_continuous_integration/README.md
     - M12 - Unit testing: s5_continuous_integration/unittesting.md
