@@ -47,7 +47,7 @@ people are using `cookiecutter` with the same template, the layout of their code
 enabling them to understand each other's code faster. Code organization is therefore not only to make the
 code easier for you to maintain but also for others to read and understand.
 
-Shown below is the default code structure of cookiecutter for data science projects.
+Shown below is the advanced code structure of cookiecutter for mlops_template.
 
 <figure markdown>
 ![Image](../figures/cookie_cutter.png){ width="1000" }
