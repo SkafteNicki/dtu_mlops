@@ -3019,9 +3019,9 @@ and the new model on it is unfair. Every new batch moves more images around.</p>
 <a class="glightbox" href="../../figures/split_stability_dark.svg#only-dark" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Test images that change split" src="../../figures/split_stability_dark.svg#only-dark" width="900" /></a>
 <figcaption> Each mark is one image from the test set of batch-000, before batch-001 is added. </figcaption>
 </figure></p>
-<p>You give up exact sizes: we get 1,894/245/231 images and not 1,896/237/237. For small datasets or rare classes,
-check that every class is present in every split. Hashing also only recognizes identical <em>files</em>: ten nearly
-identical frames of one video are ten different hashes. In that case, hash what they share, such as the
+<p>You give up exact sizes: we get 1,894/245/231 images instead of 1,896/237/237. For small datasets or rare
+classes, check that every class is present in every split. Hashing also only recognizes identical <em>files</em>: ten
+nearly identical frames of one video are ten different hashes. In that case, hash what they share, such as the
 name of the video.</p>
 </details>
 </li>
@@ -3591,7 +3591,7 @@ yourself bronze is what you need a backup of.</p>
 </details>
 </li>
 <li>
-<p>Why is <code>split</code> a column in silver, and not something the training script decides?</p>
+<p>Why is <code>split</code> a column in silver? The training script could also decide it.</p>
 <details class="success">
 <summary>Solution</summary>
 <p>Every model that uses the dataset gets the same split, so their test accuracies can be compared. The split is
@@ -3623,7 +3623,7 @@ model that knows where its data came from. <code>batch-001</code> is still pendi
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 30, 2026 14:29:01">December 30, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 30, 2026 17:44:01">December 30, 2026</span>
   </span>
 
     

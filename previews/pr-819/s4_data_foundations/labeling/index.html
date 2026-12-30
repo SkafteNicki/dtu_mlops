@@ -2643,7 +2643,7 @@ from then on the pipeline reads it like any other file in bronze and does not ne
 </tr>
 </tbody>
 </table>
-<p>The annotator is a user id and not an e-mail address, because the labels will later be copied to a bucket and to W&amp;B.
+<p>We store a user id, because the labels will later be copied to a bucket and to W&amp;B, where e-mail addresses don't belong.
 Every Label Studio numbers its own users, so the first account is user 1 on each of your machines. In a team, let one
 person label a whole batch, and note in your project who it was.</p>
 <h3 id="exercises">❔ Exercises</h3>
@@ -3071,7 +3071,8 @@ and the batch was not. After the repair:</p>
 </details>
 </li>
 <li>
-<p>Rebuild the layers. You don't have to change <code>layers.py</code>. Keep the old silver table, commit, and build:</p>
+<p>Rebuild the layers. You don't have to change <code>layers.py</code>. Keep the old silver table (on Windows with <code>copy</code> and
+    backslashes in the paths), commit, and build:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>cp<span class="w"> </span>data/silver/images.parquet<span class="w"> </span>data/old_silver.parquet
 </span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>git<span class="w"> </span>add<span class="w"> </span>pyproject.toml<span class="w"> </span>uv.lock<span class="w"> </span>src/
 </span><span id="__span-17-3"><a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"Add the label snapshot script"</span>
@@ -3129,7 +3130,7 @@ model. The images are in a bucket then, and a script made for that writes the sa
 </span><span id="__span-22-7"><a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a>
 </span><span id="__span-22-8"><a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a>agreement: 0.967, Cohen's kappa: 0.950
 </span></code></pre></div>
-<p>The reference labels are another annotator and not the truth, so look at the images before you decide.</p>
+<p>The reference labels are just another annotator, who can be wrong too. Look at the images before you decide.</p>
 <div class="language-python highlight"><table class="highlighttable"><tr><th colspan="2" class="filename"><span class="filename">label_agreement.py</span></th></tr><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-23-1"> 1</a></span>
 <span class="normal"><a href="#__codelineno-23-2"> 2</a></span>
 <span class="normal"><a href="#__codelineno-23-3"> 3</a></span>
@@ -3320,7 +3321,7 @@ work, since the snapshot is only written at the end.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 30, 2026 15:16:32">December 30, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 30, 2026 18:13:46">December 30, 2026</span>
   </span>
 
     

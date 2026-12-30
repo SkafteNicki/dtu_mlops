@@ -1,4 +1,5 @@
-FROM ghcr.io/astral-sh/uv:python3.12-trixie-slim
+# this Python must be a version that requires-python in your pyproject.toml allows
+FROM ghcr.io/astral-sh/uv:python3.13-trixie-slim
 
 WORKDIR /app
 ENV UV_LINK_MODE=copy

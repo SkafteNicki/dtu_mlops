@@ -2659,7 +2659,7 @@ dataframe with it:</p>
 </span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">PersonSchema</span><span class="o">.</span><span class="n">validate</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">lazy</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </span></code></pre></div>
 <p><code>validate</code> returns the dataframe if it is valid. Otherwise it raises an error, and with <code>lazy=True</code> that error lists
-<em>all</em> problems and not only the first one. Missing values are not allowed unless you say so. A well-known alternative is
+<em>all</em> problems. Missing values are not allowed unless you say so. A well-known alternative is
 <a href="https://greatexpectations.io/">Great Expectations</a>, a larger framework that also builds reports for whole databases.</p>
 <h3 id="exercises">❔ Exercises</h3>
 <ol>
@@ -2831,7 +2831,7 @@ For the same reason, <code>schemas.py</code> has its own list of classes.</p>
 </details>
 </li>
 <li>
-<p>Gold is a dictionary of tensors and not a table, so pandera is of no use here. Write
+<p>Gold is a dictionary of tensors, so pandera is of no use here. Write
     <code>validate_gold(gold, silver)</code> in plain Python. It raises a <code>ValueError</code> that names the split if</p>
 <ul>
 <li>the images are not <code>uint8</code> with shape <code>[N, 3, 64, 64]</code>, or the labels are not <code>int64</code> with shape <code>[N]</code>, where <code>N</code>
@@ -3285,7 +3285,7 @@ that the data was changed, or why. So bronze stays as it is, and the corrections
 </tr>
 </tbody>
 </table>
-<p>The file is in git and not in the data root. Rules are reviewed in a pull request like any other change to the pipeline,
+<p>The file is in git, with the code. Rules are reviewed in a pull request like any other change to the pipeline,
 and the commit that W&amp;B stores with every run also tells which rules were used.</p>
 <h3 id="exercises_1">❔ Exercises</h3>
 <ol>
@@ -3480,8 +3480,8 @@ all your labels were right, nothing gets a new version.</p>
 <li>
 <p>(Optional) Not every surprise is an error. A batch with hardly any <code>scissors</code> may be a mistake, or somebody took
     their photos that way. Write a check that every class makes up at least 10% of every batch, and let it warn instead
-    of fail, with <code>@pa.dataframe_check(raise_warning=True)</code>. Turn W&amp;B off again, and try it on the scratch data root.
-    Which of your other checks could be a warning?</p>
+    of fail, with <code>@pa.dataframe_check(raise_warning=True)</code>. Turn W&amp;B off again, try it on the scratch data root, and
+    turn W&amp;B back on. Which of your other checks could be a warning?</p>
 <details class="success">
 <summary>Solution</summary>
 <div class="language-python highlight"><table class="highlighttable"><tr><th colspan="2" class="filename"><span class="filename">schemas.py</span></th></tr><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-22-1">1</a></span>
@@ -3516,7 +3516,7 @@ pixels still works, only worse. Warnings have a price, too. If nobody reads them
 </details>
 </li>
 <li>
-<p>Why does the validation come before <code>save_silver</code> and <code>log_artifacts</code>, and not after them?</p>
+<p>Why does the validation come before <code>save_silver</code> and <code>log_artifacts</code>?</p>
 <details class="success">
 <summary>Solution</summary>
 <p>Whatever is saved or logged can be used. Training reads <code>rps-gold:latest</code>, so a bad version would be in the next
@@ -3560,7 +3560,7 @@ your deployed model.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 30, 2026 17:29:45">December 30, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 30, 2026 18:13:46">December 30, 2026</span>
   </span>
 
     

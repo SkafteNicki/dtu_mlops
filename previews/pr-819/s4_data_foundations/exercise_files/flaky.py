@@ -1,6 +1,6 @@
 """Run the land flow while the first downloads fail, as if the Hugging Face Hub did not answer.
 
-    uv run src/<project>/flaky.py --fails 2 --download-dir data/rps
+    uv run src/<project>/flaky.py --fails 2 --download-dir data/raw
 
 It uses a data root and a flow like any other run. Only the download function in ``layers.py`` is replaced.
 """

@@ -3081,8 +3081,8 @@ well-known alternatives.</p>
 </span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>uv<span class="w"> </span>run<span class="w"> </span>src/&lt;project_name&gt;/pipeline.py<span class="w"> </span>land<span class="w"> </span>--download-dir<span class="w"> </span>data/raw
 </span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>uv<span class="w"> </span>run<span class="w"> </span>--env-file<span class="w"> </span>.env<span class="w"> </span>src/&lt;project_name&gt;/pipeline.py<span class="w"> </span>build
 </span></code></pre></div>
-<p>From now on, use these commands and not the ones in <code>layers.py</code>. Is there a new version of gold? And why are these
-two flows and not one?</p>
+<p>From now on, use these commands and not the ones in <code>layers.py</code>. Is there a new version of gold? And why do we
+need two flows?</p>
 <details class="success">
 <summary>Solution</summary>
 <p>We left out the lines of W&amp;B:</p>
@@ -3152,7 +3152,7 @@ takes 5 to 20 seconds. That server sometimes prints a long traceback of its own,
 <span class="normal"><a href="#__codelineno-8-32">32</a></span>
 <span class="normal"><a href="#__codelineno-8-33">33</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1"></a><span class="sd">"""Run the land flow while the first downloads fail, as if the Hugging Face Hub did not answer.</span>
 </span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2"></a>
-</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3"></a><span class="sd">    uv run src/&lt;project&gt;/flaky.py --fails 2 --download-dir data/rps</span>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3"></a><span class="sd">    uv run src/&lt;project&gt;/flaky.py --fails 2 --download-dir data/raw</span>
 </span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4"></a>
 </span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5"></a><span class="sd">It uses a data root and a flow like any other run. Only the download function in ``layers.py`` is replaced.</span>
 </span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6"></a><span class="sd">"""</span>
@@ -3191,7 +3191,9 @@ takes 5 to 20 seconds. That server sometimes prints a long traceback of its own,
 <code>--fails 4</code>? Why is it safe to run this task twice, and why should <code>check_silver</code> get no retries?</p>
 <details class="success">
 <summary>Solution</summary>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="n">download_batches</span> <span class="o">=</span> <span class="n">step</span><span class="p">(</span><span class="n">layers</span><span class="o">.</span><span class="n">download_batches</span><span class="p">,</span> <span class="n">retries</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">retry_delay_seconds</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">])</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="n">download_batches</span> <span class="o">=</span> <span class="n">task</span><span class="p">(</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>    <span class="n">layers</span><span class="o">.</span><span class="n">download_batches</span><span class="p">,</span> <span class="n">cache_policy</span><span class="o">=</span><span class="n">NO_CACHE</span><span class="p">,</span> <span class="n">retries</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">retry_delay_seconds</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">]</span>
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="p">)</span>
 </span></code></pre></div>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>... ConnectionError('the Hub does not answer (simulated)') - Retry 1/3 will start 1 second(s) from now
 </span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>... ConnectionError('the Hub does not answer (simulated)') - Retry 2/3 will start 2 second(s) from now
@@ -3506,7 +3508,7 @@ in the cloud. An exit code of 0 means that they continue with the next step.</p>
 <p>If Prefect offers you to switch to its V2 UI, do that. Which task takes the most time?</p>
 <p><figure markdown>
 <a class="glightbox" href="../../figures/prefect_failed_run.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="A failed build in the Prefect UI" src="../../figures/prefect_failed_run.png" width="800" /></a>
-<figcaption> The build with the broken batch. Below the timeline are the logs of the run. </figcaption>
+<figcaption> The build with the broken batch. In the UI, the logs of the run are below this timeline. </figcaption>
 </figure></p>
 <details class="success">
 <summary>Solution</summary>
@@ -3554,6 +3556,8 @@ index as described there, and run <code>uv lock</code>.</p>
 <li>
 <p>Write <code>pipeline.dockerfile</code> in the root of your project. Start from your <code>train.dockerfile</code>:</p>
 <ul>
+<li>Use a <code>uv</code> image with a Python version that <code>requires-python</code> in your <code>pyproject.toml</code> allows. Otherwise
+    <code>uv</code> installs another Python in a folder that only <code>root</code> can read, and exercise 4 fails.</li>
 <li>Copy <code>pyproject.toml</code>, <code>uv.lock</code> and <code>README.md</code>, install the packages, and only then copy <code>src/</code>. No <code>data/</code>.</li>
 <li>Install with <code>uv sync --locked --no-dev</code>. <code>--locked</code> stops the build if <code>uv.lock</code> does not fit <code>pyproject.toml</code>,
     instead of choosing new versions.</li>
@@ -3597,26 +3601,28 @@ index as described there, and run <code>uv lock</code>.</p>
 <span class="normal"><a href="#__codelineno-23-17">17</a></span>
 <span class="normal"><a href="#__codelineno-23-18">18</a></span>
 <span class="normal"><a href="#__codelineno-23-19">19</a></span>
-<span class="normal"><a href="#__codelineno-23-20">20</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-23-1"><a id="__codelineno-23-1" name="__codelineno-23-1"></a><span class="k">FROM</span><span class="w"> </span><span class="s">ghcr.io/astral-sh/uv:python3.12-trixie-slim</span>
-</span><span id="__span-23-2"><a id="__codelineno-23-2" name="__codelineno-23-2"></a>
-</span><span id="__span-23-3"><a id="__codelineno-23-3" name="__codelineno-23-3"></a><span class="k">WORKDIR</span><span class="w"> </span><span class="s">/app</span>
-</span><span id="__span-23-4"><a id="__codelineno-23-4" name="__codelineno-23-4"></a><span class="k">ENV</span><span class="w"> </span><span class="nv">UV_LINK_MODE</span><span class="o">=</span>copy
-</span><span id="__span-23-5"><a id="__codelineno-23-5" name="__codelineno-23-5"></a>
-</span><span id="__span-23-6"><a id="__codelineno-23-6" name="__codelineno-23-6"></a><span class="c"># the packages change rarely, so they get a layer of their own</span>
-</span><span id="__span-23-7"><a id="__codelineno-23-7" name="__codelineno-23-7"></a><span class="k">COPY</span><span class="w"> </span>pyproject.toml<span class="w"> </span>uv.lock<span class="w"> </span>README.md<span class="w"> </span>./
-</span><span id="__span-23-8"><a id="__codelineno-23-8" name="__codelineno-23-8"></a><span class="k">RUN</span><span class="w"> </span>--mount<span class="o">=</span><span class="nv">type</span><span class="o">=</span>cache,target<span class="o">=</span>/root/.cache/uv<span class="w"> </span>uv<span class="w"> </span>sync<span class="w"> </span>--locked<span class="w"> </span>--no-dev<span class="w"> </span>--no-install-project
-</span><span id="__span-23-9"><a id="__codelineno-23-9" name="__codelineno-23-9"></a>
-</span><span id="__span-23-10"><a id="__codelineno-23-10" name="__codelineno-23-10"></a><span class="c"># the code and the silver rules</span>
-</span><span id="__span-23-11"><a id="__codelineno-23-11" name="__codelineno-23-11"></a><span class="k">COPY</span><span class="w"> </span>src/<span class="w"> </span>src/
-</span><span id="__span-23-12"><a id="__codelineno-23-12" name="__codelineno-23-12"></a><span class="k">RUN</span><span class="w"> </span>--mount<span class="o">=</span><span class="nv">type</span><span class="o">=</span>cache,target<span class="o">=</span>/root/.cache/uv<span class="w"> </span>uv<span class="w"> </span>sync<span class="w"> </span>--locked<span class="w"> </span>--no-dev
-</span><span id="__span-23-13"><a id="__codelineno-23-13" name="__codelineno-23-13"></a>
-</span><span id="__span-23-14"><a id="__codelineno-23-14" name="__codelineno-23-14"></a><span class="c"># on a small machine, Prefect's temporary server can need more than the default of 20 seconds to start</span>
-</span><span id="__span-23-15"><a id="__codelineno-23-15" name="__codelineno-23-15"></a><span class="k">ENV</span><span class="w"> </span><span class="nv">PREFECT_SERVER_EPHEMERAL_STARTUP_TIMEOUT_SECONDS</span><span class="o">=</span><span class="m">60</span>
-</span><span id="__span-23-16"><a id="__codelineno-23-16" name="__codelineno-23-16"></a><span class="c"># Prefect and W&amp;B write temporary files, and /tmp is writable for every user</span>
-</span><span id="__span-23-17"><a id="__codelineno-23-17" name="__codelineno-23-17"></a><span class="k">ENV</span><span class="w"> </span><span class="nv">HOME</span><span class="o">=</span>/tmp<span class="w"> </span><span class="nv">WANDB_DIR</span><span class="o">=</span>/tmp
-</span><span id="__span-23-18"><a id="__codelineno-23-18" name="__codelineno-23-18"></a>
-</span><span id="__span-23-19"><a id="__codelineno-23-19" name="__codelineno-23-19"></a><span class="k">ENTRYPOINT</span><span class="w"> </span><span class="p">[</span><span class="s2">"uv"</span><span class="p">,</span><span class="w"> </span><span class="s2">"run"</span><span class="p">,</span><span class="w"> </span><span class="s2">"--no-sync"</span><span class="p">,</span><span class="w"> </span><span class="s2">"src/&lt;project_name&gt;/pipeline.py"</span><span class="p">]</span>
-</span><span id="__span-23-20"><a id="__codelineno-23-20" name="__codelineno-23-20"></a><span class="k">CMD</span><span class="w"> </span><span class="p">[</span><span class="s2">"build"</span><span class="p">,</span><span class="w"> </span><span class="s2">"--data-root"</span><span class="p">,</span><span class="w"> </span><span class="s2">"/data"</span><span class="p">]</span>
+<span class="normal"><a href="#__codelineno-23-20">20</a></span>
+<span class="normal"><a href="#__codelineno-23-21">21</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-23-1"><a id="__codelineno-23-1" name="__codelineno-23-1"></a><span class="c"># this Python must be a version that requires-python in your pyproject.toml allows</span>
+</span><span id="__span-23-2"><a id="__codelineno-23-2" name="__codelineno-23-2"></a><span class="k">FROM</span><span class="w"> </span><span class="s">ghcr.io/astral-sh/uv:python3.13-trixie-slim</span>
+</span><span id="__span-23-3"><a id="__codelineno-23-3" name="__codelineno-23-3"></a>
+</span><span id="__span-23-4"><a id="__codelineno-23-4" name="__codelineno-23-4"></a><span class="k">WORKDIR</span><span class="w"> </span><span class="s">/app</span>
+</span><span id="__span-23-5"><a id="__codelineno-23-5" name="__codelineno-23-5"></a><span class="k">ENV</span><span class="w"> </span><span class="nv">UV_LINK_MODE</span><span class="o">=</span>copy
+</span><span id="__span-23-6"><a id="__codelineno-23-6" name="__codelineno-23-6"></a>
+</span><span id="__span-23-7"><a id="__codelineno-23-7" name="__codelineno-23-7"></a><span class="c"># the packages change rarely, so they get a layer of their own</span>
+</span><span id="__span-23-8"><a id="__codelineno-23-8" name="__codelineno-23-8"></a><span class="k">COPY</span><span class="w"> </span>pyproject.toml<span class="w"> </span>uv.lock<span class="w"> </span>README.md<span class="w"> </span>./
+</span><span id="__span-23-9"><a id="__codelineno-23-9" name="__codelineno-23-9"></a><span class="k">RUN</span><span class="w"> </span>--mount<span class="o">=</span><span class="nv">type</span><span class="o">=</span>cache,target<span class="o">=</span>/root/.cache/uv<span class="w"> </span>uv<span class="w"> </span>sync<span class="w"> </span>--locked<span class="w"> </span>--no-dev<span class="w"> </span>--no-install-project
+</span><span id="__span-23-10"><a id="__codelineno-23-10" name="__codelineno-23-10"></a>
+</span><span id="__span-23-11"><a id="__codelineno-23-11" name="__codelineno-23-11"></a><span class="c"># the code and the silver rules</span>
+</span><span id="__span-23-12"><a id="__codelineno-23-12" name="__codelineno-23-12"></a><span class="k">COPY</span><span class="w"> </span>src/<span class="w"> </span>src/
+</span><span id="__span-23-13"><a id="__codelineno-23-13" name="__codelineno-23-13"></a><span class="k">RUN</span><span class="w"> </span>--mount<span class="o">=</span><span class="nv">type</span><span class="o">=</span>cache,target<span class="o">=</span>/root/.cache/uv<span class="w"> </span>uv<span class="w"> </span>sync<span class="w"> </span>--locked<span class="w"> </span>--no-dev
+</span><span id="__span-23-14"><a id="__codelineno-23-14" name="__codelineno-23-14"></a>
+</span><span id="__span-23-15"><a id="__codelineno-23-15" name="__codelineno-23-15"></a><span class="c"># on a small machine, Prefect's temporary server can need more than the default of 20 seconds to start</span>
+</span><span id="__span-23-16"><a id="__codelineno-23-16" name="__codelineno-23-16"></a><span class="k">ENV</span><span class="w"> </span><span class="nv">PREFECT_SERVER_EPHEMERAL_STARTUP_TIMEOUT_SECONDS</span><span class="o">=</span><span class="m">60</span>
+</span><span id="__span-23-17"><a id="__codelineno-23-17" name="__codelineno-23-17"></a><span class="c"># Prefect and W&amp;B write temporary files, and /tmp is writable for every user</span>
+</span><span id="__span-23-18"><a id="__codelineno-23-18" name="__codelineno-23-18"></a><span class="k">ENV</span><span class="w"> </span><span class="nv">HOME</span><span class="o">=</span>/tmp<span class="w"> </span><span class="nv">WANDB_DIR</span><span class="o">=</span>/tmp
+</span><span id="__span-23-19"><a id="__codelineno-23-19" name="__codelineno-23-19"></a>
+</span><span id="__span-23-20"><a id="__codelineno-23-20" name="__codelineno-23-20"></a><span class="k">ENTRYPOINT</span><span class="w"> </span><span class="p">[</span><span class="s2">"uv"</span><span class="p">,</span><span class="w"> </span><span class="s2">"run"</span><span class="p">,</span><span class="w"> </span><span class="s2">"--no-sync"</span><span class="p">,</span><span class="w"> </span><span class="s2">"src/&lt;project_name&gt;/pipeline.py"</span><span class="p">]</span>
+</span><span id="__span-23-21"><a id="__codelineno-23-21" name="__codelineno-23-21"></a><span class="k">CMD</span><span class="w"> </span><span class="p">[</span><span class="s2">"build"</span><span class="p">,</span><span class="w"> </span><span class="s2">"--data-root"</span><span class="p">,</span><span class="w"> </span><span class="s2">"/data"</span><span class="p">]</span>
 </span></code></pre></div></td></tr></table></div>
 </details>
 </li>
@@ -3855,7 +3861,7 @@ read your data root, and a build with bad data in it fails. The image comes back
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 30, 2026 17:29:45">December 30, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 30, 2026 18:13:46">December 30, 2026</span>
   </span>
 
     
