@@ -6,19 +6,21 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
+        <meta name="description" content="DTU course 02476 - Machine Learning Operations.">
       
       
       
-        <link rel="prev" href="../code_structure/">
+      
+        <link rel="prev" href="../cli/">
       
       
-        <link rel="next" href="../good_coding_practice/">
+        <link rel="next" href="../../s3_reproducibility/">
       
       
         
       
       
-      <link rel="icon" href="../../figures/favicon.png">
+      <link rel="icon" href="../../figures/mlops_favicon.svg">
       <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
     
     
@@ -41,17 +43,13 @@
     
     
       
-        
-        
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
-        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
-      
     
     
       <link rel="stylesheet" href="../../assets/_markdown_exec_pyodide.css">
     
       <link rel="stylesheet" href="../../assets/_markdown_exec_ansi.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
     
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
@@ -59,6 +57,12 @@
 
     
     
+  <meta name="theme-color" content="#990000">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="DTU-MLOps">
+  <meta property="og:title" content="A4 - Creating good, reproducible skills">
+  <meta property="og:description" content="DTU course 02476 - Machine Learning Operations.">
+
    <link href="../../assets/stylesheets/glightbox.min.css" rel="stylesheet"/><style>
     html.glightbox-open { overflow: initial; height: 100%; }
     .gslide-title { margin-top: 0px; user-select: text; }
@@ -78,7 +82,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="light-blue" data-md-color-accent="indigo">
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -109,7 +113,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="../.." title="DTU-MLOps" class="md-header__button md-logo" aria-label="DTU-MLOps" data-md-component="logo">
       
-  <img src="../../figures/mlops_cycle.png" alt="logo">
+  <img src="../../figures/mlops_mark.svg" alt="logo">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -139,7 +143,7 @@
     
     
     
-    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="light-blue" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
     
       <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
@@ -149,7 +153,7 @@
     
     
     
-    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
     
       <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
@@ -246,7 +250,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="../.." title="DTU-MLOps" class="md-nav__button md-logo" aria-label="DTU-MLOps" data-md-component="logo">
       
-  <img src="../../figures/mlops_cycle.png" alt="logo">
+  <img src="../../figures/mlops_mark.svg" alt="logo">
 
     </a>
     DTU-MLOps
@@ -331,6 +335,8 @@
       
         
           
+        
+      
         
       
         
@@ -502,6 +508,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../s1_development_environment/coding_agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A1 - Set up a coding agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -643,6 +677,62 @@
                 
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../good_coding_practice/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    O1 - Good coding practice
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    O2 - Command Line Interfaces
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
     
   
   
@@ -717,17 +807,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#why-use-agent-skills" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Why use Agent Skills
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#how-to-create-a-skill" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -736,30 +815,8 @@
     </span>
   </a>
   
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#best-practices" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Best practices
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Best practices">
+    <nav class="md-nav" aria-label="How to create a skill">
       <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#debugging-best-practices" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Debugging best practices
-      
-    </span>
-  </a>
-  
-</li>
         
           <li class="md-nav__item">
   <a href="#exercises" class="md-nav__link">
@@ -817,34 +874,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#agent-skills-in-code" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Agent Skills in Code
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Agent Skills in Code">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#exercises_2" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        ❔ Exercises
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#knowledge-check" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -859,62 +888,6 @@
   
 </nav>
       
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../good_coding_practice/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    O1 - Good coding practice
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../cli/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    O2 - Command Line Interfaces
-  
-
-    
-  </span>
-  
-  
-
-      </a>
     </li>
   
 
@@ -938,6 +911,8 @@
       
         
           
+        
+      
         
       
         
@@ -1066,6 +1041,34 @@
     
   
     M8 - Logging
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../s3_reproducibility/agent_safety/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A2 - Agent safety
   
 
     
@@ -1706,6 +1709,8 @@
       
         
       
+        
+      
     
     
     
@@ -1798,6 +1803,34 @@
     
   
     M20 - Data Drifting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../s8_monitoring/closing_the_loop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M21 - Closing the Loop
   
 
     
@@ -2056,6 +2089,8 @@
       
         
       
+        
+      
     
     
     
@@ -2204,6 +2239,34 @@
     
   
     O16 - High Performance Clusters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../s10_extra/design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    O17 - Designing ML systems
   
 
     
@@ -2370,17 +2433,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#why-use-agent-skills" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Why use Agent Skills
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#how-to-create-a-skill" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2389,30 +2441,8 @@
     </span>
   </a>
   
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#best-practices" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Best practices
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Best practices">
+    <nav class="md-nav" aria-label="How to create a skill">
       <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#debugging-best-practices" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Debugging best practices
-      
-    </span>
-  </a>
-  
-</li>
         
           <li class="md-nav__item">
   <a href="#exercises" class="md-nav__link">
@@ -2455,34 +2485,6 @@
         
           <li class="md-nav__item">
   <a href="#exercises_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        ❔ Exercises
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#agent-skills-in-code" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Agent Skills in Code
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Agent Skills in Code">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#exercises_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         ❔ Exercises
@@ -2541,6 +2543,7 @@
   
 
 
+<p><a class="glightbox" href="../../figures/icons/skills.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img align="right" alt="Logo" src="../../figures/icons/skills.png" width="130" /></a></p>
 <h1 id="creating-good-reproducible-skills">Creating good, reproducible skills</h1>
 <hr />
 <div class="admonition info">
@@ -2568,94 +2571,84 @@ SKILL.md file ask the agent to use them.</p>
 <p>The agent only loads the metadata into its context window on startup and caches it. When a task matches a skill's
 description, the agent reads the full SKILL.md instructions. The agent follows the instructions, optionally executing
 bundled code or loading referenced files into its context window only as needed. This 3-stage process is called
-<strong>progressive disclosure</strong>.</p>
-<h2 id="why-use-agent-skills">Why use Agent Skills</h2>
-<p>Skills' primary reason to exist is to avoid filling up the context window with unnecessary information. Without them,
-your AI agent would reach the 'Dumb Zone' mentioned in the <em>Set up a coding agent</em> module a lot faster. However, skills
-also give the agent:</p>
+<em>progressive disclosure</em>.</p>
+<p><strong>Why use agent skills.</strong> Skills' primary reason to exist is to avoid filling up the context window with unnecessary
+information. Without them, your AI agent would reach the 'Dumb Zone' mentioned in the
+<a href="../../s1_development_environment/coding_agent/">Set up a coding agent</a> module a lot faster. However, skills also give
+the agent:</p>
 <ul>
-<li><strong>Domain expertise</strong> Capture specialised knowledge - from connecting to DTU HPC to getting the correct
+<li><strong>Domain expertise.</strong> Capture specialised knowledge - from connecting to DTU HPC to getting the correct
     Overleaf-formatted text</li>
-<li><strong>Reproducible workflows</strong> Turn multi-step tasks into consistent, auditable procedures. Even when a
+<li><strong>Reproducible workflows.</strong> Turn multi-step tasks into consistent, auditable procedures. Even when a
     new session, or the agent of a teammate, gets the same task, the result has the same structure.</li>
-<li><strong>Cross-product reuse</strong> The skills you build can be reused by yourself in different projects or shared across your
+<li><strong>Cross-product reuse.</strong> The skills you build can be reused by yourself in different projects or shared across your
     project team in for instance the MLOps course.</li>
-<li><strong>Modular</strong> Replace or upgrade skills without changing the whole system - You can plug &amp; play with skills from
-    different authors. Check out this <a href="https://www.skillleaderboard.com">marketplace</a> for skills.</li>
+<li><strong>Modular.</strong> Replace or upgrade skills without changing the whole system - You can plug &amp; play with skills from
+    different authors. ALWAYS read a skill before installing it, since it can contain dangerous scripts that your agent
+    will follow automatically.</li>
 </ul>
 <h2 id="how-to-create-a-skill">How to create a skill</h2>
 <p>Creating a skill is as simple as creating one file <code>.agents/skills/&lt;skill-name&gt;/SKILL.md</code>.</p>
 <p>The file should contain name and description encapsulated by three hyphen-minuses <code>---</code> and then the body.</p>
 <ol>
-<li><strong>name</strong>: A short identifier for the skill. Must match the folder name.</li>
-<li><strong>description</strong>: Tells the agent when to use this skill. This is how the agent decides whether to activate it.</li>
+<li><code>name</code>: A short identifier for the skill. Must match the folder name.</li>
+<li><code>description</code>: Tells the agent when to use this skill. This is how the agent decides whether to activate it.</li>
 <li><strong>The body</strong>: Instructions the agent follows when the skill activates. In the example below, the agent is told how to
     review code.</li>
 </ol>
 <details class="note">
-<summary>.agents/skills/code-review-and-quality/SKILL.md Example</summary>
+<summary>.agents/skills/code-review/SKILL.md Example</summary>
 <div class="language-text highlight"><pre><span></span><code>---
-name: code-review-and-quality
-description: Conducts multi-axis code review. Use before merging any change.
-  Use when reviewing code written by yourself, another agent, or a human.
-  Use when you need to assess code quality across multiple dimensions before it enters the main branch.
-  Use when asked to review a diff or a pull request, even when the diff is pasted inline.
+name: code-review
+description: Review code changes for bugs and improvements. Use when asked to review code or inspect a pull request.
 ---
 
-# Code Review and Quality
+# Code Review
 
-## Overview
-
-Multi-dimensional code review with quality gates.
-Every change gets reviewed before merge, no exceptions.
-Review covers five axes: correctness, readability, architecture, security, and performance.
-
-**The approval standard:** Approve a change when it definitely improves overall code health, even if it isn't
-perfect. Perfect code doesn't exist — the goal is continuous improvement. Don't block a change because it isn't
-exactly how you would have written it. If it improves the codebase and follows the project's conventions,
-approve it.
-
-## When to Use
-
-- Before merging any PR or change
-- After completing a feature implementation
-- When another agent or model produced code you need to evaluate
-- When refactoring existing code
-- After any bug fix (review both the fix and the regression test)...
+1. Read the changed code and surrounding files.
+2. Look for bugs, security problems, and unclear code.
+3. Report issues with the file name and line number.
+4. Suggest a simple fix for each issue.
+5. Do not change the code unless asked.
 </code></pre></div>
 </details>
 <div class="admonition tip">
 <p class="admonition-title">More Metadata</p>
-<p>A SKILL.md file can also contain other fields in the metadata that control how the skill is presented or invoked:</p>
+<p>A SKILL.md file can also contain these optional metadata fields:</p>
 <ul>
-<li><code>argument-hint</code>: describes the arguments a user should provide when invoking the skill.</li>
-<li><code>model</code>: specifies the model to use when the skill is active.</li>
-<li><code>disable-model-invocation: true</code>: prevents the model from automatically invoking the skill.</li>
+<li><code>license</code>: Specifies the license that applies to the skill.</li>
+<li><code>compatibility</code>: Describes the environments or tools the skill requires.</li>
+<li>
+<p><code>metadata</code>: Contains additional key-value information for the agent or tool. For example:</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nt">metadata</span><span class="p">:</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">opencode/autoinvoke</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span><span class="w">  </span><span class="c1"># Set to false to prevent the agent from calling it by itself</span>
+</span></code></pre></div>
+</li>
 </ul>
 </div>
-<h2 id="best-practices">Best practices</h2>
-<p>Skills are essential for utilizing agents to their fullest potential. However, they are a tool designed for a specific
-purpose and they should be written with that in mind. Here are some best practices designed by
+<p><strong>Best practices.</strong> Skills are essential for utilizing agents to their fullest potential. However, they are a tool
+designed for a specific purpose and they should be written with that in mind. Here are some best practices designed by
 <a href="https://docs.google.com/presentation/d/15bPu5c-i8D8McTh6l7SpUPk2n9M_Y-CdDQLfyzL8RD8/edit?slide=id.g37c53c6a7a5_0_3#slide=id.g37c53c6a7a5_0_3">Mihail Eric</a>.</p>
 <ul>
 <li>Keep scope focused - One skill, one clearly defined task</li>
 <li>Put trigger situations and request phrases in the description</li>
-<li>Keep the body under 300 lines. Check each sentence, does it change behaviour compared to the default? If not, delete
-    the sentence</li>
+<li>Keep the body under 500 lines. To keep it short, use this test by
+    <a href="https://github.com/mattpocock/skills">Matt Pocock</a>: Check each sentence, does it change behaviour compared to the
+    default? If not, delete the sentence.</li>
 <li>Don't put all information in the SKILL.md file, but use references so the agent can load them when it needs them.</li>
 <li>Keep a verification skill so the agent checks its own work</li>
 <li>Maintain your own collection of skills that you can easily port across projects and keep updating them. This course
     recommends the <a href="https://www.aihero.dev/skills">AIHero Skills</a></li>
 </ul>
-<!--
-!!! tip "What does not belong in a skill"
-
-        - Put stable project facts in instruction files such as `CLAUDE.md`
-        - Put requirements that must always happen in hooks or tests
-        - Leave documentation as a last resort
--->
-
-<h3 id="debugging-best-practices">Debugging best practices</h3>
+<div class="admonition tip">
+<p class="admonition-title">What does not belong in a skill</p>
+<ul>
+<li>Put stable project facts in instruction files such as <code>AGENTS.md</code></li>
+<li>Put requirements that must always happen in hooks or tests</li>
+<li>Leave documentation as a last resort</li>
+</ul>
+</div>
+<p><strong>Debugging best practices.</strong> Most problems with a skill have a simple fix:</p>
 <table>
 <thead>
 <tr>
@@ -2698,10 +2691,10 @@ intent as you.</p>
 project.</p>
 <ol>
 <li>
-<p>If you have not done so already in S1, copy the <code>s1_development_environment/exercise_files/agent_sandbox</code> folder to a
-    new location outside the course material, for example your home folder:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>cp<span class="w"> </span>-r<span class="w"> </span>dtu_mlops/s1_development_environment/exercise_files/agent_sandbox<span class="w"> </span>~/agent_sandbox
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">cd</span><span class="w"> </span>~/agent_sandbox
+<p>If you have not done so already in S1, copy the <code>s1_development_environment/exercise_files/practice_project</code> folder to
+    a new location outside the course material, for example your home folder:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>cp<span class="w"> </span>-r<span class="w"> </span>dtu_mlops/s1_development_environment/exercise_files/practice_project<span class="w"> </span>~/practice_project
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">cd</span><span class="w"> </span>~/practice_project
 </span></code></pre></div>
 </li>
 <li>
@@ -2715,8 +2708,8 @@ preferences.</p>
 </details>
 </li>
 <li>
-<p>Create a folder for your skill inside the sandbox. The folder name is also the name of the skill.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>.agents/skills/function-docstring
+<p>Create a folder for your skill inside the practice project. The folder name is also the name of the skill.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>.agents/skills/function-docstring
 </span></code></pre></div>
 </li>
 <li>
@@ -2724,24 +2717,25 @@ preferences.</p>
     the description, since it is all the agent sees when it decides whether to load the skill.</p>
 <details class="example">
 <summary>Solution</summary>
-<div class="language-markdown highlight"><span class="filename">.agents/skills/function-docstring/SKILL.md</span><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>---
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>name: function-docstring
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="gu">description: Docstring rules for this project. Always load this skill before writing a Python function.</span>
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="gu">---</span>
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>Write a docstring with a one-line summary, followed by these lines:
-</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w"> </span><span class="k">-</span><span class="w"> </span>Parameters: If the function takes any parameters, explain what their values are
-</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w"> </span><span class="k">-</span><span class="w"> </span>Why: one sentence on why the function is needed. Ask the user if you do not know.
-</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w"> </span><span class="k">-</span><span class="w"> </span>Author: the name you get from <span class="sb">`git config user.name`</span>.
-</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w"> </span><span class="k">-</span><span class="w"> </span>Date: Last date the function was modified.
+<div class="language-markdown highlight"><span class="filename">.agents/skills/function-docstring/SKILL.md</span><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>---
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>name: function-docstring
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="gu">description: Docstring rules for this project. Always load this skill before writing a Python function.</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="gu">---</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>Write a docstring with a one-line summary, followed by these lines:
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w"> </span><span class="k">-</span><span class="w"> </span>Parameters: If the function takes any parameters, explain what their values are
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w"> </span><span class="k">-</span><span class="w"> </span>Why: one sentence on why the function is needed. Ask the user if you do not know.
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w"> </span><span class="k">-</span><span class="w"> </span>Author: the name you get from <span class="sb">`git config user.name`</span>.
+</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w"> </span><span class="k">-</span><span class="w"> </span>Date: Last date the function was modified.
 </span></code></pre></div>
 </details>
 </li>
 <li>
 <p>Check that the skill is put together correctly with the <code>check_skill.py</code> script from the exercise files. It checks
-    the metadata, that the name matches the folder, and that every file you mention exists.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>uv<span class="w"> </span>run<span class="w"> </span>&lt;path-to-dtu_mlops&gt;/s2_organisation_and_version_control/exercise_files/check_skill.py<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">    </span>.agents/skills/function-docstring
+    the metadata, that the name matches the folder, and that every file you mention in the skill's own <code>scripts/</code>,
+    <code>references/</code> and <code>assets/</code> folders exists.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>uv<span class="w"> </span>run<span class="w"> </span>&lt;path-to-dtu_mlops&gt;/s2_organisation_and_version_control/exercise_files/check_skill.py<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">    </span>.agents/skills/function-docstring
 </span></code></pre></div>
 </li>
 <li>
@@ -2749,10 +2743,10 @@ preferences.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">CLI</label><label for="__tabbed_1_2">Desktop</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<p>Start <code>opencode</code> inside the sandbox folder and type <code>/skills</code>. Your skill should be in the list.</p>
+<p>Start <code>opencode</code> inside the <code>practice_project</code> folder and type <code>/skills</code>. Your skill should be in the list.</p>
 </div>
 <div class="tabbed-block">
-<p>Open the sandbox folder in the opencode app and type <code>/skills</code>. Your skill should be in the list.</p>
+<p>Open the <code>practice_project</code> folder in the opencode app and type <code>/skills</code>. Your skill should be in the list.</p>
 </div>
 </div>
 </div>
@@ -2762,10 +2756,31 @@ preferences.</p>
     mentioning the skill. Look for a call to the <code>skill</code> tool in the conversation and verify the result in the code.</p>
 <details class="example">
 <summary>Solution</summary>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Add a function random_labels(n) to src/agent_sandbox/metrics.py that returns n random 0/1 labels. We need it to
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>test the metrics.
+<div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Add a function random_labels(n) to src/practice_project/metrics.py that returns n random 0/1 labels. We need it
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>to test the metrics.
 </span></code></pre></div>
 <p>Look for a call to the <code>skill</code> tool with <code>function-docstring</code> in the conversation.</p>
+</details>
+</li>
+<li>
+<p>Check that your skill is reproducible. Give the agent the same kind of task in three new sessions, and compare the
+    three results yourself. They should have the same structure, but not necessarily the same text. If the structure
+    differs, make the instructions in <code>SKILL.md</code> more precise and try again.</p>
+<details class="example">
+<summary>Solution</summary>
+<p>First delete <code>random_labels</code> from the previous exercise. Then use one of these prompts in each session:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Add a function count_positives(labels) to src/practice_project/metrics.py that returns how many labels are 1.
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>We need it to see if a dataset is balanced.
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Add a function flip_labels(labels) to src/practice_project/metrics.py that swaps 0 and 1 in a list of labels.
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>We need it to test the metrics on wrong predictions.
+</span></code></pre></div>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Add a function has_one_class(labels) to src/practice_project/metrics.py that returns True if all labels are the
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>same. We need it to skip datasets with only one class.
+</span></code></pre></div>
+<p>All three docstrings should have a one-line summary followed by the <code>Parameters</code>, <code>Why</code>, <code>Author</code> and <code>Date</code>
+lines in that order. If only some of them have an extra section, for example <code>Raises</code>, the structure is not the
+same. You can then add this line to <code>SKILL.md</code>: "Do not add other sections to the docstring."</p>
 </details>
 </li>
 <li>
@@ -2773,94 +2788,83 @@ preferences.</p>
     when to run it.</p>
 <details class="example">
 <summary>Solution</summary>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>.agents/skills/
-</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>└── function-docstring/
-</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>    ├── SKILL.md
-</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>    └── scripts/
-</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>        └── check_docstrings.py
+<div class="language-text highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>.agents/skills/
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>└── function-docstring/
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>    ├── SKILL.md
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>    └── scripts/
+</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>        └── check_docstrings.py
 </span></code></pre></div>
-<div class="language-python highlight"><span class="filename">check_docstrings.py</span><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="sd">"""List the functions in a file that miss a Why:, Author: or Date: line in their docstring."""</span>
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
-</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">ast</span>
-</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
-</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">ast</span><span class="o">.</span><span class="n">walk</span><span class="p">(</span><span class="n">ast</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span><span class="o">.</span><span class="n">read_text</span><span class="p">())):</span>
-</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">ast</span><span class="o">.</span><span class="n">FunctionDef</span><span class="p">):</span>
-</span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>        <span class="n">docstring</span> <span class="o">=</span> <span class="n">ast</span><span class="o">.</span><span class="n">get_docstring</span><span class="p">(</span><span class="n">node</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span>
-</span><span id="__span-7-10"><a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>        <span class="n">missing</span> <span class="o">=</span> <span class="p">[</span><span class="n">line</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"Why:"</span><span class="p">,</span> <span class="s2">"Author:"</span><span class="p">,</span> <span class="s2">"Date:"</span><span class="p">)</span> <span class="k">if</span> <span class="n">line</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">docstring</span><span class="p">]</span>
-</span><span id="__span-7-11"><a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>        <span class="k">if</span> <span class="n">missing</span><span class="p">:</span>
-</span><span id="__span-7-12"><a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">node</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> is missing </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">missing</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<div class="language-python highlight"><span class="filename">check_docstrings.py</span><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="sd">"""List the functions in a file that miss a Why:, Author: or Date: line in their docstring."""</span>
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">ast</span>
+</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+</span><span id="__span-11-6"><a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>
+</span><span id="__span-11-7"><a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">ast</span><span class="o">.</span><span class="n">walk</span><span class="p">(</span><span class="n">ast</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span><span class="o">.</span><span class="n">read_text</span><span class="p">())):</span>
+</span><span id="__span-11-8"><a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">ast</span><span class="o">.</span><span class="n">FunctionDef</span><span class="p">):</span>
+</span><span id="__span-11-9"><a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>        <span class="n">docstring</span> <span class="o">=</span> <span class="n">ast</span><span class="o">.</span><span class="n">get_docstring</span><span class="p">(</span><span class="n">node</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span>
+</span><span id="__span-11-10"><a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>        <span class="n">missing</span> <span class="o">=</span> <span class="p">[</span><span class="n">line</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"Why:"</span><span class="p">,</span> <span class="s2">"Author:"</span><span class="p">,</span> <span class="s2">"Date:"</span><span class="p">)</span> <span class="k">if</span> <span class="n">line</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">docstring</span><span class="p">]</span>
+</span><span id="__span-11-11"><a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>        <span class="k">if</span> <span class="n">missing</span><span class="p">:</span>
+</span><span id="__span-11-12"><a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">node</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> is missing </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">missing</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </span></code></pre></div>
 <p>Then add this to the end of <code>SKILL.md</code>:</p>
-<div class="language-markdown highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>When you are done, run <span class="sb">`uv run .agents/skills/function-docstring/scripts/check_docstrings.py &lt;file&gt;`</span>.
-</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>If it lists a function you wrote, fix the docstring and run the script again.
-</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>Leave the other functions as they are.
+<div class="language-markdown highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>When you are done, run <span class="sb">`uv run .agents/skills/function-docstring/scripts/check_docstrings.py &lt;file&gt;`</span>.
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>If it lists a function you wrote, fix the docstring and run the script again.
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>Leave the other functions as they are.
 </span></code></pre></div>
 </details>
 </li>
 <li>
 <p>Copy your skill to the project you created in the <a href="../code_structure/">Code structure</a> module, so everyone who clones
-    the project gets it. Run this from the sandbox folder:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>&lt;path-to-your-project&gt;/.agents/skills
-</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>cp<span class="w"> </span>-r<span class="w"> </span>.agents/skills/&lt;skill-name&gt;<span class="w"> </span>&lt;path-to-your-project&gt;/.agents/skills/
-</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="nb">cd</span><span class="w"> </span>&lt;path-to-your-project&gt;
+    the project gets it. Run this from the <code>practice_project</code> folder:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>&lt;path-to-your-project&gt;/.agents/skills
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>cp<span class="w"> </span>-r<span class="w"> </span>.agents/skills/&lt;skill-name&gt;<span class="w"> </span>&lt;path-to-your-project&gt;/.agents/skills/
 </span></code></pre></div>
+</li>
+<li>
+<p>Open your project's terminal. Try to add and commit the skills file using the git CLI commands taught in
+    <a href="../git/">git</a>. Check your results using <code>git ls-files .agents/skills</code>, which should list the SKILL.md.</p>
+<details class="example">
+<summary>Solution</summary>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>git<span class="w"> </span>add<span class="w"> </span>.
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"feat: add agent skills that &lt;skill-description&gt;"</span>
+</span></code></pre></div>
+</details>
 </li>
 </ol>
 <h2 id="where-skills-live">Where Skills live</h2>
+<p>You can store skills in different places depending on who needs them:</p>
+<ul>
+<li>
+<p><strong>Project skills</strong> go in <code>.agents/skills</code> inside the root directory of your repository. Anyone who clones the repo
+    gets these skills automatically. This is where team standards live, like your preferred ML setup, documentation
+    standard, pr-review, and colors for website design.</p>
+</li>
+<li>
+<p><strong>Personal skills</strong> go in <code>~/.agents/skills</code> (your home directory). These work in all your projects on your
+    computer. This could be your commit message style or how you like code explained. Cloud sessions don't read this
+    folder.</p>
+</li>
+</ul>
+<p>If you use Claude Code, put your skills in <code>.claude/skills</code> and <code>~/.claude/skills</code> instead, since its
+<a href="https://code.claude.com/docs/en/skills">documentation</a> does not list <code>.agents/skills</code>.</p>
+<p>To find your personal skills in your file browser:</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="2:3"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><input id="__tabbed_2_3" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Mac</label><label for="__tabbed_2_2">Windows</label><label for="__tabbed_2_3">Linux</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<p>You can store skills in different places depending on who needs them:</p>
-<ul>
-<li>
-<p><strong>Project skills</strong> go in .agents/skills inside the root directory of your repository. Anyone who clones the repo
-    gets these skills automatically. This is where team standards live, like your preferred ML setup, documentation
-    standard, pr-review, and colors for website design.</p>
-</li>
-<li>
-<p><strong>Personal skills</strong> go in ~/.agents/skills (your home directory). These work in all your projects on your
-    computer. This could be your commit message style or how you like code explained. Cloud sessions don't read this
-    folder.</p>
-</li>
-</ul>
-<p>Find your personal skills by opening <code>~/.agents/skills</code> in your file browser by pressing <code>Shift + Command + G</code> and
-enter <code>~/.agents/skills</code>.</p>
+<p>Press <code>Shift + Command + G</code> in Finder and enter <code>~/.agents/skills</code>.</p>
 </div>
 <div class="tabbed-block">
-<p>You can store skills in different places depending on who needs them:</p>
-<ul>
-<li>
-<p><strong>Project skills</strong> go in .agents/skills inside the root directory of your repository. Anyone who clones the repo
-    gets these skills automatically. This is where team standards live, like your preferred ML setup, documentation
-    standard, pr-review, and colors for website design.</p>
-</li>
-<li>
-<p><strong>Personal skills</strong> go in ~/.agents/skills (your home directory). These work in all your projects on your
-    computer. This could be your commit message style or how you like code explained. Cloud sessions don't read this
-    folder.</p>
-</li>
-</ul>
-<p>Find your personal skills by opening <code>~/.agents/skills</code> in your file browser by entering
-<code>%USERPROFILE%\.agents\skills</code> in the File Explorer address bar.</p>
+<p>If you run opencode inside WSL, it looks in the home folder of WSL, which is not the same as your Windows home
+folder. Open the skills folder in File Explorer by running this inside WSL:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>~/.agents/skills
+</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="nb">cd</span><span class="w"> </span>~/.agents/skills
+</span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>explorer.exe<span class="w"> </span>.
+</span></code></pre></div>
+<p>If you run opencode directly on Windows, enter <code>%USERPROFILE%\.agents\skills</code> in the File Explorer address bar.</p>
 </div>
 <div class="tabbed-block">
-<p>You can store skills in different places depending on who needs them:</p>
-<ul>
-<li>
-<p><strong>Project skills</strong> go in .agents/skills inside the root directory of your repository. Anyone who clones the repo
-    gets these skills automatically. This is where team standards live, like your preferred ML setup, documentation
-    standard, pr-review, and colors for website design.</p>
-</li>
-<li>
-<p><strong>Personal skills</strong> go in ~/.agents/skills (your home directory). These work in all your projects on your
-    computer. This could be your commit message style or how you like code explained. Cloud sessions don't read this
-    folder.</p>
-</li>
-</ul>
-<p>Find your personal skills by opening <code>~/.agents/skills</code> in your file browser by pressing <code>Ctrl + L</code> in your file
-manager and enter <code>~/.agents/skills</code>.</p>
+<p>Press <code>Ctrl + L</code> in your file manager and enter <code>~/.agents/skills</code>.</p>
 </div>
 </div>
 </div>
@@ -2868,9 +2872,9 @@ manager and enter <code>~/.agents/skills</code>.</p>
 <p>DTU Computing Center provides High Performance Computing (HPC) services to all staff and students at DTU. If you are a
 computer science student, chances are that you already have or will at some point have to deal with setting up an SSH
 connection and sending jobs to the HPC Clusters. This is often considered a daunting task, and is a great use case for a
-personal agent skill.  The HPC documentation can be found on this <a href="https://www.hpc.dtu.dk">website</a>. These skills are
-built on the <a href="https://www.hpc.dtu.dk/?page_id=2501">login</a> and <a href="https://www.hpc.dtu.dk/?page_id=1416">batch job</a>
-sections.</p>
+personal agent skill. The HPC documentation is explained in this <a href="../../s10_extra/high_performance_clusters/">module</a>
+later in the course and can be found on this <a href="https://www.hpc.dtu.dk">website</a>. These skills are built on the
+<a href="https://www.hpc.dtu.dk/?page_id=2501">login</a> and <a href="https://www.hpc.dtu.dk/?page_id=1416">batch job</a> sections.</p>
 <h3 id="exercises_1">❔ Exercises</h3>
 <ol>
 <li>
@@ -2901,16 +2905,17 @@ sections.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="3:3"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><input id="__tabbed_3_3" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">Mac</label><label for="__tabbed_3_2">Windows</label><label for="__tabbed_3_3">Linux</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>ssh<span class="w"> </span>-M<span class="w"> </span>-S<span class="w"> </span>~/.ssh/dtu-hpc<span class="w"> </span>&lt;enter<span class="w"> </span>dtu<span class="w"> </span>username<span class="w"> </span>here&gt;@login2.gbar.dtu.dk
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>ssh<span class="w"> </span>-M<span class="w"> </span>-S<span class="w"> </span>~/.ssh/dtu-hpc<span class="w"> </span>&lt;enter<span class="w"> </span>dtu<span class="w"> </span>username<span class="w"> </span>here&gt;@login2.gbar.dtu.dk
 </span></code></pre></div>
 </div>
 <div class="tabbed-block">
-<p>Run this command inside WSL:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>ssh<span class="w"> </span>-M<span class="w"> </span>-S<span class="w"> </span>~/.ssh/dtu-hpc<span class="w"> </span>&lt;enter<span class="w"> </span>dtu<span class="w"> </span>username<span class="w"> </span>here&gt;@login2.gbar.dtu.dk
+<p>Run this command inside WSL. You also have to run opencode inside WSL in the following exercises, since it
+cannot use the connection from outside WSL:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>ssh<span class="w"> </span>-M<span class="w"> </span>-S<span class="w"> </span>~/.ssh/dtu-hpc<span class="w"> </span>&lt;enter<span class="w"> </span>dtu<span class="w"> </span>username<span class="w"> </span>here&gt;@login2.gbar.dtu.dk
 </span></code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>ssh<span class="w"> </span>-M<span class="w"> </span>-S<span class="w"> </span>~/.ssh/dtu-hpc<span class="w"> </span>&lt;enter<span class="w"> </span>dtu<span class="w"> </span>username<span class="w"> </span>here&gt;@login2.gbar.dtu.dk
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>ssh<span class="w"> </span>-M<span class="w"> </span>-S<span class="w"> </span>~/.ssh/dtu-hpc<span class="w"> </span>&lt;enter<span class="w"> </span>dtu<span class="w"> </span>username<span class="w"> </span>here&gt;@login2.gbar.dtu.dk
 </span></code></pre></div>
 </div>
 </div>
@@ -2918,7 +2923,8 @@ sections.</p>
 <div class="admonition warning">
 <p class="admonition-title">The agent can act as you on the HPC</p>
 <p>While you are logged in, the agent can do everything you can do on the HPC, including deleting your files. Keep
-an eye on what it runs, and log out with <code>exit</code> when you are done.</p>
+an eye on what it runs, and log out with <code>exit</code> when you are done. We will take a deeper dive into
+agent safety in the <a href="../../s3_reproducibility/agent_safety/">agent safety module</a>.</p>
 </div>
 </li>
 <li>
@@ -2933,45 +2939,45 @@ an eye on what it runs, and log out with <code>exit</code> when you are done.</p
     file below. Replace <code>&lt;userid&gt;</code> with your own. Read through them and try to make sense of how they work.</p>
 <details class="example">
 <summary>SKILL.md</summary>
-<div class="language-markdown highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>---
-</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>name: submit-job-to-hpc
-</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="gu">description: How to run a program on the DTU HPC. Always load this skill before writing or submitting a job.</span>
-</span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="gu">---</span>
-</span><span id="__span-13-5"><a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>
-</span><span id="__span-13-6"><a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="k">1.</span> Run <span class="sb">`ssh -S ~/.ssh/dtu-hpc -O check dtu-hpc`</span>. If there is no open connection, stop and ask the user to log in
-</span><span id="__span-13-7"><a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>   with <span class="sb">`ssh -M -S ~/.ssh/dtu-hpc &lt;userid&gt;@login2.gbar.dtu.dk`</span> in their own terminal. Never try to log in
-</span><span id="__span-13-8"><a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>   yourself, and never ask for a password.
-</span><span id="__span-13-9"><a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a><span class="k">2.</span> Copy <span class="sb">`references/jobscript.sh`</span> and change the name, resources and command. Do not ask for more time, memory
-</span><span id="__span-13-10"><a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>   or cores than the job needs. Memory is per core.
-</span><span id="__span-13-11"><a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a><span class="k">3.</span> Show the job script to the user, and wait for a yes before you continue.
-</span><span id="__span-13-12"><a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a><span class="k">4.</span> Make the folder <span class="sb">`~/jobs/&lt;job name&gt;`</span> on the HPC, and copy the files to it with
-</span><span id="__span-13-13"><a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>   <span class="sb">`scp -o ControlPath=~/.ssh/dtu-hpc &lt;files&gt; dtu-hpc:jobs/&lt;job name&gt;/`</span>. Submit the job with
-</span><span id="__span-13-14"><a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>   <span class="sb">`ssh -S ~/.ssh/dtu-hpc -o BatchMode=yes dtu-hpc "cd ~/jobs/&lt;job name&gt; &amp;&amp; bsub &lt; jobscript.sh"`</span>. Never run the
-</span><span id="__span-13-15"><a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>   program itself over <span class="sb">`ssh`</span>.
-</span><span id="__span-13-16"><a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a><span class="k">5.</span> Add the job id and the HPC folder to <span class="sb">`hpc_jobs.txt`</span> in the current folder. Do not wait for the job.
+<div class="language-markdown highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>---
+</span><span id="__span-19-2"><a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>name: submit-job-to-hpc
+</span><span id="__span-19-3"><a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="gu">description: How to run a program on the DTU HPC. Always load this skill before writing or submitting a job.</span>
+</span><span id="__span-19-4"><a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a><span class="gu">---</span>
+</span><span id="__span-19-5"><a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>
+</span><span id="__span-19-6"><a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a><span class="k">1.</span> Run <span class="sb">`ssh -S ~/.ssh/dtu-hpc -O check dtu-hpc`</span>. If there is no open connection, stop and ask the user to log in
+</span><span id="__span-19-7"><a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>   with <span class="sb">`ssh -M -S ~/.ssh/dtu-hpc &lt;userid&gt;@login2.gbar.dtu.dk`</span> in their own terminal. Never try to log in
+</span><span id="__span-19-8"><a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>   yourself, and never ask for a password.
+</span><span id="__span-19-9"><a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a><span class="k">2.</span> Copy <span class="sb">`references/jobscript.sh`</span> and change the name, resources and command. Do not ask for more time, memory
+</span><span id="__span-19-10"><a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a>   or cores than the job needs. Memory is per core.
+</span><span id="__span-19-11"><a id="__codelineno-19-11" name="__codelineno-19-11" href="#__codelineno-19-11"></a><span class="k">3.</span> Show the job script to the user, and wait for a yes before you continue.
+</span><span id="__span-19-12"><a id="__codelineno-19-12" name="__codelineno-19-12" href="#__codelineno-19-12"></a><span class="k">4.</span> Make the folder <span class="sb">`~/jobs/&lt;job name&gt;`</span> on the HPC, and copy the files to it with
+</span><span id="__span-19-13"><a id="__codelineno-19-13" name="__codelineno-19-13" href="#__codelineno-19-13"></a>   <span class="sb">`scp -o ControlPath=~/.ssh/dtu-hpc &lt;files&gt; dtu-hpc:jobs/&lt;job name&gt;/`</span>. Submit the job with
+</span><span id="__span-19-14"><a id="__codelineno-19-14" name="__codelineno-19-14" href="#__codelineno-19-14"></a>   <span class="sb">`ssh -S ~/.ssh/dtu-hpc -o BatchMode=yes dtu-hpc "cd ~/jobs/&lt;job name&gt; &amp;&amp; bsub &lt; jobscript.sh"`</span>. Never run the
+</span><span id="__span-19-15"><a id="__codelineno-19-15" name="__codelineno-19-15" href="#__codelineno-19-15"></a>   program itself over <span class="sb">`ssh`</span>.
+</span><span id="__span-19-16"><a id="__codelineno-19-16" name="__codelineno-19-16" href="#__codelineno-19-16"></a><span class="k">5.</span> Add the job id and the HPC folder to <span class="sb">`hpc_jobs.txt`</span> in the current folder. Do not wait for the job.
 </span></code></pre></div>
 </details>
 <details class="example">
 <summary>references/jobscript.sh</summary>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="ch">#!/bin/sh</span>
-</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="c1"># Queue and name of the job</span>
-</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="c1">#BSUB -q hpc</span>
-</span><span id="__span-14-4"><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1">#BSUB -J my_job</span>
-</span><span id="__span-14-5"><a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="c1"># Number of cores, all on the same computer</span>
-</span><span id="__span-14-6"><a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="c1">#BSUB -n 1</span>
-</span><span id="__span-14-7"><a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="c1">#BSUB -R "span[hosts=1]"</span>
-</span><span id="__span-14-8"><a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="c1"># Memory per core, and the limit where the job is killed</span>
-</span><span id="__span-14-9"><a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="c1">#BSUB -R "rusage[mem=1GB]"</span>
-</span><span id="__span-14-10"><a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="c1">#BSUB -M 1GB</span>
-</span><span id="__span-14-11"><a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="c1"># Maximum run time (hh:mm)</span>
-</span><span id="__span-14-12"><a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a><span class="c1">#BSUB -W 00:05</span>
-</span><span id="__span-14-13"><a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a><span class="c1"># Send an email when the job is done</span>
-</span><span id="__span-14-14"><a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a><span class="c1">#BSUB -N</span>
-</span><span id="__span-14-15"><a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a><span class="c1"># Files for output and errors, where %J is the job id</span>
-</span><span id="__span-14-16"><a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a><span class="c1">#BSUB -o my_job_%J.out</span>
-</span><span id="__span-14-17"><a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a><span class="c1">#BSUB -e my_job_%J.err</span>
-</span><span id="__span-14-18"><a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a>
-</span><span id="__span-14-19"><a id="__codelineno-14-19" name="__codelineno-14-19" href="#__codelineno-14-19"></a>python3<span class="w"> </span>my_script.py
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="ch">#!/bin/sh</span>
+</span><span id="__span-20-2"><a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a><span class="c1"># Queue and name of the job</span>
+</span><span id="__span-20-3"><a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="c1">#BSUB -q hpc</span>
+</span><span id="__span-20-4"><a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a><span class="c1">#BSUB -J my_job</span>
+</span><span id="__span-20-5"><a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a><span class="c1"># Number of cores, all on the same computer</span>
+</span><span id="__span-20-6"><a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a><span class="c1">#BSUB -n 1</span>
+</span><span id="__span-20-7"><a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a><span class="c1">#BSUB -R "span[hosts=1]"</span>
+</span><span id="__span-20-8"><a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a><span class="c1"># Memory per core, and the limit where the job is killed</span>
+</span><span id="__span-20-9"><a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a><span class="c1">#BSUB -R "rusage[mem=1GB]"</span>
+</span><span id="__span-20-10"><a id="__codelineno-20-10" name="__codelineno-20-10" href="#__codelineno-20-10"></a><span class="c1">#BSUB -M 1GB</span>
+</span><span id="__span-20-11"><a id="__codelineno-20-11" name="__codelineno-20-11" href="#__codelineno-20-11"></a><span class="c1"># Maximum run time (hh:mm)</span>
+</span><span id="__span-20-12"><a id="__codelineno-20-12" name="__codelineno-20-12" href="#__codelineno-20-12"></a><span class="c1">#BSUB -W 00:05</span>
+</span><span id="__span-20-13"><a id="__codelineno-20-13" name="__codelineno-20-13" href="#__codelineno-20-13"></a><span class="c1"># Send an email when the job is done</span>
+</span><span id="__span-20-14"><a id="__codelineno-20-14" name="__codelineno-20-14" href="#__codelineno-20-14"></a><span class="c1">#BSUB -N</span>
+</span><span id="__span-20-15"><a id="__codelineno-20-15" name="__codelineno-20-15" href="#__codelineno-20-15"></a><span class="c1"># Files for output and errors, where %J is the job id</span>
+</span><span id="__span-20-16"><a id="__codelineno-20-16" name="__codelineno-20-16" href="#__codelineno-20-16"></a><span class="c1">#BSUB -o my_job_%J.out</span>
+</span><span id="__span-20-17"><a id="__codelineno-20-17" name="__codelineno-20-17" href="#__codelineno-20-17"></a><span class="c1">#BSUB -e my_job_%J.err</span>
+</span><span id="__span-20-18"><a id="__codelineno-20-18" name="__codelineno-20-18" href="#__codelineno-20-18"></a>
+</span><span id="__span-20-19"><a id="__codelineno-20-19" name="__codelineno-20-19" href="#__codelineno-20-19"></a>python3<span class="w"> </span>my_script.py
 </span></code></pre></div>
 </details>
 </li>
@@ -2980,21 +2986,21 @@ an eye on what it runs, and log out with <code>exit</code> when you are done.</p
     well.</p>
 <details class="example">
 <summary>SKILL.md</summary>
-<div class="language-markdown highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>---
-</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>name: fetch-result-from-hpc
-</span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="gu">description: How to get results from the DTU HPC. Always load this skill when the user says an HPC job is done.</span>
-</span><span id="__span-15-4"><a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="gu">---</span>
-</span><span id="__span-15-5"><a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>
-</span><span id="__span-15-6"><a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a><span class="k">1.</span> Run <span class="sb">`ssh -S ~/.ssh/dtu-hpc -O check dtu-hpc`</span>. If there is no open connection, stop and ask the user to log in
-</span><span id="__span-15-7"><a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>   with <span class="sb">`ssh -M -S ~/.ssh/dtu-hpc &lt;userid&gt;@login2.gbar.dtu.dk`</span> in their own terminal. Never try to log in
-</span><span id="__span-15-8"><a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>   yourself, and never ask for a password.
-</span><span id="__span-15-9"><a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a><span class="k">2.</span> Find the job id and the HPC folder in <span class="sb">`hpc_jobs.txt`</span> in the current folder. If they are not there, ask the
-</span><span id="__span-15-10"><a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>   user. Never guess a result.
-</span><span id="__span-15-11"><a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a><span class="k">3.</span> Run <span class="sb">`ssh -S ~/.ssh/dtu-hpc -o BatchMode=yes dtu-hpc "bjobs &lt;job id&gt;"`</span>. If the job is still waiting or
-</span><span id="__span-15-12"><a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a>   running, say so and stop.
-</span><span id="__span-15-13"><a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a><span class="k">4.</span> Copy the output and error files to a local <span class="sb">`results`</span> folder with
-</span><span id="__span-15-14"><a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a>   <span class="sb">`scp -o ControlPath=~/.ssh/dtu-hpc dtu-hpc:&lt;HPC folder&gt;/&lt;file&gt; results/`</span>.
-</span><span id="__span-15-15"><a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a><span class="k">5.</span> Read both files, and tell the user if the job succeeded and what the result was.
+<div class="language-markdown highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>---
+</span><span id="__span-21-2"><a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>name: fetch-result-from-hpc
+</span><span id="__span-21-3"><a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a><span class="gu">description: How to get results from the DTU HPC. Always load this skill when the user says an HPC job is done.</span>
+</span><span id="__span-21-4"><a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="gu">---</span>
+</span><span id="__span-21-5"><a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>
+</span><span id="__span-21-6"><a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a><span class="k">1.</span> Run <span class="sb">`ssh -S ~/.ssh/dtu-hpc -O check dtu-hpc`</span>. If there is no open connection, stop and ask the user to log in
+</span><span id="__span-21-7"><a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a>   with <span class="sb">`ssh -M -S ~/.ssh/dtu-hpc &lt;userid&gt;@login2.gbar.dtu.dk`</span> in their own terminal. Never try to log in
+</span><span id="__span-21-8"><a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a>   yourself, and never ask for a password.
+</span><span id="__span-21-9"><a id="__codelineno-21-9" name="__codelineno-21-9" href="#__codelineno-21-9"></a><span class="k">2.</span> Find the job id and the HPC folder in <span class="sb">`hpc_jobs.txt`</span> in the current folder. If they are not there, ask the
+</span><span id="__span-21-10"><a id="__codelineno-21-10" name="__codelineno-21-10" href="#__codelineno-21-10"></a>   user. Never guess a result.
+</span><span id="__span-21-11"><a id="__codelineno-21-11" name="__codelineno-21-11" href="#__codelineno-21-11"></a><span class="k">3.</span> Run <span class="sb">`ssh -S ~/.ssh/dtu-hpc -o BatchMode=yes dtu-hpc "bjobs &lt;job id&gt;"`</span>. If the job is still waiting or
+</span><span id="__span-21-12"><a id="__codelineno-21-12" name="__codelineno-21-12" href="#__codelineno-21-12"></a>   running, say so and stop.
+</span><span id="__span-21-13"><a id="__codelineno-21-13" name="__codelineno-21-13" href="#__codelineno-21-13"></a><span class="k">4.</span> Copy the output and error files to a local <span class="sb">`results`</span> folder with
+</span><span id="__span-21-14"><a id="__codelineno-21-14" name="__codelineno-21-14" href="#__codelineno-21-14"></a>   <span class="sb">`scp -o ControlPath=~/.ssh/dtu-hpc dtu-hpc:&lt;HPC folder&gt;/&lt;file&gt; results/`</span>.
+</span><span id="__span-21-15"><a id="__codelineno-21-15" name="__codelineno-21-15" href="#__codelineno-21-15"></a><span class="k">5.</span> Read both files, and tell the user if the job succeeded and what the result was.
 </span></code></pre></div>
 </details>
 </li>
@@ -3015,437 +3021,9 @@ an eye on what it runs, and log out with <code>exit</code> when you are done.</p
     to the exercise folder. Open the output file yourself, and check that the last line is <code>Final accuracy: 1.000</code>.</p>
 </li>
 </ol>
-<h2 id="agent-skills-in-code">Agent Skills in Code</h2>
-<p>A harness needs very little code to support skills. It follows the three stages of progressive disclosure from the
-beginning of this module, and each stage can be written as one small function:</p>
-<table>
-<thead>
-<tr>
-<th>Stage</th>
-<th>Function</th>
-<th>Who calls it, and when</th>
-<th>What enters the context window</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1. Discover</td>
-<td><code>load_skill_catalog</code></td>
-<td>The harness, once at startup</td>
-<td>The name and description of every skill</td>
-</tr>
-<tr>
-<td>2. Activate</td>
-<td><code>read_skill_instructions</code></td>
-<td>The model, when a task matches a description</td>
-<td>The full <code>SKILL.md</code> of that skill</td>
-</tr>
-<tr>
-<td>3. Execute</td>
-<td><code>read_skill_resource</code></td>
-<td>The model, when the instructions mention a file</td>
-<td>The content of that file</td>
-</tr>
-</tbody>
-</table>
-<h3 id="exercises_2">❔ Exercises</h3>
-<ol>
-<li>
-<p>(Optional) Give your tiny agent the ability to use skills. Start from the agent you wrote in the <em>Set up a
-    coding agent</em> module, or from a copy of <a href="https://github.com/SkafteNicki/dtu_mlops/blob/dbb5ba342bdfa6fdc3fcb95e4ef1e9e5792c46be/s1_development_environment/exercise_files/tiny_agent.py">tiny_agent.py</a>.</p>
-<ol>
-<li>
-<p>Write <code>load_skill_catalog()</code> function. It should find every <code>.agents/skills/*/SKILL.md</code> file and return a text
-    with the name and description of each skill.</p>
-<details class="example">
-<summary>Solution</summary>
-<p>The metadata is the text between the first two <code>---</code>, and it is written in YAML. Add <code>pyyaml</code> to the
-dependencies at the top of your script to be able to import <code>yaml</code>.</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="n">SKILLS_FOLDER</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">".agents/skills"</span><span class="p">)</span>
-</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>
-</span><span id="__span-16-3"><a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>
-</span><span id="__span-16-4"><a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="k">def</span><span class="w"> </span><span class="nf">load_skill_catalog</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="__span-16-5"><a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="w">    </span><span class="sd">"""Return one line with the name and description of each skill."""</span>
-</span><span id="__span-16-6"><a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>    <span class="n">catalog</span> <span class="o">=</span> <span class="s2">""</span>
-</span><span id="__span-16-7"><a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>    <span class="k">for</span> <span class="n">file</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">SKILLS_FOLDER</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="s2">"*/SKILL.md"</span><span class="p">)):</span>
-</span><span id="__span-16-8"><a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>        <span class="n">metadata</span> <span class="o">=</span> <span class="n">yaml</span><span class="o">.</span><span class="n">safe_load</span><span class="p">(</span><span class="n">file</span><span class="o">.</span><span class="n">read_text</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"---"</span><span class="p">)[</span><span class="mi">1</span><span class="p">])</span>  <span class="c1"># the text between the first two ---</span>
-</span><span id="__span-16-9"><a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>        <span class="n">catalog</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"- </span><span class="si">{</span><span class="n">metadata</span><span class="p">[</span><span class="s1">'name'</span><span class="p">]</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">metadata</span><span class="p">[</span><span class="s1">'description'</span><span class="p">]</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
-</span><span id="__span-16-10"><a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a>    <span class="k">return</span> <span class="n">catalog</span>
-</span></code></pre></div>
-</details>
-</li>
-<li>
-<p>Add the text that <code>load_skill_catalog()</code> returns to the system prompt.</p>
-<details class="example">
-<summary>Solution</summary>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="n">system_prompt</span> <span class="o">=</span> <span class="p">(</span>
-</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>    <span class="sa">f</span><span class="s2">"You are a coding assistant working in </span><span class="si">{</span><span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span><span class="si">}</span><span class="s2">. Use the tools to inspect and edit files.</span><span class="se">\n</span><span class="s2">"</span>
-</span><span id="__span-17-3"><a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>    <span class="sa">f</span><span class="s2">"You have these skills:</span><span class="se">\n</span><span class="si">{</span><span class="n">load_skill_catalog</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span>
-</span><span id="__span-17-4"><a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="p">)</span>
-</span></code></pre></div>
-</details>
-</li>
-<li>
-<p>Write the two tools <code>read_skill_instructions(skill)</code> and <code>read_skill_resource(skill, path)</code>, and add them to the
-    <code>TOOLS</code> dictionary next to the tools you already have. The model sees the docstring of each tool, so use it to
-    say when the tool should be used.</p>
-<details class="example">
-<summary>Solution</summary>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">read_skill_instructions</span><span class="p">(</span><span class="n">skill</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="w">    </span><span class="sd">"""Read the instructions of a skill. Use this before you start on a task that matches the skill."""</span>
-</span><span id="__span-18-3"><a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>    <span class="k">return</span> <span class="p">(</span><span class="n">SKILLS_FOLDER</span> <span class="o">/</span> <span class="n">skill</span> <span class="o">/</span> <span class="s2">"SKILL.md"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">()</span>
-</span><span id="__span-18-4"><a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>
-</span><span id="__span-18-5"><a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>
-</span><span id="__span-18-6"><a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a><span class="k">def</span><span class="w"> </span><span class="nf">read_skill_resource</span><span class="p">(</span><span class="n">skill</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="__span-18-7"><a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a><span class="w">    </span><span class="sd">"""Read a file that the instructions of a skill refer to, for example references/policy.md."""</span>
-</span><span id="__span-18-8"><a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>    <span class="k">return</span> <span class="p">(</span><span class="n">SKILLS_FOLDER</span> <span class="o">/</span> <span class="n">skill</span> <span class="o">/</span> <span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">()</span>
-</span></code></pre></div>
-</details>
-</li>
-<li>
-<p>Compare your agent with the full solution. It can still list, read and edit files like <code>tiny_agent.py</code>, and the
-    skill functions come on top. To keep it short, it only looks for skills in the project folder.</p>
-<details class="example">
-<summary>Solution</summary>
-<div class="language-python highlight"><table class="highlighttable"><tr><th colspan="2" class="filename"><span class="filename">tiny_agent_with_skills.py</span></th></tr><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-19-1">  1</a></span>
-<span class="normal"><a href="#__codelineno-19-2">  2</a></span>
-<span class="normal"><a href="#__codelineno-19-3">  3</a></span>
-<span class="normal"><a href="#__codelineno-19-4">  4</a></span>
-<span class="normal"><a href="#__codelineno-19-5">  5</a></span>
-<span class="normal"><a href="#__codelineno-19-6">  6</a></span>
-<span class="normal"><a href="#__codelineno-19-7">  7</a></span>
-<span class="normal"><a href="#__codelineno-19-8">  8</a></span>
-<span class="normal"><a href="#__codelineno-19-9">  9</a></span>
-<span class="normal"><a href="#__codelineno-19-10"> 10</a></span>
-<span class="normal"><a href="#__codelineno-19-11"> 11</a></span>
-<span class="normal"><a href="#__codelineno-19-12"> 12</a></span>
-<span class="normal"><a href="#__codelineno-19-13"> 13</a></span>
-<span class="normal"><a href="#__codelineno-19-14"> 14</a></span>
-<span class="normal"><a href="#__codelineno-19-15"> 15</a></span>
-<span class="normal"><a href="#__codelineno-19-16"> 16</a></span>
-<span class="normal"><a href="#__codelineno-19-17"> 17</a></span>
-<span class="normal"><a href="#__codelineno-19-18"> 18</a></span>
-<span class="normal"><a href="#__codelineno-19-19"> 19</a></span>
-<span class="normal"><a href="#__codelineno-19-20"> 20</a></span>
-<span class="normal"><a href="#__codelineno-19-21"> 21</a></span>
-<span class="normal"><a href="#__codelineno-19-22"> 22</a></span>
-<span class="normal"><a href="#__codelineno-19-23"> 23</a></span>
-<span class="normal"><a href="#__codelineno-19-24"> 24</a></span>
-<span class="normal"><a href="#__codelineno-19-25"> 25</a></span>
-<span class="normal"><a href="#__codelineno-19-26"> 26</a></span>
-<span class="normal"><a href="#__codelineno-19-27"> 27</a></span>
-<span class="normal"><a href="#__codelineno-19-28"> 28</a></span>
-<span class="normal"><a href="#__codelineno-19-29"> 29</a></span>
-<span class="normal"><a href="#__codelineno-19-30"> 30</a></span>
-<span class="normal"><a href="#__codelineno-19-31"> 31</a></span>
-<span class="normal"><a href="#__codelineno-19-32"> 32</a></span>
-<span class="normal"><a href="#__codelineno-19-33"> 33</a></span>
-<span class="normal"><a href="#__codelineno-19-34"> 34</a></span>
-<span class="normal"><a href="#__codelineno-19-35"> 35</a></span>
-<span class="normal"><a href="#__codelineno-19-36"> 36</a></span>
-<span class="normal"><a href="#__codelineno-19-37"> 37</a></span>
-<span class="normal"><a href="#__codelineno-19-38"> 38</a></span>
-<span class="normal"><a href="#__codelineno-19-39"> 39</a></span>
-<span class="normal"><a href="#__codelineno-19-40"> 40</a></span>
-<span class="normal"><a href="#__codelineno-19-41"> 41</a></span>
-<span class="normal"><a href="#__codelineno-19-42"> 42</a></span>
-<span class="normal"><a href="#__codelineno-19-43"> 43</a></span>
-<span class="normal"><a href="#__codelineno-19-44"> 44</a></span>
-<span class="normal"><a href="#__codelineno-19-45"> 45</a></span>
-<span class="normal"><a href="#__codelineno-19-46"> 46</a></span>
-<span class="normal"><a href="#__codelineno-19-47"> 47</a></span>
-<span class="normal"><a href="#__codelineno-19-48"> 48</a></span>
-<span class="normal"><a href="#__codelineno-19-49"> 49</a></span>
-<span class="normal"><a href="#__codelineno-19-50"> 50</a></span>
-<span class="normal"><a href="#__codelineno-19-51"> 51</a></span>
-<span class="normal"><a href="#__codelineno-19-52"> 52</a></span>
-<span class="normal"><a href="#__codelineno-19-53"> 53</a></span>
-<span class="normal"><a href="#__codelineno-19-54"> 54</a></span>
-<span class="normal"><a href="#__codelineno-19-55"> 55</a></span>
-<span class="normal"><a href="#__codelineno-19-56"> 56</a></span>
-<span class="normal"><a href="#__codelineno-19-57"> 57</a></span>
-<span class="normal"><a href="#__codelineno-19-58"> 58</a></span>
-<span class="normal"><a href="#__codelineno-19-59"> 59</a></span>
-<span class="normal"><a href="#__codelineno-19-60"> 60</a></span>
-<span class="normal"><a href="#__codelineno-19-61"> 61</a></span>
-<span class="normal"><a href="#__codelineno-19-62"> 62</a></span>
-<span class="normal"><a href="#__codelineno-19-63"> 63</a></span>
-<span class="normal"><a href="#__codelineno-19-64"> 64</a></span>
-<span class="normal"><a href="#__codelineno-19-65"> 65</a></span>
-<span class="normal"><a href="#__codelineno-19-66"> 66</a></span>
-<span class="normal"><a href="#__codelineno-19-67"> 67</a></span>
-<span class="normal"><a href="#__codelineno-19-68"> 68</a></span>
-<span class="normal"><a href="#__codelineno-19-69"> 69</a></span>
-<span class="normal"><a href="#__codelineno-19-70"> 70</a></span>
-<span class="normal"><a href="#__codelineno-19-71"> 71</a></span>
-<span class="normal"><a href="#__codelineno-19-72"> 72</a></span>
-<span class="normal"><a href="#__codelineno-19-73"> 73</a></span>
-<span class="normal"><a href="#__codelineno-19-74"> 74</a></span>
-<span class="normal"><a href="#__codelineno-19-75"> 75</a></span>
-<span class="normal"><a href="#__codelineno-19-76"> 76</a></span>
-<span class="normal"><a href="#__codelineno-19-77"> 77</a></span>
-<span class="normal"><a href="#__codelineno-19-78"> 78</a></span>
-<span class="normal"><a href="#__codelineno-19-79"> 79</a></span>
-<span class="normal"><a href="#__codelineno-19-80"> 80</a></span>
-<span class="normal"><a href="#__codelineno-19-81"> 81</a></span>
-<span class="normal"><a href="#__codelineno-19-82"> 82</a></span>
-<span class="normal"><a href="#__codelineno-19-83"> 83</a></span>
-<span class="normal"><a href="#__codelineno-19-84"> 84</a></span>
-<span class="normal"><a href="#__codelineno-19-85"> 85</a></span>
-<span class="normal"><a href="#__codelineno-19-86"> 86</a></span>
-<span class="normal"><a href="#__codelineno-19-87"> 87</a></span>
-<span class="normal"><a href="#__codelineno-19-88"> 88</a></span>
-<span class="normal"><a href="#__codelineno-19-89"> 89</a></span>
-<span class="normal"><a href="#__codelineno-19-90"> 90</a></span>
-<span class="normal"><a href="#__codelineno-19-91"> 91</a></span>
-<span class="normal"><a href="#__codelineno-19-92"> 92</a></span>
-<span class="normal"><a href="#__codelineno-19-93"> 93</a></span>
-<span class="normal"><a href="#__codelineno-19-94"> 94</a></span>
-<span class="normal"><a href="#__codelineno-19-95"> 95</a></span>
-<span class="normal"><a href="#__codelineno-19-96"> 96</a></span>
-<span class="normal"><a href="#__codelineno-19-97"> 97</a></span>
-<span class="normal"><a href="#__codelineno-19-98"> 98</a></span>
-<span class="normal"><a href="#__codelineno-19-99"> 99</a></span>
-<span class="normal"><a href="#__codelineno-19-100">100</a></span>
-<span class="normal"><a href="#__codelineno-19-101">101</a></span>
-<span class="normal"><a href="#__codelineno-19-102">102</a></span>
-<span class="normal"><a href="#__codelineno-19-103">103</a></span>
-<span class="normal"><a href="#__codelineno-19-104">104</a></span>
-<span class="normal"><a href="#__codelineno-19-105">105</a></span>
-<span class="normal"><a href="#__codelineno-19-106">106</a></span>
-<span class="normal"><a href="#__codelineno-19-107">107</a></span>
-<span class="normal"><a href="#__codelineno-19-108">108</a></span>
-<span class="normal"><a href="#__codelineno-19-109">109</a></span>
-<span class="normal"><a href="#__codelineno-19-110">110</a></span>
-<span class="normal"><a href="#__codelineno-19-111">111</a></span>
-<span class="normal"><a href="#__codelineno-19-112">112</a></span>
-<span class="normal"><a href="#__codelineno-19-113">113</a></span>
-<span class="normal"><a href="#__codelineno-19-114">114</a></span>
-<span class="normal"><a href="#__codelineno-19-115">115</a></span>
-<span class="normal"><a href="#__codelineno-19-116">116</a></span>
-<span class="normal"><a href="#__codelineno-19-117">117</a></span>
-<span class="normal"><a href="#__codelineno-19-118">118</a></span>
-<span class="normal"><a href="#__codelineno-19-119">119</a></span>
-<span class="normal"><a href="#__codelineno-19-120">120</a></span>
-<span class="normal"><a href="#__codelineno-19-121">121</a></span>
-<span class="normal"><a href="#__codelineno-19-122">122</a></span>
-<span class="normal"><a href="#__codelineno-19-123">123</a></span>
-<span class="normal"><a href="#__codelineno-19-124">124</a></span>
-<span class="normal"><a href="#__codelineno-19-125">125</a></span>
-<span class="normal"><a href="#__codelineno-19-126">126</a></span>
-<span class="normal"><a href="#__codelineno-19-127">127</a></span>
-<span class="normal"><a href="#__codelineno-19-128">128</a></span>
-<span class="normal"><a href="#__codelineno-19-129">129</a></span>
-<span class="normal"><a href="#__codelineno-19-130">130</a></span>
-<span class="normal"><a href="#__codelineno-19-131">131</a></span>
-<span class="normal"><a href="#__codelineno-19-132">132</a></span>
-<span class="normal"><a href="#__codelineno-19-133">133</a></span>
-<span class="normal"><a href="#__codelineno-19-134">134</a></span>
-<span class="normal"><a href="#__codelineno-19-135">135</a></span>
-<span class="normal"><a href="#__codelineno-19-136">136</a></span>
-<span class="normal"><a href="#__codelineno-19-137">137</a></span>
-<span class="normal"><a href="#__codelineno-19-138">138</a></span>
-<span class="normal"><a href="#__codelineno-19-139">139</a></span>
-<span class="normal"><a href="#__codelineno-19-140">140</a></span>
-<span class="normal"><a href="#__codelineno-19-141">141</a></span>
-<span class="normal"><a href="#__codelineno-19-142">142</a></span>
-<span class="normal"><a href="#__codelineno-19-143">143</a></span>
-<span class="normal"><a href="#__codelineno-19-144">144</a></span>
-<span class="normal"><a href="#__codelineno-19-145">145</a></span>
-<span class="normal"><a href="#__codelineno-19-146">146</a></span>
-<span class="normal"><a href="#__codelineno-19-147">147</a></span>
-<span class="normal"><a href="#__codelineno-19-148">148</a></span>
-<span class="normal"><a href="#__codelineno-19-149">149</a></span>
-<span class="normal"><a href="#__codelineno-19-150">150</a></span>
-<span class="normal"><a href="#__codelineno-19-151">151</a></span>
-<span class="normal"><a href="#__codelineno-19-152">152</a></span>
-<span class="normal"><a href="#__codelineno-19-153">153</a></span>
-<span class="normal"><a href="#__codelineno-19-154">154</a></span>
-<span class="normal"><a href="#__codelineno-19-155">155</a></span>
-<span class="normal"><a href="#__codelineno-19-156">156</a></span>
-<span class="normal"><a href="#__codelineno-19-157">157</a></span>
-<span class="normal"><a href="#__codelineno-19-158">158</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1"></a><span class="c1"># /// script</span>
-</span><span id="__span-19-2"><a id="__codelineno-19-2" name="__codelineno-19-2"></a><span class="c1"># requires-python = "&gt;=3.11"</span>
-</span><span id="__span-19-3"><a id="__codelineno-19-3" name="__codelineno-19-3"></a><span class="c1"># dependencies = ["openai&gt;=1.0", "pyyaml&gt;=6.0"]</span>
-</span><span id="__span-19-4"><a id="__codelineno-19-4" name="__codelineno-19-4"></a><span class="c1"># ///</span>
-</span><span id="__span-19-5"><a id="__codelineno-19-5" name="__codelineno-19-5"></a><span class="sd">"""A tiny coding agent that can use skills.</span>
-</span><span id="__span-19-6"><a id="__codelineno-19-6" name="__codelineno-19-6"></a>
-</span><span id="__span-19-7"><a id="__codelineno-19-7" name="__codelineno-19-7"></a><span class="sd">It can do everything `tiny_agent.py` from the "Set up a coding agent" module can: list, read and edit files. The three</span>
-</span><span id="__span-19-8"><a id="__codelineno-19-8" name="__codelineno-19-8"></a><span class="sd">skill functions are new.</span>
-</span><span id="__span-19-9"><a id="__codelineno-19-9" name="__codelineno-19-9"></a>
-</span><span id="__span-19-10"><a id="__codelineno-19-10" name="__codelineno-19-10"></a><span class="sd">Run it from a folder that contains `.agents/skills`, with a free OpenRouter API key in `OPENROUTER_API_KEY`:</span>
-</span><span id="__span-19-11"><a id="__codelineno-19-11" name="__codelineno-19-11"></a><span class="sd">`uv run tiny_agent_with_skills.py` (add `--model &lt;id&gt;` to pick another model).</span>
-</span><span id="__span-19-12"><a id="__codelineno-19-12" name="__codelineno-19-12"></a><span class="sd">"""</span>
-</span><span id="__span-19-13"><a id="__codelineno-19-13" name="__codelineno-19-13"></a>
-</span><span id="__span-19-14"><a id="__codelineno-19-14" name="__codelineno-19-14"></a><span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>
-</span><span id="__span-19-15"><a id="__codelineno-19-15" name="__codelineno-19-15"></a><span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span>
-</span><span id="__span-19-16"><a id="__codelineno-19-16" name="__codelineno-19-16"></a><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
-</span><span id="__span-19-17"><a id="__codelineno-19-17" name="__codelineno-19-17"></a><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-</span><span id="__span-19-18"><a id="__codelineno-19-18" name="__codelineno-19-18"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-</span><span id="__span-19-19"><a id="__codelineno-19-19" name="__codelineno-19-19"></a>
-</span><span id="__span-19-20"><a id="__codelineno-19-20" name="__codelineno-19-20"></a><span class="kn">import</span><span class="w"> </span><span class="nn">yaml</span>
-</span><span id="__span-19-21"><a id="__codelineno-19-21" name="__codelineno-19-21"></a><span class="kn">from</span><span class="w"> </span><span class="nn">openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAI</span>
-</span><span id="__span-19-22"><a id="__codelineno-19-22" name="__codelineno-19-22"></a>
-</span><span id="__span-19-23"><a id="__codelineno-19-23" name="__codelineno-19-23"></a><span class="n">SKILLS_FOLDER</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">".agents/skills"</span><span class="p">)</span>
-</span><span id="__span-19-24"><a id="__codelineno-19-24" name="__codelineno-19-24"></a>
-</span><span id="__span-19-25"><a id="__codelineno-19-25" name="__codelineno-19-25"></a><span class="c1"># ----------------------------------------- The tools from tiny_agent.py ----------------------------------------------</span>
-</span><span id="__span-19-26"><a id="__codelineno-19-26" name="__codelineno-19-26"></a>
-</span><span id="__span-19-27"><a id="__codelineno-19-27" name="__codelineno-19-27"></a>
-</span><span id="__span-19-28"><a id="__codelineno-19-28" name="__codelineno-19-28"></a><span class="k">def</span><span class="w"> </span><span class="nf">list_files</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"."</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="__span-19-29"><a id="__codelineno-19-29" name="__codelineno-19-29"></a><span class="w">    </span><span class="sd">"""List the files and folders in a directory. Folders end with a slash."""</span>
-</span><span id="__span-19-30"><a id="__codelineno-19-30" name="__codelineno-19-30"></a>    <span class="k">return</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">p</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">/"</span> <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">is_dir</span><span class="p">()</span> <span class="k">else</span> <span class="n">p</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">iterdir</span><span class="p">()))</span>
-</span><span id="__span-19-31"><a id="__codelineno-19-31" name="__codelineno-19-31"></a>
-</span><span id="__span-19-32"><a id="__codelineno-19-32" name="__codelineno-19-32"></a>
-</span><span id="__span-19-33"><a id="__codelineno-19-33" name="__codelineno-19-33"></a><span class="k">def</span><span class="w"> </span><span class="nf">read_file</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="__span-19-34"><a id="__codelineno-19-34" name="__codelineno-19-34"></a><span class="w">    </span><span class="sd">"""Read the full content of a text file."""</span>
-</span><span id="__span-19-35"><a id="__codelineno-19-35" name="__codelineno-19-35"></a>    <span class="k">return</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">()</span>
-</span><span id="__span-19-36"><a id="__codelineno-19-36" name="__codelineno-19-36"></a>
-</span><span id="__span-19-37"><a id="__codelineno-19-37" name="__codelineno-19-37"></a>
-</span><span id="__span-19-38"><a id="__codelineno-19-38" name="__codelineno-19-38"></a><span class="k">def</span><span class="w"> </span><span class="nf">edit_file</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">old_str</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">new_str</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="__span-19-39"><a id="__codelineno-19-39" name="__codelineno-19-39"></a><span class="w">    </span><span class="sd">"""Replace the first occurrence of old_str with new_str in a file. If old_str is empty, the file is overwritten."""</span>
-</span><span id="__span-19-40"><a id="__codelineno-19-40" name="__codelineno-19-40"></a>    <span class="n">file</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
-</span><span id="__span-19-41"><a id="__codelineno-19-41" name="__codelineno-19-41"></a>    <span class="k">if</span> <span class="n">old_str</span> <span class="o">==</span> <span class="s2">""</span><span class="p">:</span>
-</span><span id="__span-19-42"><a id="__codelineno-19-42" name="__codelineno-19-42"></a>        <span class="n">file</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span id="__span-19-43"><a id="__codelineno-19-43" name="__codelineno-19-43"></a>        <span class="n">file</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">new_str</span><span class="p">)</span>
-</span><span id="__span-19-44"><a id="__codelineno-19-44" name="__codelineno-19-44"></a>        <span class="k">return</span> <span class="s2">"File written"</span>
-</span><span id="__span-19-45"><a id="__codelineno-19-45" name="__codelineno-19-45"></a>    <span class="n">content</span> <span class="o">=</span> <span class="n">file</span><span class="o">.</span><span class="n">read_text</span><span class="p">()</span>
-</span><span id="__span-19-46"><a id="__codelineno-19-46" name="__codelineno-19-46"></a>    <span class="k">if</span> <span class="n">old_str</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">content</span><span class="p">:</span>
-</span><span id="__span-19-47"><a id="__codelineno-19-47" name="__codelineno-19-47"></a>        <span class="k">return</span> <span class="s2">"Error: old_str was not found in the file"</span>
-</span><span id="__span-19-48"><a id="__codelineno-19-48" name="__codelineno-19-48"></a>    <span class="n">file</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">content</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">old_str</span><span class="p">,</span> <span class="n">new_str</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
-</span><span id="__span-19-49"><a id="__codelineno-19-49" name="__codelineno-19-49"></a>    <span class="k">return</span> <span class="s2">"File edited"</span>
-</span><span id="__span-19-50"><a id="__codelineno-19-50" name="__codelineno-19-50"></a>
-</span><span id="__span-19-51"><a id="__codelineno-19-51" name="__codelineno-19-51"></a>
-</span><span id="__span-19-52"><a id="__codelineno-19-52" name="__codelineno-19-52"></a><span class="c1"># ----------------------------------------------- New: the skills -----------------------------------------------------</span>
-</span><span id="__span-19-53"><a id="__codelineno-19-53" name="__codelineno-19-53"></a>
-</span><span id="__span-19-54"><a id="__codelineno-19-54" name="__codelineno-19-54"></a>
-</span><span id="__span-19-55"><a id="__codelineno-19-55" name="__codelineno-19-55"></a><span class="c1"># Stage 1: the harness calls this once at startup.</span>
-</span><span id="__span-19-56"><a id="__codelineno-19-56" name="__codelineno-19-56"></a><span class="k">def</span><span class="w"> </span><span class="nf">load_skill_catalog</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="__span-19-57"><a id="__codelineno-19-57" name="__codelineno-19-57"></a><span class="w">    </span><span class="sd">"""Return one line with the name and description of each skill."""</span>
-</span><span id="__span-19-58"><a id="__codelineno-19-58" name="__codelineno-19-58"></a>    <span class="n">catalog</span> <span class="o">=</span> <span class="s2">""</span>
-</span><span id="__span-19-59"><a id="__codelineno-19-59" name="__codelineno-19-59"></a>    <span class="k">for</span> <span class="n">file</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">SKILLS_FOLDER</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="s2">"*/SKILL.md"</span><span class="p">)):</span>
-</span><span id="__span-19-60"><a id="__codelineno-19-60" name="__codelineno-19-60"></a>        <span class="n">metadata</span> <span class="o">=</span> <span class="n">yaml</span><span class="o">.</span><span class="n">safe_load</span><span class="p">(</span><span class="n">file</span><span class="o">.</span><span class="n">read_text</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"---"</span><span class="p">)[</span><span class="mi">1</span><span class="p">])</span>  <span class="c1"># the text between the first two ---</span>
-</span><span id="__span-19-61"><a id="__codelineno-19-61" name="__codelineno-19-61"></a>        <span class="n">catalog</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"- </span><span class="si">{</span><span class="n">metadata</span><span class="p">[</span><span class="s1">'name'</span><span class="p">]</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">metadata</span><span class="p">[</span><span class="s1">'description'</span><span class="p">]</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
-</span><span id="__span-19-62"><a id="__codelineno-19-62" name="__codelineno-19-62"></a>    <span class="k">return</span> <span class="n">catalog</span>
-</span><span id="__span-19-63"><a id="__codelineno-19-63" name="__codelineno-19-63"></a>
-</span><span id="__span-19-64"><a id="__codelineno-19-64" name="__codelineno-19-64"></a>
-</span><span id="__span-19-65"><a id="__codelineno-19-65" name="__codelineno-19-65"></a><span class="c1"># Stage 2: the model calls this when a task matches a description in the catalog.</span>
-</span><span id="__span-19-66"><a id="__codelineno-19-66" name="__codelineno-19-66"></a><span class="k">def</span><span class="w"> </span><span class="nf">read_skill_instructions</span><span class="p">(</span><span class="n">skill</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="__span-19-67"><a id="__codelineno-19-67" name="__codelineno-19-67"></a><span class="w">    </span><span class="sd">"""Read the instructions of a skill. Use this before you start on a task that matches the skill."""</span>
-</span><span id="__span-19-68"><a id="__codelineno-19-68" name="__codelineno-19-68"></a>    <span class="k">return</span> <span class="p">(</span><span class="n">SKILLS_FOLDER</span> <span class="o">/</span> <span class="n">skill</span> <span class="o">/</span> <span class="s2">"SKILL.md"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">()</span>
-</span><span id="__span-19-69"><a id="__codelineno-19-69" name="__codelineno-19-69"></a>
-</span><span id="__span-19-70"><a id="__codelineno-19-70" name="__codelineno-19-70"></a>
-</span><span id="__span-19-71"><a id="__codelineno-19-71" name="__codelineno-19-71"></a><span class="c1"># Stage 3: the model calls this when the instructions mention another file.</span>
-</span><span id="__span-19-72"><a id="__codelineno-19-72" name="__codelineno-19-72"></a><span class="k">def</span><span class="w"> </span><span class="nf">read_skill_resource</span><span class="p">(</span><span class="n">skill</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="__span-19-73"><a id="__codelineno-19-73" name="__codelineno-19-73"></a><span class="w">    </span><span class="sd">"""Read a file that the instructions of a skill refer to, for example references/policy.md."""</span>
-</span><span id="__span-19-74"><a id="__codelineno-19-74" name="__codelineno-19-74"></a>    <span class="k">return</span> <span class="p">(</span><span class="n">SKILLS_FOLDER</span> <span class="o">/</span> <span class="n">skill</span> <span class="o">/</span> <span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">()</span>
-</span><span id="__span-19-75"><a id="__codelineno-19-75" name="__codelineno-19-75"></a>
-</span><span id="__span-19-76"><a id="__codelineno-19-76" name="__codelineno-19-76"></a>
-</span><span id="__span-19-77"><a id="__codelineno-19-77" name="__codelineno-19-77"></a><span class="c1"># ------------------------------------------- The harness and the agent loop ------------------------------------------</span>
-</span><span id="__span-19-78"><a id="__codelineno-19-78" name="__codelineno-19-78"></a>
-</span><span id="__span-19-79"><a id="__codelineno-19-79" name="__codelineno-19-79"></a><span class="c1"># The model can only ask for the functions in this dictionary.</span>
-</span><span id="__span-19-80"><a id="__codelineno-19-80" name="__codelineno-19-80"></a><span class="n">TOOLS</span> <span class="o">=</span> <span class="p">{</span>
-</span><span id="__span-19-81"><a id="__codelineno-19-81" name="__codelineno-19-81"></a>    <span class="s2">"list_files"</span><span class="p">:</span> <span class="n">list_files</span><span class="p">,</span>
-</span><span id="__span-19-82"><a id="__codelineno-19-82" name="__codelineno-19-82"></a>    <span class="s2">"read_file"</span><span class="p">:</span> <span class="n">read_file</span><span class="p">,</span>
-</span><span id="__span-19-83"><a id="__codelineno-19-83" name="__codelineno-19-83"></a>    <span class="s2">"edit_file"</span><span class="p">:</span> <span class="n">edit_file</span><span class="p">,</span>
-</span><span id="__span-19-84"><a id="__codelineno-19-84" name="__codelineno-19-84"></a>    <span class="s2">"read_skill_instructions"</span><span class="p">:</span> <span class="n">read_skill_instructions</span><span class="p">,</span>
-</span><span id="__span-19-85"><a id="__codelineno-19-85" name="__codelineno-19-85"></a>    <span class="s2">"read_skill_resource"</span><span class="p">:</span> <span class="n">read_skill_resource</span><span class="p">,</span>
-</span><span id="__span-19-86"><a id="__codelineno-19-86" name="__codelineno-19-86"></a><span class="p">}</span>
-</span><span id="__span-19-87"><a id="__codelineno-19-87" name="__codelineno-19-87"></a>
-</span><span id="__span-19-88"><a id="__codelineno-19-88" name="__codelineno-19-88"></a>
-</span><span id="__span-19-89"><a id="__codelineno-19-89" name="__codelineno-19-89"></a><span class="k">def</span><span class="w"> </span><span class="nf">describe_tool</span><span class="p">(</span><span class="n">function</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span id="__span-19-90"><a id="__codelineno-19-90" name="__codelineno-19-90"></a><span class="w">    </span><span class="sd">"""Describe a function in the format the model API expects. All arguments are strings."""</span>
-</span><span id="__span-19-91"><a id="__codelineno-19-91" name="__codelineno-19-91"></a>    <span class="n">arguments</span> <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">signature</span><span class="p">(</span><span class="n">function</span><span class="p">)</span><span class="o">.</span><span class="n">parameters</span>
-</span><span id="__span-19-92"><a id="__codelineno-19-92" name="__codelineno-19-92"></a>    <span class="n">parameters</span> <span class="o">=</span> <span class="p">{</span>
-</span><span id="__span-19-93"><a id="__codelineno-19-93" name="__codelineno-19-93"></a>        <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"object"</span><span class="p">,</span>
-</span><span id="__span-19-94"><a id="__codelineno-19-94" name="__codelineno-19-94"></a>        <span class="s2">"properties"</span><span class="p">:</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="p">{</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"string"</span><span class="p">}</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">arguments</span><span class="p">},</span>
-</span><span id="__span-19-95"><a id="__codelineno-19-95" name="__codelineno-19-95"></a>        <span class="s2">"required"</span><span class="p">:</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">argument</span> <span class="ow">in</span> <span class="n">arguments</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">argument</span><span class="o">.</span><span class="n">default</span> <span class="ow">is</span> <span class="n">argument</span><span class="o">.</span><span class="n">empty</span><span class="p">],</span>
-</span><span id="__span-19-96"><a id="__codelineno-19-96" name="__codelineno-19-96"></a>    <span class="p">}</span>
-</span><span id="__span-19-97"><a id="__codelineno-19-97" name="__codelineno-19-97"></a>    <span class="k">return</span> <span class="p">{</span>
-</span><span id="__span-19-98"><a id="__codelineno-19-98" name="__codelineno-19-98"></a>        <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"function"</span><span class="p">,</span>
-</span><span id="__span-19-99"><a id="__codelineno-19-99" name="__codelineno-19-99"></a>        <span class="s2">"function"</span><span class="p">:</span> <span class="p">{</span>
-</span><span id="__span-19-100"><a id="__codelineno-19-100" name="__codelineno-19-100"></a>            <span class="s2">"name"</span><span class="p">:</span> <span class="n">function</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span>
-</span><span id="__span-19-101"><a id="__codelineno-19-101" name="__codelineno-19-101"></a>            <span class="s2">"description"</span><span class="p">:</span> <span class="n">function</span><span class="o">.</span><span class="vm">__doc__</span><span class="p">,</span>
-</span><span id="__span-19-102"><a id="__codelineno-19-102" name="__codelineno-19-102"></a>            <span class="s2">"parameters"</span><span class="p">:</span> <span class="n">parameters</span><span class="p">,</span>
-</span><span id="__span-19-103"><a id="__codelineno-19-103" name="__codelineno-19-103"></a>        <span class="p">},</span>
-</span><span id="__span-19-104"><a id="__codelineno-19-104" name="__codelineno-19-104"></a>    <span class="p">}</span>
-</span><span id="__span-19-105"><a id="__codelineno-19-105" name="__codelineno-19-105"></a>
-</span><span id="__span-19-106"><a id="__codelineno-19-106" name="__codelineno-19-106"></a>
-</span><span id="__span-19-107"><a id="__codelineno-19-107" name="__codelineno-19-107"></a><span class="k">def</span><span class="w"> </span><span class="nf">run_tool</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">arguments</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="__span-19-108"><a id="__codelineno-19-108" name="__codelineno-19-108"></a><span class="w">    </span><span class="sd">"""Run the tool the model asked for. Errors are returned as text, so the model can try again."""</span>
-</span><span id="__span-19-109"><a id="__codelineno-19-109" name="__codelineno-19-109"></a>    <span class="k">try</span><span class="p">:</span>
-</span><span id="__span-19-110"><a id="__codelineno-19-110" name="__codelineno-19-110"></a>        <span class="k">return</span> <span class="n">TOOLS</span><span class="p">[</span><span class="n">name</span><span class="p">](</span><span class="o">**</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">arguments</span> <span class="ow">or</span> <span class="s2">"</span><span class="si">{}</span><span class="s2">"</span><span class="p">))</span>
-</span><span id="__span-19-111"><a id="__codelineno-19-111" name="__codelineno-19-111"></a>    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>  <span class="c1"># noqa: BLE001</span>
-</span><span id="__span-19-112"><a id="__codelineno-19-112" name="__codelineno-19-112"></a>        <span class="k">return</span> <span class="sa">f</span><span class="s2">"Error: </span><span class="si">{</span><span class="n">error</span><span class="si">!r}</span><span class="s2">"</span>
-</span><span id="__span-19-113"><a id="__codelineno-19-113" name="__codelineno-19-113"></a>
-</span><span id="__span-19-114"><a id="__codelineno-19-114" name="__codelineno-19-114"></a>
-</span><span id="__span-19-115"><a id="__codelineno-19-115" name="__codelineno-19-115"></a><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="__span-19-116"><a id="__codelineno-19-116" name="__codelineno-19-116"></a><span class="w">    </span><span class="sd">"""Chat with the agent in the terminal. Stop it with ctrl+c."""</span>
-</span><span id="__span-19-117"><a id="__codelineno-19-117" name="__codelineno-19-117"></a>    <span class="n">parser</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"A tiny coding agent that can use skills"</span><span class="p">)</span>
-</span><span id="__span-19-118"><a id="__codelineno-19-118" name="__codelineno-19-118"></a>    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--model"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">"openrouter/free"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"OpenRouter model id"</span><span class="p">)</span>
-</span><span id="__span-19-119"><a id="__codelineno-19-119" name="__codelineno-19-119"></a>    <span class="n">model</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">()</span><span class="o">.</span><span class="n">model</span>
-</span><span id="__span-19-120"><a id="__codelineno-19-120" name="__codelineno-19-120"></a>
-</span><span id="__span-19-121"><a id="__codelineno-19-121" name="__codelineno-19-121"></a>    <span class="n">client</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">(</span>
-</span><span id="__span-19-122"><a id="__codelineno-19-122" name="__codelineno-19-122"></a>        <span class="n">base_url</span><span class="o">=</span><span class="s2">"https://openrouter.ai/api/v1"</span><span class="p">,</span>
-</span><span id="__span-19-123"><a id="__codelineno-19-123" name="__codelineno-19-123"></a>        <span class="n">api_key</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"OPENROUTER_API_KEY"</span><span class="p">],</span>
-</span><span id="__span-19-124"><a id="__codelineno-19-124" name="__codelineno-19-124"></a>    <span class="p">)</span>
-</span><span id="__span-19-125"><a id="__codelineno-19-125" name="__codelineno-19-125"></a>    <span class="n">tools</span> <span class="o">=</span> <span class="p">[</span><span class="n">describe_tool</span><span class="p">(</span><span class="n">function</span><span class="p">)</span> <span class="k">for</span> <span class="n">function</span> <span class="ow">in</span> <span class="n">TOOLS</span><span class="o">.</span><span class="n">values</span><span class="p">()]</span>
-</span><span id="__span-19-126"><a id="__codelineno-19-126" name="__codelineno-19-126"></a>    <span class="n">system_prompt</span> <span class="o">=</span> <span class="p">(</span>
-</span><span id="__span-19-127"><a id="__codelineno-19-127" name="__codelineno-19-127"></a>        <span class="sa">f</span><span class="s2">"You are a coding assistant working in </span><span class="si">{</span><span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span><span class="si">}</span><span class="s2">. Use the tools to inspect and edit files.</span><span class="se">\n</span><span class="s2">"</span>
-</span><span id="__span-19-128"><a id="__codelineno-19-128" name="__codelineno-19-128"></a>        <span class="sa">f</span><span class="s2">"You have these skills:</span><span class="se">\n</span><span class="si">{</span><span class="n">load_skill_catalog</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span>
-</span><span id="__span-19-129"><a id="__codelineno-19-129" name="__codelineno-19-129"></a>        <span class="sa">f</span><span class="s2">"If a skill matches the task, call read_skill_instructions before you do anything else."</span>
-</span><span id="__span-19-130"><a id="__codelineno-19-130" name="__codelineno-19-130"></a>    <span class="p">)</span>
-</span><span id="__span-19-131"><a id="__codelineno-19-131" name="__codelineno-19-131"></a>    <span class="n">messages</span> <span class="o">=</span> <span class="p">[{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"system"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">system_prompt</span><span class="p">}]</span>  <span class="c1"># this list is the context window</span>
-</span><span id="__span-19-132"><a id="__codelineno-19-132" name="__codelineno-19-132"></a>
-</span><span id="__span-19-133"><a id="__codelineno-19-133" name="__codelineno-19-133"></a>    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
-</span><span id="__span-19-134"><a id="__codelineno-19-134" name="__codelineno-19-134"></a>        <span class="k">try</span><span class="p">:</span>
-</span><span id="__span-19-135"><a id="__codelineno-19-135" name="__codelineno-19-135"></a>            <span class="n">user_input</span> <span class="o">=</span> <span class="nb">input</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">you&gt; "</span><span class="p">)</span>
-</span><span id="__span-19-136"><a id="__codelineno-19-136" name="__codelineno-19-136"></a>        <span class="k">except</span> <span class="p">(</span><span class="ne">EOFError</span><span class="p">,</span> <span class="ne">KeyboardInterrupt</span><span class="p">):</span>
-</span><span id="__span-19-137"><a id="__codelineno-19-137" name="__codelineno-19-137"></a>            <span class="k">break</span>
-</span><span id="__span-19-138"><a id="__codelineno-19-138" name="__codelineno-19-138"></a>        <span class="n">messages</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">user_input</span><span class="p">})</span>
-</span><span id="__span-19-139"><a id="__codelineno-19-139" name="__codelineno-19-139"></a>
-</span><span id="__span-19-140"><a id="__codelineno-19-140" name="__codelineno-19-140"></a>        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>  <span class="c1"># call the model until it stops asking for tools</span>
-</span><span id="__span-19-141"><a id="__codelineno-19-141" name="__codelineno-19-141"></a>            <span class="nb">print</span><span class="p">(</span><span class="s2">"  waiting for the model..."</span><span class="p">)</span>
-</span><span id="__span-19-142"><a id="__codelineno-19-142" name="__codelineno-19-142"></a>            <span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="n">messages</span><span class="p">,</span> <span class="n">tools</span><span class="o">=</span><span class="n">tools</span><span class="p">)</span>
-</span><span id="__span-19-143"><a id="__codelineno-19-143" name="__codelineno-19-143"></a>            <span class="n">message</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">message</span>
-</span><span id="__span-19-144"><a id="__codelineno-19-144" name="__codelineno-19-144"></a>            <span class="n">messages</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">message</span><span class="o">.</span><span class="n">model_dump</span><span class="p">(</span><span class="n">exclude_none</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
-</span><span id="__span-19-145"><a id="__codelineno-19-145" name="__codelineno-19-145"></a>            <span class="k">if</span> <span class="n">response</span><span class="o">.</span><span class="n">usage</span><span class="p">:</span>
-</span><span id="__span-19-146"><a id="__codelineno-19-146" name="__codelineno-19-146"></a>                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"[tokens: </span><span class="si">{</span><span class="n">response</span><span class="o">.</span><span class="n">usage</span><span class="o">.</span><span class="n">prompt_tokens</span><span class="si">}</span><span class="s2"> in, </span><span class="si">{</span><span class="n">response</span><span class="o">.</span><span class="n">usage</span><span class="o">.</span><span class="n">completion_tokens</span><span class="si">}</span><span class="s2"> out]"</span><span class="p">)</span>
-</span><span id="__span-19-147"><a id="__codelineno-19-147" name="__codelineno-19-147"></a>            <span class="k">if</span> <span class="ow">not</span> <span class="n">message</span><span class="o">.</span><span class="n">tool_calls</span><span class="p">:</span>
-</span><span id="__span-19-148"><a id="__codelineno-19-148" name="__codelineno-19-148"></a>                <span class="k">break</span>
-</span><span id="__span-19-149"><a id="__codelineno-19-149" name="__codelineno-19-149"></a>            <span class="k">for</span> <span class="n">call</span> <span class="ow">in</span> <span class="n">message</span><span class="o">.</span><span class="n">tool_calls</span><span class="p">:</span>
-</span><span id="__span-19-150"><a id="__codelineno-19-150" name="__codelineno-19-150"></a>                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  running </span><span class="si">{</span><span class="n">call</span><span class="o">.</span><span class="n">function</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">(</span><span class="si">{</span><span class="n">call</span><span class="o">.</span><span class="n">function</span><span class="o">.</span><span class="n">arguments</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
-</span><span id="__span-19-151"><a id="__codelineno-19-151" name="__codelineno-19-151"></a>                <span class="n">result</span> <span class="o">=</span> <span class="n">run_tool</span><span class="p">(</span><span class="n">call</span><span class="o">.</span><span class="n">function</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">call</span><span class="o">.</span><span class="n">function</span><span class="o">.</span><span class="n">arguments</span><span class="p">)</span>
-</span><span id="__span-19-152"><a id="__codelineno-19-152" name="__codelineno-19-152"></a>                <span class="n">messages</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"tool"</span><span class="p">,</span> <span class="s2">"tool_call_id"</span><span class="p">:</span> <span class="n">call</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">result</span><span class="p">})</span>
-</span><span id="__span-19-153"><a id="__codelineno-19-153" name="__codelineno-19-153"></a>
-</span><span id="__span-19-154"><a id="__codelineno-19-154" name="__codelineno-19-154"></a>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"agent&gt; </span><span class="si">{</span><span class="n">message</span><span class="o">.</span><span class="n">content</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</span><span id="__span-19-155"><a id="__codelineno-19-155" name="__codelineno-19-155"></a>
-</span><span id="__span-19-156"><a id="__codelineno-19-156" name="__codelineno-19-156"></a>
-</span><span id="__span-19-157"><a id="__codelineno-19-157" name="__codelineno-19-157"></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-</span><span id="__span-19-158"><a id="__codelineno-19-158" name="__codelineno-19-158"></a>    <span class="n">main</span><span class="p">()</span>
-</span></code></pre></div></td></tr></table></div>
-</details>
-</li>
-</ol>
-</li>
-<li>
-<p>(Optional) Try your agent on the skill you made in the first exercises. Copy your script, or
-    <code>tiny_agent_with_skills.py</code>, to the sandbox folder and start it there with your OpenRouter key from the
-    <em>Set up a coding agent</em> module:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="nb">cd</span><span class="w"> </span>~/agent_sandbox
-</span><span id="__span-20-2"><a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">OPENROUTER_API_KEY</span><span class="o">=</span>&lt;your-key&gt;
-</span><span id="__span-20-3"><a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>uv<span class="w"> </span>run<span class="w"> </span>tiny_agent_with_skills.py
-</span></code></pre></div>
-<p>Give it a task where it should use your skill and edit a file. Remember the agent cannot run commands, so it cannot
-look up information. When it is done, open the file yourself and check that the function has a docstring with your
-name and the date.</p>
-<details class="example">
-<summary>Solution</summary>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>Add a function random_letters(n) to src/agent_sandbox/metrics.py that returns n random letters. Use the
-</span><span id="__span-21-2"><a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>function-docstring skill to add a docstring for the function. My name is &lt;your-name&gt; and the date is &lt;today&gt;.
-</span></code></pre></div>
-</details>
-</li>
-</ol>
+<p>These exercises equip you with a powerful tool: the HPC. The HPC is a shared and limited DTU resource, and you are
+responsible for your actions with the agents that use it. Be careful and try to understand its basic rules, but take
+advantage of it as much as you can and spare your computer's CPU.</p>
 <h2 id="knowledge-check">🧠 Knowledge check</h2>
 <ol>
 <li>
@@ -3462,39 +3040,12 @@ name and the date.</p>
 </details>
 </li>
 <li>
-<p>Explain progressive disclosure and why skills help keep an agent's context focused.</p>
-<details class="success">
-<summary>Solution</summary>
-<p>A skill is loaded in three stages:</p>
-<ul>
-<li><strong>Discover</strong>: at startup, only the name and description of every skill are loaded.</li>
-<li><strong>Activate</strong>: when a task matches a description, the agent loads the full <code>SKILL.md</code> of that skill.</li>
-<li><strong>Execute</strong>: the agent reads bundled files or runs scripts when the instructions mention them.</li>
-</ul>
-<p>Specialized knowledge only enters the context window when it is relevant, so you can have many skills without
-filling the context up front.</p>
-</details>
-</li>
-<li>
 <p>Which parts of <code>SKILL.md</code> help the agent decide when to use a skill?</p>
 <details class="success">
 <summary>Solution</summary>
 <p>The YAML frontmatter is important: <code>name</code> gives the skill a short identifier that matches the folder name,
 and <code>description</code> explains what the skill does and which trigger phrases or situations should activate it.
 The Markdown body contains the instructions used after activation.</p>
-</details>
-</li>
-<li>
-<p>How should you decide whether a skill belongs in <code>~/.agents/skills</code> or <code>.agents/skills</code>?</p>
-<details class="success">
-<summary>Solution</summary>
-<p>Ask who needs the skill:</p>
-<ul>
-<li><strong>Only you, in all your projects</strong>: put it in <code>~/.agents/skills</code>. It works across projects on the same
-    machine.</li>
-<li><strong>Everyone on the project</strong>: put it in <code>.agents/skills</code> in the repository. Collaborators get it when they
-    clone the project.</li>
-</ul>
 </details>
 </li>
 <li>
@@ -3510,32 +3061,6 @@ The Markdown body contains the instructions used after activation.</p>
 </details>
 </li>
 <li>
-<p>A skill is not triggering or is using the wrong instructions. What should you check?</p>
-<details class="success">
-<summary>Solution</summary>
-<p>It depends on the problem:</p>
-<ul>
-<li><strong>The skill is not in the list</strong>: check the folder, the file name <code>SKILL.md</code> and the YAML syntax.</li>
-<li><strong>The skill is in the list, but not used</strong>: make the description clearer and add trigger phrases.</li>
-<li><strong>The wrong skill is used</strong>: make the descriptions more distinct, and check if another skill has the same
-    name.</li>
-<li><strong>The skill is used, but fails</strong>: check dependencies, permissions and paths.</li>
-</ul>
-</details>
-</li>
-<li>
-<p>How can you check that the agent used your skill and followed it, without asking the agent?</p>
-<details class="success">
-<summary>Solution</summary>
-<ul>
-<li><strong>Was it loaded?</strong> Look for a call to the <code>skill</code> tool in the conversation.</li>
-<li><strong>Was it followed?</strong> Look at the result itself. For the docstring skill, open the file and check that the
-    docstring has a <code>Why:</code> and an <code>Author:</code> line.</li>
-</ul>
-<p>Loading a skill does not guarantee that the agent follows every step, so check both.</p>
-</details>
-</li>
-<li>
 <p>Why are the HPC skills well suited as personal skills, and why is the work split into <code>submit-job-to-hpc</code> and
     <code>fetch-result-from-hpc</code> instead of one skill?</p>
 <details class="success">
@@ -3545,16 +3070,6 @@ The Markdown body contains the instructions used after activation.</p>
 <li><strong>Two skills</strong>: submitting a job and fetching its result are two separate tasks. A job can take hours, so you
     will often do them in different sessions, and each session then only loads the instructions it needs.</li>
 </ul>
-</details>
-</li>
-<li>
-<p>A harness can support skills with the functions <code>load_skill_catalog</code>, <code>read_skill_instructions</code> and
-    <code>read_skill_resource</code>. Which of them are tools the model can call, and why is one of them not a tool?</p>
-<details class="success">
-<summary>Solution</summary>
-<p><code>read_skill_instructions</code> and <code>read_skill_resource</code> are tools, because the model decides when a task needs
-them. <code>load_skill_catalog</code> is not a tool. The harness calls it once at startup and puts the result in the
-system prompt. Without it, the model would not know which skills exist, and so not know what to ask for.</p>
 </details>
 </li>
 <li>
@@ -3595,7 +3110,7 @@ agent through a full software development cycle. Working inside such a pack is w
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 27, 2026 16:12:37">December 27, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 30, 2026 22:07:27">December 30, 2026</span>
   </span>
 
     
@@ -3627,6 +3142,12 @@ agent through a full software development cycle. Working inside such a pack is w
 <script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
         </div>
         
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
       </main>
       
         <footer class="md-footer">
@@ -3636,7 +3157,7 @@ agent through a full software development cycle. Working inside such a pack is w
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../code_structure/" class="md-footer__link md-footer__link--prev" aria-label="Previous: M6 - Code structure">
+          <a href="../cli/" class="md-footer__link md-footer__link--prev" aria-label="Previous: O2 - Command Line Interfaces">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -3646,20 +3167,20 @@ agent through a full software development cycle. Working inside such a pack is w
                 Previous
               </span>
               <div class="md-ellipsis">
-                M6 - Code structure
+                O2 - Command Line Interfaces
               </div>
             </div>
           </a>
         
         
           
-          <a href="../good_coding_practice/" class="md-footer__link md-footer__link--next" aria-label="Next: O1 - Good coding practice">
+          <a href="../../s3_reproducibility/" class="md-footer__link md-footer__link--next" aria-label="Next: Reproducibility">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                O1 - Good coding practice
+                Reproducibility
               </div>
             </div>
             <div class="md-footer__button md-icon">
@@ -3735,7 +3256,7 @@ agent through a full software development cycle. Working inside such a pack is w
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.indexes", "navigation.footer", "content.code.copy", "content.code.annotate", "content.action.edit", "content.action.view", "content.tabs.link", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"default": "latest", "provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.indexes", "navigation.footer", "navigation.top", "toc.follow", "content.code.copy", "content.code.annotate", "content.action.edit", "content.action.view", "content.tabs.link", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"default": "latest", "provider": "mike"}}</script>
     
     
       <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>

@@ -35,14 +35,18 @@ def find_problems(folder: Path) -> list[str]:
     problems = []
     if metadata.get("name") != folder.name:
         problems.append(f"the name is {metadata.get('name')!r}, but the folder is called {folder.name!r}")
+    if len(folder.name) > 64 or not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", folder.name):
+        problems.append("the name must be lowercase letters, numbers and single hyphens, at most 64 characters")
     if not str(metadata.get("description") or "").strip():
         problems.append("the description is missing or empty")
     if not body.strip():
         problems.append("there are no instructions after the metadata")
 
-    # Every file the instructions mention in one of the skill's own folders must exist
+    # Every file the instructions mention in one of the skill's own folders must exist. The path can start with the
+    # skill folder, but other paths, such as src/assets/logo.png, belong to the project and are ignored
     body = re.sub(r"https?://\S+", "", body)
-    mentioned = {path.rstrip(".") for path in re.findall(r"\b(?:scripts|references|assets)/[\w./-]+", body)}
+    prefix = rf"(?<![\w./~-])(?:\./|[\w./~-]*\b{re.escape(folder.name)}/)?"
+    mentioned = {path.rstrip(".") for path in re.findall(prefix + r"((?:scripts|references|assets)/[\w./-]+)", body)}
     problems += [
         f"{path} is mentioned, but does not exist" for path in sorted(mentioned) if not (folder / path).exists()
     ]
