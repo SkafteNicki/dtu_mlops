@@ -6,7 +6,7 @@ Run from the root of the repository. Without arguments the script only reports w
     uv run tools/move_figures.py --apply
 
 Figures that are shared, used by `pages/` or the site itself, or not referenced anywhere stay in `figures/`.
-Extensions are changed to lowercase `.png`, `.jpg` etc. and all links in the markdown files are updated.
+Extensions are changed to lowercase `.png`, `.jpg` etc. and all links to the figures are updated.
 The script can be rerun whenever new figures have been added to `figures/`.
 """
 
@@ -65,17 +65,16 @@ def plan_moves(tracked: list[str], text: dict[str, str]) -> tuple[dict[str, list
 
 
 def apply_moves(moves: dict[str, str], text: dict[str, str]) -> None:
-    """Move the files with git and update the links in the markdown files."""
+    """Move the files with git and update the links in all files that refer to them."""
     for old, new in moves.items():
         Path(new).parent.mkdir(parents=True, exist_ok=True)
         subprocess.run(["git", "mv", old, new], check=True)
     for name, content in text.items():
-        if not name.endswith(".md"):
-            continue
         updated = content
         for old, new in moves.items():
             old_link, new_link = (os.path.relpath(path, Path(name).parent) for path in (old, new))
-            updated = re.sub(r"(?<![\w./])" + re.escape(old_link) + r"(?![\w.])", new_link, updated)
+            pattern = r"(?<![\w./])" + re.escape(old_link) + r"(?![\w.])"
+            updated = re.sub(pattern, lambda _, link=new_link: link, updated)
         if updated != content:
             Path(name).write_text(updated, encoding="utf8")
 
