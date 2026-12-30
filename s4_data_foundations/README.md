@@ -1,10 +1,42 @@
 # Data foundations
 
-!!! warning "Under construction"
+<div class="grid cards" markdown>
 
-    This session is being written for the January 2027 version of the course. Its modules will appear here as they
-    are finished.
+- ![](../figures/icons/data_layers.png){align=right : style="height:100px;width:100px"}
 
-Today is about the data that our models are trained on. We are going to look at how to store and version data in
-layers, how to label new data, how to validate it and how to tie all of it together in a reproducible data pipeline.
-The pipeline we build today is the same one that we later rerun when new data arrives from our deployed model.
+    Learn how to organize your data in bronze, silver and gold layers that can always be rebuilt, and how to trace a
+    model back to the data it was trained on
+
+    [:octicons-arrow-right-24: M9: Data layers & versioning](data_layers.md)
+
+</div>
+
+So far the data has been the part of our project that never changed. We downloaded a folder of images on the first day
+and have used it ever since, while the code around it got version control, a fixed structure, a container and experiment
+tracking. Outside of a course it is the other way around: the data changes all the time. New images arrive without
+labels, people label them and make mistakes, and some files are broken. Every one of those changes ends up in the next
+model.
+
+Today we build the pipeline that handles this:
+
+```mermaid
+flowchart LR
+    N[new images] -->|land| B[(bronze)]
+    H[human] -->|label| B
+    B -->|clean, split, validate| S[(silver)]
+    S -->|resize| G[(gold)]
+    G --> T[training]
+```
+
+We keep working on Rock-Paper-Scissors. You get a second batch of images that nobody has labeled yet, and by the end of
+the day it is part of your training data. The same pipeline returns twice in the course: it moves to the cloud together
+with your training, and in [Monitoring](../s8_monitoring/README.md) you rerun it with images from your deployed model.
+
+!!! tip "Learning objectives"
+
+    The learning objectives of this session are:
+
+    * Know what the bronze, silver and gold layers hold, and why bronze is append-only
+    * Be able to write a deterministic data pipeline and check that it is deterministic
+    * Be able to split a dataset such that the split survives new data
+    * Be able to record the lineage from bronze to trained model, and use it to find the data behind a model

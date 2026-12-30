@@ -819,6 +819,11 @@ body {
   padding: 0.25rem;
 }
 
+/* Figures drawn for the dark scheme don't need the white mat */
+[data-md-color-scheme="slate"] .md-typeset figure img[src$="#only-dark"]:not([align="right"]) {
+  background-color: transparent;
+}
+
 /* Keep the little logos in the summary table and card icons clean */
 .md-typeset table:not([class]) img {
   border: 0;

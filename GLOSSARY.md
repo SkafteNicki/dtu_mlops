@@ -1,7 +1,36 @@
 # DTU MLOps course
 
 Course material for the Machine Learning Operations course at DTU. These terms are used across the course modules,
-starting with S8 Monitoring, and should be used with exactly these meanings.
+starting with S4 Data foundations, and should be used with exactly these meanings.
+
+## Data foundations
+
+**Bronze**:
+The data as it arrived, in batches under `bronze/`. It is append-only: a file that has landed is never edited or
+deleted.
+_Avoid_: raw data, landing zone
+
+**Silver**:
+One table with one row per labeled image, `silver/images.parquet`, rebuilt from all of bronze by every pipeline run.
+_Avoid_: interim data, cleaned data
+
+**Gold**:
+The model input built from silver: one file of image and label tensors per split, `gold/{train,val,test}.pt`.
+_Avoid_: processed data, features, training set (that is only its train split)
+
+**Data root**:
+The folder or bucket that holds `bronze/`, `silver/` and `gold/`; every path in the pipeline is relative to it.
+_Avoid_: data directory, base path
+
+**Silver rule**:
+A git-tracked row in `silver_rules.csv` that drops or relabels one image on the way from bronze to silver, and says
+why.
+_Avoid_: label fix, override, patch
+
+**Lineage**:
+The recorded chain from a model back to the bronze it was built from: which run used and logged which artifact, at which
+git commit.
+_Avoid_: provenance, history
 
 ## Monitoring
 

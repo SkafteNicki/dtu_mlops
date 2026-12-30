@@ -137,6 +137,7 @@ nav:
     - A2 - Agent safety: s3_reproducibility/agent_safety.md
   - S4 - Data foundations 🗄️:
     - s4_data_foundations/README.md
+    - M9 - Data layers & versioning: s4_data_foundations/data_layers.md
   - S5 - Continuous Integration ✔️:
     - s5_continuous_integration/README.md
     - M12 - Unit testing: s5_continuous_integration/unittesting.md
