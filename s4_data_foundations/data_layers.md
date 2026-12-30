@@ -221,9 +221,9 @@ keep.
         <figcaption> Each mark is one image from the test set of batch-000, before batch-001 is added. </figcaption>
         </figure>
 
-        You give up exact sizes: we get 1,894/245/231 images and not 1,896/237/237. For small datasets or rare classes,
-        check that every class is present in every split. Hashing also only recognizes identical *files*: ten nearly
-        identical frames of one video are ten different hashes. In that case, hash what they share, such as the
+        You give up exact sizes: we get 1,894/245/231 images instead of 1,896/237/237. For small datasets or rare
+        classes, check that every class is present in every split. Hashing also only recognizes identical *files*: ten
+        nearly identical frames of one video are ten different hashes. In that case, hash what they share, such as the
         name of the video.
 
 8. Write `build_silver(batches)`. It gets the list of tables from `load_batch`, where pending batches are `None`, and
@@ -460,7 +460,7 @@ again. Silver and gold are small, so W&B stores a copy.
         file with its checksum, but not the content. Our copy can be downloaded again, but for data you collected
         yourself bronze is what you need a backup of.
 
-3. Why is `split` a column in silver, and not something the training script decides?
+3. Why is `split` a column in silver? The training script could also decide it.
 
     ??? success "Solution"
 

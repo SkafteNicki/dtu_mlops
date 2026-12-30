@@ -116,8 +116,8 @@ We split our pipeline into two flows, and later run the second one in a containe
     uv run --env-file .env src/<project_name>/pipeline.py build
     ```
 
-    From now on, use these commands and not the ones in `layers.py`. Is there a new version of gold? And why are these
-    two flows and not one?
+    From now on, use these commands and not the ones in `layers.py`. Is there a new version of gold? And why do we
+    need two flows?
 
     ??? success "Solution"
 

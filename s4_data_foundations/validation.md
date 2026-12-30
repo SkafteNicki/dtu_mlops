@@ -59,7 +59,7 @@ PersonSchema.validate(df, lazy=True)
 ```
 
 `validate` returns the dataframe if it is valid. Otherwise it raises an error, and with `lazy=True` that error lists
-*all* problems and not only the first one. Missing values are not allowed unless you say so. A well-known alternative is
+*all* problems. Missing values are not allowed unless you say so. A well-known alternative is
 [Great Expectations](https://greatexpectations.io/), a larger framework that also builds reports for whole databases.
 
 ### ❔ Exercises
@@ -121,7 +121,7 @@ PersonSchema.validate(df, lazy=True)
         1  width         greater_than_or_equal_to(64)           12      1
         ```
 
-3. Gold is a dictionary of tensors and not a table, so pandera is of no use here. Write
+3. Gold is a dictionary of tensors, so pandera is of no use here. Write
     `validate_gold(gold, silver)` in plain Python. It raises a `ValueError` that names the split if
 
     * the images are not `uint8` with shape `[N, 3, 64, 64]`, or the labels are not `int64` with shape `[N]`, where `N`
@@ -254,7 +254,7 @@ that the data was changed, or why. So bronze stays as it is, and the corrections
 | `label` | The new label, empty for `drop` |
 | `reason` | Why. Your colleagues will ask |
 
-The file is in git and not in the data root. Rules are reviewed in a pull request like any other change to the pipeline,
+The file is in git, with the code. Rules are reviewed in a pull request like any other change to the pipeline,
 and the commit that W&B stores with every run also tells which rules were used.
 
 ### ❔ Exercises
@@ -383,7 +383,7 @@ and the commit that W&B stores with every run also tells which rules were used.
         The join gives two rows for that image, one for each label. `path` and `sha256` are then both not unique. A
         `relabel` rule fixes it: the image gets one row, with the label of the rule.
 
-2. Why does the validation come before `save_silver` and `log_artifacts`, and not after them?
+2. Why does the validation come before `save_silver` and `log_artifacts`?
 
     ??? success "Solution"
 

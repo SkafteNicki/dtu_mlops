@@ -36,7 +36,7 @@ The label snapshot of `batch-000` already shows the format:
 | `annotator` | Who labeled it: `original` for the labels of `batch-000`, `label-studio:<user id>` for yours |
 | `labeled_at` | When, in UTC |
 
-The annotator is a user id and not an e-mail address, because the labels will later be copied to a bucket and to W&B.
+We store a user id, because the labels will later be copied to a bucket and to W&B, where e-mail addresses don't belong.
 Every Label Studio numbers its own users, so the first account is user 1 on each of your machines. In a team, let one
 person label a whole batch, and note in your project who it was.
 
@@ -344,7 +344,7 @@ edit, and could contain half a batch. We write our own script, which has two rul
         agreement: 0.967, Cohen's kappa: 0.950
         ```
 
-        The reference labels are another annotator and not the truth, so look at the images before you decide.
+        The reference labels are just another annotator, who can be wrong too. Look at the images before you decide.
 
         ```python linenums="1" title="label_agreement.py"
         --8<-- "s4_data_foundations/exercise_files/label_agreement.py"
