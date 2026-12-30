@@ -37,7 +37,7 @@ Let's take a look at how a GitHub workflow file is organized:
     run when the workflow is executed.
 
 <figure markdown>
-![Image](figures/actions.png){ width="1000" }
+![Image](figures/github_actions_overview.png){ width="1000" }
 <figcaption>
 <a href="https://madewithml.com/courses/mlops/cicd/#github-actions"> Image credit </a>
 </figcaption>
@@ -74,7 +74,7 @@ Let's take a look at how a GitHub workflow file is organized:
     you can see the history of actions run.
 
     <figure markdown>
-    ![Image](figures/action.png){ width="1000" }
+    ![Image](figures/github_actions_tab.png){ width="1000" }
     </figure>
 
 5. Normally we develop code on only one operating system and just hope that it will work on other operating systems.
@@ -169,7 +169,7 @@ Let's take a look at how a GitHub workflow file is organized:
         are correctly added. It should look something like the image below.
 
         <figure markdown>
-        ![Image](figures/github_caches.png){ width="1000" }
+        ![Image](figures/github_actions_caches.png){ width="1000" }
         </figure>
 
     3. Measure how long your workflow takes before and after adding `caching`. Did caching improve the
@@ -188,7 +188,7 @@ Let's take a look at how a GitHub workflow file is organized:
     1. Start by going into your `Settings -> Rules -> Rulesets` and create a new *branch* ruleset. See the image below.
 
         <figure markdown>
-        ![Image](figures/branch_protection_rules1.png){ width="800" }
+        ![Image](figures/github_actions_new_ruleset.png){ width="800" }
         </figure>
 
     2. In the ruleset start by giving it a name and then set the target branches to be `Default branch`. This means that
@@ -206,7 +206,7 @@ Let's take a look at how a GitHub workflow file is organized:
             some may be nice to have passing but not strictly needed.
 
         <figure markdown>
-        ![Image](figures/branch_protection_rules2.png){ width="800" }
+        ![Image](figures/github_actions_ruleset_settings.png){ width="800" }
         </figure>
 
         Finally, if you think the rules are a bit too restrictive you can always add that the repository admin, e.g. you,
@@ -243,7 +243,7 @@ Let's take a look at how a GitHub workflow file is organized:
         a single reviewer is required to approve the code. A bypass rule is also set up for the repository admin.
 
         <figure markdown>
-        ![Image](figures/branch_protection_rules3.png){ width="800" }
+        ![Image](figures/github_actions_merge_blocked.png){ width="800" }
         </figure>
 
 9. (Optional, only continue if you have done the DVC module on
@@ -285,7 +285,7 @@ Let's take a look at how a GitHub workflow file is organized:
         `GDRIVE_CREDENTIALS_DATA` that contains the content of the file you found in the previous exercise.
 
         <figure markdown>
-        ![Image](figures/github_secrets.png){ width="1000" }
+        ![Image](figures/github_actions_secrets.png){ width="1000" }
         </figure>
 
     3. Afterward, add the following code to your workflow file:
@@ -438,7 +438,7 @@ have in your code.
     correctly identified what files to track and if it has found any updates.
 
     <figure markdown>
-    ![Image](figures/github_dependabot.png){ width="1000" }
+    ![Image](figures/github_actions_dependabot.png){ width="1000" }
     </figure>
 
     Click the `Recent update jobs` to see the history of Dependabot checking for updates. If there are no updates you
@@ -454,7 +454,7 @@ have in your code.
     If you have a pull request from Dependabot, check it out and see if it looks good. If it does, you can merge it.
 
     <figure markdown>
-    ![Image](figures/github_dependabot_pr.png){ width="1000" }
+    ![Image](figures/github_actions_dependabot_pr.png){ width="1000" }
     </figure>
 
 4. (Optional) Dependabot can also help keep our GitHub Actions pipelines up-to-date. As you may have realized
@@ -545,7 +545,7 @@ project and afterward using GitHub actions for deploying it to GitHub Pages. Add
 templates already for running different continuous integration tasks. If you try to create a workflow file directly in
 GitHub you may encounter the following page:
 
-![action](figures/github_workflows.png)
+![action](figures/github_actions_choose_workflow.png)
 
 We highly recommend checking this out if you want to write any other kind of continuous integration pipeline in GitHub
 actions. We can also recommend this [repository](https://github.com/sdras/awesome-actions) that has a list of awesome

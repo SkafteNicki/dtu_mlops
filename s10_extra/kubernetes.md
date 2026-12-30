@@ -31,7 +31,7 @@ Kubernetes makes it easier to deploy and manage containerized applications at sc
 Kubernetes follows a client-server architecture. At a high level, it consists of a Control Plane and Nodes (workers).
 
 <figure markdown>
-![Kubernetes Architecture](figures/components_of_kubernetes.png){ width="800" }
+![Kubernetes Architecture](figures/kubernetes_components.png){ width="800" }
 <figcaption>
 Overview of Kubernetes Architecture.
 Image Credit: <a href="https://kubernetes.io/docs/concepts/overview/components/">Kubernetes Official Documentation</a>

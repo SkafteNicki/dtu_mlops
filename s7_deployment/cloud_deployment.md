@@ -18,7 +18,7 @@ and [Cloud Run](https://cloud.google.com/run/docs). Both services are serverless
 manage the server that runs your code.
 
 <figure markdown>
-![Image](figures/gcp_deployment_options.png){ width="1000" }
+![Image](figures/cloud_deployment_options.png){ width="1000" }
 <figcaption>
 GCP in general has 5 core deployment options. We are going to focus on Cloud Functions and Cloud Run, which are two
 of the serverless options. In contrast to these two, you have the option to deploy to Kubernetes Engine and Compute
@@ -51,7 +51,7 @@ and deploy it. The service is great for small applications that can be encapsula
     been deployed, as we are going to use it later.
 
     <figure markdown>
-    ![Image](figures/gcp_cloud_functions.png){ width="500" }
+    ![Image](figures/cloud_deployment_functions.png){ width="500" }
     </figure>
 
 3. In the create form, for `Runtime` pick the newest `Python` option available (e.g. `Python 3.13`). After clicking
@@ -61,7 +61,7 @@ and deploy it. The service is great for small applications that can be encapsula
     needed requirement of any Cloud Run function.
 
     <figure markdown>
-    ![Image](figures/gcp_functions_code.png){ width="500" }
+    ![Image](figures/cloud_deployment_functions_code.png){ width="500" }
     </figure>
 
     After you have looked over the files, click the `Save and redeploy` button.
@@ -76,7 +76,7 @@ and deploy it. The service is great for small applications that can be encapsula
     the `Test` button.
 
     <figure markdown>
-    ![Image](figures/gcp_test_function.png){ width="800" }
+    ![Image](figures/cloud_deployment_test_function.png){ width="800" }
     </figure>
 
 5. If you know what the application does, it should come as no surprise that it can run without any input. We
@@ -298,7 +298,7 @@ deploying containers.
 3. Click the `Deploy container` button which should bring up the `Create service` form, similar to the one below.
 
     <figure markdown>
-    ![Image](figures/gcp_run.png){ width="1000" }
+    ![Image](figures/cloud_deployment_run_create_service.png){ width="1000" }
     </figure>
 
     Do the following:
@@ -362,7 +362,7 @@ deploying containers.
 4. If you manage to deploy the service you should see an image like this:
 
     <figure markdown>
-    ![Image](figures/gcp_run2.png){ width="1000" }
+    ![Image](figures/cloud_deployment_run_service_metrics.png){ width="1000" }
     </figure>
 
     You can now access your application by clicking the URL. This will access the root of your application, so you may
@@ -539,7 +539,7 @@ deploying containers.
         *Variables and Secrets* section, see image below.
 
         <figure markdown>
-        ![Image](figures/gcp_run_secrets.png){ width="500" }
+        ![Image](figures/cloud_deployment_run_secrets.png){ width="500" }
         </figure>
 
         In the `gcloud` command, you can set the secret by using the `--update-secrets` flag.

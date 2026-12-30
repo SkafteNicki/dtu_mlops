@@ -7,7 +7,7 @@
 !!! info "Core Module"
 
 <figure markdown>
-![Image](figures/docker.png){ width="400" }
+![Image](figures/docker_joke.png){ width="400" }
 <figcaption>
 <a href="https://www.reddit.com/r/ProgrammerHumor/comments/cw58z7/it_works_on_my_machine/"> Image credit </a>
 </figcaption>
@@ -424,7 +424,7 @@ beneficial for you to download.
             and should show an image like below:
 
             <figure markdown>
-            ![Image](figures/nvidia_smi.png){ width="600" }
+            ![Image](figures/docker_nvidia_smi.png){ width="600" }
             </figure>
 
             If it does not work, try redoing the steps.
@@ -704,7 +704,7 @@ beneficial for you to download.
         either of these options.
 
         <figure markdown>
-        ![Image](figures/dev_container.png){ width="600" }
+        ![Image](figures/docker_dev_container.png){ width="600" }
         </figure>
 
         This will start a new VS Code instance inside a Docker container. You should be able to see this in the bottom

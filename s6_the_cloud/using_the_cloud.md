@@ -35,7 +35,7 @@ There are many reasons for using virtual machines:
     Virtual machines allow you to just launch a job and forget about it (at least until you run out of credit).
 
 <figure markdown>
-![Image](figures/gcp_compute_engine.png){ width="800"  }
+![Image](figures/using_the_cloud_compute_engine.png){ width="800"  }
 </figure>
 
 ### ❔ Exercises
@@ -49,7 +49,7 @@ We are now going to start using the cloud.
 2. Click the `Create instance` button. You will see the following image below.
 
     <figure markdown>
-    ![Image](figures/gcp4.png){ width="800"  }
+    ![Image](figures/using_the_cloud_create_instance.png){ width="800"  }
     </figure>
 
     Give the virtual machine a meaningful name, and set the location to some location that is closer to where you are
@@ -84,7 +84,7 @@ We are now going to start using the cloud.
     `View gcloud command` option in the Compute Engine overview (see image below).
 
     <figure markdown>
-    ![Image](figures/gcp_ssh_command.png){ width="800"  }
+    ![Image](figures/using_the_cloud_ssh_command.png){ width="800"  }
     </figure>
 
 6. While logged into the instance, check if Python and PyTorch are installed.
@@ -229,14 +229,14 @@ We are now going to start using the cloud.
         session directly to the VMs you create:
 
         <figure markdown>
-        ![Image](figures/gcp_vm_browser.png){ width="800" }
+        ![Image](figures/using_the_cloud_vm_browser.png){ width="800" }
         </figure>
 
 7. Everything that you have done locally can also be achieved through the web terminal, which of course comes
     pre-installed with the `gcloud` command etc.
 
     <figure markdown>
-    ![Image](figures/gcp_terminal.png){ width="800"  }
+    ![Image](figures/using_the_cloud_terminal.png){ width="800"  }
     </figure>
 
     Try launching this and run some of the commands from the previous exercises.
@@ -276,7 +276,7 @@ We are going to follow the instructions from this
     `Cloud Storage` (or search for it in the search bar). On the next page click `Create bucket`:
 
     <figure markdown>
-    ![Image](figures/gcp5.png){ width="800" }
+    ![Image](figures/using_the_cloud_create_bucket.png){ width="800" }
     </figure>
 
     Give the bucket a unique name and set the location to a region close by. Finally, click `Create`.
@@ -424,7 +424,7 @@ the images we are used to that use PyTorch.
         `Create repository` button. You should see the following page:
 
         <figure markdown>
-        ![Image](figures/artifact_registry.png){ width="800" }
+        ![Image](figures/using_the_cloud_artifact_registry.png){ width="800" }
         </figure>
 
         Give the repository a name, make sure to set the format to `Docker` and specify the region. At the bottom of the
@@ -553,7 +553,7 @@ the images we are used to that use PyTorch.
     page:
 
     <figure markdown>
-    ![Image](figures/gcp_trigger_1.png){ width="800"  }
+    ![Image](figures/using_the_cloud_triggers.png){ width="800"  }
     </figure>
 
     Click the `Connect Repository` button.
@@ -563,7 +563,7 @@ the images we are used to that use PyTorch.
         pressing `Done` at the end.
 
         <figure markdown>
-        ![Image](figures/gcp_trigger_2.png){ width="800"  }
+        ![Image](figures/using_the_cloud_connect_repository.png){ width="800"  }
         </figure>
 
     2. Navigate back to the `Triggers` homepage and click `Create trigger`. Set the following:
@@ -582,7 +582,7 @@ the images we are used to that use PyTorch.
     4. Go to the `Cloud Build` page and you should see the image being built and pushed.
 
         <figure markdown>
-        ![Image](figures/gcp_build.png){ width="800"  }
+        ![Image](figures/using_the_cloud_build_history.png){ width="800"  }
         </figure>
 
         Try clicking on the build to check out the build process and build summary. As you can see from the image, if a
@@ -633,7 +633,7 @@ the images we are used to that use PyTorch.
     all operating systems. Let's try to implement this.
 
     <figure markdown>
-    ![Image](figures/github_actions_job_dependency.png){ width="800"  }
+    ![Image](figures/using_the_cloud_job_dependency.png){ width="800"  }
     </figure>
 
     1. Start by adding a new secret to GitHub with the name `GCLOUD_SERVICE_KEY` and the value of the service account
@@ -954,7 +954,7 @@ models, and then use other services for other parts of our pipeline.
     3. Assuming you manage to launch a job, you should see an output like this:
 
         <figure markdown>
-        ![Image](figures/gcp_vertex_custom.png){ width="800"  }
+        ![Image](figures/using_the_cloud_vertex_custom.png){ width="800"  }
         </figure>
 
         Try executing the commands that are outputted to look at both the status and the progress of your job.
@@ -962,7 +962,7 @@ models, and then use other services for other parts of our pipeline.
     4. In addition, you can also visit the `Custom Jobs` tab in the `training` part of Vertex AI.
 
         <figure markdown>
-        ![Image](figures/gcp_vertex_job.png){ width="800"  }
+        ![Image](figures/using_the_cloud_vertex_job.png){ width="800"  }
         </figure>
 
         You will need to select the specific region that you submitted your job to in order to see the job.
@@ -1045,7 +1045,7 @@ of injecting secrets into our code without having to store them in the code itse
         value and leave the rest as default. Add one or more secrets like in the image below.
 
         <figure markdown>
-        ![Image](figures/gcp_secrets_manager.png){ width="800"  }
+        ![Image](figures/using_the_cloud_secret_manager.png){ width="800"  }
         </figure>
 
     3. We are going to inject the secrets into our training job by using cloudbuild. Create a new cloudbuild file called

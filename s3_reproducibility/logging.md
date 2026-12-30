@@ -54,7 +54,7 @@ We are going to use Weights & Biases (wandb), as it supports everything we need 
 excellent tool for collaboration and sharing of results.
 
 <figure markdown>
-![Image](figures/wandb_example.png){ width="700" }
+![Image](figures/logging_wandb_example.png){ width="700" }
 <figcaption>
 Using the Weights & Biases (wandb) dashboard we can quickly get an overview and compare many runs over different
 metrics. This allows for better iteration of models and training procedure.
@@ -165,7 +165,7 @@ metrics. This allows for better iteration of models and training procedure.
             After running the script you should be able to see the logged artifact in the wandb dashboard.
 
             <figure markdown>
-            ![Image](figures/wandb_artifact.png){ width="600" }
+            ![Image](figures/logging_wandb_artifact.png){ width="600" }
             </figure>
 
 5. Going back to the topic of reproducibility, wandb also has great support for this. Assuming you now have done
@@ -175,7 +175,7 @@ metrics. This allows for better iteration of models and training procedure.
     ??? success "Solution"
 
         <figure markdown>
-        ![Image](figures/wandb_run_overview.png){ width="600" }
+        ![Image](figures/logging_wandb_run_overview.png){ width="600" }
         </figure>
 
         If you go to any run page in the wandb dashboard and click the `Overview` tab you can find the following
@@ -224,7 +224,7 @@ metrics. This allows for better iteration of models and training procedure.
         runs in the wandb dashboard.
 
         <figure markdown>
-        ![Image](figures/wandb_job_type.png){ width="600" }
+        ![Image](figures/logging_wandb_job_type.png){ width="600" }
         </figure>
 
 8. The `wandb` package also comes with a built-in feature for doing
@@ -305,7 +305,7 @@ metrics. This allows for better iteration of models and training procedure.
             In the sweep dashboard you should see something like this:
 
             <figure markdown>
-            ![Image](figures/wandb_sweep.png){ width="600" }
+            ![Image](figures/logging_wandb_sweep.png){ width="600" }
             </figure>
 
             Importantly you can:
@@ -347,7 +347,7 @@ metrics. This allows for better iteration of models and training procedure.
         And click the create button.
 
         <figure markdown>
-        ![Image](figures/wandb_model_registry.png){ width="600" }
+        ![Image](figures/logging_wandb_model_registry.png){ width="600" }
         </figure>
 
         You should now see that the registry has been created.

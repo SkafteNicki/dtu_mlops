@@ -120,7 +120,7 @@ looks both at the `kernel` time (this is the time spent doing actual computation
 `memcpy` (where we are copying data between devices). It can even analyze your code and give recommendations.
 
 <figure markdown>
-![Image](figures/pytorch_profiler.png){ width="700" }
+![Image](figures/profiling_pytorch_profiler.png){ width="700" }
 </figure>
 
 Using the profiler can be as simple as wrapping the code that you want to profile with the `torch.profiler.profile`
