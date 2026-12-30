@@ -827,11 +827,16 @@ along but you will need to use a PyTorch model instead of an ONNX model.
                 --image=<region>-docker.pkg.dev/<project-id>/<repository-name>/rayserve_service:latest \
                 --platform managed \
                 --port 8010 \
-                --memory 4Gi  # Ray needs more than the default 512 MiB
+                --memory 4Gi \
+                --execution-environment gen2 \
+                --no-cpu-throttling
             ```
 
-            where `<project-id>` should be replaced with the id of the project you are deploying to. The service should
-            now be available at the URL that is printed in the terminal.
+            where `<project-id>` should be replaced with the id of the project you are deploying to. The last three
+            flags are there because of `Ray`: it needs more than the default 512 MiB of memory, it cannot start in the
+            default execution environment, and it has background processes that stop working if the CPU is throttled
+            between requests. The service should now be available at the URL that is printed in the terminal, but the
+            first requests may return a 404 error for around 30 seconds while the application is starting.
 
 This completes the exercises on the `Ray Serve` framework. Two things we did not cover are task queues, for use cases
 that have a very long running time, and loading the served model from a model registry instead of a local file. For the
