@@ -97,9 +97,6 @@ SKIP_IMPORT: dict[str, str] = {
     "s10_extra/exercise_files/knn_iris.py": "fits a KNN pipeline on iris and writes model.joblib at import time",
     "s10_extra/exercise_files/cross_validate.py": "runs a 200-combination random forest grid search at import time",
     # Packages that are not part of the exercises dependency group.
-    "s2_organisation_and_version_control/exercise_files/tiny_agent_with_skills.py": (
-        "needs openai, which the script declares as inline metadata and uv installs when it is run"
-    ),
     "s2_organisation_and_version_control/exercise_files/my_logger.py": (
         "needs loguru, which the exercise tells students to add"
     ),
