@@ -400,5 +400,6 @@ and the commit that W&B stores with every run also tells which rules were used.
         wrote down why.
 
 That is the module on validation. The pipeline now refuses bad data, tells you which image to look at, and keeps a
-record of every correction. You will need the rules again in
-[Closing the loop](../s8_monitoring/closing_the_loop.md), where the images come from your deployed model.
+record of every correction. The checks and the rules move with it into the next module, [Pipelines](pipelines.md), and
+you will need the rules again in [Closing the loop](../s8_monitoring/closing_the_loop.md), where the images come from
+your deployed model.

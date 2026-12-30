@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1160 560" width="1160" height="560" font-family="Arial, Helvetica, sans-serif" role="img">
+<title>The two flows, their tasks, where retries are, and where the image with the build flow runs</title>
+<defs><marker id="pipeline-light-a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#2f6fb0"/></marker></defs>
+<rect x="10" y="10" width="1140" height="112" rx="10" fill="#f4f4f6" stroke="#d2d2d9" stroke-width="1.5" />
+<text x="28" y="40" font-size="18" font-weight="700" text-anchor="start" fill="#1b1b21">Flow: land</text>
+<text x="1132" y="39" font-size="13" text-anchor="end" fill="#55555f">downloads, so it needs the internet</text>
+<rect x="28" y="54" width="150" height="54" rx="7" fill="#ffffff" stroke="#c6c6cf" stroke-width="1.5" />
+<text x="103" y="78" font-size="13.5" font-weight="700" text-anchor="middle" fill="#1b1b21">Hugging Face Hub</text>
+<text x="103" y="96" font-size="12" text-anchor="middle" fill="#55555f">sometimes down</text>
+<rect x="238" y="54" width="190" height="54" rx="7" fill="#ffffff" stroke="#2e7d4f" stroke-width="2.5" />
+<text x="333.0" y="78" font-size="13.5" font-weight="700" text-anchor="middle" fill="#1b1b21">download_batches</text>
+<text x="333.0" y="96" font-size="12" text-anchor="middle" fill="#2e7d4f">3 retries: 1, 2, 4 s</text>
+<rect x="488" y="54" width="150" height="54" rx="7" fill="#ffffff" stroke="#2f6fb0" stroke-width="1.5" />
+<text x="563.0" y="86" font-size="13.5" font-weight="700" text-anchor="middle" fill="#1b1b21">land_batches</text>
+<rect x="698" y="54" width="170" height="54" rx="7" fill="#ffffff" stroke="#a8662f" stroke-width="1.5" />
+<circle cx="716" cy="74" r="7" fill="#a8662f"/>
+<text x="730" y="79" font-size="14.5" font-weight="700" text-anchor="start" fill="#1b1b21">Bronze</text>
+<text x="710" y="98" font-size="12" text-anchor="start" fill="#55555f">in the data root</text>
+<path d="M182 81H234" fill="none" stroke="#2f6fb0" stroke-width="2"  marker-end="url(#pipeline-light-a)"/>
+<path d="M432 81H484" fill="none" stroke="#2f6fb0" stroke-width="2"  marker-end="url(#pipeline-light-a)"/>
+<path d="M642 81H694" fill="none" stroke="#2f6fb0" stroke-width="2"  marker-end="url(#pipeline-light-a)"/>
+<text x="888" y="78" font-size="12.5" text-anchor="start" fill="#55555f">Waiting can help: the same download</text>
+<text x="888" y="96" font-size="12.5" text-anchor="start" fill="#55555f">may work one second later.</text>
+<rect x="10" y="140" width="1140" height="176" rx="10" fill="#f4f4f6" stroke="#d2d2d9" stroke-width="1.5" />
+<text x="28" y="170" font-size="18" font-weight="700" text-anchor="start" fill="#1b1b21">Flow: build</text>
+<text x="1132" y="169" font-size="13" text-anchor="end" fill="#55555f">reads bronze, never the Hub</text>
+<rect x="28" y="184" width="118" height="54" rx="7" fill="#ffffff" stroke="#2f6fb0" stroke-width="1.5" />
+<text x="87.0" y="208" font-size="13.5" font-weight="700" text-anchor="middle" fill="#1b1b21">load_batch</text>
+<text x="87.0" y="226" font-size="12" text-anchor="middle" fill="#55555f">once per batch</text>
+<rect x="166" y="184" width="118" height="54" rx="7" fill="#ffffff" stroke="#2f6fb0" stroke-width="1.5" />
+<text x="225.0" y="208" font-size="13.5" font-weight="700" text-anchor="middle" fill="#1b1b21">build_silver</text>
+<text x="225.0" y="226" font-size="12" text-anchor="middle" fill="#55555f">one table</text>
+<rect x="304" y="184" width="118" height="54" rx="7" fill="#ffffff" stroke="#c0392b" stroke-width="2.5" />
+<text x="363.0" y="208" font-size="13.5" font-weight="700" text-anchor="middle" fill="#1b1b21">check_silver</text>
+<text x="363.0" y="226" font-size="12" text-anchor="middle" fill="#c0392b">no retries</text>
+<rect x="442" y="184" width="118" height="54" rx="7" fill="#ffffff" stroke="#2f6fb0" stroke-width="1.5" />
+<text x="501.0" y="216" font-size="13.5" font-weight="700" text-anchor="middle" fill="#1b1b21">save_silver</text>
+<rect x="580" y="184" width="118" height="54" rx="7" fill="#ffffff" stroke="#2f6fb0" stroke-width="1.5" />
+<text x="639.0" y="216" font-size="13.5" font-weight="700" text-anchor="middle" fill="#1b1b21">build_gold</text>
+<rect x="718" y="184" width="118" height="54" rx="7" fill="#ffffff" stroke="#c0392b" stroke-width="2.5" />
+<text x="777.0" y="208" font-size="13.5" font-weight="700" text-anchor="middle" fill="#1b1b21">check_gold</text>
+<text x="777.0" y="226" font-size="12" text-anchor="middle" fill="#c0392b">no retries</text>
+<rect x="856" y="184" width="118" height="54" rx="7" fill="#ffffff" stroke="#2f6fb0" stroke-width="1.5" />
+<text x="915.0" y="216" font-size="13.5" font-weight="700" text-anchor="middle" fill="#1b1b21">save_gold</text>
+<rect x="994" y="184" width="138" height="54" rx="7" fill="#ffffff" stroke="#2f6fb0" stroke-width="1.5" />
+<text x="1063.0" y="208" font-size="13.5" font-weight="700" text-anchor="middle" fill="#1b1b21">log_artifacts</text>
+<text x="1063.0" y="226" font-size="12" text-anchor="middle" fill="#55555f">to W&amp;B</text>
+<path d="M149 211H162" fill="none" stroke="#2f6fb0" stroke-width="2"  marker-end="url(#pipeline-light-a)"/>
+<path d="M287 211H300" fill="none" stroke="#2f6fb0" stroke-width="2"  marker-end="url(#pipeline-light-a)"/>
+<path d="M425 211H438" fill="none" stroke="#2f6fb0" stroke-width="2"  marker-end="url(#pipeline-light-a)"/>
+<path d="M563 211H576" fill="none" stroke="#2f6fb0" stroke-width="2"  marker-end="url(#pipeline-light-a)"/>
+<path d="M701 211H714" fill="none" stroke="#2f6fb0" stroke-width="2"  marker-end="url(#pipeline-light-a)"/>
+<path d="M839 211H852" fill="none" stroke="#2f6fb0" stroke-width="2"  marker-end="url(#pipeline-light-a)"/>
+<path d="M977 211H990" fill="none" stroke="#2f6fb0" stroke-width="2"  marker-end="url(#pipeline-light-a)"/>
+<path d="M363 241V262" stroke="#c0392b" stroke-width="2" stroke-dasharray="5 3" fill="none"/>
+<path d="M777 241V262" stroke="#c0392b" stroke-width="2" stroke-dasharray="5 3" fill="none"/>
+<path d="M363 262H777" stroke="#c0392b" stroke-width="2" stroke-dasharray="5 3" fill="none"/>
+<text x="570" y="284" font-size="13.5" font-weight="700" text-anchor="middle" fill="#1b1b21">A failed check stops the flow, and the exit code is 1.</text>
+<text x="570" y="303" font-size="12.5" text-anchor="middle" fill="#55555f">The same data fails the same way every time, so waiting can't help.</text>
+<path d="M200 320V346" fill="none" stroke="#2f6fb0" stroke-width="2"  marker-end="url(#pipeline-light-a)"/>
+<rect x="10" y="350" width="380" height="200" rx="10" fill="#ffffff" stroke="#2f6fb0" stroke-width="2" />
+<text x="28" y="382" font-size="18" font-weight="700" text-anchor="start" fill="#1b1b21">One image: pipeline</text>
+<text x="28" y="412" font-size="13.5" font-weight="700" text-anchor="start" fill="#1b1b21">Inside</text>
+<text x="98" y="412" font-size="13" text-anchor="start" fill="#55555f">the code, the packages of uv.lock,</text>
+<text x="98" y="431" font-size="13" text-anchor="start" fill="#55555f">the silver rules</text>
+<text x="28" y="464" font-size="13.5" font-weight="700" text-anchor="start" fill="#1b1b21">Not inside</text>
+<text x="120" y="464" font-size="13" text-anchor="start" fill="#55555f">data, .env, git history</text>
+<text x="28" y="506" font-size="13" text-anchor="start" fill="#55555f">The command is always the same:</text>
+<text x="28" y="529" font-size="14" font-weight="700" text-anchor="start" font-family="monospace" fill="#1b1b21">build --data-root &lt;where&gt;</text>
+<rect x="480" y="350" width="670" height="90" rx="10" fill="#f4f4f6" stroke="#2f6fb0" stroke-width="1.5" />
+<text x="498" y="380" font-size="16" font-weight="700" text-anchor="start" fill="#1b1b21">Your laptop</text>
+<text x="1132" y="379" font-size="13" text-anchor="end" fill="#55555f">today</text>
+<text x="498" y="404" font-size="14" text-anchor="start" font-family="monospace" fill="#1b1b21">--data-root /data</text>
+<text x="498" y="426" font-size="12.5" text-anchor="start" fill="#55555f">/data is your data folder, mounted into the container</text>
+<rect x="480" y="460" width="670" height="90" rx="10" fill="#f4f4f6" stroke="#2f6fb0" stroke-width="1.5" />
+<text x="498" y="490" font-size="16" font-weight="700" text-anchor="start" fill="#1b1b21">A Cloud Run job</text>
+<text x="1132" y="489" font-size="13" text-anchor="end" fill="#55555f">later in the course</text>
+<text x="498" y="514" font-size="14" text-anchor="start" font-family="monospace" fill="#1b1b21">--data-root gs://my-bucket</text>
+<text x="498" y="536" font-size="12.5" text-anchor="start" fill="#55555f">the layers are in a bucket, and nobody's laptop has to be on</text>
+<path d="M394 395H474" fill="none" stroke="#2f6fb0" stroke-width="2"  marker-end="url(#pipeline-light-a)"/>
+<path d="M394 505H474" fill="none" stroke="#2f6fb0" stroke-width="2"  marker-end="url(#pipeline-light-a)"/>
+</svg>

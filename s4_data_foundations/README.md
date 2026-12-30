@@ -23,6 +23,13 @@
 
     [:octicons-arrow-right-24: O4: Validation](validation.md)
 
+- ![](../figures/icons/prefect.png){align=right : style="height:100px;width:100px"}
+
+    Learn how to run your pipeline with an orchestrator that retries, logs and fails visibly, and how to pack it
+    into a container that builds the same data everywhere
+
+    [:octicons-arrow-right-24: M11: Pipelines](pipelines.md)
+
 </div>
 
 So far the data has been the part of our project that never changed. We downloaded a folder of images on the first day
@@ -55,4 +62,5 @@ with your training, and in [Monitoring](../s8_monitoring/README.md) you rerun it
     * Be able to split a dataset such that the split survives new data
     * Be able to label a batch of images and store the labels as a snapshot that never changes
     * Be able to check a dataset before it is used, and correct it without editing the original data
+    * Be able to run a pipeline with an orchestrator, and in a container that gives the same result
     * Be able to record the lineage from bronze to trained model, and use it to find the data behind a model

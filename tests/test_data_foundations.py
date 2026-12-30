@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import importlib.util
 import io
+import shutil
 import sys
 import uuid
 from contextlib import contextmanager
@@ -821,3 +822,206 @@ def test_invalid_rules_stop_the_build(monkeypatch: pytest.MonkeyPatch, tmp_path:
     result = validated_build(monkeypatch, str(tmp_path / "data"), tmp_path / "rules.csv")
     assert result.exit_code == 1
     assert "RuleSchema found" in result.output
+
+
+# --- pipelines -----------------------------------------------------------------------------------------------------
+@pytest.fixture(scope="session")
+def prefect_server() -> None:
+    """A temporary Prefect server with its own database, for all flow runs in this file."""
+    from prefect.testing.utilities import prefect_test_harness
+
+    with prefect_test_harness(server_startup_timeout=120):
+        yield
+
+
+def pipeline_build(monkeypatch: pytest.MonkeyPatch, data_root: str, rules_csv: Path | None = None) -> object:
+    """Run the ``build`` command of pipeline.py, which must not touch the Hub."""
+    import pipeline
+    import rules
+
+    monkeypatch.setattr(layers, "snapshot_download", lambda *_, **__: pytest.fail("build contacted the Hub"))
+    monkeypatch.setattr(pipeline, "read_rules", lambda: rules.read_rules(rules_csv or rules.RULES_FILE))
+    return CliRunner().invoke(pipeline.app, ["build", "--data-root", data_root])
+
+
+def test_pipeline_builds_the_same_layers(monkeypatch: pytest.MonkeyPatch, prefect_server: None, data_root: str) -> None:
+    """The flow writes the same bytes as the build command of Validation, on a folder and on a bucket."""
+    import rules
+
+    big_bronze(data_root)
+    assert validated_build(monkeypatch, data_root, rules.RULES_FILE).exit_code == 0
+    before = files(data_root)
+    result = pipeline_build(monkeypatch, data_root)
+    assert result.exit_code == 0, result.output
+    assert files(data_root) == before
+    assert len(before) == 3 * 60 + 1 + 4
+
+
+def test_pipeline_fails_on_a_broken_batch(
+    monkeypatch: pytest.MonkeyPatch, prefect_server: None, tmp_path: Path
+) -> None:
+    """The error names the images, nothing is saved, and the exit code is 1."""
+    source, target = tmp_path / "data", tmp_path / "scratch"
+    big_bronze(str(source), per_class=300)
+    assert make_broken_batch(source, target, "--batch", "batch-003").exit_code == 0
+    bronze = files(str(target))
+    result = pipeline_build(monkeypatch, str(target))
+    assert result.exit_code == 1
+    assert isinstance(result.exception, ValueError)
+    assert "SilverSchema found 6 problems" in str(result.exception)
+    assert "bronze/images/batch-003/img-008.png" in str(result.exception)
+    assert files(str(target)) == bronze
+
+
+def test_pipeline_fails_on_invalid_rules(monkeypatch: pytest.MonkeyPatch, prefect_server: None, tmp_path: Path) -> None:
+    """A mistake in the rules file is reported like a mistake in the data."""
+    big_bronze(str(tmp_path / "data"))
+    (tmp_path / "rules.csv").write_text(f"{RULES_HEADER}{NEW}/a.png,delete,,x\n")
+    result = pipeline_build(monkeypatch, str(tmp_path / "data"), tmp_path / "rules.csv")
+    assert result.exit_code == 1
+    assert "RuleSchema found 1 problems" in str(result.exception)
+
+
+def test_only_the_download_has_retries() -> None:
+    """Waiting helps against a flaky network, and not against wrong data."""
+    import pipeline
+    from prefect import Task
+
+    retries = {name: value.retries for name, value in vars(pipeline).items() if isinstance(value, Task)}
+    assert retries.pop("download_batches") == 3
+    assert set(retries) >= {"load_batch", "check_silver", "check_gold", "log_artifacts"}
+    assert set(retries.values()) == {0}
+
+
+@pytest.mark.parametrize(("fails", "attempts", "lands"), [(0, 1, True), (2, 3, True), (4, 4, False)])
+def test_flaky_download(
+    monkeypatch: pytest.MonkeyPatch, prefect_server: None, download: Path, fails: int, attempts: int, lands: bool
+) -> None:
+    """Two failed downloads are retried and the flow lands the data. Four are more than the retries allow."""
+    import flaky
+    import pipeline
+
+    calls = []
+    monkeypatch.setattr(pipeline.download_batches, "retry_delay_seconds", 0)
+    monkeypatch.setattr(layers, "snapshot_download", lambda *_, **__: calls.append("real"))
+    data_root = download.parent / "data"
+    if lands:
+        flaky.main(fails, str(download), str(data_root))
+        assert calls == ["real"]
+        assert len(files(str(data_root))) == 3 * PER_CLASS + 5 + 1
+    else:
+        with pytest.raises(ConnectionError, match="simulated"):
+            flaky.main(fails, str(download), str(data_root))
+        assert calls == []
+        assert not data_root.exists()
+
+
+def test_compare_gold(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture) -> None:
+    """The same digest is the same gold. Otherwise the script names the split with other tensors."""
+    import compare_gold
+
+    tensors = {split: {"images": torch.zeros(3, 3, 64, 64), "labels": torch.arange(3)} for split in layers.SPLITS}
+    layers.save_gold(tensors, str(tmp_path / "v1"))
+    layers.save_gold(tensors | {"val": tensors["val"] | {"labels": torch.zeros(3)}}, str(tmp_path / "v0"))
+
+    def build(*versions: str) -> SimpleNamespace:
+        artifacts = [
+            SimpleNamespace(name=f"rps-gold:{v}", digest=v, download=lambda v=v: str(tmp_path / v / "gold"))
+            for v in versions
+        ]
+        return SimpleNamespace(logged_artifacts=lambda: artifacts, metadata=None, commit=None, created_at="now")
+
+    def compare(*runs: SimpleNamespace) -> None:
+        monkeypatch.setattr(compare_gold.wandb, "Api", lambda: SimpleNamespace(runs=lambda *_, **__: iter(runs)))
+        compare_gold.main()
+
+    compare(build("v1"), build(), build("v1"), build("v0"))  # the second one crashed before it logged gold
+    assert capsys.readouterr().out.endswith("the same gold\n")
+    with pytest.raises(SystemExit, match="not the same gold"):
+        compare(build("v1"), build("v0"))
+    assert "train: same tensors" in (out := capsys.readouterr().out)
+    assert "val: other tensors" in out
+    with pytest.raises(SystemExit, match="1 builds"):
+        compare(build("v1"), build())
+
+
+# --- the pipeline stand-in of S8 -----------------------------------------------------------------------------------
+S8_FILES = REPO_ROOT / "s8_monitoring/exercise_files/monitoring_stack"
+
+
+@pytest.fixture
+def s8(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
+    """S8's pipeline, trainer and reference script. Some of their names are also names of modules in S4 and S2."""
+    before = set(sys.modules)
+    for name in ["pipeline", "model", "train"]:
+        monkeypatch.delitem(sys.modules, name, raising=False)
+    monkeypatch.syspath_prepend(str(S8_FILES))
+    names = ["pipeline", "train_loop", "reference", "drift_solution"]
+    modules = SimpleNamespace(**{name: importlib.import_module(name) for name in names})
+    assert Path(modules.pipeline.__file__).parent == S8_FILES
+    yield modules
+    for name in set(sys.modules) - before | {"pipeline", "model", "train"}:
+        if str(S8_FILES) in str(getattr(sys.modules.get(name), "__file__", "")):
+            del sys.modules[name]
+
+
+def test_the_stand_in_of_s8_builds_the_same_layers(
+    monkeypatch: pytest.MonkeyPatch, prefect_server: None, tmp_path: Path, s8: SimpleNamespace
+) -> None:
+    """Both pipelines agree on a phone photo, a pending batch and rules, and S8's trainer can read what we log."""
+    ours, theirs = tmp_path / "ours", tmp_path / "theirs"
+    big_bronze(str(ours))
+    photo = Image.open(io.BytesIO(png(5000, (160, 120)))).convert("RGB")
+    exif = Image.Exif()
+    exif[0x0112] = 6  # the camera was turned by 90 degrees
+    photo.save(buf := io.BytesIO(), format="JPEG", exif=exif)
+    write(str(ours), f"{NEW}/photo.jpg", buf.getvalue())
+    for name, data in {"wrong": png(6000), "twice": png(6001), "broken": b"not an image"}.items():
+        write(str(ours), f"{NEW}/{name}.png", data)
+    names = [("photo.jpg", "rock"), ("wrong.png", "rock"), ("twice.png", "rock"), ("twice.png", "paper")]
+    rows = "".join(f"{NEW}/{name},{label},label-studio:1,2026-12-30T12:00:00Z\n" for name, label in names)
+    write(str(ours), "bronze/labels/batch-002/labels.csv", f"image,label,annotator,labeled_at\n{rows}".encode())
+    write(str(ours), "bronze/images/batch-009/pending.png", png(7000))
+    shutil.copytree(ours, theirs)
+    rules_csv = tmp_path / "rules.csv"
+    relabel = "".join(f"{NEW}/{name}.png,relabel,scissors,checked\n" for name in ["wrong", "twice"])
+    rules_csv.write_text(f"{RULES_HEADER}{relabel}{NEW}/broken.png,drop,,not an image\n")
+
+    fake = FakeWandb()
+    monkeypatch.setattr(layers, "wandb", fake)
+    monkeypatch.setenv("WANDB_MODE", "online")
+    # S8's modules are in sys.modules now, and pipeline_build needs ours
+    with monkeypatch.context() as patch:
+        patch.syspath_prepend(str(EXERCISE_FILES))
+        patch.delitem(sys.modules, "pipeline")
+        result = pipeline_build(patch, str(ours), rules_csv)
+    assert result.exit_code == 0, result.output
+    monkeypatch.setenv("WANDB_MODE", "disabled")
+    s8.pipeline.build(str(theirs), rules_csv)
+
+    silver = pd.read_parquet(ours / "silver/images.parquet")
+    pd.testing.assert_frame_equal(silver, pd.read_parquet(theirs / "silver/images.parquet"))
+    new = silver[silver["batch"] == "batch-002"].set_index("path")
+    assert new["label"].to_dict() == {
+        f"{NEW}/photo.jpg": "rock",
+        f"{NEW}/twice.png": "scissors",
+        f"{NEW}/wrong.png": "scissors",
+    }
+    assert new.loc[f"{NEW}/photo.jpg", ["width", "height"]].tolist() == [120, 160]
+    for split in layers.SPLITS:
+        a, b = (torch.load(root / f"gold/{split}.pt", weights_only=True) for root in [ours, theirs])
+        assert a.keys() == b.keys() == {"images", "labels"}
+        assert all(torch.equal(a[key], b[key]) for key in a)
+
+    # train_loop.py finds silver through the run that logged gold, and matches its rows with gold's
+    build_gold = fake.runs[-1]
+    [silver_artifact], [gold_artifact] = build_gold.used, build_gold.logged
+    assert (silver_artifact.name, gold_artifact.name, gold_artifact.type) == ("rps-silver", "rps-gold", "dataset")
+    logged_silver = pd.read_parquet(io.BytesIO(silver_artifact.files["images.parquet"]))
+    train = torch.load(io.BytesIO(gold_artifact.files[s8.reference.TRAINING_SPLIT]), weights_only=True)
+    batches = s8.train_loop.train_batches(logged_silver, train["labels"])
+    assert batches == silver.loc[silver["split"] == "train", "batch"].tolist()
+    # drift.py, which reference.py imports, has a gap that students fill
+    monkeypatch.setattr(s8.reference, "image_features", s8.drift_solution.image_features)
+    reference = s8.reference.compute_reference(s8.reference.MyAwesomeModel().eval(), train["images"])
+    assert len(reference.predicted) == len(train["labels"])

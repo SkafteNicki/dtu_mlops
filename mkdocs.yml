@@ -93,7 +93,6 @@ plugins:
         - reports/README.md
         - s10_extra/infrastructure_as_code.md
         - s10_extra/kubernetes.md
-        - s10_extra/orchestration.md
         - s10_extra/calibration.md
         - s10_extra/quantization.md
         - samples/README.md
@@ -141,6 +140,7 @@ nav:
     - M9 - Data layers & versioning: s4_data_foundations/data_layers.md
     - M10 - Labeling: s4_data_foundations/labeling.md
     - O4 - Validation: s4_data_foundations/validation.md
+    - M11 - Pipelines: s4_data_foundations/pipelines.md
   - S5 - Continuous Integration ✔️:
     - s5_continuous_integration/README.md
     - M12 - Unit testing: s5_continuous_integration/unittesting.md

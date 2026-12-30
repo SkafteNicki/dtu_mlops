@@ -39,7 +39,7 @@ module:
 | --- | --- |
 | `label_batch.py` | Lands a span of the production window in bronze as a new batch, and creates its Label Studio project |
 | `export_labels.py` | Exports the labels and writes the label snapshot, with gaps for you to fill. `export_labels_solution.py` is the filled-in version. |
-| `pipeline.py`, `silver_rules.csv` | A stand-in for the build flow of your Data foundations pipeline, and its reviewed fixes |
+| `pipeline.py`, `silver_rules.csv` | A stand-in for the `build` flow from [Pipelines](../s4_data_foundations/pipelines.md), and its reviewed fixes |
 | `pipeline.dockerfile`, `trainer.dockerfile`, `jobs.requirements.txt` | The images of the Cloud Run job and the Vertex AI job |
 | `train_loop.py`, `train_on_vertex.sh` | Trains a candidate and evaluates it against the live model; starts it on Vertex AI and waits |
 | `gate.py` | The promotion gate, with gaps for you to fill. `gate_solution.py` is the filled-in version. |
@@ -135,10 +135,23 @@ export WANDB_PROJECT=s8-monitoring
     The data has a bucket of its own because the API's service account may create objects in the window bucket,
     `gs://$BUCKET`. In a separate bucket, it has no access to the training data at all.
 
-    The pipeline itself is the `build` flow of your Data foundations pipeline: one entrypoint, which rebuilds silver and
-    gold from all of bronze and logs the versioned output, the gold artifact, to W&B. If you have it, use it in this
-    module wherever `pipeline.py` appears. If you don't, `pipeline.py` is a stand-in that does the same with the same
-    layout: Prefect for the flow, pandera for the validation, and three W&B runs for the lineage.
+    The pipeline itself is the `build` flow you wrote in [Pipelines](../s4_data_foundations/pipelines.md): one
+    entrypoint, which rebuilds silver and gold from all of bronze and logs the versioned output, the gold artifact, to
+    W&B. If you have it, use it in this module wherever `pipeline.py` appears. If you arrive without one, the
+    `pipeline.py` in this folder is a stand-in that builds the same silver and gold.
+
+    ??? note "What differs if you use your own pipeline"
+
+        * Run it in your own project, with `uv run src/<project_name>/pipeline.py build --data-root $DATA_ROOT`. It
+            needs the package `gcsfs` for a bucket, and your W&B key: add `--env-file .env` after `uv run` if the key is
+            in that file. The `WANDB_PROJECT` of this module must win over one in your `.env`: a variable that you have
+            exported does.
+        * Build the image in your own project too, with your own `pipeline.dockerfile`. The entrypoint takes the same
+            arguments, so the Cloud Run job is created with the same command. To have W&B record your commit, run
+            `COMMIT=$(git rev-parse HEAD)` in your project and add `,WANDB_GIT_COMMIT=$COMMIT` to `--set-env-vars`.
+        * The rules are in `src/<project_name>/silver_rules.csv`, and there is no `--rules` option. The small experiment
+            with the label `lizard` is written for the stand-in: run it with that one.
+        * Your schema refuses images smaller than 64 x 64 pixels, which the stand-in accepts.
 
     !!! warning "This part costs money"
 
@@ -398,7 +411,7 @@ deploy the candidate if the gate promotes it.
     again.
 
 2. Build and push the pipeline image (a few minutes the first time: the image is about 2 GB, of which torch is most),
-    and create the job. If you use your own Data foundations pipeline, build its image instead, and keep the rest:
+    and create the job. If you use your own pipeline, run `docker build` in your own project, and keep the rest:
 
     ```bash
     docker build --platform linux/amd64 -f pipeline.dockerfile -t $REPO/pipeline:v1 .

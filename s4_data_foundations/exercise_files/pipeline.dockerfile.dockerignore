@@ -1,0 +1,7 @@
+# everything stays out of the image, except for what is listed with a !
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!src/
+**/__pycache__

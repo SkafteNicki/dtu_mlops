@@ -22,6 +22,11 @@ _Avoid_: processed data, features, training set (that is only its train split)
 The folder or bucket that holds `bronze/`, `silver/` and `gold/`; every path in the pipeline is relative to it.
 _Avoid_: data directory, base path
 
+**Flow**:
+One of the two entrypoints of the pipeline: `land` downloads new batches into bronze, `build` rebuilds silver and gold
+from bronze and is the one that runs in a container.
+_Avoid_: job, DAG, workflow
+
 **Reference labels**:
 The labels of `batch-001` that come with the dataset, under `reference/`; a second annotator to compare with, not the
 truth, and the catch-up path for whoever can't label.
