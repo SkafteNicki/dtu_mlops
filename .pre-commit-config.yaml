@@ -50,3 +50,12 @@ repos:
     rev: 'v0.27'
     hooks:
       - id: validate-pyproject
+
+  - repo: local
+    hooks:
+      - id: check-figures
+        name: check for unused images and broken image links
+        entry: python tools/check_figures.py
+        language: python
+        pass_filenames: false
+        always_run: true
