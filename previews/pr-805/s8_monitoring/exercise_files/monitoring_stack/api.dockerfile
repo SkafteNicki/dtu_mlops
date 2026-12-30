@@ -9,7 +9,8 @@ COPY requirements.txt .
 RUN uv pip install --system --no-cache torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu \
     && uv pip install --system --no-cache -r requirements.txt
 
-COPY dataset.py model.py api.py ./
+# The drift job (drift.py) runs from the same image, so it computes features with the same code and versions.
+COPY dataset.py model.py window.py api.py drift.py ./
 # The model is baked into the image: `uv run python train.py` must have run first.
 COPY models/model.pth models/model.pth
 
