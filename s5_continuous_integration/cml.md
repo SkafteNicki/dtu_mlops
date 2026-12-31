@@ -220,10 +220,11 @@ repository.
         ```
 
         to commit the changes to data. The push takes a few minutes (6 for us), because `dvc` checks all the files in the
-        bucket, also those that did not change. The order matters: `dvc push` to a bucket writes the version of every file it
-        uploads into `data.dvc`, so it has to come before `git add`. The data is then also in the bucket before the
-        workflow looks for it. Open a pull request with the branch and make sure that the workflow activates and runs as
-        expected. The number of training images should have dropped from 2,520 to 2,370.
+        bucket, also those that did not change. The order matters: `dvc push` to a bucket writes the version of every
+        file it uploads into `data.dvc`, so it has to come before `git add`. The data is then also in the bucket before
+        the workflow looks for it. Open a pull request with the branch and make sure that the workflow activates and
+        runs as expected. The number of training images should have dropped from 2,520 to
+        2,370.
 
     6. Let's now add the `cml` framework such that we can comment the results of the `dataset_statistics` function in
         the pull request automatically. Look at the
