@@ -260,14 +260,16 @@ data in the cloud including:
 * Data is stored in multiple locations, making sure that it is not lost in case of an emergency
 
 Cloud storage is luckily also very cheap. Google Cloud only takes around $0.026 per GB per month. This means that
-around 1 TB of data would cost you $26 which is more than what the same amount of data would cost on Google Drive, but
-the storage in Google Cloud is much more focused on enterprise usage such that you can access the data through code.
+around 1 TB of data would cost you $26 which is more than what the same amount of data would cost on a service like
+Google Drive, but the storage in Google Cloud is much more focused on enterprise usage such that you can access the data
+through code.
 
 ### ❔ Exercises
 
-When we did the exercise on data version control, we made `dvc` work together with our own Google Drive to store data.
-However, a big limitation of this is that we need to authenticate each time we try to either push or pull the data. The
-reason is that we need to use an API instead which is offered through GCP.
+When we did the exercises on [data version control](../s2_organisation_and_version_control/dvc.md), we made `dvc` store
+our data in a folder on our own laptop. A big limitation of this is that nothing else can get to the data: not the people
+you work with, not GitHub Actions and not the machines we use in the cloud. In these exercises we therefore move the data
+from the folder to a bucket that all of them can reach.
 
 We are going to follow the instructions from this
 [page](https://dvc.org/doc/user-guide/data-management/remote-storage/google-cloud-storage)
@@ -306,8 +308,11 @@ We are going to follow the instructions from this
     uv add dvc-gs
     ```
 
+    This changes `pyproject.toml` and `uv.lock`. Commit both, because everyone who pulls the data needs the extension.
+
 4. Now in your Rock-Paper-Scissors repository where you have already configured `dvc`, we are going to change the
-    storage from our Google Drive to our newly created Google Cloud storage.
+    storage from the folder on our laptop to our newly created Google Cloud storage. The `-d` flag makes the bucket the
+    new default. The old remote called `storage` stays in the configuration.
 
     ```bash
     uv run dvc remote add -d remote_storage gs://<bucket-name>
@@ -334,12 +339,55 @@ We are going to follow the instructions from this
     1. :man_raising_hand: The `--no-run-cache` flag is used to avoid pushing the cache file to the cloud, which is
         not supported by the Google Cloud storage.
 
-6. Finally, make sure that you can pull without having to give your credentials. The easiest way to see this
-    is to delete the `.dvc/cache` folder that should be on your laptop and afterward do a
+    This first push takes a while. For the Rock-Paper-Scissors dataset, with around 2,900 files, it took us
+    13 minutes, and most of that is after the upload itself, when `dvc` looks up which version each file got in the
+    bucket. Let it run in its own terminal and continue reading.
+
+6. Run `git status` after the push. Which file has changed, and why?
+
+    ??? success "Solution"
+
+        `data.dvc` has changed. With `version_aware`, `dvc push` writes the version that every file got in the bucket
+        into `data.dvc`, which you can see with `git diff data.dvc`. This is how `dvc` finds the right version of a file
+        later, because the files in the bucket have the same names as on your laptop and not a hash. The `data.dvc` that
+        you committed before the push does not have this information, so someone who clones your repository cannot pull
+        the data from the bucket yet.
+
+    Commit the file again and push it to GitHub:
 
     ```bash
-    uv run dvc pull --no-run-cache
+    git add data.dvc
+    git commit -m "Move data to the bucket"
+    git push
     ```
+
+    From now on, the order when your data changes is `dvc add`, `dvc push`, `git add data.dvc`, `git commit` and
+    `git push`.
+
+7. Finally, make sure that you can pull the data from the bucket. The easiest way to see this is to act as someone new on
+    the project: clone your repository from GitHub into another folder, and pull the data there.
+
+    ```bash
+    cd ..
+    git clone <my-git-repo> bucket-test
+    cd bucket-test
+    uv sync
+    uv run dvc pull --no-run-cache data/processed
+    ```
+
+    Check that the four files in `data/processed` are there, and delete the `bucket-test` folder afterward. We only pull
+    the processed data because that takes seconds. A `dvc pull` of everything took us 20 minutes, again because of the
+    many small images. Only pulling what you need is a good habit in general.
+
+8. The tags `v1.0` and `v2.0` are from before the bucket existed. Where does `dvc pull` get the data from if you go back
+    to one of them, and what does that mean for the people you work with?
+
+    ??? success "Solution"
+
+        From the folder on your laptop. The `.dvc/config` file is part of the git history, so with `v1.0` checked out the
+        default remote is still `storage`. That works on your laptop as long as you keep the `dvc_storage` folder, but
+        nobody else can get that data. Only the versions that you push to the bucket from now on are available for
+        everyone. In a real project you would therefore set up shared storage before you make the first version.
 
 This setup should work when trying to access the data from your laptop, which we authenticated in the previous
 module. However, how can you access the data from a virtual machine, inside a docker container or from a different
