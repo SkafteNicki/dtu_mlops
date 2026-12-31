@@ -17,18 +17,46 @@ window, the labelled images become a new batch of training data, the pipeline re
 ![The loop](../figures/closing_the_loop_light.svg#only-light){ width="1000" }
 ![The loop](../figures/closing_the_loop_dark.svg#only-dark){ width="1000" }
 <figcaption>
-The API writes every request to the production window. `label_batch.py` lands part of it in `bronze/` as a pending
-batch, a human labels it in Label Studio, and `export_labels.py` writes the label snapshot and fires the workflow. The
-workflow rebuilds the training data, trains a candidate, compares it with the live model on the holdout set, and
-promotes it if it is better.
+The API writes every request to the production window. <code>label_batch.py</code> lands part of it in
+<code>bronze/</code> as a pending batch, a human labels it in Label Studio, and <code>export_labels.py</code> writes the
+label snapshot. DVC records the new version of <code>bronze/</code> in the file <code>bronze.dvc</code>, and pushing that
+file starts the workflow. The workflow rebuilds the training data, trains a candidate, compares it with the live model on
+the holdout set, and promotes it if it is better.
 </figcaption>
 </figure>
 
 The module has three parts. In the first you label a production window. In the second you run the rest of the loop by
 hand, one command after the other, so that you see every step and every file. In the third a GitHub Actions workflow
-runs the same commands when new labels arrive, and then waits for a human to approve before it deploys.
+runs the same commands when DVC records a new version of the data, and then waits for a human to approve before it
+deploys.
 
 The module takes about 3 hours. Steps that take a while say so.
+
+## Data layers and tools
+
+The training data is kept in three layers, a common way to organise data that is processed in steps:
+
+* **Bronze** is the raw data, exactly as it arrived: the images and their labels. It is only ever added to.
+* **Silver** is bronze after checking and cleaning: one table with a row per labelled image, where every row has passed
+    the validation.
+* **Gold** is silver in the form a model trains on: here, tensors of 64 x 64 images, split into train, validation and
+    test.
+
+Only bronze is irreplaceable. Silver and gold are built from it by a **data pipeline**, so they can always be built
+again. When something is wrong in silver or gold, you fix the pipeline and rerun it. You already did a small version of
+this in [Code structure](../s2_organisation_and_version_control/code_structure.md), where `data.py` turned `data/raw`
+into `data/processed`.
+
+The module uses three tools that are new in the course. You don't need to know them beforehand:
+
+* [Label Studio](https://labelstud.io/) is a web application for labelling data. It shows a person one image at a time,
+    stores the answers, and exports them.
+* [Prefect](https://docs.prefect.io/) runs pipelines. You mark Python functions as **tasks** with `@task`, and the
+    function that calls them as a **flow** with `@flow`. Prefect then records when each task ran, what it logged and
+    whether it failed.
+* [pandera](https://pandera.readthedocs.io/) validates tables. You write down what a valid table looks like in a
+    **schema**, for example that the column `label` only holds `paper`, `rock` or `scissors`, and pandera reports every
+    row that breaks a rule.
 
 ## Labelling a production window
 
@@ -39,13 +67,13 @@ module:
 | --- | --- |
 | `label_batch.py` | Lands a span of the production window in bronze as a new batch, and creates its Label Studio project |
 | `export_labels.py` | Exports the labels and writes the label snapshot, with gaps for you to fill. `export_labels_solution.py` is the filled-in version. |
-| `pipeline.py`, `silver_rules.csv` | A stand-in for the build flow of your Data foundations pipeline, and its reviewed fixes |
+| `pipeline.py`, `silver_rules.csv` | The data pipeline, which builds silver and gold from bronze, and its reviewed fixes |
 | `pipeline.dockerfile`, `trainer.dockerfile`, `jobs.requirements.txt` | The images of the Cloud Run job and the Vertex AI job |
 | `train_loop.py`, `train_on_vertex.sh` | Trains a candidate and evaluates it against the live model; starts it on Vertex AI and waits |
 | `gate.py` | The promotion gate, with gaps for you to fill. `gate_solution.py` is the filled-in version. |
 | `promote.py` | Fetches the candidate's checkpoint for the API image and, once it is deployed, moves the alias `production` to it |
-| `dispatch.py`, `loop_workflow*.yaml` | The trigger and the GitHub Actions workflow of the automated loop |
-| `test_gate.py`, `test_loop.py`, `test_dispatch.py` | Tests for the gate, the landing, the export, the pipeline and the trainer, and the trigger |
+| `loop_workflow*.yaml` | The GitHub Actions workflow of the automated loop: with gaps for you to fill, filled in, and with a human approval |
+| `test_gate.py`, `test_loop.py` | Tests for the gate, the landing, the export, the pipeline and the trainer |
 
 The scripts that run on your laptop need a few more packages: Prefect and pandera for the pipeline, W&B, and the Label
 Studio SDK. If you work inside a clone of the course repository, `uv sync --group exercises` already has them.
@@ -116,8 +144,7 @@ export WANDB_PROJECT=s8-monitoring
         catches near-copies, such as two neighbouring frames of a video, which is what you want: they would leak just
         as much.
 
-3. The loop keeps its data in a bucket of its own, `gs://$PROJECT-data`, laid out the way your
-    Data foundations pipeline expects it:
+3. The loop keeps its data in a bucket of its own, `gs://$PROJECT-data`, laid out the way the pipeline expects it:
 
     | Path in `gs://$PROJECT-data/` | What it holds |
     | --- | --- |
@@ -135,10 +162,10 @@ export WANDB_PROJECT=s8-monitoring
     The data has a bucket of its own because the API's service account may create objects in the window bucket,
     `gs://$BUCKET`. In a separate bucket, it has no access to the training data at all.
 
-    The pipeline itself is the `build` flow of your Data foundations pipeline: one entrypoint, which rebuilds silver and
-    gold from all of bronze and logs the versioned output, the gold artifact, to W&B. If you have it, use it in this
-    module wherever `pipeline.py` appears. If you don't, `pipeline.py` is a stand-in that does the same with the same
-    layout: Prefect for the flow, pandera for the validation, and three W&B runs for the lineage.
+    The pipeline is `pipeline.py`, with one command, `build`. It rebuilds silver and gold from all of bronze, and logs
+    the result to W&B as a versioned artifact, the gold artifact. The flow `build` calls one task per step, pandera
+    validates the silver table, and three W&B runs record the lineage: which bronze became which silver, and which
+    silver became which gold.
 
     !!! warning "This part costs money"
 
@@ -160,13 +187,10 @@ export WANDB_PROJECT=s8-monitoring
     gcloud storage ls $DATA_ROOT/holdout/
     ```
 
-    If your Data foundations pipeline already keeps its bronze layer in a bucket, you can use that bucket as
-    `DATA_ROOT` instead, and skip the next exercise.
-
 4. Land the two batches of the course data in bronze, once, if the bucket is new: batch-000, the training images, with
-    their labels, and batch-001, the 150 held-back images, with the reference labels that come with the dataset (in
-    Data foundations you may have labelled batch-001 yourself; then use your label snapshot). This uploads about 200 MB
-    and takes a minute or two. `--no-clobber` never replaces an object that exists:
+    their labels, and batch-001, the 150 held-back images, with the reference labels that come with the dataset. These
+    are the same two batches as in [Data version control](../s2_organisation_and_version_control/dvc.md). This uploads
+    about 200 MB and takes a minute or two. `--no-clobber` never replaces an object that exists:
 
     ```bash
     uvx --from huggingface_hub hf download skaftenicki/rock-paper-scissors --repo-type dataset --revision v1 \
@@ -186,7 +210,7 @@ export WANDB_PROJECT=s8-monitoring
     Look at the three runs in your W&B project, `log-bronze`, `build-silver` and `build-gold`, and at the lineage of
     `rps-gold`. Why is `rps-bronze` a reference artifact, while `rps-silver` and `rps-gold` hold files?
 
-    ??? example "The pipeline stand-in: `pipeline.py`"
+    ??? example "The pipeline: `pipeline.py`"
 
         ```python linenums="1" title="pipeline.py"
         --8<-- "s8_monitoring/exercise_files/monitoring_stack/pipeline.py"
@@ -398,7 +422,7 @@ deploy the candidate if the gate promotes it.
     again.
 
 2. Build and push the pipeline image (a few minutes the first time: the image is about 2 GB, of which torch is most),
-    and create the job. If you use your own Data foundations pipeline, build its image instead, and keep the rest:
+    and create the job:
 
     ```bash
     docker build --platform linux/amd64 -f pipeline.dockerfile -t $REPO/pipeline:v1 .
@@ -487,12 +511,12 @@ deploy the candidate if the gate promotes it.
         table and `Container called exit(1).`, `gcloud run jobs execute --wait` exits with 1, and the execution is
         marked failed in the console. Nothing is written to silver or gold, so training keeps using the last good gold.
 
-        In the real loop, the rule goes into the pipeline's rules file in your repository (`silver_rules.csv` for the
-        stand-in), through a pull request that someone reviews: the rule says which image, what to do (`drop` or
-        `relabel`), and why. The image bakes the rules file in, so the image has to be rebuilt and pushed (seconds:
-        only the last layer changes) and the job updated with
-        `gcloud run jobs update rps-pipeline --image=...`. We did that too: the next run passed, with the image
-        relabelled in silver. Bronze still holds what the annotator chose, and the history of why it changed is in git.
+        In the real loop, the rule goes into the pipeline's rules file in your repository, `silver_rules.csv`, through a
+        pull request that someone reviews: the rule says which image, what to do (`drop` or `relabel`), and why. The
+        image bakes the rules file in, so the image has to be rebuilt and pushed (seconds: only the last layer changes)
+        and the job updated with `gcloud run jobs update rps-pipeline --image=...`. We did that too: the next run
+        passed, with the image relabelled in silver. Bronze still holds what the annotator chose, and the history of why
+        it changed is in git.
 
 5. Training runs as a **Vertex AI custom job**, as in [Using the cloud](../s6_the_cloud/using_the_cloud.md#training): a
     container on a machine that exists only while the job runs. `train_loop.py` does everything that needs the training
@@ -707,19 +731,13 @@ deploy the candidate if the gate promotes it.
 ## Automating the loop
 
 Every command you ran by hand can run without you, except the labelling. So the rest of the loop starts when the labels
-are done, at the moment `export_labels.py` writes the label snapshot. In this part a GitHub Actions workflow takes over
-from there. At the end you add a human approval before the deploy.
+are done. In this part you track `bronze/` with DVC: after every new label snapshot, `dvc update` records the new version
+of the data in a small file, `bronze.dvc`. When you push that file, a GitHub Actions workflow takes over. At the end you
+add a human approval before the deploy.
 
 ### ❔ Exercises
 
-1. A workflow can be started from outside GitHub with a
-    [`repository_dispatch`](https://docs.github.com/en/rest/repos/repos#create-a-repository-dispatch-event) event: one
-    `POST` to `https://api.github.com/repos/<owner>/<name>/dispatches` with an event type and a small JSON payload.
-    GitHub answers `204 No Content` and starts every workflow on the repository's default branch that listens for that
-    type. `dispatch.py` sends it, with the type `new-labels` and the batch name as the payload, and `export_labels.py
-    --dispatch` calls it right after the snapshot is written.
-
-    The workflow needs a repository to live in. It is not the course repository: it is your own copy of
+1. The workflow needs a repository to live in. It is not the course repository: it is your own copy of
     `monitoring_stack`, the folder you have worked in since [System monitoring](monitoring.md), as a private repository
     on GitHub.
 
@@ -741,7 +759,8 @@ from there. At the end you add a human approval before the deploy.
 
     If you worked in your clone of the course repository so far, copy the folder out of it first
     (`cp -r s8_monitoring/exercise_files/monitoring_stack ~/monitoring_stack`, then your `data/`, `models/` and photos
-    with it): it has to become a repository of its own.
+    with it): it has to become a repository of its own. Then set up an environment in it, with the commands at the start
+    of [System monitoring](monitoring.md) and of this module.
 
     ```bash
     cd ~/monitoring_stack
@@ -765,79 +784,87 @@ from there. At the end you add a human approval before the deploy.
         * *Credentials*: no key file, token or password. The workflow gets its Google identity through Workload
             Identity Federation and its W&B key from a repository secret, as you will see below.
 
-2. Create a token that can send the dispatch, and nothing else you don't need. On GitHub, click your profile picture,
-    then *Settings* → *Developer settings* → *Personal access tokens* → *Fine-grained tokens* → *Generate new token*:
+2. In [Data version control](../s2_organisation_and_version_control/dvc.md) you changed the data yourself, in a folder on
+    your laptop, and `dvc add` recorded each version. Here the data doesn't arrive through your laptop: `label_batch.py`
+    and `export_labels.py` write it straight to the bucket. For that case DVC has
+    [`dvc import-url`](https://doc.dvc.org/command-reference/import-url), which tracks data where it already is. With
+    `--version-aware` it records the version that the bucket itself keeps of every object, which works because you
+    turned on object versioning, and with `--no-download` it leaves the data in the bucket.
 
-    * *Token name*: `rps-loop dispatch`, and an *Expiration* of 30 days.
-    * *Resource owner*: you.
-    * *Repository access*: *Only select repositories*, and pick `rps-loop`.
-    * *Permissions*: under the repository permissions, give *Contents* read and write access. *Metadata* read access
-        comes with it.
-
-    Copy the token when GitHub shows it: it is shown only once. Then put it, and the repository's name, into your
-    terminal. `read -s` keeps the token out of the screen and out of your shell's history:
+    Add DVC to your environment, track `bronze/`, and push the result. Importing 2,500 images takes about 15 seconds,
+    because DVC only lists them:
 
     ```bash
-    export GITHUB_REPOSITORY=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
-    read -rs GH_DISPATCH_TOKEN && export GH_DISPATCH_TOKEN      # paste the token, then press Enter
+    uv add dvc dvc-gs
+    uv run dvc init
+    uv run dvc remote add -d data $DATA_ROOT
+    uv run dvc remote modify data version_aware true
+    uv run dvc import-url --version-aware --no-download remote://data/bronze bronze
+    git add .dvc .dvcignore bronze.dvc .gitignore pyproject.toml uv.lock
+    git commit -m "Track bronze with DVC"
+    git push
     ```
 
-    A dispatch only starts a workflow. Why does the token need *Contents* write access for that, and what follows for
-    how you treat it?
+    Look at `bronze.dvc`. What does it hold for each file? Then run `uv run dvc update --no-download bronze.dvc`, the
+    command that looks for changes in the bucket, and `git status`. What changed, and what will change after your next
+    label snapshot?
 
     ??? success "Solution"
 
-        GitHub's
-        [list of permissions](https://docs.github.com/en/rest/authentication/permissions-required-for-fine-grained-personal-access-tokens)
-        puts `POST /repos/{owner}/{repo}/dispatches` under *Contents*, write: whoever may push code to a repository may
-        also start its workflows. There is no narrower permission. So this token can also change the code in `rps-loop`,
-        including the workflow, which runs with access to your Google Cloud project. Treat it as a password: one
-        repository, a short expiry, never in a file or in git. A classic token would reach every repository you have;
-        the fine-grained one reaches only `rps-loop`.
+        `bronze.dvc` lists every object under `bronze/`, with its size and its version in the bucket:
 
-3. Read `dispatch.py` and its tests, and run them:
-
-    ```bash
-    uv run pytest test_dispatch.py
-    ```
-
-    ??? example "Firing the loop: `dispatch.py`"
-
-        ```python linenums="1" title="dispatch.py"
-        --8<-- "s8_monitoring/exercise_files/monitoring_stack/dispatch.py"
+        ```yaml
+        deps:
+        - hash: md5
+          path: remote://data/bronze
+          fs_config:
+            version_aware: true
+          files:
+          - relpath: images/batch-000/paper01-000.png
+            etag: 08e09ebdc5cdfe98031001
+            size: 74307
+            version_id: '1798753118801760'
         ```
 
-    `fire_dispatch` checks the batch name and the repository before it sends anything, and it doesn't follow
-    redirects. Why? And `export_labels.py --dispatch` fires the dispatch only after the snapshot has been written: why
-    not before, and what do you do if the dispatch fails after the snapshot was written?
+        No image is in git or on your laptop, only this list. `dvc update` changed nothing, because nothing in the
+        bucket has changed since the import. After the next label snapshot, `dvc update` adds one entry per new image
+        and one for the new `labels.csv`, so `git status` shows `bronze.dvc` as modified. That is the signal the
+        workflow waits for.
+
+        Every commit of `bronze.dvc` is a version of the data. To get the images of an old version, check out its commit
+        in a fresh clone and run `uv run dvc pull`: DVC downloads exactly the object versions in the list. In a clone
+        that already holds a newer version, use `dvc pull --force`, because DVC won't delete the newer files without it.
+
+3. When do you use `dvc add`, and when `dvc import-url`? And your Cloud Run job runs `pipeline.py` on the bucket: does it
+    read the version of the data that `bronze.dvc` records?
 
     ??? success "Solution"
 
-        The repository becomes part of the URL the token is sent to: `owner/..` or `owner/name?x=1` would send it
-        somewhere else on the API, so only `owner/name` is accepted. The batch name ends up in object paths and in the
-        workflow, so it is checked on both ends: here, and again in the workflow, which can't trust what arrives.
-        Python's `urllib` sends the `Authorization` header along when it follows a redirect, wherever it points, so
-        `dispatch.py` reports a redirect instead of following it. It also never prints the token: not in its output,
-        and not in its error messages, which only say what GitHub answered.
+        Use `dvc add` when you change the data yourself, in a folder next to your code, as in Data version control: you
+        edit the folder, `dvc add` records it, and `dvc push` uploads it. Use `dvc import-url` when the data arrives in
+        the bucket by another route, for example from an application, another team or, here, from the labelling scripts.
+        DVC then only records what is there, and there is nothing to push.
 
-        The dispatch says "this batch has labels now". If it came first, the workflow could look for the snapshot
-        before it exists and find a pending batch, or a failed export would have started a loop for nothing. If the
-        dispatch fails afterwards, the snapshot is there (and can't be written again: it is create-only), so send the
-        event again by hand: `uv run python dispatch.py <batch>`.
+        The job doesn't look at `bronze.dvc`. It reads whatever is in `bronze/` at the moment it runs. That is fine here
+        for two reasons. `bronze/` is append-only, so what you recorded is still there, unchanged. And only one loop
+        runs at a time, so no other run is building silver and gold in between. The worst that can happen is that the
+        job also sees a batch you labelled after the push, which is one more batch to learn from. The W&B lineage
+        records the exact objects each run used. If objects in `bronze/` could change, the pipeline would have to read
+        the recorded versions instead.
 
 4. The workflow runs the loop you ran by hand as four jobs, one after the other. Each job is the command you typed, run
-    on a GitHub-hosted machine. A `repository_dispatch` event of the type `new-labels` with the payload
-    `{"batch": "batch-002"}` starts it, or *Run workflow* in the *Actions* tab:
+    on a GitHub-hosted machine. A push to `main` that changes `bronze.dvc` starts it, or *Run workflow* in the *Actions*
+    tab:
 
     ```mermaid
     flowchart TB
-        E(["new-labels"]) --> P[pipeline]
+        E(["push of bronze.dvc"]) --> P[pipeline]
         P --> T[train]
         T --> G[gate]
         G -->|only on promote| D[promote]
     ```
 
-    * `pipeline` checks the batch name, finds its label snapshot and runs the Cloud Run job `rps-pipeline`.
+    * `pipeline` runs the Cloud Run job `rps-pipeline`, which rebuilds silver and gold from every labelled batch.
     * `train` runs `train_on_vertex.sh`. Vertex AI trains a candidate, evaluates it and the live model on the holdout
         set, and writes `evaluations/<run>-<attempt>.json`.
     * `gate` runs `gate.py` on that evaluation: promote or keep.
@@ -859,7 +886,7 @@ from there. At the end you add a human approval before the deploy.
     | `roles/aiplatform.user` | the project | Create the Vertex AI custom job and wait for it |
     | `roles/iam.serviceAccountUser` | the service accounts `loop-jobs` and `classifier-api` | Run the Vertex AI job as `loop-jobs`, and deploy the API as `classifier-api` |
     | `roles/artifactregistry.writer` | the repository `monitoring` | Push the API image |
-    | `roles/storage.objectViewer` | the data bucket | Find the label snapshot, read the evaluation |
+    | `roles/storage.objectViewer` | the data bucket | Read the evaluation |
 
     It never writes to the data bucket itself: the pipeline and the training job do that, as `loop-jobs`.
 
@@ -950,8 +977,9 @@ from there. At the end you add a human approval before the deploy.
 
     A few things to notice before you start:
 
-    * The event's payload goes into the environment variable `BATCH` at the top, and the steps only ever read
-        `"$BATCH"`. No step contains `${{ github.event.client_payload.batch }}` in its `run:`.
+    * `on.push.paths` makes the trigger precise: a push that only changes code doesn't start the loop, one that changes
+        `bronze.dvc` does. The workflow doesn't need to know which batch is new, because the pipeline always builds from
+        every labelled batch and skips the pending ones.
     * `permissions: {}` takes away everything the workflow's own GitHub token could do. Each job then asks for
         `contents: read`, to check out the code, and `id-token: write`, to ask GitHub for the OIDC token.
     * Every job authenticates on its own: jobs run on separate machines and share nothing but their outputs.
@@ -969,7 +997,7 @@ from there. At the end you add a human approval before the deploy.
 
         The filled-in gaps are highlighted.
 
-        ```yaml linenums="1" title="loop_workflow_solution.yaml" hl_lines="17-20 44-48 71 101-104 131 140 172-174"
+        ```yaml linenums="1" title="loop_workflow_solution.yaml" hl_lines="12-15 46 75-78 105 114 146-148"
         --8<-- "s8_monitoring/exercise_files/monitoring_stack/loop_workflow_solution.yaml"
         ```
 
@@ -978,54 +1006,54 @@ from there. At the end you add a human approval before the deploy.
         one, which can't be overwritten. `gate` and `promote` read the name from the `train` job's output, so a rerun
         of `promote` alone uses the evaluation its run was gated on.
 
-7. Commit and push the workflow, then fire the loop for the batch you labelled by hand, exactly as
-    `export_labels.py --dispatch` would. In a new terminal, export `GITHUB_REPOSITORY` and the token again first, as
-    in exercise 2:
+7. Commit and push the workflow:
 
     ```bash
     git add .github/workflows/loop.yaml
     git commit -m "Close the loop in GitHub Actions"
     git push
-    uv run python dispatch.py batch-002
     ```
 
-    Open the *Actions* tab of `rps-loop` and follow the run (roughly half an hour). Each job's summary is shown on the
-    run's page. Then fire it once more, for a batch that doesn't exist yet, from the *Actions* tab: *loop* → *Run
-    workflow*, with the batch `batch-999`. How do the two runs end? Why does the first one most likely keep the
-    live model?
+    Open the *Actions* tab of `rps-loop`. Did the push start a run? Now start the loop by hand, from the *Actions* tab
+    (*loop* → *Run workflow*) or with the command below, and follow the run (roughly half an hour). Each job's summary is
+    shown on the run's page. How does the run end, and why does it most likely keep the live model?
+
+    ```bash
+    gh workflow run loop.yaml
+    ```
 
     ??? success "Solution"
 
-        Both runs end green. The run for `batch-002` rebuilds silver and gold from the same bronze as before, trains a
-        new candidate on the same gold, and compares it with the live model, which is the one you promoted by hand
-        from that same data. Training starts from a fixed seed, so the candidate is usually the very same model, with
-        the same model version and the same accuracy. The candidate isn't better by more than `MIN_GAIN`, so the gate
-        says keep, the `promote` job is skipped, and the summary shows both accuracies.
+        The push starts nothing: it changed `loop.yaml`, not `bronze.dvc`. That is what you want, because a new comment
+        in the workflow is no reason to retrain. `workflow_dispatch` is there for the cases where you do want a run
+        without new data: a first test, or a rerun after you fixed something.
 
-        The run for `batch-999` stops in the `pipeline` job: there is no label snapshot, so it is a pending batch, or
-        no batch at all, and there is nothing to train on. The summary says so, and the three other jobs are skipped.
-        Both runs should be green, because the loop worked and found nothing to do. A red run means something is
-        broken.
+        The run ends green. It rebuilds silver and gold from the same bronze as before, trains a new candidate on the
+        same gold, and compares it with the live model, which is the one you promoted by hand from that same data.
+        Training starts from a fixed seed, so the candidate is usually the very same model, with the same model version
+        and the same accuracy. The candidate isn't better by more than `MIN_GAIN`, so the gate says keep, the `promote`
+        job is skipped, and the summary shows both accuracies. A green run that promotes nothing is a loop that worked
+        and found nothing to do. A red run means something is broken.
 
-8. Why does the workflow put the payload into `env:` and read `"$BATCH"`, instead of writing
-    `${{ github.event.client_payload.batch }}` directly in a `run:`? Why does it then check the batch name again, when
-    `dispatch.py` already did?
+8. The steps read the evaluation's name from an environment variable: `EVALUATION: ${{ needs.train.outputs.evaluation }}`
+    under `env:`, and then `"$EVALUATION"` in the `run:`. Why not write `${{ needs.train.outputs.evaluation }}` directly
+    in the `run:`?
 
     ??? success "Solution"
 
         `${{ }}` is replaced by GitHub *before* the shell sees the script: the value becomes part of the program. A
-        batch named `x"; gcloud storage rm -r gs://...; echo "` would run that command, with the workflow's access to
-        your project. This is called script injection, and the payload of a dispatch is the kind of input it
-        comes from: anyone with a token for the repository can send any payload, not only `dispatch.py`. Through
-        `env:`, the value reaches the shell as data in a variable, and `"$BATCH"` in quotes is never run as code.
-        GitHub's [security guide](https://docs.github.com/en/actions/reference/security/secure-use) recommends
-        this. The check at the start is the same rule as in `label_batch.py` and `dispatch.py`, because the workflow
-        can't know who sent the event: it gives a clear error, and every later step can rely on a well-formed name.
-        The error message doesn't repeat the name, because a crafted value could also contain GitHub's
-        `::workflow-command::` syntax.
+        value like `x"; gcloud storage rm -r gs://...; echo "` would run that command, with the workflow's access to your
+        project. This is called script injection. Through `env:`, the value reaches the shell as data in a variable, and
+        `"$EVALUATION"` in quotes is never run as code.
 
-9. What does `concurrency` do here, and what would go wrong without it? Two exports a minute apart, and a third
-    while the first is still running: which runs train, and on what?
+        Here the value comes from your own `train` job, so the risk is small. It is large for everything in
+        `github.event` that other people write: the title of a pull request, the name of a branch, a commit message.
+        GitHub's [security guide](https://docs.github.com/en/actions/reference/security/secure-use) recommends using
+        `env:` for all of them. If you do it every time, you never have to decide which values are safe. A trigger that
+        carries no input, like a push of `bronze.dvc`, helps as well: there is nothing for an attacker to fill in.
+
+9. What does `concurrency` do here, and what would go wrong without it? You push a new `bronze.dvc` twice, a minute
+    apart, and a third time while the first run is still going: which runs train, and on what?
 
     ??? success "Solution"
 
@@ -1036,7 +1064,7 @@ from there. At the end you add a human approval before the deploy.
         revision. `cancel-in-progress: false` lets a running loop finish instead of killing it halfway through a
         deploy.
 
-        GitHub keeps at most one run *waiting* in a group (unless you set `queue: max`): when the third event arrives,
+        GitHub keeps at most one run *waiting* in a group (unless you set `queue: max`): when the third push arrives,
         the waiting second run is cancelled and the third waits instead. Nothing is lost, because the pipeline always
         rebuilds silver and gold from *all* of bronze: the third run trains on the second batch's labels as well.
 
@@ -1060,9 +1088,10 @@ from there. At the end you add a human approval before the deploy.
         ends with `ERROR: (gcloud.run.jobs.execute) The execution failed.` and a link to the execution in the Cloud
         console, whose logs show pandera's report: which check failed for which rows. `train`, `gate` and `promote`
         are skipped, so nothing is trained on the bad batch, and the run's summary says what to do. The fix is the
-        one from your Data foundations pipeline: a reviewed `drop` or `relabel`
-        rule in the pipeline's git-tracked rules file, keyed on the image's path in bronze. Bronze itself is never
-        edited. Once the rule is in, run the loop again for the batch from the *Actions* tab: *Run workflow*.
+        one from the loop by hand: a reviewed `drop` or `relabel` rule in `silver_rules.csv`, keyed on the image's path
+        in bronze, then a new pipeline image and an updated job. Bronze itself is never edited, so `bronze.dvc` doesn't
+        change and no run starts by itself. Once the job has the rule, run the loop again from the *Actions* tab: *Run
+        workflow*.
 
 12. The fully automatic loop deploys whatever the gate lets through, at any time of day. The gate only knows the holdout
     set: a handful of numbers. A person can look at more than that before a new model meets users: which photos it got
@@ -1076,7 +1105,7 @@ from there. At the end you add a human approval before the deploy.
 
         The one line that differs from `loop_workflow_solution.yaml` is highlighted.
 
-        ```yaml linenums="1" title="loop_workflow_gated.yaml" hl_lines="141"
+        ```yaml linenums="1" title="loop_workflow_gated.yaml" hl_lines="115"
         --8<-- "s8_monitoring/exercise_files/monitoring_stack/loop_workflow_gated.yaml"
         ```
 
@@ -1086,8 +1115,9 @@ from there. At the end you add a human approval before the deploy.
         GitHub Enterprise. `rps-loop` holds only code and configuration (that is what `.gitignore` was for), so you can
         make it public for this part: `gh repo edit --visibility public --accept-visibility-change-consequences`. Anyone
         can then read the code and the logs of the workflow runs, which show your project's id and bucket names, but not
-        the values of the secrets, or your token. Only people with write access can start the workflow. If you keep the
-        repository private, you can't add the reviewer: read along.
+        the values of the secrets. `bronze.dvc` lists the names of your images, but nobody can open them without access
+        to the bucket. Only people with write access can start the workflow. If you keep the repository private, you
+        can't add the reviewer: read along.
 
     Create the environment. In `rps-loop` on GitHub: *Settings* → *Environments* → *New environment*, name it
     `production`, and *Configure environment*:
@@ -1095,18 +1125,17 @@ from there. At the end you add a human approval before the deploy.
     * Tick *Required reviewers* and add yourself (and your teammates: up to 6 people or teams; one approval is
         enough).
     * Leave *Prevent self-review* off if you work alone. It stops the person who started the run from approving it,
-        and every run you fire with your token is started by you. In a team, turn it on: then a second person always
-        looks.
+        and every run that your push starts is started by you. In a team, turn it on: then a second person always looks.
     * Under *Deployment branches and tags*, choose *Selected branches and tags* and add `main`, so that only the
         workflow on `main` can deploy to `production`.
 
-    Click *Save protection rules*. Then copy the gated version over your workflow, push it, and fire the loop as
-    before:
+    Click *Save protection rules*. Then copy the gated version over your workflow, push it, and start the loop by hand
+    again:
 
     ```bash
     cp loop_workflow_gated.yaml .github/workflows/loop.yaml
     git commit -am "Ask a human before promoting" && git push
-    uv run python dispatch.py batch-002
+    gh workflow run loop.yaml
     ```
 
     The gate will most likely keep the live model again, so the `promote` job is skipped and nobody is asked. To see
@@ -1188,15 +1217,19 @@ from there. At the end you add a human approval before the deploy.
         accuracy show whether the loop worked.
 
 17. Run the loop once more, on the gated workflow, with no new code: land the window as a new batch, label it in Label
-    Studio, and export it with `--dispatch`. In a new terminal, export the variables from exercise 4 and the token
-    from exercise 2 again first.
+    Studio, export the labels, and let DVC record the new version of the data. The push starts the workflow. In a new
+    terminal, export the variables from exercise 4 again first.
 
     ```bash
     uv run python label_batch.py --window gs://$BUCKET --since <start of the replay> --until <now> \
         --batch batch-003 --data-root $DATA_ROOT
     # label the batch in Label Studio, then:
-    uv run python export_labels.py --batch batch-003 --data-root $DATA_ROOT --dispatch
+    uv run python export_labels.py --batch batch-003 --data-root $DATA_ROOT
+    uv run dvc update --no-download bronze.dvc
+    git commit -am "Add labels for batch-003" && git push
     ```
+
+    Why do you run `dvc update` after the export, and not already after landing the batch?
 
     Review the `promote` job when it waits for you, and approve it if you agree with the gate. How did the holdout
     accuracy change over the two passes? Why is the gain of the second pass smaller than that of the first?
@@ -1211,18 +1244,23 @@ from there. At the end you add a human approval before the deploy.
         on `MIN_GAIN`: a gain smaller than that is kept out on purpose. On 30 holdout photos, a difference of one or
         two photos is noise.
 
-        In this pass no code changed, and you ran no command besides the landing, the labelling and the export.
+        `dvc update` records any change in `bronze/`, also a batch without labels. Had you pushed after landing, the
+        workflow would have started, skipped `batch-003` as a pending batch, and trained for half an hour on the same
+        gold as before.
 
-In this module, a script on your laptop holds a GitHub token and fires the loop. That is fine for a course, and many
-small teams start this way. In production, the trigger usually lives where the data lands, inside Google Cloud.
-[Eventarc](https://docs.cloud.google.com/eventarc/docs) turns events in your project into calls: when an object is
-created in the data bucket (the event `google.cloud.storage.object.v1.finalized`), it can call a Cloud Run service or
-start a Workflows execution, which can in turn run the `rps-pipeline` job and the Vertex AI job. Nothing outside Google
-Cloud needs a credential, and a label snapshot written by any tool starts the loop. The cost is that the trigger fires
-for every object in the bucket, so the target has to pick out `bronze/labels/<batch>/labels.csv` itself, and the loop's
-logic moves from a workflow file you can read in your repository into cloud resources you configure with `gcloud`. Pick
-a dispatch when the loop already lives in GitHub Actions next to your code and your tests, and Eventarc when the data is
-written by systems you don't control, or when no long-lived token may leave the cloud.
+        In this pass no code changed. The only commit is the new version of the data, and `git log bronze.dvc` now
+        shows which data started which run.
+
+In this module, a person records the new version of the data and pushes it. That keeps the loop in git: every run starts
+from a commit that says which data it is about, and no extra credential is needed. In production, the trigger often lives
+where the data lands, inside Google Cloud. [Eventarc](https://docs.cloud.google.com/eventarc/docs) turns events in your
+project into calls: when an object is created in the data bucket (the event `google.cloud.storage.object.v1.finalized`),
+it can call a Cloud Run service or start a Workflows execution, which can in turn run the `rps-pipeline` job and the
+Vertex AI job. A label snapshot written by any tool then starts the loop, with nobody at a laptop. The cost is that the
+trigger fires for every object in the bucket, so the target has to pick out `bronze/labels/<batch>/labels.csv` itself,
+and the loop's logic moves from a workflow file you can read in your repository into cloud resources you configure with
+`gcloud`. Start the loop from a `.dvc` file when it already lives in GitHub Actions next to your code and your tests, and
+from Eventarc when the data is written by systems you don't control and nobody should have to push.
 
 The deploy in this module is an **outright revision swap**: `gcloud run deploy` starts a new revision with the
 candidate model, and as soon as it is ready, it gets all the traffic. If the candidate is worse on real traffic in a
@@ -1235,10 +1273,10 @@ monitoring VM does, stops being correct once two revisions share the traffic.
 
 To apply this to your project, do these in project time, not during the module:
 
-1. Fire your project's loop when new labels land: a `repository_dispatch` from your labelling export, or an Eventarc
-    trigger on your data bucket.
-2. Run your Data foundations pipeline as a Cloud Run job and your training as a Vertex AI custom job from a workflow
-    that authenticates with Workload Identity Federation, with no service account keys anywhere.
+1. Start your project's loop when the data changes: a workflow that runs on a push that changes a `.dvc` file. Use
+    `dvc add` if you change the data yourself, and `dvc import-url` if it arrives in your bucket by another route.
+2. Run your data pipeline as a Cloud Run job and your training as a Vertex AI custom job from that workflow, which
+    authenticates with Workload Identity Federation, with no service account keys anywhere.
 3. Evaluate the candidate and the live model on a holdout set that never enters your pipeline's data, decide with a
     pure, tested gate function, and promote by moving the registry alias and deploying.
 4. (Optional) Add a human approval step before promotion: a `production` environment with a required reviewer.
@@ -1282,8 +1320,6 @@ To apply this to your project, do these in project time, not during the module:
     A deleted workload identity pool or provider can be restored for 30 days (`gcloud iam workload-identity-pools
     undelete`), and until then its name can't be used again: if you set WIF up again within a month, pick another name.
 
-    On GitHub, delete the token: *Settings* → *Developer settings* → *Personal access tokens* → *Fine-grained tokens*,
-    then the token, then *Delete*. Run `unset GH_DISPATCH_TOKEN` in every terminal that still has it. If you don't want
-    to keep `rps-loop`, delete it with its variables and secrets under *Settings* → *Danger Zone* → *Delete this
-    repository*, or with `gh repo delete` (which needs `gh auth refresh -s delete_repo` first). The models and datasets
-    in W&B stay until you delete them there.
+    If you don't want to keep `rps-loop` on GitHub, delete it with its variables and secrets under *Settings* → *Danger
+    Zone* → *Delete this repository*, or with `gh repo delete` (which needs `gh auth refresh -s delete_repo` first). The
+    models and datasets in W&B stay until you delete them there.

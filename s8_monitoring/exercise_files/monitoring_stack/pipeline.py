@@ -1,9 +1,8 @@
-"""A minimal stand-in for the build flow of your Data foundations pipeline: bronze -> silver -> gold.
+"""The data pipeline: it rebuilds the training data from all labelled batches, bronze -> silver -> gold.
 
     uv run python pipeline.py build --data-root $DATA_ROOT          # a folder or gs://<bucket>
 
-If you have your own Data foundations pipeline, run that instead: it has the same entrypoint and the same layout. This
-file does the same job in a few lines, so that the loop runs without it. Under the data root:
+The same command runs on a laptop and in the Cloud Run job. Under the data root:
 
     bronze/images/<batch>/*.png         the images, landed once and never changed
     bronze/labels/<batch>/labels.csv    the label snapshot of a batch: image, label, annotator, labeled_at

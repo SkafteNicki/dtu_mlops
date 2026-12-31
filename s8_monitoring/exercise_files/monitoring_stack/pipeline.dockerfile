@@ -1,4 +1,4 @@
-# The pipeline stand-in as a container image, for the Cloud Run job. Build it from this folder:
+# The pipeline as a container image, for the Cloud Run job. Build it from this folder:
 #   docker build --platform linux/amd64 -f pipeline.dockerfile -t $REPO/pipeline:v1 .
 FROM python:3.12-slim
 COPY --from=ghcr.io/astral-sh/uv:0.11.27 /uv /bin/uv

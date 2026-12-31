@@ -90,7 +90,7 @@
 <text x="490" y="247" font-size="13" fill="#55555f" text-anchor="middle">writes</text>
 <path d="M460 380 L422 380" fill="none" stroke="#2f6fb0" stroke-width="2" marker-end="url(#light-data)"/>
 <path d="M1110 114 L1110 395 L862 395" fill="none" stroke="#6b6b75" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#light-trigger)"/>
-<text x="1100" y="300" font-size="13" fill="#6b6b75" text-anchor="end">repository_dispatch</text>
+<text x="1100" y="300" font-size="13" fill="#6b6b75" text-anchor="end">push of bronze.dvc</text>
 <path d="M240 380 L202 380" fill="none" stroke="#c0392b" stroke-width="2" marker-end="url(#light-promo)"/>
 <path d="M110 345 L110 196" fill="none" stroke="#c0392b" stroke-width="2" marker-end="url(#light-promo)"/>
 <text x="118" y="250" font-size="13" fill="#c0392b" text-anchor="start">new revision,</text>

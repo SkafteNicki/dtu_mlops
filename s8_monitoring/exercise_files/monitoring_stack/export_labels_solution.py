@@ -1,6 +1,6 @@
 """Export the labels of a batch from Label Studio, check them, and write them once as the batch's label snapshot.
 
-    uv run python export_labels_solution.py --batch batch-002 --data-root $DATA_ROOT [--dispatch]
+    uv run python export_labels_solution.py --batch batch-002 --data-root $DATA_ROOT
 
 The snapshot is ``<data root>/bronze/labels/<batch>/labels.csv`` with the columns image, label, annotator and
 labeled_at, one row per image, sorted by image. It is written create-only, so it is never edited: a second export of
@@ -8,7 +8,7 @@ the same batch is refused. A wrong label is fixed by a reviewed rule in the pipe
 
 The export is treated like any input from outside: every task must point to an image of this batch in this bucket,
 carry exactly one annotation that was not cancelled, choose one known class, and every landed image must be labelled.
-Otherwise nothing is written. With ``--dispatch``, the snapshot then starts the automated loop (dispatch.py).
+Otherwise nothing is written.
 
 Environment: LABEL_STUDIO_URL (default http://localhost:8080), LABEL_STUDIO_API_KEY (your personal access token).
 """
@@ -134,11 +134,10 @@ def export_tasks(batch: str) -> list:
 
 
 def main() -> None:
-    """Export, check, snapshot and, with --dispatch, start the loop."""
+    """Export, check and snapshot."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--batch", required=True, help="the batch, as given to label_batch.py")
     parser.add_argument("--data-root", required=True, help="where bronze/ is: gs://<bucket>")
-    parser.add_argument("--dispatch", action="store_true", help="then start the automated loop (dispatch.py)")
     args = parser.parse_args()
     if not BATCH_NAME.fullmatch(args.batch):
         parser.error(f"not a batch name: {args.batch!r}")
@@ -154,17 +153,6 @@ def main() -> None:
     name = write_snapshot(storage, args.batch, rows)
     counts = {label: sum(r["label"] == label for r in rows) for label in CLASSES}
     print(f"wrote {storage.uri}/{name}: {len(rows)} labels, {counts}")
-    if args.dispatch:
-        from dispatch import DispatchError, fire_dispatch
-
-        try:
-            fire_dispatch(args.batch)
-        except (DispatchError, ValueError) as err:  # the snapshot is written either way: only the event is missing
-            sys.exit(
-                f"the snapshot is written, but the event was not sent: {err}\n"
-                f"send it again with: uv run python dispatch.py {args.batch}"
-            )
-        print(f"sent the new-labels event for {args.batch}")
 
 
 if __name__ == "__main__":

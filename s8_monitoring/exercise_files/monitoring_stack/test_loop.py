@@ -1,4 +1,4 @@
-"""Tests for the loop by hand: landing a window, the label export, the pipeline stand-in and the trainer's pure parts.
+"""Tests for the loop by hand: landing a window, the label export, the pipeline and the trainer's pure parts.
 
     uv run pytest s8_monitoring/exercise_files/monitoring_stack/test_loop.py
 
@@ -225,7 +225,7 @@ def test_the_label_snapshot_is_written_once(tmp_path: Path) -> None:
     assert (tmp_path / name).read_bytes() == to_csv(rows)
 
 
-# --- the pipeline stand-in: pipeline.py ------------------------------------------------------------------------------
+# --- the pipeline: pipeline.py ---------------------------------------------------------------------------------------
 @pytest.fixture(scope="module")
 def prefect_server() -> None:
     """A temporary Prefect server and database for the flow runs of this module (about 10 seconds to start)."""
