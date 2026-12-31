@@ -46,7 +46,7 @@ Date    | Day       | Presentation topic                                        
 --------|-----------|----------------------------------------------------------------------|---------------------------------------------------|-----------
 11/1/27 | Monday    | [Continuous Integration📝](../slides/day6_continuous_integration.pdf)| Pytest, GitHub actions, Pre-commit, CML           | [Exercises](../s5_continuous_integration/README.md)
 12/1/27 | Tuesday   | [The Cloud📝](../slides/day7_cloud.pdf)                              | GCP Engine, Bucket, Artifact registry, Vertex AI  | [Exercises](../s6_the_cloud/README.md)
-13/1/27 | Wednesday | [Deployment📝](../slides/day8_deployment.pdf)                        | FastAPI, Torchserve, GCP Functions, GCP Run       | [Exercises](../s7_deployment/README.md)
+13/1/27 | Wednesday | [Deployment📝](../slides/day8_deployment.pdf)                        | FastAPI, GCP Functions, GCP Run, ONNX, BentoML    | [Exercises](../s7_deployment/README.md)
 14/1/27 | Thursday  | No lecture                                                           | -                                                 | [Projects](projects.md)
 15/1/27 | Friday    | No lecture                                                           | -                                                 | [Projects](projects.md)
 
@@ -57,10 +57,10 @@ important for the longevity for the applications that we develop, that we can de
 locally or in the cloud and that we have the tools to monitor how they behave over time. Scaling of applications is an
 important topic if we ever want our applications to be used by many people at the same time.
 
-Date    | Day       | Presentation topic                                                  | Frameworks                               | Format
---------|-----------|---------------------------------------------------------------------|------------------------------------------|----------
-18/1/27 | Monday    | [Monitoring📝](../slides/day11_monitoring.pdf)                      | Evidently AI, Prometheus, GCP Monitoring | [Exercises](../s8_monitoring/README.md)
-19/1/27 | Tuesday   | [Scalable applications📝](../slides/day12_scaling_applications.pdf) | PyTorch, Lightning                       | [Exercises](../s9_scalable_applications/README.md)
-20/1/27 | Wednesday | Summary lecture                                                     | -                                        | [Projects](projects.md)
-21/1/27 | Thursday  | No lecture                                                          | -                                        | [Projects](projects.md)
-22/1/27 | Friday    | No lecture                                                          | -                                        | [Projects](projects.md)
+Date    | Day       | Presentation topic                                                  | Frameworks                                          | Format
+--------|-----------|---------------------------------------------------------------------|-----------------------------------------------------|----------
+18/1/27 | Monday    | [Monitoring📝](../slides/day11_monitoring.pdf)                      | Prometheus, Grafana, Prefect, pandera, Label Studio | [Exercises](../s8_monitoring/README.md)
+19/1/27 | Tuesday   | [Scalable applications📝](../slides/day12_scaling_applications.pdf) | PyTorch, Lightning                                  | [Exercises](../s9_scalable_applications/README.md)
+20/1/27 | Wednesday | Summary lecture                                                     | -                                                   | [Projects](projects.md)
+21/1/27 | Thursday  | No lecture                                                          | -                                                   | [Projects](projects.md)
+22/1/27 | Friday    | No lecture                                                          | -                                                   | [Projects](projects.md)
