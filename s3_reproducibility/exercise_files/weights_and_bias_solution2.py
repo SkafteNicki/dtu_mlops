@@ -58,6 +58,7 @@ def train(lr: float = 0.001, batch_size: int = 32, epochs: int = 10) -> None:
         preds = torch.cat(preds, 0)
         targets = torch.cat(targets, 0)
 
+        fig, ax = plt.subplots()
         for class_id in range(3):
             one_hot = torch.zeros_like(targets)
             one_hot[targets == class_id] = 1
@@ -66,11 +67,11 @@ def train(lr: float = 0.001, batch_size: int = 32, epochs: int = 10) -> None:
                 preds[:, class_id],
                 name=f"ROC curve for {class_id}",
                 plot_chance_level=(class_id == 2),
+                ax=ax,
             )
 
-        # alternatively use wandb.log({"roc": wandb.Image(plt)})
-        wandb.log({"roc": plt})
-        plt.close()  # close the plot to avoid memory leaks and overlapping figures
+        wandb.log({"roc": wandb.Image(fig)})
+        plt.close(fig)  # close the plot to avoid memory leaks and overlapping figures
 
 
 if __name__ == "__main__":
