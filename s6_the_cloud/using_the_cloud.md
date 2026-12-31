@@ -341,7 +341,8 @@ We are going to follow the instructions from this
 
     This first push takes a while. For the Rock-Paper-Scissors dataset, with around 2,900 files, it took us
     13 minutes, and most of that is after the upload itself, when `dvc` looks up which version each file got in the
-    bucket. Let it run in its own terminal and continue reading.
+    bucket. Let it run in its own terminal and continue reading. Later pushes also check every file, which took us about
+    6 minutes for a small change.
 
 6. Run `git status` after the push. Which file has changed, and why?
 
