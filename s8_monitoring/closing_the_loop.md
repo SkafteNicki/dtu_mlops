@@ -18,10 +18,10 @@ window, the labelled images become a new batch of training data, the pipeline re
 ![The loop](../figures/closing_the_loop_dark.svg#only-dark){ width="1000" }
 <figcaption>
 The API writes every request to the production window. <code>label_batch.py</code> lands part of it in
-<code>bronze/</code> as a pending batch, a human labels it in Label Studio, and <code>export_labels.py</code> writes the
-label snapshot. DVC records the new version of <code>bronze/</code> in the file <code>bronze.dvc</code>, and pushing that
-file starts the workflow. The workflow rebuilds the training data, trains a candidate, compares it with the live model on
-the holdout set, and promotes it if it is better.
+<code>raw/</code> as a pending batch, a human labels it in Label Studio, and <code>export_labels.py</code> writes the
+label snapshot. DVC records the new version of <code>raw/</code> in the file <code>raw.dvc</code>, and pushing that file
+starts the workflow. The workflow rebuilds the training data, trains a candidate, compares it with the live model on the
+holdout set, and promotes it if it is better.
 </figcaption>
 </figure>
 
@@ -32,20 +32,18 @@ deploys.
 
 The module takes about 3 hours. Steps that take a while say so.
 
-## Data layers and tools
+## The data and the tools
 
-The training data is kept in three layers, a common way to organise data that is processed in steps:
+The training data is kept in the same two folders as in
+[Code structure](../s2_organisation_and_version_control/code_structure.md), only now in a bucket:
 
-* **Bronze** is the raw data, exactly as it arrived: the images and their labels. It is only ever added to.
-* **Silver** is bronze after checking and cleaning: one table with a row per labelled image, where every row has passed
-    the validation.
-* **Gold** is silver in the form a model trains on: here, tensors of 64 x 64 images, split into train, validation and
-    test.
+* `raw/` is the data exactly as it arrived: the images and their labels. It is only ever added to.
+* `processed/` is what a model trains on. It holds the **image table**, with one row per labelled image, where every row
+    has passed the validation, and the tensors of 64 x 64 images, split into train, validation and test.
 
-Only bronze is irreplaceable. Silver and gold are built from it by a **data pipeline**, so they can always be built
-again. When something is wrong in silver or gold, you fix the pipeline and rerun it. You already did a small version of
-this in [Code structure](../s2_organisation_and_version_control/code_structure.md), where `data.py` turned `data/raw`
-into `data/processed`.
+Only `raw/` is irreplaceable. `processed/` is built from it by a **data pipeline**, so it can always be built again.
+When something is wrong in `processed/`, you fix the pipeline and rerun it. Your `data.py` was a small version of this:
+it turned `data/raw` into `data/processed`.
 
 The module uses three tools that are new in the course. You don't need to know them beforehand:
 
@@ -65,9 +63,9 @@ module:
 
 | File | What it is |
 | --- | --- |
-| `label_batch.py` | Lands a span of the production window in bronze as a new batch, and creates its Label Studio project |
+| `label_batch.py` | Lands a span of the production window in `raw/` as a new batch, and creates its Label Studio project |
 | `export_labels.py` | Exports the labels and writes the label snapshot, with gaps for you to fill. `export_labels_solution.py` is the filled-in version. |
-| `pipeline.py`, `silver_rules.csv` | The data pipeline, which builds silver and gold from bronze, and its reviewed fixes |
+| `pipeline.py`, `data_rules.csv` | The data pipeline, which builds `processed/` from `raw/`, and its reviewed fixes |
 | `pipeline.dockerfile`, `trainer.dockerfile`, `jobs.requirements.txt` | The images of the Cloud Run job and the Vertex AI job |
 | `train_loop.py`, `train_on_vertex.sh` | Trains a candidate and evaluates it against the live model; starts it on Vertex AI and waits |
 | `gate.py` | The promotion gate, with gaps for you to fill. `gate_solution.py` is the filled-in version. |
@@ -102,10 +100,9 @@ export WANDB_PROJECT=s8-monitoring
     candidate would be measured partly on what it memorised, and would look better than it is. Nothing in the result
     would show it.
 
-    That is why the holdout set never enters `bronze/`, the raw layer every training run is built from. It lives in its
-    own folder next to it, `holdout/`, which the pipeline never reads. And because the photos you send to the API end up
-    in the production window, `label_batch.py` refuses to land any image from the window that is a copy of a holdout
-    photo.
+    That is why the holdout set never enters `raw/`, which every training run is built from. It lives in its own folder
+    next to it, `holdout/`, which the pipeline never reads. And because the photos you send to the API end up in the
+    production window, `label_batch.py` refuses to land any image from the window that is a copy of a holdout photo.
 
     Take about 10 new photos of your own hand per class with your phone: rock, paper and scissors, in different places
     and light. Use new photos, not the ones in `my_photos/` from Data drifting: those are in your production window, and
@@ -148,13 +145,13 @@ export WANDB_PROJECT=s8-monitoring
 
     | Path in `gs://$PROJECT-data/` | What it holds |
     | --- | --- |
-    | `bronze/images/<batch>/*.png` | The images, one folder per batch. Written once, never changed. |
-    | `bronze/labels/<batch>/labels.csv` | The label snapshot of a batch: image, label, annotator, labeled_at |
-    | `silver/`, `gold/` | Rebuilt from all of bronze by every pipeline run |
+    | `raw/images/<batch>/*.png` | The images, one folder per batch. Written once, never changed. |
+    | `raw/labels/<batch>/labels.csv` | The label snapshot of a batch: image, label, annotator, labeled_at |
+    | `processed/` | The image table and the tensors. Rebuilt from all of `raw/` by every pipeline run |
     | `holdout/<class>/*` | The holdout set. The pipeline never reads it. |
     | `evaluations/<id>.json` | One per training run: the candidate and the live model on the holdout set |
 
-    A batch with images but no label snapshot yet is a **pending batch**: the pipeline skips it. `bronze/` is
+    A batch with images but no label snapshot yet is a **pending batch**: the pipeline skips it. `raw/` is
     append-only: a batch is added once, a label snapshot is written once, and nothing in it is ever edited or deleted.
     When something in a batch is wrong, the fix is a reviewed rule in the pipeline's git-tracked rules file, so that the
     raw data stays what it was and the fix has an author, a reason and a review.
@@ -162,10 +159,9 @@ export WANDB_PROJECT=s8-monitoring
     The data has a bucket of its own because the API's service account may create objects in the window bucket,
     `gs://$BUCKET`. In a separate bucket, it has no access to the training data at all.
 
-    The pipeline is `pipeline.py`, with one command, `build`. It rebuilds silver and gold from all of bronze, and logs
-    the result to W&B as a versioned artifact, the gold artifact. The flow `build` calls one task per step, pandera
-    validates the silver table, and three W&B runs record the lineage: which bronze became which silver, and which
-    silver became which gold.
+    The pipeline is `pipeline.py`, with one command, `build`. It rebuilds `processed/` from all of `raw/`, and
+    logs the result to W&B as a versioned artifact, `rps-processed`. The flow `build` calls one task per step, pandera
+    validates the image table, and two W&B runs record the lineage: which raw data became which processed data.
 
     !!! warning "This part costs money"
 
@@ -173,7 +169,7 @@ export WANDB_PROJECT=s8-monitoring
         while they run, a few cents per run. The VM and the Cloud Run service from System monitoring are still what you
         pay for most.
 
-    Create the data bucket with object versioning, so that a replaced `silver/` or `gold/` file can still be found, and
+    Create the data bucket with object versioning, so that a replaced file in `processed/` can still be found, and
     upload the holdout set (about a minute):
 
     ```bash
@@ -187,7 +183,7 @@ export WANDB_PROJECT=s8-monitoring
     gcloud storage ls $DATA_ROOT/holdout/
     ```
 
-4. Land the two batches of the course data in bronze, once, if the bucket is new: batch-000, the training images, with
+4. Land the two batches of the course data in `raw/`, once, if the bucket is new: batch-000, the training images, with
     their labels, and batch-001, the 150 held-back images, with the reference labels that come with the dataset. These
     are the same two batches as in [Data version control](../s2_organisation_and_version_control/dvc.md). This uploads
     about 200 MB and takes a minute or two. `--no-clobber` never replaces an object that exists:
@@ -195,20 +191,23 @@ export WANDB_PROJECT=s8-monitoring
     ```bash
     uvx --from huggingface_hub hf download skaftenicki/rock-paper-scissors --repo-type dataset --revision v1 \
         --local-dir data/rps --include "images/*" --include "labels/*" --include "reference/*"
-    gcloud storage cp -r --no-clobber data/rps/images/batch-000 data/rps/images/batch-001 $DATA_ROOT/bronze/images/
-    gcloud storage cp --no-clobber data/rps/labels/batch-000/labels.csv $DATA_ROOT/bronze/labels/batch-000/labels.csv
-    gcloud storage cp --no-clobber data/rps/reference/batch-001/labels.csv $DATA_ROOT/bronze/labels/batch-001/labels.csv
+    gcloud storage cp -r --no-clobber data/rps/images/batch-000 data/rps/images/batch-001 $DATA_ROOT/raw/images/
+    gcloud storage cp --no-clobber data/rps/labels/batch-000/labels.csv $DATA_ROOT/raw/labels/batch-000/labels.csv
+    gcloud storage cp --no-clobber data/rps/reference/batch-001/labels.csv $DATA_ROOT/raw/labels/batch-001/labels.csv
     ```
 
+    If you open one of these two label files, you will see that the paths in the `image` column start with `bronze/`.
+    That is an older name for the `raw/` folder, and the pipeline reads it as `raw/`.
+
 5. Run the pipeline once on your laptop, against the bucket, with your own Google login and W&B. This builds the first
-    `rps-gold` artifact. It takes a minute or two, most of it reading 2,520 images from the bucket:
+    `rps-processed` artifact. It takes a minute or two, most of it reading 2,520 images from the bucket:
 
     ```bash
     uv run python pipeline.py build --data-root $DATA_ROOT
     ```
 
-    Look at the three runs in your W&B project, `log-bronze`, `build-silver` and `build-gold`, and at the lineage of
-    `rps-gold`. Why is `rps-bronze` a reference artifact, while `rps-silver` and `rps-gold` hold files?
+    Look at the two runs in your W&B project, `log-raw` and `build-processed`, and at the lineage of `rps-processed`.
+    Why is `rps-raw` a reference artifact, while `rps-processed` holds files?
 
     ??? example "The pipeline: `pipeline.py`"
 
@@ -223,14 +222,14 @@ export WANDB_PROJECT=s8-monitoring
         ```txt
         batch-000: 2370 images, 2370 labels
         batch-001: 150 images, 150 labels
-        silver: 2520 images; gold: {'train': 2010, 'val': 259, 'test': 251}
+        processed: 2520 images, {'train': 2010, 'val': 259, 'test': 251}
         ```
 
-        Bronze is append-only and grows with every batch: copying it into W&B on every run would store the same images
+        `raw/` is append-only and grows with every batch: copying it into W&B on every run would store the same images
         again and again. A reference artifact records the name and checksum of every object, and, because the bucket
-        has versioning, the version of each, so the exact bronze that a run used can still be found later without
-        copying it. Silver and gold are rebuilt, and overwritten, on every run: the copy in W&B is the only place where
-        an old version survives for sure, and it is what training downloads.
+        has versioning, the version of each, so the exact raw data that a run used can still be found later without
+        copying it. `processed/` is rebuilt, and overwritten, on every run: the copy in W&B is the only place where an
+        old version survives for sure, and it is what training downloads.
 
 6. Labelling is the one step of the loop that a human always does. The tool is [Label Studio](https://labelstud.io/),
     run locally in Docker. It reads the images straight from the bucket, in **proxy mode**: Label Studio fetches each
@@ -239,10 +238,10 @@ export WANDB_PROJECT=s8-monitoring
     creates no keys. So Label Studio gets no key: it uses the Application Default Credentials you set up in [Using the
     cloud](../s6_the_cloud/using_the_cloud.md), mounted read-only into the container.
 
-    `label_batch.py` lands a span of the production window as a new pending batch, `bronze/images/<batch>/<id>.png`,
+    `label_batch.py` lands a span of the production window as a new pending batch, `raw/images/<batch>/<id>.png`,
     named by the ids the API made, and creates a Label Studio project for it. After you have labelled every image,
     `export_labels.py` exports the labels and writes them as the batch's **label snapshot**,
-    `bronze/labels/<batch>/labels.csv`, once.
+    `raw/labels/<batch>/labels.csv`, once.
 
     Start Label Studio. The first start pulls the image (about 1.5 GB); after that it takes about a minute to start:
 
@@ -293,7 +292,7 @@ export WANDB_PROJECT=s8-monitoring
         ```txt
         10 images in the window from 2026-12-22T10:00:00+00:00 to 2026-12-22T11:00:00+00:00
         skipped d15c1a8f2cef4314b04e0c00d1585c48: a copy of holdout/paper/0Uomd0HvOB33m47I.jpg
-        would land 9 images as bronze/images/batch-002/
+        would land 9 images as raw/images/batch-002/
         ```
 
 8. Land the batch and create its project: the same command without `--dry-run` (about 15 seconds). Then open the URL
@@ -304,18 +303,18 @@ export WANDB_PROJECT=s8-monitoring
     ??? success "Solution"
 
         ```txt
-        landed 9 images in gs://<project>-data/bronze/images/batch-002/ (a pending batch)
+        landed 9 images in gs://<project>-data/raw/images/batch-002/ (a pending batch)
         label them at http://localhost:8080/projects/1/data
         ```
 
-        The second run stops with `Label Studio already has a project batch-002`, and even without that check,
-        `land` would refuse: `bronze/images/batch-002/ already exists: bronze is append-only, choose a new batch
-        name`. Every object is also written create-only, so two runs racing each other can't overwrite an image
-        either. A window image that is already in bronze, in any batch, is skipped, so two overlapping spans never land
-        the same image twice. So is a second copy of the same image: the API stores the same upload as the same bytes,
-        so a photo you replayed twice would otherwise land twice, and the pipeline refuses the same image twice. In
-        *Settings* → *Cloud Storage* of the project, the source storage shows the bucket, and *Use pre-signed URLs
-        (On) / Proxy through the platform (Off)* is off: proxy mode.
+        The second run stops with `Label Studio already has a project batch-002`, and even without that check, `land`
+        would refuse: `raw/images/batch-002/ already exists: raw/ is append-only, choose a new batch name`. Every object
+        is also written create-only, so two runs racing each other can't overwrite an image either. A window image that
+        is already in `raw/`, in any batch, is skipped, so two overlapping spans never land the same image twice. So is
+        a second copy of the same image: the API stores the same upload as the same bytes, so a photo you replayed twice
+        would otherwise land twice, and the pipeline refuses the same image twice. In *Settings* → *Cloud Storage* of
+        the project, the source storage shows the bucket, and *Use pre-signed URLs (On) / Proxy through the platform
+        (Off)* is off: proxy mode.
 
 9. Fill in the four `TODO`s in `export_labels.py`. The export comes from outside your code, so check it as you would a
     request to your API: every task must point to an image of this batch in this bucket, have exactly one annotation
@@ -350,7 +349,7 @@ export WANDB_PROJECT=s8-monitoring
 
     ```bash
     uv run python export_labels.py --batch batch-002 --data-root $DATA_ROOT
-    gcloud storage cat $DATA_ROOT/bronze/labels/batch-002/labels.csv | head -n 4
+    gcloud storage cat $DATA_ROOT/raw/labels/batch-002/labels.csv | head -n 4
     uv run python export_labels.py --batch batch-002 --data-root $DATA_ROOT
     ```
 
@@ -360,11 +359,11 @@ export WANDB_PROJECT=s8-monitoring
     ??? success "Solution"
 
         ```txt
-        wrote gs://<project>-data/bronze/labels/batch-002/labels.csv: 9 labels, {'paper': 4, 'rock': 2, 'scissors': 3}
+        wrote gs://<project>-data/raw/labels/batch-002/labels.csv: 9 labels, {'paper': 4, 'rock': 2, 'scissors': 3}
         image,label,annotator,labeled_at
-        bronze/images/batch-002/08dd7e63ff3242c2a298775f8cbe3f15.png,paper,label-studio:1,2026-12-22T10:33:04Z
-        bronze/images/batch-002/0ae4d89613cb4bfaaeee4b1e4675e826.png,scissors,label-studio:1,2026-12-22T10:34:15Z
-        bronze/labels/batch-002/labels.csv exists: a label snapshot is written once and never changed
+        raw/images/batch-002/08dd7e63ff3242c2a298775f8cbe3f15.png,paper,label-studio:1,2026-12-22T10:33:04Z
+        raw/images/batch-002/0ae4d89613cb4bfaaeee4b1e4675e826.png,scissors,label-studio:1,2026-12-22T10:34:15Z
+        raw/labels/batch-002/labels.csv exists: a label snapshot is written once and never changed
         ```
 
         A target storage mirrors Label Studio: it writes each annotation when it is submitted, again when it is
@@ -376,7 +375,7 @@ export WANDB_PROJECT=s8-monitoring
 
 ## Retraining and promoting by hand
 
-Your labelled batch is in bronze now. In this part you take it through the rest of the loop by hand. The pipeline
+Your labelled batch is in `raw/` now. In this part you take it through the rest of the loop by hand. The pipeline
 rebuilds the training data, a training job trains a candidate and evaluates both models, the gate decides, and you
 deploy the candidate if the gate promotes it.
 
@@ -387,13 +386,13 @@ deploy the candidate if the gate promotes it.
 
     | Who | Service account | Role | What it allows |
     | --- | --- | --- | --- |
-    | Pipeline and training | `loop-jobs` | `roles/storage.objectAdmin` on the data bucket | Read bronze and the holdout set; replace silver and gold; write evaluations |
+    | Pipeline and training | `loop-jobs` | `roles/storage.objectAdmin` on the data bucket | Read `raw/` and the holdout set; replace `processed/`; write evaluations |
     | Training | `loop-jobs` | `roles/storage.objectCreator` on the window bucket | Add the candidate's reference features next to the window |
     | Pipeline and training | `loop-jobs` | `roles/secretmanager.secretAccessor` on the secret `wandb-api-key` | Read the W&B API key |
     | Pipeline and training | `loop-jobs` | `roles/artifactregistry.reader` on the repository | Pull the images |
 
     The job runs the pipeline unchanged: the same image entrypoint and the same command as on your laptop. The image
-    keeps no state: every run reads bronze from the bucket. Prefect needs an API to record its runs in; without one it
+    keeps no state: every run reads `raw/` from the bucket. Prefect needs an API to record its runs in; without one it
     starts a temporary server inside the container for the length of the run, which is enough for a job. The dockerfile
     gives that server 60 seconds to start (`PREFECT_SERVER_EPHEMERAL_STARTUP_TIMEOUT_SECONDS`), because a single CPU can
     take longer than Prefect's default.
@@ -449,35 +448,35 @@ deploy the candidate if the gate promotes it.
 
     ??? success "Solution"
 
-        On the full bronze (2,520 images) with 1 CPU, we measured, from the start of the execution: about 35 seconds
+        On the full data (2,520 images) with 1 CPU, we measured, from the start of the execution: about 35 seconds
         until the container ran, 15 seconds for Prefect's temporary server to start, and 55 seconds for the flow,
-        almost all of it reading and decoding the images from the bucket. Building silver and gold took about 2
+        almost all of it reading and decoding the images from the bucket. Building `processed/` took about 2
         seconds. The log shows, newest last:
 
         ```txt
         prefect - Starting temporary server on http://127.0.0.1:8272
-        Task run 'read_bronze-0bc' - batch-000: 2370 images, 2370 labels
-        Task run 'read_bronze-0bc' - batch-001: 150 images, 150 labels
-        Flow run 'unbreakable-iguana' - silver: 2520 images; gold: {'train': 2010, 'val': 259, 'test': 251}
+        Task run 'read_raw-0bc' - batch-000: 2370 images, 2370 labels
+        Task run 'read_raw-0bc' - batch-001: 150 images, 150 labels
+        Flow run 'unbreakable-iguana' - processed: 2520 images, {'train': 2010, 'val': 259, 'test': 251}
         Container called exit(0).
         ```
 
         plus a line for batch-002 with your photos. In the earlier run, batch-002 did not exist yet. Had you run it
         between landing and export, it would have said `batch-002 pending: 9 images, no labels` and skipped it: a
         half-labelled batch never reaches training. The run worked with 1 GiB of memory as well; 2 GiB leaves room for
-        a growing bronze.
+        more data.
 
-4. A batch that breaks the rules must fail the run, visibly. Try it locally, on a tiny bronze of three images, one of
+4. A batch that breaks the rules must fail the run, visibly. Try it locally, on a tiny `raw/` of three images, one of
     them labelled `lizard`:
 
     ```bash
-    mkdir -p demo/bronze/images/batch-000 demo/bronze/labels/batch-000
-    cp data/rps/images/batch-000/rock01-00[0-2].png demo/bronze/images/batch-000/
-    cat > demo/bronze/labels/batch-000/labels.csv <<'EOF'
+    mkdir -p demo/raw/images/batch-000 demo/raw/labels/batch-000
+    cp data/rps/images/batch-000/rock01-00[0-2].png demo/raw/images/batch-000/
+    cat > demo/raw/labels/batch-000/labels.csv <<'EOF'
     image,label,annotator,labeled_at
-    bronze/images/batch-000/rock01-000.png,rock,me,2026-12-22T10:00:00Z
-    bronze/images/batch-000/rock01-001.png,lizard,me,2026-12-22T10:00:00Z
-    bronze/images/batch-000/rock01-002.png,rock,me,2026-12-22T10:00:00Z
+    raw/images/batch-000/rock01-000.png,rock,me,2026-12-22T10:00:00Z
+    raw/images/batch-000/rock01-001.png,lizard,me,2026-12-22T10:00:00Z
+    raw/images/batch-000/rock01-002.png,rock,me,2026-12-22T10:00:00Z
     EOF
     WANDB_MODE=disabled uv run python pipeline.py build --data-root demo; echo "exit code $?"
     ```
@@ -486,8 +485,8 @@ deploy the candidate if the gate promotes it.
     a copy of the rules file:
 
     ```bash
-    cp silver_rules.csv demo/rules.csv
-    echo "bronze/images/batch-000/rock01-001.png,relabel,rock,lizard is not a class; the image shows rock" \
+    cp data_rules.csv demo/rules.csv
+    echo "raw/images/batch-000/rock01-001.png,relabel,rock,lizard is not a class; the image shows rock" \
         >> demo/rules.csv
     WANDB_MODE=disabled uv run python pipeline.py build --data-root demo --rules demo/rules.csv; echo "exit code $?"
     rm -r demo
@@ -502,27 +501,28 @@ deploy the candidate if the gate promotes it.
 
         ```txt
         validation failed, 1 problems:
-        column                               check failure_case                                   path
-         label isin(('paper', 'rock', 'scissors'))       lizard bronze/images/batch-000/rock01-001.png
+        column                               check failure_case                                path
+         label isin(('paper', 'rock', 'scissors'))       lizard raw/images/batch-000/rock01-001.png
         exit code 1
         ```
 
         We ran this in a Cloud Run job, with a `lizard` in a batch in the bucket: the log ends with the same
         table and `Container called exit(1).`, `gcloud run jobs execute --wait` exits with 1, and the execution is
-        marked failed in the console. Nothing is written to silver or gold, so training keeps using the last good gold.
+        marked failed in the console. Nothing is written to `processed/` or W&B, so training keeps using the last good
+        version.
 
-        In the real loop, the rule goes into the pipeline's rules file in your repository, `silver_rules.csv`, through a
+        In the real loop, the rule goes into the pipeline's rules file in your repository, `data_rules.csv`, through a
         pull request that someone reviews: the rule says which image, what to do (`drop` or `relabel`), and why. The
         image bakes the rules file in, so the image has to be rebuilt and pushed (seconds: only the last layer changes)
         and the job updated with `gcloud run jobs update rps-pipeline --image=...`. We did that too: the next run
-        passed, with the image relabelled in silver. Bronze still holds what the annotator chose, and the history of why
-        it changed is in git.
+        passed, with the image relabelled in the image table. `raw/` still holds what the annotator chose, and the
+        history of why it changed is in git.
 
 5. Training runs as a **Vertex AI custom job**, as in [Using the cloud](../s6_the_cloud/using_the_cloud.md#training): a
     container on a machine that exists only while the job runs. `train_loop.py` does everything that needs the training
     data or the models, in one place:
 
-    1. It takes `rps-gold:latest` from W&B, the versioned output of the pipeline.
+    1. It takes `rps-processed:latest` from W&B, the versioned output of the pipeline.
     2. It trains a candidate from scratch with the recipe of `train.py`, logs it as `rps-classifier` and links it to the
         registry, without the alias `production`: it is not live until the gate says so.
     3. In a second W&B run, it evaluates the candidate and the live model (the alias `production`) on the holdout set.
@@ -530,14 +530,13 @@ deploy the candidate if the gate promotes it.
         candidate goes live.
     5. It writes the evaluation, `evaluations/<id>.json`, create-only. This is what the gate reads.
 
-    *Every batch counts the same.* Gold is mostly computer-generated hands: about 1,900 training images from batch-000
-    and 120 from batch-001, against a few dozen of your photos. Sampled uniformly, a photo is about one image in a
-    hundred, and the model barely learns from them. `train_loop.py` instead draws each epoch so that every bronze batch
-    contributes the same share: with three batches, a third of every epoch comes from your photos. Each photo is drawn
-    many times per epoch, and the augmentation makes every draw a little different. Gold has no batch column, so
-    `train_loop.py` finds each row's batch through the lineage: the run that logged `rps-gold` used an `rps-silver`,
-    whose training rows are in the same order. We measured on 150 real photos of hands, with 8 photos per class as the
-    new batch:
+    *Every batch counts the same.* The training data is mostly computer-generated hands: about 1,900 training images
+    from batch-000 and 120 from batch-001, against a few dozen of your photos. Sampled uniformly, a photo is about one
+    image in a hundred, and the model barely learns from them. `train_loop.py` instead draws each epoch so that every
+    batch contributes the same share: with three batches, a third of every epoch comes from your photos. Each photo is
+    drawn many times per epoch, and the augmentation makes every draw a little different. The tensors don't say which
+    batch a row is from, so `train_loop.py` looks it up in the image table, which is in the same artifact and has its
+    rows in the same order. We measured on 150 real photos of hands, with 8 photos per class as the new batch:
 
     | Training data (10 epochs from scratch) | Real-photo holdout accuracy | CGI test accuracy |
     | --- | --- | --- |
@@ -580,7 +579,7 @@ deploy the candidate if the gate promotes it.
         ```
 
     Which accuracies does your evaluation show? Open the run in `wandb_run` and its lineage in W&B: how do you get
-    from the candidate model back to the images in bronze?
+    from the candidate model back to the raw images?
 
     ??? success "Solution"
 
@@ -596,13 +595,13 @@ deploy the candidate if the gate promotes it.
           "live": {"model_version": "sha-1dcf1ae5", "artifact": "wandb-registry-model/rps-classifier:v1",
                    "accuracy": 0.3333, "n": 30},
           "wandb_run": "https://wandb.ai/…",
-          "gold": "rps-gold:v1"
+          "training_data": "rps-processed:v1"
         }
         ```
 
         The lineage runs backwards from the candidate: `rps-classifier` was logged by a `train` run, which used
-        `rps-gold`, which was logged by `build-gold`, which used `rps-silver`, which was logged by `build-silver`, which
-        used `rps-bronze`: a reference to the objects, with their versions, in `bronze/`. The `evaluate` run used both
+        `rps-processed`, which was logged by `build-processed`, which used `rps-raw`: a reference to the objects, with
+        their versions, in `raw/`. The `evaluate` run used both
         models, so the evaluation is in the lineage as well.
 
 7. Training on your photos lowered the accuracy on the computer-generated test set, from 0.93 to 0.78 in our run, while
@@ -731,8 +730,8 @@ deploy the candidate if the gate promotes it.
 ## Automating the loop
 
 Every command you ran by hand can run without you, except the labelling. So the rest of the loop starts when the labels
-are done. In this part you track `bronze/` with DVC: after every new label snapshot, `dvc update` records the new version
-of the data in a small file, `bronze.dvc`. When you push that file, a GitHub Actions workflow takes over. At the end you
+are done. In this part you track `raw/` with DVC: after every new label snapshot, `dvc update` records the new version
+of the data in a small file, `raw.dvc`. When you push that file, a GitHub Actions workflow takes over. At the end you
 add a human approval before the deploy.
 
 ### ❔ Exercises
@@ -791,7 +790,7 @@ add a human approval before the deploy.
     `--version-aware` it records the version that the bucket itself keeps of every object, which works because you
     turned on object versioning, and with `--no-download` it leaves the data in the bucket.
 
-    Add DVC to your environment, track `bronze/`, and push the result. Importing 2,500 images takes about 15 seconds,
+    Add DVC to your environment, track `raw/`, and push the result. Importing 2,500 images takes about 15 seconds,
     because DVC only lists them:
 
     ```bash
@@ -799,24 +798,24 @@ add a human approval before the deploy.
     uv run dvc init
     uv run dvc remote add -d data $DATA_ROOT
     uv run dvc remote modify data version_aware true
-    uv run dvc import-url --version-aware --no-download remote://data/bronze bronze
-    git add .dvc .dvcignore bronze.dvc .gitignore pyproject.toml uv.lock
-    git commit -m "Track bronze with DVC"
+    uv run dvc import-url --version-aware --no-download remote://data/raw raw
+    git add .dvc .dvcignore raw.dvc .gitignore pyproject.toml uv.lock
+    git commit -m "Track the raw data with DVC"
     git push
     ```
 
-    Look at `bronze.dvc`. What does it hold for each file? Then run `uv run dvc update --no-download bronze.dvc`, the
+    Look at `raw.dvc`. What does it hold for each file? Then run `uv run dvc update --no-download raw.dvc`, the
     command that looks for changes in the bucket, and `git status`. What changed, and what will change after your next
     label snapshot?
 
     ??? success "Solution"
 
-        `bronze.dvc` lists every object under `bronze/`, with its size and its version in the bucket:
+        `raw.dvc` lists every object under `raw/`, with its size and its version in the bucket:
 
         ```yaml
         deps:
         - hash: md5
-          path: remote://data/bronze
+          path: remote://data/raw
           fs_config:
             version_aware: true
           files:
@@ -828,15 +827,15 @@ add a human approval before the deploy.
 
         No image is in git or on your laptop, only this list. `dvc update` changed nothing, because nothing in the
         bucket has changed since the import. After the next label snapshot, `dvc update` adds one entry per new image
-        and one for the new `labels.csv`, so `git status` shows `bronze.dvc` as modified. That is the signal the
+        and one for the new `labels.csv`, so `git status` shows `raw.dvc` as modified. That is the signal the
         workflow waits for.
 
-        Every commit of `bronze.dvc` is a version of the data. To get the images of an old version, check out its commit
+        Every commit of `raw.dvc` is a version of the data. To get the images of an old version, check out its commit
         in a fresh clone and run `uv run dvc pull`: DVC downloads exactly the object versions in the list. In a clone
         that already holds a newer version, use `dvc pull --force`, because DVC won't delete the newer files without it.
 
-3. When do you use `dvc add`, and when `dvc import-url`? And your Cloud Run job runs `pipeline.py` on the bucket: does it
-    read the version of the data that `bronze.dvc` records?
+3. When do you use `dvc add`, and when `dvc import-url`? And your Cloud Run job runs `pipeline.py` on the bucket: does
+    it read the version of the data that `raw.dvc` records?
 
     ??? success "Solution"
 
@@ -845,26 +844,26 @@ add a human approval before the deploy.
         the bucket by another route, for example from an application, another team or, here, from the labelling scripts.
         DVC then only records what is there, and there is nothing to push.
 
-        The job doesn't look at `bronze.dvc`. It reads whatever is in `bronze/` at the moment it runs. That is fine here
-        for two reasons. `bronze/` is append-only, so what you recorded is still there, unchanged. And only one loop
-        runs at a time, so no other run is building silver and gold in between. The worst that can happen is that the
+        The job doesn't look at `raw.dvc`. It reads whatever is in `raw/` at the moment it runs. That is fine here
+        for two reasons. `raw/` is append-only, so what you recorded is still there, unchanged. And only one loop
+        runs at a time, so no other run is building `processed/` in between. The worst that can happen is that the
         job also sees a batch you labelled after the push, which is one more batch to learn from. The W&B lineage
-        records the exact objects each run used. If objects in `bronze/` could change, the pipeline would have to read
+        records the exact objects each run used. If objects in `raw/` could change, the pipeline would have to read
         the recorded versions instead.
 
 4. The workflow runs the loop you ran by hand as four jobs, one after the other. Each job is the command you typed, run
-    on a GitHub-hosted machine. A push to `main` that changes `bronze.dvc` starts it, or *Run workflow* in the *Actions*
+    on a GitHub-hosted machine. A push to `main` that changes `raw.dvc` starts it, or *Run workflow* in the *Actions*
     tab:
 
     ```mermaid
     flowchart TB
-        E(["push of bronze.dvc"]) --> P[pipeline]
+        E(["push of raw.dvc"]) --> P[pipeline]
         P --> T[train]
         T --> G[gate]
         G -->|only on promote| D[promote]
     ```
 
-    * `pipeline` runs the Cloud Run job `rps-pipeline`, which rebuilds silver and gold from every labelled batch.
+    * `pipeline` runs the Cloud Run job `rps-pipeline`, which rebuilds `processed/` from every labelled batch.
     * `train` runs `train_on_vertex.sh`. Vertex AI trains a candidate, evaluates it and the live model on the holdout
         set, and writes `evaluations/<run>-<attempt>.json`.
     * `gate` runs `gate.py` on that evaluation: promote or keep.
@@ -978,7 +977,7 @@ add a human approval before the deploy.
     A few things to notice before you start:
 
     * `on.push.paths` makes the trigger precise: a push that only changes code doesn't start the loop, one that changes
-        `bronze.dvc` does. The workflow doesn't need to know which batch is new, because the pipeline always builds from
+        `raw.dvc` does. The workflow doesn't need to know which batch is new, because the pipeline always builds from
         every labelled batch and skips the pending ones.
     * `permissions: {}` takes away everything the workflow's own GitHub token could do. Each job then asks for
         `contents: read`, to check out the code, and `id-token: write`, to ask GitHub for the OIDC token.
@@ -1015,8 +1014,8 @@ add a human approval before the deploy.
     ```
 
     Open the *Actions* tab of `rps-loop`. Did the push start a run? Now start the loop by hand, from the *Actions* tab
-    (*loop* → *Run workflow*) or with the command below, and follow the run (roughly half an hour). Each job's summary is
-    shown on the run's page. How does the run end, and why does it most likely keep the live model?
+    (*loop* → *Run workflow*) or with the command below, and follow the run (roughly half an hour). Each job's summary
+    is shown on the run's page. How does the run end, and why does it most likely keep the live model?
 
     ```bash
     gh workflow run loop.yaml
@@ -1024,16 +1023,16 @@ add a human approval before the deploy.
 
     ??? success "Solution"
 
-        The push starts nothing: it changed `loop.yaml`, not `bronze.dvc`. That is what you want, because a new comment
+        The push starts nothing: it changed `loop.yaml`, not `raw.dvc`. That is what you want, because a new comment
         in the workflow is no reason to retrain. `workflow_dispatch` is there for the cases where you do want a run
         without new data: a first test, or a rerun after you fixed something.
 
-        The run ends green. It rebuilds silver and gold from the same bronze as before, trains a new candidate on the
-        same gold, and compares it with the live model, which is the one you promoted by hand from that same data.
-        Training starts from a fixed seed, so the candidate is usually the very same model, with the same model version
-        and the same accuracy. The candidate isn't better by more than `MIN_GAIN`, so the gate says keep, the `promote`
-        job is skipped, and the summary shows both accuracies. A green run that promotes nothing is a loop that worked
-        and found nothing to do. A red run means something is broken.
+        The run ends green. It rebuilds `processed/` from the same raw data as before, trains a new candidate on it, and
+        compares it with the live model, which is the one you promoted by hand from that same data. Training starts from
+        a fixed seed, so the candidate is usually the very same model, with the same model version and the same
+        accuracy. The candidate isn't better by more than `MIN_GAIN`, so the gate says keep, the `promote` job is
+        skipped, and the summary shows both accuracies. A green run that promotes nothing is a loop that worked and
+        found nothing to do. A red run means something is broken.
 
 8. The steps read the evaluation's name from an environment variable: `EVALUATION: ${{ needs.train.outputs.evaluation }}`
     under `env:`, and then `"$EVALUATION"` in the `run:`. Why not write `${{ needs.train.outputs.evaluation }}` directly
@@ -1042,31 +1041,30 @@ add a human approval before the deploy.
     ??? success "Solution"
 
         `${{ }}` is replaced by GitHub *before* the shell sees the script: the value becomes part of the program. A
-        value like `x"; gcloud storage rm -r gs://...; echo "` would run that command, with the workflow's access to your
-        project. This is called script injection. Through `env:`, the value reaches the shell as data in a variable, and
-        `"$EVALUATION"` in quotes is never run as code.
+        value like `x"; gcloud storage rm -r gs://...; echo "` would run that command, with the workflow's access to
+        your project. This is called script injection. Through `env:`, the value reaches the shell as data in a
+        variable, and `"$EVALUATION"` in quotes is never run as code.
 
         Here the value comes from your own `train` job, so the risk is small. It is large for everything in
         `github.event` that other people write: the title of a pull request, the name of a branch, a commit message.
         GitHub's [security guide](https://docs.github.com/en/actions/reference/security/secure-use) recommends using
         `env:` for all of them. If you do it every time, you never have to decide which values are safe. A trigger that
-        carries no input, like a push of `bronze.dvc`, helps as well: there is nothing for an attacker to fill in.
+        carries no input, like a push of `raw.dvc`, helps as well: there is nothing for an attacker to fill in.
 
-9. What does `concurrency` do here, and what would go wrong without it? You push a new `bronze.dvc` twice, a minute
+9. What does `concurrency` do here, and what would go wrong without it? You push a new `raw.dvc` twice, a minute
     apart, and a third time while the first run is still going: which runs train, and on what?
 
     ??? success "Solution"
 
-        All runs of the workflow share the group `loop`, so at most one runs at a time; the others wait. Without it,
-        two runs could overlap: both run the pipeline, and both train on `rps-gold:latest`, which by then is the gold
+        All runs of the workflow share the group `loop`, so at most one runs at a time; the others wait. Without it, two
+        runs could overlap: both run the pipeline, and both train on `rps-processed:latest`, which by then is the output
         of whichever pipeline finished last. A run could evaluate and promote a candidate trained on data other than
         what its own pipeline built, and two `promote` jobs could race for the `production` alias and the Cloud Run
-        revision. `cancel-in-progress: false` lets a running loop finish instead of killing it halfway through a
-        deploy.
+        revision. `cancel-in-progress: false` lets a running loop finish instead of killing it halfway through a deploy.
 
         GitHub keeps at most one run *waiting* in a group (unless you set `queue: max`): when the third push arrives,
         the waiting second run is cancelled and the third waits instead. Nothing is lost, because the pipeline always
-        rebuilds silver and gold from *all* of bronze: the third run trains on the second batch's labels as well.
+        rebuilds `processed/` from *all* of `raw/`: the third run trains on the second batch's labels as well.
 
 10. The workflow calls `train_on_vertex.sh`, `gate.py` and `promote.py`, and the same `gcloud` and `docker`
     commands you typed. Why not write the logic into the workflow itself?
@@ -1088,8 +1086,8 @@ add a human approval before the deploy.
         ends with `ERROR: (gcloud.run.jobs.execute) The execution failed.` and a link to the execution in the Cloud
         console, whose logs show pandera's report: which check failed for which rows. `train`, `gate` and `promote`
         are skipped, so nothing is trained on the bad batch, and the run's summary says what to do. The fix is the
-        one from the loop by hand: a reviewed `drop` or `relabel` rule in `silver_rules.csv`, keyed on the image's path
-        in bronze, then a new pipeline image and an updated job. Bronze itself is never edited, so `bronze.dvc` doesn't
+        one from the loop by hand: a reviewed `drop` or `relabel` rule in `data_rules.csv`, keyed on the image's path
+        in `raw/`, then a new pipeline image and an updated job. `raw/` itself is never edited, so `raw.dvc` doesn't
         change and no run starts by itself. Once the job has the rule, run the loop again from the *Actions* tab: *Run
         workflow*.
 
@@ -1115,7 +1113,7 @@ add a human approval before the deploy.
         GitHub Enterprise. `rps-loop` holds only code and configuration (that is what `.gitignore` was for), so you can
         make it public for this part: `gh repo edit --visibility public --accept-visibility-change-consequences`. Anyone
         can then read the code and the logs of the workflow runs, which show your project's id and bucket names, but not
-        the values of the secrets. `bronze.dvc` lists the names of your images, but nobody can open them without access
+        the values of the secrets. `raw.dvc` lists the names of your images, but nobody can open them without access
         to the bucket. Only people with write access can start the workflow. If you keep the repository private, you
         can't add the reviewer: read along.
 
@@ -1149,9 +1147,9 @@ add a human approval before the deploy.
         live model, the size of the holdout set, and a link to the W&B evaluate run. In W&B, look past the one number:
         the accuracy per class and the photos the candidate gets wrong that the live model got right. A candidate that
         gains on paper and rock but loses scissors may not be what you want. Follow the candidate's lineage to the
-        gold artifact and the batches in it, and look at a few of the new labels: a careless labelling session shows
-        up here first. Check that the CGI test accuracy didn't collapse, unless you decided that it doesn't matter.
-        Also check the time: nobody watches a deploy that goes out just before the weekend.
+        `rps-processed` artifact and the batches in it, and look at a few of the new labels: a careless labelling
+        session shows up here first. Check that the CGI test accuracy didn't collapse, unless you decided that it
+        doesn't matter. Also check the time: nobody watches a deploy that goes out just before the weekend.
 
 14. What does the gate cost you? Which of the two versions would you keep?
 
@@ -1186,7 +1184,7 @@ add a human approval before the deploy.
 
     Take another 15 to 30 photos of your hand, about as many per class, in places and light you haven't used yet, and
     put them in a new folder `my_photos/pass-2/`. Don't reuse photos you already sent: the same photo gives the same
-    stored image, which `label_batch.py` skips: it is already in bronze, and adds nothing. Replay only the new
+    stored image, which `label_batch.py` skips: it is already in `raw/`, and adds nothing. Replay only the new
     folder to the API, which now serves the model you promoted, and look at the drift job's result on your
     dashboard after its next run:
 
@@ -1205,7 +1203,7 @@ add a human approval before the deploy.
         The window's records carry the new model version, and the drift job compares them with the reference of that
         version: `reference-features/<version>.npz` in the bucket, which the training job wrote when it trained the
         candidate, so it was there the moment the model went live. Its reference data is the candidate's training
-        data: the gold train split, with your labelled photos in it.
+        data: the processed train split, with your labelled photos in it.
 
         Not everything moves. The PSI of the predicted classes falls back towards stable: the old model put most photos
         into one class, and the new one spreads them over the three classes as the reference does. The mean confidence
@@ -1225,7 +1223,7 @@ add a human approval before the deploy.
         --batch batch-003 --data-root $DATA_ROOT
     # label the batch in Label Studio, then:
     uv run python export_labels.py --batch batch-003 --data-root $DATA_ROOT
-    uv run dvc update --no-download bronze.dvc
+    uv run dvc update --no-download raw.dvc
     git commit -am "Add labels for batch-003" && git push
     ```
 
@@ -1244,23 +1242,24 @@ add a human approval before the deploy.
         on `MIN_GAIN`: a gain smaller than that is kept out on purpose. On 30 holdout photos, a difference of one or
         two photos is noise.
 
-        `dvc update` records any change in `bronze/`, also a batch without labels. Had you pushed after landing, the
+        `dvc update` records any change in `raw/`, also a batch without labels. Had you pushed after landing, the
         workflow would have started, skipped `batch-003` as a pending batch, and trained for half an hour on the same
-        gold as before.
+        data as before.
 
-        In this pass no code changed. The only commit is the new version of the data, and `git log bronze.dvc` now
+        In this pass no code changed. The only commit is the new version of the data, and `git log raw.dvc` now
         shows which data started which run.
 
 In this module, a person records the new version of the data and pushes it. That keeps the loop in git: every run starts
-from a commit that says which data it is about, and no extra credential is needed. In production, the trigger often lives
-where the data lands, inside Google Cloud. [Eventarc](https://docs.cloud.google.com/eventarc/docs) turns events in your
-project into calls: when an object is created in the data bucket (the event `google.cloud.storage.object.v1.finalized`),
-it can call a Cloud Run service or start a Workflows execution, which can in turn run the `rps-pipeline` job and the
-Vertex AI job. A label snapshot written by any tool then starts the loop, with nobody at a laptop. The cost is that the
-trigger fires for every object in the bucket, so the target has to pick out `bronze/labels/<batch>/labels.csv` itself,
-and the loop's logic moves from a workflow file you can read in your repository into cloud resources you configure with
-`gcloud`. Start the loop from a `.dvc` file when it already lives in GitHub Actions next to your code and your tests, and
-from Eventarc when the data is written by systems you don't control and nobody should have to push.
+from a commit that says which data it is about, and no extra credential is needed. In production, the trigger often
+lives where the data lands, inside Google Cloud. [Eventarc](https://docs.cloud.google.com/eventarc/docs) turns events in
+your project into calls: when an object is created in the data bucket (the event
+`google.cloud.storage.object.v1.finalized`), it can call a Cloud Run service or start a Workflows execution, which can
+in turn run the `rps-pipeline` job and the Vertex AI job. A label snapshot written by any tool then starts the loop,
+with nobody at a laptop. The cost is that the trigger fires for every object in the bucket, so the target has to pick
+out `raw/labels/<batch>/labels.csv` itself, and the loop's logic moves from a workflow file you can read in your
+repository into cloud resources you configure with `gcloud`. Start the loop from a `.dvc` file when it already lives in
+GitHub Actions next to your code and your tests, and from Eventarc when the data is written by systems you don't control
+and nobody should have to push.
 
 The deploy in this module is an **outright revision swap**: `gcloud run deploy` starts a new revision with the
 candidate model, and as soon as it is ready, it gets all the traffic. If the candidate is worse on real traffic in a
@@ -1306,7 +1305,7 @@ To apply this to your project, do these in project time, not during the module:
     export DEPLOYER=loop-deployer@$PROJECT.iam.gserviceaccount.com
     gcloud run jobs delete rps-pipeline --region=$REGION
     gcloud ai custom-jobs list --region=$REGION     # they stop by themselves: check that none is still running
-    gcloud storage rm --recursive gs://$PROJECT-data     # bronze, silver, gold, holdout, evaluations, all versions
+    gcloud storage rm --recursive gs://$PROJECT-data     # raw, processed, holdout, evaluations, all versions
     gcloud secrets delete wandb-api-key
     gcloud projects remove-iam-policy-binding $PROJECT --member=serviceAccount:$DEPLOYER --role=roles/run.developer
     gcloud projects remove-iam-policy-binding $PROJECT --member=serviceAccount:$DEPLOYER --role=roles/aiplatform.user

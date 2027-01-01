@@ -64,10 +64,10 @@ Monitoring tells you that the model needs new training data. The loop is how tha
 </figure>
 
 The deployed model stores a **production window**, the requests it answered in a time span. Part of the window becomes
-a new batch in `bronze/`, the raw data, and a human labels it. A data pipeline rebuilds the training data from all
+a new batch in `raw/`, the raw data, and a human labels it. A data pipeline rebuilds the training data from all
 labelled batches, a candidate model is trained on its output and compared with the live model on a fixed holdout set,
 and a promotion gate decides whether the candidate replaces the live model. You run the loop by hand first. Then you
-track `bronze/` with [DVC](../s2_organisation_and_version_control/dvc.md), so that a changed `.dvc` file starts the same
+track `raw/` with [DVC](../s2_organisation_and_version_control/dvc.md), so that a changed `.dvc` file starts the same
 steps in a GitHub Actions workflow, which waits for a human approval before it deploys. The optional
 [Deployment testing](deployment_testing.md) module shows how to roll out the candidate more carefully than an outright
 swap.

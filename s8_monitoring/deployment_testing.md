@@ -127,7 +127,7 @@ flowchart LR
         We send `photos/holdout` as traffic and measure how often each model is right. If the candidate had been
         trained on those photos, we would measure how well it remembers its training data instead of how well it works
         on new photos, and the candidate would look better than it is. The holdout set in Closing the loop never enters
-        `bronze/` for the same reason.
+        `raw/` for the same reason.
 
 2. Create the two checkpoints:
 
