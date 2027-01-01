@@ -267,9 +267,9 @@ through code.
 ### ❔ Exercises
 
 When we did the exercises on [data version control](../s2_organisation_and_version_control/dvc.md), we made `dvc` store
-our data in a folder on our own laptop. A big limitation of this is that nothing else can get to the data: not the people
-you work with, not GitHub Actions and not the machines we use in the cloud. In these exercises we therefore move the data
-from the folder to a bucket that all of them can reach.
+our data in a folder on our own laptop. A big limitation of this is that nothing else can get to the data: not the
+people you work with, not GitHub Actions and not the machines we use in the cloud. In these exercises we therefore move
+the data from the folder to a bucket that all of them can reach.
 
 We are going to follow the instructions from this
 [page](https://dvc.org/doc/user-guide/data-management/remote-storage/google-cloud-storage)
@@ -324,10 +324,38 @@ We are going to follow the instructions from this
     uv run dvc remote modify remote_storage version_aware true
     ```
 
-    This will change the default way that `dvc` handles data. Instead of just storing the latest version of the data as
-    [content-addressable storage](https://dvc.org/doc/user-guide/project-structure/internal-files#structure-of-the-cache-directory),
-    it will now store the data as it looks in our local repository, which allows us to not only use `dvc` to download
-    our data.
+    The box below explains what this does, and why you want it.
+
+    !!! info "What does `version_aware` do?"
+
+        By default, `dvc` stores your data as
+        [content-addressable storage](https://dvc.org/doc/user-guide/project-structure/internal-files#structure-of-the-cache-directory),
+        like in the `dvc_storage` folder: every file is named after a hash of its content, and only `dvc` can tell which
+        file is which. With `version_aware`, the files in the bucket have the same names and folders as on your laptop,
+        and the bucket's own object versioning keeps the old versions:
+
+        ```txt
+        default:        gs://<bucket-name>/files/md5/5b/bf5a52328e7439ae6e719dfe712200
+        version_aware:  gs://<bucket-name>/data/processed/train_images.pt
+        ```
+
+        The advantage is that you can also get the data without `dvc`. A training job in the cloud then needs neither
+        `dvc` nor your git repository, only access to the bucket:
+
+        ```bash
+        gcloud storage cp -r gs://<bucket-name>/data/processed .
+        ```
+
+        Later in this module, you will see that Vertex AI can even read the files directly, as if the bucket was a local
+        folder.
+
+        Two things to be aware of:
+
+        * Without `dvc`, you get the newest version of every file, whatever version of your code you have checked out.
+            Files that you have deleted from your data are also still there. Use `dvc pull` when you need exactly the
+            version that belongs to a commit.
+        * It is slow when you have many small files, because `dvc` looks up the version of each file, one at a time. If
+            you only use the data through `dvc`, you are better off without it.
 
 5. The above command will change the `.dvc/config` file. `git add` and `git commit` the changes to that file.
     Finally, push data to the cloud.
@@ -365,8 +393,8 @@ We are going to follow the instructions from this
     From now on, the order when your data changes is `dvc add`, `dvc push`, `git add data.dvc`, `git commit` and
     `git push`.
 
-7. Finally, make sure that you can pull the data from the bucket. The easiest way to see this is to act as someone new on
-    the project: clone your repository from GitHub into another folder, and pull the data there.
+7. Finally, make sure that you can pull the data from the bucket. The easiest way to see this is to act as someone new
+    on the project: clone your repository from GitHub into another folder, and pull the data there.
 
     ```bash
     cd ..
@@ -385,9 +413,9 @@ We are going to follow the instructions from this
 
     ??? success "Solution"
 
-        From the folder on your laptop. The `.dvc/config` file is part of the git history, so with `v1.0` checked out the
-        default remote is still `storage`. That works on your laptop as long as you keep the `dvc_storage` folder, but
-        nobody else can get that data. Only the versions that you push to the bucket from now on are available for
+        From the folder on your laptop. The `.dvc/config` file is part of the git history, so with `v1.0` checked out
+        the default remote is still `storage`. That works on your laptop as long as you keep the `dvc_storage` folder,
+        but nobody else can get that data. Only the versions that you push to the bucket from now on are available for
         everyone. In a real project you would therefore set up shared storage before you make the first version.
 
 This setup should work when trying to access the data from your laptop, which we authenticated in the previous
@@ -1029,6 +1057,9 @@ models, and then use other services for other parts of our pipeline.
         # writing to a bucket using mounted file system
         torch.save(data, '/gcs/<my-bucket-name>/data.pt')
         ```
+
+        If you pushed your data with `version_aware`, your processed data is in
+        `/gcs/<my-bucket-name>/data/processed/`.
 
         should speed up the training process a bit.
 
