@@ -1,0 +1,32 @@
+diff --git a/split_data.py b/split_data.py
+new file mode 100644
+index 0000000..d4a41f4
+--- /dev/null
++++ b/split_data.py
+@@ -0,0 +1,26 @@
++"""Split the images into a training and a test set."""
++
++import torch
++
++
++def split_data(
++    images: torch.Tensor, target: torch.Tensor, test_fraction: float = 0.2, seed: int = 42
++) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
++    """Normalize the images and split them into a training and a test set.
++
++    Args:
++        images: The images as uint8, with shape [N, 3, H, W].
++        target: The label of each image, with shape [N].
++        test_fraction: How large a part of the images goes into the test set.
++        seed: Seed for the random split.
++
++    Returns:
++        Training images, training labels, test images and test labels.
++    """
++    images = images.float() / 255
++    images = (images - images.mean()) / images.std()
++
++    indices = torch.randperm(len(images), generator=torch.Generator().manual_seed(seed))
++    n_test = int(test_fraction * len(images))
++    test, train = indices[:n_test], indices[n_test:]
++    return images[train], target[train], images[test], target[test]
