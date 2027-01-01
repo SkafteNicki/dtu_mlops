@@ -1,0 +1,17 @@
+# Prometheus on the VM scrapes the two revisions of one Cloud Run service through their tag URLs.
+# A tag URL always reaches the same revision, so each target is one revision with one instance (min = max = 1),
+# however the service's traffic is split. Scraping the service URL instead would hit a random revision.
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: api
+    scheme: https
+    static_configs:
+      # TODO: the host names of your two tag URLs, without https:// (gcloud run services describe ...)
+      - targets: ["stable---<your-service>.run.app"]
+        labels:
+          variant: stable
+      - targets: ["canary---<your-service>.run.app"]
+        labels:
+          variant: canary
