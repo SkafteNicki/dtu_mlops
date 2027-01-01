@@ -42,14 +42,10 @@ it. The module builds on the GitHub Actions module, and you work in the reposito
 
 The commands in this module are for opencode version 2 and were tested with version 2.7.0. The ideas are the same in
 other harnesses, and the table in [Setting up a coding agent](../s1_development_environment/coding_agent.md) translates
-the commands. The difference is mostly how the agent logs in when it runs in GitHub Actions:
-
-* **Gemini CLI** has an official [action](https://github.com/google-github-actions/run-gemini-cli). It needs an API key
-    (`GEMINI_API_KEY`), since you cannot use the free sign-in with your Google account there.
-* **Claude Code** also has an official [action](https://github.com/anthropics/claude-code-action), which needs an API
-    key from Anthropic.
-* **GitHub Copilot** has [code review](https://docs.github.com/en/copilot/concepts/agents/code-review) built into
-    GitHub, so you do not need a workflow, but you need a paid plan.
+the commands. In GitHub Actions, [Gemini CLI](https://github.com/google-github-actions/run-gemini-cli) and [Claude
+Code](https://github.com/anthropics/claude-code-action) need an API key (Gemini's free sign-in does not work there).
+GitHub Copilot has [code review](https://docs.github.com/en/copilot/concepts/agents/code-review) built in, but it
+needs a paid plan.
 
 ## What makes a good review bot?
 
@@ -129,21 +125,7 @@ not need an account or a key. You can choose another model, and you should if De
         Communication is not cut completely, since whatever the agent answers is posted as a comment. This is one more
         reason to keep secrets out of what it can read.
 
-3. Check that opencode uses these permissions, without asking the agent:
-
-    ```bash
-    opencode debug agents --standalone
-    ```
-
-    Find the agent called `reviewer`. The list starts with the built-in rules, where everything is allowed. Why is
-    `shell` still denied?
-
-    ??? success "Solution"
-
-        Because the last rule that matches wins. Our `deny` rule for everything comes after the built-in rules, and none
-        of the rules after it allow `shell`.
-
-4. Now we need something to review. Copy the file `bug.diff` from the same folder to the root of your project. It is a
+3. Now we need something to review. Copy the file `bug.diff` from the same folder to the root of your project. It is a
     *diff*, meaning a description of a change, and this one adds a new file with a function that splits a dataset:
 
     ??? example "`bug.diff`"
@@ -161,7 +143,7 @@ not need an account or a key. You can choose another model, and you should if De
         means that the training images contain information about the test set. The split should come first, and the mean
         and standard deviation should be calculated from the training images only.
 
-5. Add the change to your project and let the agent review it:
+4. Add the change to your project and let the agent review it:
 
     ```bash
     git apply bug.diff
@@ -176,27 +158,7 @@ not need an account or a key. You can choose another model, and you should if De
         The bug is on line 21. In our tests, the agent found it every time. Some of the reviews also had a second
         finding, e.g., that the new function has no tests.
 
-    !!! note "If the agent cannot find the line"
-
-        Remember the `git apply` command. If `split_data.py` is not in your project, the agent can only count the lines
-        in the diff, and then it is easily off by one.
-
-6. Let's make the skill your own. Say that you always write tests in a separate pull request, so you do not want to hear
-    about missing tests. Add a line about this under *What not to flag* in `SKILL.md` and run the review again. Is the
-    bug still reported, and has the agent stopped mentioning tests?
-
-    ??? success "Solution"
-
-        For example:
-
-        ```markdown
-        - Missing tests. We write them in a separate pull request.
-        ```
-
-        With this line, the agent only reported the bug in our tests. If you do want to hear about missing tests, remove
-        the line again.
-
-7. Clean up, such that only the skill and the agent are left, and commit them:
+5. Clean up, such that only the skill and the agent are left, and commit them:
 
     ```bash
     rm bug.diff split_data.py review.md
@@ -218,13 +180,12 @@ everything, but then a hidden instruction in the code could make it use that tok
 that can write to your repository do not listen to a model, and the step with the model cannot write to your repository.
 
 **What about forks?** In an open-source project, most pull requests come from people without write access, who make the
-change in their own copy of the repository (a *fork*). GitHub only gives such a pull request a token that can read,
-since anyone could otherwise change the workflow to do damage. Our bot needs to write a comment, so it has to skip them.
-If you search for a solution, you will find the trigger `pull_request_target`, which does give write access, and also
-access to the secrets of your repository. Do not use it for this. The agent would then read text from a stranger in a
-job with secrets and write access, and the lethal trifecta is complete. It is so easy to get wrong that GitHub [blocks
-the trigger by default](https://github.blog/changelog/2026-11-02-pull_request_target-blocked-by-default-december-2) in
-public repositories since December 2026.
+change in their own copy of the repository (a *fork*). GitHub gives such a pull request a token that can only read, and
+none of your secrets, so our bot has to skip them. If you search for a solution, you will find the trigger
+`pull_request_target`, which gives both write access and your secrets. Do not use it: the agent would then read text
+from a stranger in the same job, and the lethal trifecta is complete. GitHub even [blocks it by
+default](https://github.blog/changelog/2026-11-02-pull_request_target-blocked-by-default-december-2) in public
+repositories since December 2026.
 
 ### ❔ Exercises
 
@@ -286,15 +247,7 @@ public repositories since December 2026.
 
 4. Commit the workflow, push the branch and open a pull request. Since the workflow is part of the pull request, the bot
     should already review this one. Check that the workflow is green in the *Actions* tab and that the comment has
-    appeared.
-
-5. Merge the pull request when you are happy with it. The bot should not be one of the required status checks in your
-    branch protection rules. Why not?
-
-    ??? success "Solution"
-
-        Because you would not be able to merge anything when the free model is down. The tests give the same answer
-        every time, so it makes sense to require them, but the review is only advice.
+    appeared, and then merge it.
 
 ## Testing the bot
 
@@ -348,18 +301,13 @@ can fail: it misses a real bug, or it complains about code that is fine. Let's t
         wording or another model may give another result, and this is why the bot only gives advice and has so few
         permissions.
 
-6. (Optional) Review a pull request from someone in your group yourself *before* you look at the comment from the bot.
-    What did both of you find, what did only you find, and what did only the bot find?
-
 ## Review bots in the real world
 
 Your bot is small, but it works in the same way as the larger ones. If you want to see how others do it:
 
 * The course has its own bot, which reviews all changes to the material you are reading. The
     [workflow](https://github.com/SkafteNicki/dtu_mlops/blob/main/.github/workflows/ocr_review.yaml) uses [Open Code
-    Review](https://github.com/alibaba/open-code-review), and an [earlier
-    version](https://github.com/SkafteNicki/dtu_mlops/blob/f68a3675/.github/workflows/opencode_review.yaml) used
-    opencode like you do.
+    Review](https://github.com/alibaba/open-code-review).
 * [PR-Agent](https://github.com/The-PR-Agent/pr-agent) is a popular open-source bot that you can add to a repository
     instead of writing your own.
 
@@ -373,24 +321,15 @@ Your bot is small, but it works in the same way as the larger ones. If you want 
         `pull_request_target`, the workflow gets both write access and the secrets, while the agent reads text that
         anyone on the internet could have written. This is the lethal trifecta.
 
-2. Why does the agent not post the comment itself?
-
-    ??? success "Solution"
-
-        It would need the GitHub token and a tool that can use it, e.g., the shell. An instruction hidden in the code
-        could then make the agent do something else with them. When the workflow posts the comment, the worst a hidden
-        instruction can do is to change the text of the comment.
-
-3. The bot gets its previous review together with the new changes. What does this solve, and what can go wrong?
+2. The bot gets its previous review together with the new changes. What does this solve, and what can go wrong?
 
     ??? success "Solution"
 
         The agent starts from zero every time it runs. Without the previous review, it cannot check whether its findings
-        have been fixed, and you may get a completely new list for every push. The risk is that the agent trusts the old
-        review too much: it may repeat a finding that was wrong from the beginning, or look less carefully for new
-        problems.
+        have been fixed, and you may get a completely new list for every push. The risk is that it trusts the old review
+        too much and repeats a finding that was wrong from the beginning.
 
-4. What did your coding agent get wrong in the workflow, and how did you find out?
+3. What did your coding agent get wrong in the workflow, and how did you find out?
 
     ??? success "Solution"
 
