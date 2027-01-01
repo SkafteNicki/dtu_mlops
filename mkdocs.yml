@@ -7,6 +7,7 @@ exclude_docs: |
   docs/adr/
   GLOSSARY.md
   s3_reproducibility/exercise_files/agent_safety/
+  s5_continuous_integration/exercise_files/agent_review_bot/
 repo_url: https://github.com/SkafteNicki/dtu_mlops
 edit_uri: edit/main/
 copyright: Copyright &copy; 2021 - 2026 Nicki Skafte Detlefsen
@@ -143,6 +144,7 @@ nav:
     - M13 - GitHub Actions: s5_continuous_integration/github_actions.md
     - O5 - Pre-commit: s5_continuous_integration/pre_commit.md
     - O6 - Continuous Machine Learning: s5_continuous_integration/cml.md
+    - A6 - Agent review bot: s5_continuous_integration/agent_review_bot.md
   - S6 - The cloud 🌐:
     - s6_the_cloud/README.md
     - M14 - Cloud Setup: s6_the_cloud/cloud_setup.md

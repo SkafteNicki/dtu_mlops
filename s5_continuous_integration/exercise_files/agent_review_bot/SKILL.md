@@ -32,11 +32,10 @@ still there, and leave it out if it is fixed.
 
 ## Output format
 
-Write only the comment, with no text before or after it. If there is nothing to flag, the comment is exactly:
+Write only the comment, with no text before or after it. Start with a summary of what the pull request does, in one or
+two sentences. Then write the number of findings and a list of at most 5, with the most serious first:
 
-    **No issues found**
-
-Otherwise, write the number of findings followed by a list of at most 5, with the most serious first:
+    **Summary:** what the pull request does.
 
     **Findings: 2**
 
@@ -47,3 +46,7 @@ Otherwise, write the number of findings followed by a list of at most 5, with th
 
 Use 🔴 for something that must be fixed before merging and 🟡 for something that should be fixed. Open the file to find
 the correct line number.
+
+If there is nothing to flag, write this after the summary instead of the findings:
+
+    **No issues found**
