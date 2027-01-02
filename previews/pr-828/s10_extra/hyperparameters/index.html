@@ -2202,6 +2202,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#knowledge-check" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧠 Knowledge check
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2419,6 +2430,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#knowledge-check" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧠 Knowledge check
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2458,234 +2480,503 @@
 <div class="admonition info">
 <p class="admonition-title">Optional Module</p>
 </div>
-<div class="admonition warning">
-<p class="admonition-title">Outdated module</p>
-<p>This module has not been updated for a long time and therefore some functionality of Optuna, which is used in these
-exercises, may not be included. If you have completed the module on
-<a href="../../s4_debugging_and_logging/logging/">Weights &amp; Biases</a> then we highly recommend instead using their sweep
-functionality.</p>
-</div>
-<p>Hyperparameter optimization is not a new idea within machine learning but have somewhat seen a renaissance with
-the uprise of deep learning. This can mainly be attributed to the following:</p>
+<p>Hyperparameter optimization is not a new idea, but it has become more important with the rise of deep learning. There
+are two main reasons for this:</p>
 <ul>
-<li>Trying to beat state-of-the-art often comes down to very small differences in performance, and hyperparameter
-    optimization can help squeeze out a bit more</li>
-<li>Deep learning models are in general not that robust towards the choice of hyperparameter so choosing the wrong set
-    may lead to a model that does not work</li>
+<li>State-of-the-art results often come down to very small differences in performance, and good hyperparameters can help
+    squeeze out a bit more</li>
+<li>Deep learning models can be sensitive to the choice of hyperparameters, so a bad choice may lead to a model that does
+    not work at all</li>
 </ul>
-<p>However the problem with doing hyperparameter optimization of a deep learning models is that it can take over a
-week to train a single model. In most cases we therefore cannot do a full grid search of all hyperparameter
-combinations to get the best model. Instead we have to do some tricks that will help us speed up our searching.
-In these exercises we are going to be integrating <a href="https://optuna.readthedocs.io/en/stable/index.html">optuna</a> into
-our different models, that will provide the tools for speeding up our search.</p>
+<p>The problem is that training a single deep learning model can take days or even weeks, so we can rarely afford to try
+every combination. We need a smarter way to search.</p>
+<p>In this module we are going to use <a href="https://optuna.readthedocs.io/en/stable/index.html">Optuna</a>, a framework for
+exactly that. It looks at the results so far to decide which values to try next, which is known as Bayesian
+optimization, and it can stop a bad training run early. <a href="../../s4_debugging_and_logging/logging/">Weights &amp; Biases</a> has a
+similar feature called sweeps, while <a href="https://mlflow.org/">MLflow</a> has no native search engine and is therefore often
+combined with Optuna.</p>
+<p>Keep in mind that hyperparameter optimization will not fix bad data or a bug in your code. It is best saved for one of
+the last steps, when you already have a model that works and want to gain a little extra performance.</p>
 <figure>
 <p><a class="glightbox" href="../figures/hyperparameters_meme.jpg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/hyperparameters_meme.jpg" width="500" /></a></p>
 </figure>
-<p>It should be noted that a lot of deep learning models does not optimize every hyperparameter that is included
-in the model but instead relies on heuristic guidelines ("rule of thumb") based on what seems to be working
-in general e.g. a learning rate of 0.01 seems to work great with the Adam optimizer. That said, these rules
-probably only apply to 80% of deep learning model, whereas for the last 20% the recommendations may be suboptimal
-Here is a great <a href="https://jeffmacaluso.github.io/post/DeepLearningRulesOfThumb/">site</a> that has collected an
-extensive list of these recommendations, taken from the excellent <a href="https://www.deeplearningbook.org/">deep learning</a>
-book by Ian Goodfellow, Yoshua Bengio and Aaron Courville.</p>
-<p>In practice, I recommend trying to identify (through experimentation) which hyperparameters that are important for
-the performance of your model and then spend your computational budget trying to optimize them while setting the
-rest to a "recommended value".</p>
+<p>You rarely need to optimize every hyperparameter either. Many of them have a good rule of thumb, e.g. a learning rate
+of 0.001 for the Adam optimizer. This <a href="https://jeffmacaluso.github.io/post/DeepLearningRulesOfThumb/">site</a> has
+collected an extensive list of them, taken from the excellent <a href="https://www.deeplearningbook.org/">deep learning</a> book
+by Ian Goodfellow, Yoshua Bengio and Aaron Courville. In practice, I recommend finding out which hyperparameters matter
+the most for your model and problem, and spending your time on those.</p>
 <h2 id="exercises">❔ Exercises</h2>
 <p><a class="md-button" href="https://github.com/SkafteNicki/dtu_mlops/tree/main/s10_extra/exercise_files">Exercise files</a></p>
 <ol>
 <li>
-<p>Start by installing optuna:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uv<span class="w"> </span>add<span class="w"> </span>optuna
+<p>Start by installing Optuna. We also need <code>plotly</code>, which Optuna uses to make plots, <code>datasets</code> to download our
+    images, and <code>matplotlib</code>. You should already have PyTorch and torchvision from the earlier modules.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uv<span class="w"> </span>add<span class="w"> </span>optuna<span class="w"> </span>plotly<span class="w"> </span>datasets<span class="w"> </span>matplotlib
 </span></code></pre></div>
 </li>
 <li>
-<p>Initially we will look at the <code>cross_validate.py</code> file. It implements simple K-fold cross validation of
-    a random forest on the sklearn digits dataset (a subset of MNIST). Look over the script and try to run it.</p>
-</li>
-<li>
-<p>We will now try to write the same code in optuna. Please note that the script have a variable <code>OPTUNA=False</code>
-    that you can use to change what part of the code should run. The three main concepts of optuna is</p>
+<p>Before we use Optuna, let's look at the problem it solves. The <code>train_cifar.py</code> script trains a small convolutional
+    network to recognize what is in a photo, e.g. a cat, a truck or a ship. The photos come from
+    <a href="https://huggingface.co/datasets/uoft-cs/cifar10">CIFAR-10</a>, which has ten classes and images of only 32 x 32
+    pixels. To keep the training short, the script downloads just 10,000 of the 60,000 images (the official test set)
+    and makes its own split. It trains on 2,000 of them, uses another 2,000 as a validation set, and leaves the rest for
+    testing at the end.</p>
+<p><figure markdown>
+<a class="glightbox" href="../figures/hyperparameters_cifar10.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/hyperparameters_cifar10.png" width="800" /></a>
+<figcaption>
+Three of the training images from each class. Some of them are hard to recognize, even for a human.
+</figcaption>
+</figure></p>
+<p>The script does a <em>grid search</em>, meaning that it trains the convolutional network once for every combination of the
+values we give it. We search over two hyperparameters:</p>
 <ul>
-<li>
-<p>A trial: a single experiment</p>
-</li>
-<li>
-<p>A study: a collection of trials</p>
-</li>
-<li>
-<p>The objective: function to determine how "good" a trial is</p>
-</li>
+<li>The learning rate: how big a step the network takes each time it updates its weights.</li>
+<li>The number of channels: how many filters each convolutional layer has, i.e. how much room the network has to
+    learn patterns.</li>
 </ul>
-<p>Lets start by writing the objective function, which we have already started in the script. For now you do
-not need to care about the <code>trial</code> argument, just assume that it contains the hyperparameters needed to
-define your random forest model. The output of the objective function should be a single number that we
-want to optimize. (HINT: did you remember to do K-fold crossvalidation inside your objective function?)</p>
-</li>
-<li>
-<p>Next lets focus on the trial. Inside the <code>objective</code> function the trial should be used to suggest what
-    parameters to use next. Take a look at the documentation for
-    <a href="https://optuna.readthedocs.io/en/stable/reference/generated/optuna.trial.Trial.html">trial</a> or take a look at
-    the <a href="https://optuna.org/#code_examples">code examples</a> and figure out how to define the hyperparameter of the model.</p>
-</li>
-<li>
-<p>Finally lets launch a study. It can be as simple as</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">study</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">create_study</span><span class="p">()</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">study</span><span class="o">.</span><span class="n">optimize</span><span class="p">(</span><span class="n">objective</span><span class="p">,</span> <span class="n">n_trials</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
-</span></code></pre></div>
-<p>but lets play around a bit with it:</p>
+<p>We try five values for each of them, which gives a grid of combinations.</p>
 <ol>
 <li>
-<p>By default the <code>.optimize</code> method will minimize the objective (by definition the optimum of an objective
-    function is at its minimum). Is the score your objective function is returning something that should
-    be minimized? If not, a simple solution is to put a <code>-</code> in front of the metric. However, look through
-    the documentation on how to change the <strong>direction</strong> of the optimization.</p>
+<p>Look over the script and run it. It takes a minute or two without a GPU. How many times is the network trained,
+    and which combination is the best?</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>uv<span class="w"> </span>run<span class="w"> </span>train_cifar.py
+</span></code></pre></div>
+<details class="success">
+<summary>Solution</summary>
+<p>The network is trained 5 x 5 = 25 times. The best combination should be a learning rate of 0.001 and 64
+channels, with an accuracy of around 49%. That may not sound like much, but guessing between ten classes
+only gives 10%, and we train on very few images.</p>
+</details>
 </li>
 <li>
-<p>Optuna will by default do Bayesian optimization when sampling the hyperparameters (using the
-    tree-structured Parzen estimator (TPE) for suggesting new trials). However, since this example is quite
-    simple, we can actually perform a full grid search. How would you do this in Optuna?</p>
+<p>The script also saves a heatmap of all the results in <code>grid_search.png</code>. What happens when the learning rate is
+    very small or very large? Is a larger network always better?</p>
+<details class="success">
+<summary>Solution</summary>
+<p>With the smallest learning rate the network hardly learns anything in 10 epochs, and with the largest one it
+does not learn at all and just guesses. In between, a larger network is usually better, but not always. With
+a learning rate of 0.01 the largest network does worse than the smaller ones. The best value of one
+hyperparameter therefore depends on the others, so we cannot just tune them one at a time.</p>
+<p>The best network also has the most channels we tried, so an even larger one might do better. You would then
+normally widen the search.</p>
+</details>
 </li>
 <li>
-<p>Compare the performance of a single optuna run using Bayesian optimization with <code>n_trials=10</code> with a
-    exhaustive grid search that have search through all hyperparameters. What is the performance/time
-    trade-off for these two solutions?</p>
+<p>The network has four more tunable hyperparameters: <code>dropout</code>, <code>batch_size</code>, <code>activation</code> and <code>batch_norm</code>. How
+    many times would we need to train the network if we also tried five values for each of the first three, and
+    <code>batch_norm</code> both on and off? How much longer would that take than the grid search you just ran?</p>
+<details class="success">
+<summary>Solution</summary>
+<p>It would take 5 x 5 x 5 x 5 x 5 x 2 = 6,250 training runs, so 250 times longer. If your grid search took one
+minute, this one would take more than four hours, and for a model that takes five minutes to train it would
+be three weeks. We therefore need a way to search that does not try everything.</p>
+</details>
 </li>
 </ol>
 </li>
 <li>
-<p>In addition to doing Bayesian optimization, the other great part about Optuna is that it have native support
-    for <strong>Pruning</strong> unpromising trials. Pruning refers to the user stopping trials for hyperparameter combinations
-    that does not seem to lead anywhere. You may have learning rate that is so high that training is diverging or
-    a neural network with too many parameters so it is just overfitting to the training data. This however begs the
-    question: what constitutes an unpromising trial? This is up to you to define based on prior experimentation.</p>
+<p>Now let's see if Optuna can do better with the same number of training runs. There are three concepts you need to
+    know:</p>
+<ul>
+<li>A <em>trial</em> is a single training of the network with one set of hyperparameters.</li>
+<li>A <em>study</em> is the whole search, meaning a collection of trials.</li>
+<li>The <em>objective</em> is a function that takes a trial and returns the number we want to optimize, in our case the
+    accuracy on the validation set.</li>
+</ul>
+<p>From now on you are going to work with three files, which need to be in the same folder:</p>
+<ul>
+<li><code>train_cifar.py</code>: the script you just ran. We use its <code>train</code> function, and you are going to change it when we get
+    to pruning.</li>
+<li><code>optuna_cifar.py</code>: your searches with Optuna go here. We have already started on the objective function.</li>
+<li><code>plot_cifar.py</code>: we use this one at the end, to look at a search that you have saved.</li>
+</ul>
+<p>Later in the exercise, you can comment out the searches you no longer need, so you do not have to wait for them
+again.</p>
 <ol>
 <li>
-<p>Start by looking at the <code>fashion_trainer.py</code> script. It's a simple classification network for classifying
-    images in the <a href="https://github.com/zalandoresearch/fashion-mnist">FashionMNIST</a> dataset. Run the script
-    with the default hyperparameters to get a feeling of how the training should be progressing.
-    Note down the performance on the test set.</p>
+<p>Fill in the two blanks in the objective function in <code>optuna_cifar.py</code>. They should ask the trial for a learning
+    rate between 0.00001 and 0.1 and a number of channels between 4 and 64. Look through the documentation of the
+    <a href="https://optuna.readthedocs.io/en/stable/reference/generated/optuna.trial.Trial.html">trial</a> to find out how to
+    ask for a number.</p>
+<details class="success">
+<summary>Solution</summary>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">optuna</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">train_cifar</span><span class="w"> </span><span class="kn">import</span> <span class="n">train</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="k">def</span><span class="w"> </span><span class="nf">objective</span><span class="p">(</span><span class="n">trial</span><span class="p">:</span> <span class="n">optuna</span><span class="o">.</span><span class="n">Trial</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">    </span><span class="sd">"""Objective function for Optuna to optimize."""</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="n">lr</span> <span class="o">=</span> <span class="n">trial</span><span class="o">.</span><span class="n">suggest_float</span><span class="p">(</span><span class="s2">"lr"</span><span class="p">,</span> <span class="mf">1e-5</span><span class="p">,</span> <span class="mf">1e-1</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="n">channels</span> <span class="o">=</span> <span class="n">trial</span><span class="o">.</span><span class="n">suggest_int</span><span class="p">(</span><span class="s2">"channels"</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">64</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="k">return</span> <span class="n">train</span><span class="p">(</span><span class="n">lr</span><span class="o">=</span><span class="n">lr</span><span class="p">,</span> <span class="n">channels</span><span class="o">=</span><span class="n">channels</span><span class="p">)</span>
+</span></code></pre></div>
+</details>
 </li>
 <li>
-<p>Start by defining a validation set and a validation dataloader that we can use for hyperparameter optimization
-    (HINT: use 5-10% of your training data).</p>
+<p>The functions <code>suggest_float</code> and <code>suggest_int</code> both have an argument called <code>log</code>. What does it do, and why is
+    it a good idea to use <code>log=True</code> for the learning rate?</p>
+<details class="success">
+<summary>Solution</summary>
+<p>It makes Optuna pick the values on a logarithmic scale. Without it, all values between 0.00001 and 0.1 are
+equally likely at the start, meaning that 90% of them are above 0.01. With <code>log=True</code>, a value between
+0.0001 and 0.001 is just as likely as one between 0.01 and 0.1, so we also get to try the small learning
+rates. The same goes for the channels, where going from 4 to 8 usually matters more than going from 60 to
+64.</p>
+</details>
 </li>
 <li>
-<p>Now, adjust the script to use Optuna. The hyperparameters listed in the table below should at least be included
-    in the hyperparameter search. For some we have already defined the search space but for the remaining you need to
-    come up with a good range of values to investigate. When you are done integrating optuna, run a small study
-    (<code>n_trials=3</code>) to check that the code is working.</p>
+<p>Next, add the four remaining hyperparameters to your objective function. For some of them we have already defined
+    the search space, but for the rest you need to come up with a good range of values yourself. Note that not
+    all of them are numbers, so you also need <code>suggest_categorical</code>.</p>
 <table>
 <thead>
 <tr>
 <th>Hyperparameter</th>
+<th>What it does</th>
 <th>Search space</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Learning rate</td>
-<td>1e-6 to 1e0</td>
-</tr>
-<tr>
-<td>Number of output features in the second last layer</td>
+<td><code>dropout</code></td>
+<td>Share of neurons that are randomly turned off in training</td>
 <td>???</td>
 </tr>
 <tr>
-<td>The amount of dropout to apply</td>
+<td><code>batch_size</code></td>
+<td>Number of images the network sees before each step</td>
 <td>???</td>
 </tr>
 <tr>
-<td>Batch size</td>
-<td>???</td>
+<td><code>batch_norm</code></td>
+<td>Whether to normalize the values inside the network</td>
+<td>True, False</td>
 </tr>
 <tr>
-<td>Use batch normalization or not</td>
-<td>{True, False}</td>
-</tr>
-<tr>
-<td>(Optional) Different activations functions</td>
-<td>{<code>nn.ReLU</code>, <code>nn.Tanh</code>, <code>nn.RReLU</code>, <code>nn.LeakyReLU</code>, <code>nn.ELU</code>}</td>
+<td><code>activation</code></td>
+<td>The activation function after each layer</td>
+<td>ReLU, Tanh, RReLU, LeakyReLU, ELU</td>
 </tr>
 </tbody>
 </table>
+<details class="success">
+<summary>Solution</summary>
+<p>Your ranges for <code>dropout</code> and <code>batch_size</code> may be different, but dropout is rarely higher than 0.5:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">objective</span><span class="p">(</span><span class="n">trial</span><span class="p">:</span> <span class="n">optuna</span><span class="o">.</span><span class="n">Trial</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">    </span><span class="sd">"""Objective function for Optuna to optimize."""</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    <span class="k">return</span> <span class="n">train</span><span class="p">(</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>        <span class="n">lr</span><span class="o">=</span><span class="n">trial</span><span class="o">.</span><span class="n">suggest_float</span><span class="p">(</span><span class="s2">"lr"</span><span class="p">,</span> <span class="mf">1e-5</span><span class="p">,</span> <span class="mf">1e-1</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>        <span class="n">channels</span><span class="o">=</span><span class="n">trial</span><span class="o">.</span><span class="n">suggest_int</span><span class="p">(</span><span class="s2">"channels"</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">64</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>        <span class="n">dropout</span><span class="o">=</span><span class="n">trial</span><span class="o">.</span><span class="n">suggest_float</span><span class="p">(</span><span class="s2">"dropout"</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">),</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>        <span class="n">batch_size</span><span class="o">=</span><span class="n">trial</span><span class="o">.</span><span class="n">suggest_categorical</span><span class="p">(</span><span class="s2">"batch_size"</span><span class="p">,</span> <span class="p">[</span><span class="mi">16</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">64</span><span class="p">,</span> <span class="mi">128</span><span class="p">,</span> <span class="mi">256</span><span class="p">]),</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>        <span class="n">batch_norm</span><span class="o">=</span><span class="n">trial</span><span class="o">.</span><span class="n">suggest_categorical</span><span class="p">(</span><span class="s2">"batch_norm"</span><span class="p">,</span> <span class="p">[</span><span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">]),</span>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>        <span class="n">activation</span><span class="o">=</span><span class="n">trial</span><span class="o">.</span><span class="n">suggest_categorical</span><span class="p">(</span><span class="s2">"activation"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"ReLU"</span><span class="p">,</span> <span class="s2">"Tanh"</span><span class="p">,</span> <span class="s2">"RReLU"</span><span class="p">,</span> <span class="s2">"LeakyReLU"</span><span class="p">,</span> <span class="s2">"ELU"</span><span class="p">]),</span>
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>    <span class="p">)</span>
+</span></code></pre></div>
+<p>These are not the only things you can tune. You could also transform the training images, e.g. flip some of
+them, and let Optuna choose how many.</p>
+</details>
 </li>
 <li>
-<p>If implemented correctly the number of hyperparameter combinations should be at least 1000, meaning that
-    we not only need Bayesian optimization but probably also need pruning to succeed. Checkout the page for
-    <a href="https://optuna.readthedocs.io/en/stable/reference/pruners.html">built-in pruners</a> in Optuna. Implement
-    pruning in the script. I recommend using either the <code>MedianPruner</code> or the <code>PercentilePruner</code>.</p>
+<p>Create a study and run 25 trials, which is the same number of training runs as in the grid search we did in the
+    previous exercise. Optuna minimizes the objective by default. Is that what we want? If not, look at the
+    documentation of
+    <a href="https://optuna.readthedocs.io/en/stable/reference/generated/optuna.create_study.html">create_study</a> to find out
+    how to change it. Then print <code>study.best_value</code> and <code>study.best_params</code> to see the best accuracy and the
+    hyperparameters that gave it. Did Optuna find a better combination than the grid search?</p>
+<details class="success">
+<summary>Solution</summary>
+<p>We want the accuracy to be as high as possible, so we need to maximize it:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">study</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">create_study</span><span class="p">(</span><span class="n">direction</span><span class="o">=</span><span class="s2">"maximize"</span><span class="p">)</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">study</span><span class="o">.</span><span class="n">optimize</span><span class="p">(</span><span class="n">objective</span><span class="p">,</span> <span class="n">n_trials</span><span class="o">=</span><span class="mi">25</span><span class="p">)</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nb">print</span><span class="p">(</span><span class="n">study</span><span class="o">.</span><span class="n">best_value</span><span class="p">,</span> <span class="n">study</span><span class="o">.</span><span class="n">best_params</span><span class="p">)</span>
+</span></code></pre></div>
+<p>Optuna should usually find a better combination than the grid search, with an accuracy of around 51-58%
+compared to 49%. Both trained the network 25 times, but Optuna could also change the four other
+hyperparameters.</p>
+<p>Keep in mind that a small difference can just be luck. With only 2,000 validation images, an accuracy around
+50% is uncertain by about 2 percentage points. If you have little data,
+<a href="https://scikit-learn.org/stable/modules/cross_validation.html">cross-validation</a> gives a more reliable
+number, because it is an average over several splits of the data, but you then need to train the network
+several times in every trial.</p>
+</details>
 </li>
 <li>
-<p>Re-run the study using pruning with a large number of trials (<code>n_trials&gt;50</code>)</p>
-</li>
-<li>
-<p>Take a look at this
-    <a href="https://optuna.readthedocs.io/en/latest/tutorial/10_key_features/005_visualization.html">visualization page</a>
-    for ideas on how to visualize the study you just did. Make at least two visualization of the study and
-    make sure that you understand them.</p>
-</li>
-<li>
-<p>Pruning is great for better spending your computational budget, however it comes with a trade-off. What is
-    it and what hyperparameter should one be especially careful about when using pruning?</p>
-</li>
-<li>
-<p>Finally, what parameter combination achieved the best performance? What is the test set performance for this
-    set of parameters. Did you improve over the initial set of hyperparameters?</p>
+<p>To really see what Optuna learns, let's give it more trials. The part of Optuna that picks the next values is
+    called a <a href="https://optuna.readthedocs.io/en/stable/reference/samplers/index.html"><em>sampler</em></a>. The default one is
+    <code>TPESampler</code>, which does the Bayesian optimization we mentioned in the beginning, after picking the first 10
+    trials at random (<code>n_startup_trials=10</code>). Run two new studies with 50 trials each: one as before, and one with
+    <code>sampler=optuna.samplers.RandomSampler()</code>, which picks every value at random. Give each study a <code>study_name</code>.
+    Without a GPU, this takes around 10-15 minutes, so it is a good time for a drink. Then make these two
+    <a href="https://optuna.readthedocs.io/en/stable/reference/visualization/index.html">plots</a>, save them with e.g.
+    <code>figure.write_html("history.html")</code> and open them in your browser:</p>
+<ul>
+<li><code>plot_optimization_history</code> with both studies. Look at the dots, and not only at the lines. What is the
+    difference between the two?</li>
+<li><code>plot_contour</code> of the learning rate and the channels for the study from Optuna. It is similar to the heatmap
+    from the grid search, and each dot is a trial. Where are most of them?</li>
+</ul>
+<details class="success">
+<summary>Solution</summary>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">optuna_study</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">create_study</span><span class="p">(</span><span class="n">study_name</span><span class="o">=</span><span class="s2">"Optuna"</span><span class="p">,</span> <span class="n">direction</span><span class="o">=</span><span class="s2">"maximize"</span><span class="p">)</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">optuna_study</span><span class="o">.</span><span class="n">optimize</span><span class="p">(</span><span class="n">objective</span><span class="p">,</span> <span class="n">n_trials</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">random_study</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">create_study</span><span class="p">(</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    <span class="n">study_name</span><span class="o">=</span><span class="s2">"Random"</span><span class="p">,</span> <span class="n">direction</span><span class="o">=</span><span class="s2">"maximize"</span><span class="p">,</span> <span class="n">sampler</span><span class="o">=</span><span class="n">optuna</span><span class="o">.</span><span class="n">samplers</span><span class="o">.</span><span class="n">RandomSampler</span><span class="p">()</span>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="p">)</span>
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="n">random_study</span><span class="o">.</span><span class="n">optimize</span><span class="p">(</span><span class="n">objective</span><span class="p">,</span> <span class="n">n_trials</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>
+</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="n">figure</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">visualization</span><span class="o">.</span><span class="n">plot_optimization_history</span><span class="p">([</span><span class="n">optuna_study</span><span class="p">,</span> <span class="n">random_study</span><span class="p">])</span>
+</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="n">figure</span><span class="o">.</span><span class="n">write_html</span><span class="p">(</span><span class="s2">"history.html"</span><span class="p">)</span>
+</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="n">figure</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">visualization</span><span class="o">.</span><span class="n">plot_contour</span><span class="p">(</span><span class="n">optuna_study</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="p">[</span><span class="s2">"lr"</span><span class="p">,</span> <span class="s2">"channels"</span><span class="p">])</span>
+</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="n">figure</span><span class="o">.</span><span class="n">write_html</span><span class="p">(</span><span class="s2">"contour.html"</span><span class="p">)</span>
+</span></code></pre></div>
+<p>The first 10 trials are random in both studies. After that, most of the trials from Optuna beat the grid
+search, while only around one in ten of the random ones do.</p>
+<p>In the contour plot, darker means a higher accuracy, and most of the dots should be in the dark area. This
+is the strength of Optuna: it spends its time on values that work well. It usually also ends up with the
+best network, but not every time, because the random search can be lucky.</p>
+</details>
 </li>
 </ol>
 </li>
 <li>
-<p>The exercises until now have focused on doing the hyperparameter searching sequentially, meaning that we test one
-    set of parameters at a time. It is a fine approach because you can easily let it run for a week without any
-    interaction. However, assuming that you have the computational resources to run in parallel, how do you do that?</p>
+<p>Until now we have trained every network to the end, even when it was clear early on that it would never be good.
+    Optuna can stop such a trial early, which is called <em>pruning</em>.</p>
+<p>This can make a big difference. When the authors of Optuna spent four hours tuning a database, they got through
+937 trials with pruning, but only 39 without (see section 6 of <a href="https://arxiv.org/pdf/1907.10902">their paper</a>).
+Let's see what it can do for our network.</p>
 <ol>
 <li>
-<p>To run hyperparameter search in parallel we need a common database that all experiments can read and
-    write to. We are going to use the recommended <code>mysql</code>. You do not have to understand what SQL is to
-    complete this exercise, but it is <a href="https://en.wikipedia.org/wiki/SQL">basically</a> a language (like python)
-    for managing databases. Install mysql.</p>
+<p>To decide if a trial should stop, Optuna has to follow the accuracy during the training. Add an optional argument
+    called <code>trial</code> to the <code>train</code> function in <code>train_cifar.py</code>. After every epoch, the function should report the
+    accuracy to Optuna, and stop if Optuna says so. The example in
+    <a href="https://optuna.readthedocs.io/en/stable/tutorial/10_key_features/003_efficient_optimization_algorithms.html">this tutorial</a>
+    shows how to do it.</p>
+<details class="success">
+<summary>Solution</summary>
+<p>Add <code>import optuna</code> at the top of the script and <code>trial: optuna.Trial | None = None</code> as the last argument of
+<code>train</code>. Then change the training loop to:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">for</span> <span class="n">epoch</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">epochs</span><span class="p">):</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>    <span class="n">model</span><span class="o">.</span><span class="n">train</span><span class="p">()</span>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>    <span class="k">for</span> <span class="n">img</span><span class="p">,</span> <span class="n">target</span> <span class="ow">in</span> <span class="n">train_dataloader</span><span class="p">:</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>        <span class="n">img</span><span class="p">,</span> <span class="n">target</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">DEVICE</span><span class="p">),</span> <span class="n">target</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">DEVICE</span><span class="p">)</span>
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>        <span class="n">optimizer</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">()</span>
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>        <span class="n">y_pred</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">img</span><span class="p">)</span>
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>        <span class="n">loss</span> <span class="o">=</span> <span class="n">loss_fn</span><span class="p">(</span><span class="n">y_pred</span><span class="p">,</span> <span class="n">target</span><span class="p">)</span>
+</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>        <span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>
+</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>        <span class="n">optimizer</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
+</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>
+</span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>    <span class="k">if</span> <span class="n">trial</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-6-12"><a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>        <span class="n">trial</span><span class="o">.</span><span class="n">report</span><span class="p">(</span><span class="n">evaluate</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">val_set</span><span class="p">),</span> <span class="n">epoch</span><span class="p">)</span>
+</span><span id="__span-6-13"><a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>        <span class="k">if</span> <span class="n">trial</span><span class="o">.</span><span class="n">should_prune</span><span class="p">():</span>
+</span><span id="__span-6-14"><a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>            <span class="k">raise</span> <span class="n">optuna</span><span class="o">.</span><span class="n">TrialPruned</span>
+</span></code></pre></div>
+</details>
 </li>
 <li>
-<p>Next we are going to initialize a database that we can read and write to. For this exercises we are going
-    to focus on a locally stored database but it could of course also be located in the cloud.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-e<span class="w"> </span><span class="s2">"CREATE DATABASE IF NOT EXISTS example"</span>
+<p>Change your objective function such that it sends the trial to <code>train</code>. It should also train for 20 epochs
+    instead of 10, because pruning saves more time when the training is long. Then run two studies with 30 trials
+    each: one with the pruner <code>optuna.pruners.NopPruner()</code>, which never stops a trial, and one with
+    <code>optuna.pruners.MedianPruner()</code>, which Optuna also uses if you do not choose a pruner. Give both studies a new
+    <code>optuna.samplers.TPESampler(seed=42)</code>, such that they start with the same 10 random trials and the comparison is
+    fair. Measure how long each study takes, and print the best accuracy and hyperparameters. Finally, use
+    <code>plot_intermediate_values</code> to save a plot of the study with pruning, which we need in the next step. Without a
+    GPU, this takes around 10-15 minutes. What do you gain from pruning?</p>
+<details class="success">
+<summary>Solution</summary>
+<p>Add <code>epochs=20</code> and <code>trial=trial</code> to the call to <code>train</code> in your objective function. Then:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="k">for</span> <span class="n">pruner</span> <span class="ow">in</span> <span class="p">[</span><span class="n">optuna</span><span class="o">.</span><span class="n">pruners</span><span class="o">.</span><span class="n">NopPruner</span><span class="p">(),</span> <span class="n">optuna</span><span class="o">.</span><span class="n">pruners</span><span class="o">.</span><span class="n">MedianPruner</span><span class="p">()]:</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>    <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>    <span class="n">sampler</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">samplers</span><span class="o">.</span><span class="n">TPESampler</span><span class="p">(</span><span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>    <span class="n">study</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">create_study</span><span class="p">(</span><span class="n">direction</span><span class="o">=</span><span class="s2">"maximize"</span><span class="p">,</span> <span class="n">sampler</span><span class="o">=</span><span class="n">sampler</span><span class="p">,</span> <span class="n">pruner</span><span class="o">=</span><span class="n">pruner</span><span class="p">)</span>
+</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>    <span class="n">study</span><span class="o">.</span><span class="n">optimize</span><span class="p">(</span><span class="n">objective</span><span class="p">,</span> <span class="n">n_trials</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">start</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> seconds"</span><span class="p">,</span> <span class="n">study</span><span class="o">.</span><span class="n">best_value</span><span class="p">,</span> <span class="n">study</span><span class="o">.</span><span class="n">best_params</span><span class="p">)</span>
+</span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>
+</span><span id="__span-7-10"><a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="c1"># the last study is the one with pruning</span>
+</span><span id="__span-7-11"><a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="n">optuna</span><span class="o">.</span><span class="n">visualization</span><span class="o">.</span><span class="n">plot_intermediate_values</span><span class="p">(</span><span class="n">study</span><span class="p">)</span><span class="o">.</span><span class="n">write_html</span><span class="p">(</span><span class="s2">"pruning.html"</span><span class="p">)</span>
 </span></code></pre></div>
-<p>you can also do this directly in Python when calling the <code>create_study</code> command by also setting the
-<code>storage</code> and <code>load_if_exists=True</code> flags.</p>
+<p>The study with pruning should take around half the time, but this varies a lot from search to search. Its
+best network may be a bit better or worse, because there is some luck in every search. You can spend the
+time you saved on more trials.</p>
+</details>
 </li>
 <li>
-<p>Now we are going to create a Optuna study in our database</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>optuna<span class="w"> </span>create-study<span class="w"> </span>--study-name<span class="w"> </span><span class="s2">"distributed-example"</span><span class="w"> </span>--storage<span class="w"> </span><span class="s2">"mysql://root@localhost/example"</span>
-</span></code></pre></div>
+<p>Let's see which trials were stopped. Open your plot, where each line is the accuracy of one trial during the
+    training. How do you think the <code>MedianPruner</code> decides when to stop a trial? The name is a hint.</p>
+<details class="success">
+<summary>Solution</summary>
+<p>It stops a trial if its best accuracy so far is lower than the median of the earlier trials at the same
+epoch, where only the trials that ran to the end count. The short lines are the trials that were stopped,
+and a single dot is a trial that was stopped after the first epoch. The first five trials always run to the
+end (<code>n_startup_trials=5</code>), because Optuna needs something to compare with.</p>
+</details>
+</li>
+</ol>
 </li>
 <li>
-<p>Change how you initialize the study to read and write to the database. Therefore, instead of doing</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">study</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">create_study</span><span class="p">()</span>
+<p>Until now, every study has only been kept in memory, so it is gone as soon as your script ends. If we save it to a
+    file instead, we can continue the search later, or run it in several terminals at once.</p>
+<ol>
+<li>
+<p>Save a new study called <code>cifar</code> to a file called <code>optuna.log</code>, using the <code>JournalStorage</code> from
+    <a href="https://optuna.readthedocs.io/en/stable/tutorial/10_key_features/004_distributed.html">this tutorial</a>. Use
+    <code>load_if_exists=True</code> and run 5 trials. Then run the script a second time. How many trials does the study have
+    now?</p>
+<details class="note">
+<summary>Windows users</summary>
+<p>Without WSL, you may get the error "A required privilege is not held by the client". If so, create the
+storage like this instead:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">optuna.storages.journal</span><span class="w"> </span><span class="kn">import</span> <span class="n">JournalFileOpenLock</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="n">lock</span> <span class="o">=</span> <span class="n">JournalFileOpenLock</span><span class="p">(</span><span class="s2">"optuna.log"</span><span class="p">)</span>
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="n">storage</span> <span class="o">=</span> <span class="n">JournalStorage</span><span class="p">(</span><span class="n">JournalFileBackend</span><span class="p">(</span><span class="s2">"optuna.log"</span><span class="p">,</span> <span class="n">lock_obj</span><span class="o">=</span><span class="n">lock</span><span class="p">))</span>
 </span></code></pre></div>
-<p>then do</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">study</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">load_study</span><span class="p">(</span>
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    <span class="n">study_name</span><span class="o">=</span><span class="s2">"distributed-example"</span><span class="p">,</span> <span class="n">storage</span><span class="o">=</span><span class="s2">"mysql://root@localhost/example"</span>
-</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="p">)</span>
+</details>
+<details class="success">
+<summary>Solution</summary>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">optuna.storages</span><span class="w"> </span><span class="kn">import</span> <span class="n">JournalStorage</span>
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">optuna.storages.journal</span><span class="w"> </span><span class="kn">import</span> <span class="n">JournalFileBackend</span>
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="n">storage</span> <span class="o">=</span> <span class="n">JournalStorage</span><span class="p">(</span><span class="n">JournalFileBackend</span><span class="p">(</span><span class="s2">"optuna.log"</span><span class="p">))</span>
+</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="n">study</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">create_study</span><span class="p">(</span>
+</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>    <span class="n">study_name</span><span class="o">=</span><span class="s2">"cifar"</span><span class="p">,</span> <span class="n">direction</span><span class="o">=</span><span class="s2">"maximize"</span><span class="p">,</span> <span class="n">storage</span><span class="o">=</span><span class="n">storage</span><span class="p">,</span> <span class="n">load_if_exists</span><span class="o">=</span><span class="kc">True</span>
+</span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="p">)</span>
+</span><span id="__span-9-8"><a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="n">study</span><span class="o">.</span><span class="n">optimize</span><span class="p">(</span><span class="n">objective</span><span class="p">,</span> <span class="n">n_trials</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+</span><span id="__span-9-9"><a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">study</span><span class="o">.</span><span class="n">trials</span><span class="p">),</span> <span class="n">study</span><span class="o">.</span><span class="n">best_value</span><span class="p">)</span>
 </span></code></pre></div>
-<p>where the <code>study_name</code> and <code>storage</code> should match how the study was created.</p>
+<p>It has 10 trials. With <code>load_if_exists=True</code>, Optuna continues with the study that is already in the file.
+Without it you get an error, because the name is taken.</p>
+</details>
 </li>
 <li>
-<p>For running in parallel, you can either open up an extra terminal and simply launch your script once
-    per open terminal or you can use the provided <code>parallel_launcher.py</code> that will launch multiple executions
-    of your script. It should be used as:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>python<span class="w"> </span>parallel_launcher.py<span class="w"> </span>myscript.py<span class="w"> </span>--num_parallel<span class="w"> </span><span class="m">2</span>
+<p>You rarely start a search knowing nothing. Maybe you have already found good hyperparameters, or read about them
+    in a paper. Use <code>study.enqueue_trial</code>, which takes a dictionary of hyperparameters, to make Optuna try the best
+    ones from the previous exercise first. Give the study a new name, such that it starts from the beginning.</p>
+<details class="success">
+<summary>Solution</summary>
+<p>Add this before <code>study.optimize</code>, with your own values:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="n">best</span> <span class="o">=</span> <span class="p">{</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>    <span class="s2">"lr"</span><span class="p">:</span> <span class="mf">0.001</span><span class="p">,</span>
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>    <span class="s2">"channels"</span><span class="p">:</span> <span class="mi">64</span><span class="p">,</span>
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>    <span class="s2">"dropout"</span><span class="p">:</span> <span class="mf">0.2</span><span class="p">,</span>
+</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>    <span class="s2">"batch_size"</span><span class="p">:</span> <span class="mi">32</span><span class="p">,</span>
+</span><span id="__span-10-6"><a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>    <span class="s2">"batch_norm"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
+</span><span id="__span-10-7"><a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>    <span class="s2">"activation"</span><span class="p">:</span> <span class="s2">"ReLU"</span><span class="p">,</span>
+</span><span id="__span-10-8"><a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="p">}</span>
+</span><span id="__span-10-9"><a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="n">study</span><span class="o">.</span><span class="n">enqueue_trial</span><span class="p">(</span><span class="n">best</span><span class="p">,</span> <span class="n">skip_if_exists</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </span></code></pre></div>
+<p>The search now starts from good hyperparameters instead of random ones. <code>skip_if_exists=True</code> makes sure
+that the same values are not added again when you continue the study.</p>
+</details>
 </li>
 <li>
-<p>Finally, make sure that you can access the results</p>
+<p>Now run the script in two terminals at the same time, with 15 trials in each. Without a GPU, this takes around
+    5-10 minutes. What happens to the study? If you set a <code>seed</code> in the sampler, why should it not be the same in
+    both terminals?</p>
+<details class="success">
+<summary>Solution</summary>
+<p>Both terminals add their trials to the same study and learn from each other's results. With the same seed
+they would start by picking the same random values, so you would do the same work twice. The two terminals
+share your computer, so do not expect it to be twice as fast.</p>
+<p>A file works well for one computer. To search on several computers at once, Optuna recommends a database
+that all of them can reach, e.g. PostgreSQL or MySQL.</p>
+</details>
+</li>
+<li>
+<p>The study is saved in <code>optuna.log</code>, so you can make plots of it without running the search again. Fill in
+    the storage and the name of your study in <code>plot_cifar.py</code>, such that it loads the study. Which hyperparameters
+    mattered the most, and which values of them worked well? Find two of Optuna's plots that can answer this, and
+    fill them in too.</p>
+<details class="success">
+<summary>Solution</summary>
+<p>Use the same <code>storage</code> as before, and the name of your own study:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">optuna</span>
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">optuna.storages</span><span class="w"> </span><span class="kn">import</span> <span class="n">JournalStorage</span>
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">optuna.storages.journal</span><span class="w"> </span><span class="kn">import</span> <span class="n">JournalFileBackend</span>
+</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>
+</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+</span><span id="__span-11-6"><a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>    <span class="n">storage</span> <span class="o">=</span> <span class="n">JournalStorage</span><span class="p">(</span><span class="n">JournalFileBackend</span><span class="p">(</span><span class="s2">"optuna.log"</span><span class="p">))</span>
+</span><span id="__span-11-7"><a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>    <span class="n">study</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">load_study</span><span class="p">(</span><span class="n">study_name</span><span class="o">=</span><span class="s2">"cifar_best"</span><span class="p">,</span> <span class="n">storage</span><span class="o">=</span><span class="n">storage</span><span class="p">)</span>
+</span><span id="__span-11-8"><a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>
+</span><span id="__span-11-9"><a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>    <span class="c1"># which hyperparameters mattered the most?</span>
+</span><span id="__span-11-10"><a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>    <span class="n">figure</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">visualization</span><span class="o">.</span><span class="n">plot_param_importances</span><span class="p">(</span><span class="n">study</span><span class="p">)</span>
+</span><span id="__span-11-11"><a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>    <span class="n">figure</span><span class="o">.</span><span class="n">write_html</span><span class="p">(</span><span class="s2">"importance.html"</span><span class="p">)</span>
+</span><span id="__span-11-12"><a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>
+</span><span id="__span-11-13"><a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>    <span class="c1"># which values of them worked well?</span>
+</span><span id="__span-11-14"><a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>    <span class="n">figure</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">visualization</span><span class="o">.</span><span class="n">plot_slice</span><span class="p">(</span><span class="n">study</span><span class="p">)</span>
+</span><span id="__span-11-15"><a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>    <span class="n">figure</span><span class="o">.</span><span class="n">write_html</span><span class="p">(</span><span class="s2">"values.html"</span><span class="p">)</span>
+</span></code></pre></div>
+<p>The ranking changes from search to search, but the learning rate is usually near the top, together with the
+number of channels or <code>dropout</code>. In our tests, the best networks usually had a learning rate around 0.001,
+more than 50 channels and <code>batch_norm</code> turned on.</p>
+<p>Still, <code>batch_norm</code> often gets a low score. That does not mean it is useless, only that the others changed
+the accuracy even more.</p>
+</details>
+</li>
+<li>
+<p>Finally, let's find out how good your best network really is. At the end of <code>plot_cifar.py</code>, train it
+    again with <code>study.best_params</code>, and use the <code>test</code> argument of <code>train</code> to test it on images that it has never
+    seen. Is the accuracy the same as <code>study.best_value</code>? And why should we not use the test images during the
+    search?</p>
+<details class="success">
+<summary>Solution</summary>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">train_cifar</span><span class="w"> </span><span class="kn">import</span> <span class="n">train</span>
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="nb">print</span><span class="p">(</span><span class="n">study</span><span class="o">.</span><span class="n">best_value</span><span class="p">,</span> <span class="n">train</span><span class="p">(</span><span class="o">**</span><span class="n">study</span><span class="o">.</span><span class="n">best_params</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">test</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+</span></code></pre></div>
+<p>The accuracy on the test images is usually a bit lower. We picked the best of many trials, so its accuracy
+on the validation images is partly luck. If we also used the test images during the search, or kept tuning
+after testing, the same would happen to them, and we would have no images left to tell us how good the
+network really is.</p>
+<p>In a real project, you would first train the best network on more images and for longer. We kept both small
+to save time.</p>
+</details>
+</li>
+<li>
+<p>(Optional) Do you want to follow a search while it is running? The Optuna dashboard shows the plots from this
+    module and updates them live. Start it with the command below, and open <a href="http://localhost:8080">http://localhost:8080</a> in your browser.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>uvx<span class="w"> </span>optuna-dashboard<span class="w"> </span>optuna.log
+</span></code></pre></div>
 </li>
 </ol>
 </li>
 </ol>
-<p>That's all on how to do hyperparameter optimization in a scalable way. If you feel like it you can try to apply these
-techniques on the ongoing Rock-Paper-Scissors example, where you are free to choose what hyperparameters that you want
-to use.</p>
+<h2 id="knowledge-check">🧠 Knowledge check</h2>
+<ol>
+<li>
+<p>What is the difference between grid search, random search and Bayesian optimization, and when would you use each of
+    them?</p>
+<details class="success">
+<summary>Solution</summary>
+<ul>
+<li>Grid search tries every combination of the values you have chosen. It works well for one or two
+    hyperparameters, but the number of combinations grows quickly when you add more.</li>
+<li>Random search picks the values at random. It handles many hyperparameters better than a grid, and it is easy
+    to run on many computers at once, because the trials do not depend on each other.</li>
+<li>Bayesian optimization uses the earlier trials to decide what to try next. It is usually the best choice when
+    every training run is expensive, so you can only afford a limited number of them.</li>
+</ul>
+</details>
+</li>
+<li>
+<p>When does pruning save you a lot of time, and when should you be careful with it?</p>
+<details class="success">
+<summary>Solution</summary>
+<p>It helps the most when the training is long and you can see early on that a run is bad. Be careful when good
+runs can start slowly, e.g. because of a small learning rate, since they may be stopped too early. You can then
+use <code>MedianPruner(n_warmup_steps=5)</code>, which never stops a trial in the first 5 epochs. Pruning also needs
+results along the way, so it does not work for a model that only gives you a result at the very end.</p>
+</details>
+</li>
+</ol>
+<p>This ends the module on hyperparameter optimization. Now try the same on your own model: search on a validation set, and
+save the test set for the very end. If you want to log every trial to W&amp;B, use the
+<a href="https://hub.optuna.org/callbacks/wandb/">callback on OptunaHub</a>, because the older one in <code>optuna-integration</code> is
+deprecated. Also keep an eye on <a href="https://github.com/optuna/rustuna">Rustuna</a>, a faster version of Optuna written in
+Rust. It is still experimental and does not support pruning yet, so I recommend sticking with Optuna for now.</p>
 
 
 
@@ -2708,7 +2999,7 @@ to use.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="January 2, 2027 09:40:34">January 2, 2027</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="January 2, 2027 10:10:19">January 2, 2027</span>
   </span>
 
     
