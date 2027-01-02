@@ -228,7 +228,10 @@ def original_path(path: str | None, layout: Layout, t3_worktrees: dict[str, str]
     for folder in (Path(path), *Path(path).parents):
         if project := t3_worktrees.get(str(folder)):
             return str(Path(project) / Path(path).relative_to(folder))
-    found = git_main_repo(Path(path))
+    try:
+        found = git_main_repo(Path(path))
+    except (OSError, ValueError):  # e.g. a folder that cannot be read
+        return path
     return str(found[1] / Path(path).relative_to(found[0])) if found else path
 
 
@@ -374,8 +377,8 @@ def vibe_usage(session_id: str, model: str | None, updated_at: Any, tokens: dict
         "period": session_id,
         "metadata": {"lastActivity": day},
         "modelsUsed": [model] if model else [],
-        "inputTokens": (tokens.get("inputTokens") or 0)
-        - cached,  # Vibe counts cached tokens as input, ccusage does not
+        # Vibe counts cached tokens as input, ccusage does not
+        "inputTokens": max(0, (tokens.get("inputTokens") or 0) - cached),
         "outputTokens": tokens.get("outputTokens") or 0,
         "cacheReadTokens": cached,
         "totalTokens": tokens.get("totalTokens") or 0,
@@ -991,7 +994,7 @@ def run(args: argparse.Namespace) -> None:
                 "os": platform.system(),
             },
             "excluded_folders": exclude,
-            "failed_sources": failed,
+            "failed_sources": sorted(set(failed)),
             "folders": summary,
             "exported_rows": exported,
             "dropped": {
