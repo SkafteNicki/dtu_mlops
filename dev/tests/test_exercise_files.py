@@ -94,7 +94,6 @@ SKIP_IMPORT: dict[str, str] = {
         "fits a KNN model on iris and pickles it to model.pkl at import time"
     ),
     "s10_extra/exercise_files/knn_iris.py": "fits a KNN pipeline on iris and writes model.joblib at import time",
-    "s10_extra/exercise_files/cross_validate.py": "runs a 200-combination random forest grid search at import time",
     # Packages that are not part of the exercises dependency group.
     "s4_debugging_and_logging/exercise_files/my_logger.py": "needs loguru, which the exercise tells students to add",
     "s4_debugging_and_logging/exercise_files/my_logger_hydra.py": (
