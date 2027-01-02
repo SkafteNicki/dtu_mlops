@@ -21,7 +21,7 @@
     Learn how to limit what a coding agent can do, with permissions, Docker Sandboxes, a network allowlist and
     guardrails.
 
-    [:octicons-arrow-right-24: A2: Agent safety](agent_safety.md)
+    [:octicons-arrow-right-24: A3: Agent safety](agent_safety.md)
 
 </div>
 

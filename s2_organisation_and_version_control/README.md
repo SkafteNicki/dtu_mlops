@@ -38,7 +38,7 @@
 
     Learn how to write good, reproducible skills that teach your coding agent to work the way you and your team do.
 
-    [:octicons-arrow-right-24: A4: Creating good, reproducible skills](agent_skills.md)
+    [:octicons-arrow-right-24: A2: Creating good, reproducible skills](agent_skills.md)
 
 </div>
 

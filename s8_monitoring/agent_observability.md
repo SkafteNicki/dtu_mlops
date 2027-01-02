@@ -1,4 +1,4 @@
-![Logo](../figures/icons/opentelemetry.png){ align=right width="130"}
+![Logo](../figures/icons/grafana.png){ align=right width="130"}
 
 # Agent observability
 
@@ -120,12 +120,12 @@ collects the history of several machines in a database, and has a Grafana dashbo
 for the traces.
 
 <figure markdown>
-![Image](../figures/agent_observer_dashboard.png){ width="900" }
+![Image](figures/agent_observability_dashboard.png){ width="900" }
 <figcaption> The totals, and the tokens per day by type. The 50 sessions include 6 subagents. </figcaption>
 </figure>
 
 <figure markdown>
-![Image](../figures/agent_observer_trace.png){ width="900" }
+![Image](figures/agent_observability_trace.png){ width="900" }
 <figcaption> The trace of one session: session, turns, model calls and tools on the left, with cost and time. On the
 right, the tokens, input and output of the selected call. </figcaption>
 </figure>
