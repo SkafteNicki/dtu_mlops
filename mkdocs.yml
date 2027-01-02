@@ -165,6 +165,7 @@ nav:
     - M19 - Data Drifting: s8_monitoring/data_drifting.md
     - M20 - Closing the Loop: s8_monitoring/closing_the_loop.md
     - O10 - Deployment testing: s8_monitoring/deployment_testing.md
+    - A9 - Agent observability: s8_monitoring/agent_observability.md
   - S9 - Scalable applications ⚖️:
     - s9_scalable_applications/README.md
     - M21 - Distributed Data Loading: s9_scalable_applications/data_loading.md
