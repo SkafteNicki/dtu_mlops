@@ -248,11 +248,14 @@ export WANDB_PROJECT=s8-monitoring
     ```bash
     gcloud auth application-default login     # only if you haven't before
     docker volume create label-studio-data
-    docker run -d --name label-studio -p 8080:8080 -v label-studio-data:/label-studio/data \
+    docker run -d --name label-studio -p 127.0.0.1:8080:8080 -v label-studio-data:/label-studio/data \
         -v ~/.config/gcloud/application_default_credentials.json:/adc.json:ro \
         -e GOOGLE_APPLICATION_CREDENTIALS=/adc.json -e GOOGLE_CLOUD_PROJECT=$PROJECT \
         heartexlabs/label-studio:1.23.2
     ```
+
+    The port is published on `127.0.0.1` only: sign-up is open and the container reads your buckets with your own
+    Google login, so anyone on the same network could otherwise create an account and use it to reach your data.
 
     On Windows, the credentials file is `%APPDATA%\gcloud\application_default_credentials.json`. On Linux, only you can
     read the file, and the container runs as another user: add `--user root` to the `docker run` command, or the
