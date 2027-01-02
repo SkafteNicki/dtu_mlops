@@ -302,6 +302,16 @@ We are going to follow the instructions from this
     Do note that many older guides use the [`gsutil`](https://cloud.google.com/storage/docs/gsutil) tool, but this is
     considered legacy and is no longer the recommended CLI.
 
+    !!! warning "Don't let the bucket delete your old data"
+
+        When you turn on object versioning, the console offers to `Add recommended lifecycle rules to manage version
+        costs`. Leave that box unticked. Those rules delete old versions of your files automatically, and `dvc` needs
+        them to go back to an earlier version of your data. If you have already added the rules, this removes them:
+
+        ```bash
+        gcloud storage buckets update gs://<bucket-name> --clear-lifecycle
+        ```
+
 3. Next, we need the Google storage extension for `dvc`.
 
     ```bash
