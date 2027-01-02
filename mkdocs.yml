@@ -7,6 +7,7 @@ exclude_docs: |
   docs/adr/
   GLOSSARY.md
   s3_reproducibility/exercise_files/agent_safety/
+  s5_continuous_integration/exercise_files/agent_review_bot/
 repo_url: https://github.com/SkafteNicki/dtu_mlops
 edit_uri: edit/main/
 copyright: Copyright &copy; 2021 - 2026 Nicki Skafte Detlefsen
@@ -148,6 +149,7 @@ nav:
     - M12 - GitHub Actions: s5_continuous_integration/github_actions.md
     - O6 - Pre-commit: s5_continuous_integration/pre_commit.md
     - O7 - Continuous Machine Learning: s5_continuous_integration/cml.md
+    - A4 - Agent review bot: s5_continuous_integration/agent_review_bot.md
   - S6 - The cloud 🌐:
     - s6_the_cloud/README.md
     - M13 - Cloud Setup: s6_the_cloud/cloud_setup.md
@@ -165,7 +167,7 @@ nav:
     - M19 - Data Drifting: s8_monitoring/data_drifting.md
     - M20 - Closing the Loop: s8_monitoring/closing_the_loop.md
     - O10 - Deployment testing: s8_monitoring/deployment_testing.md
-    - A4 - Agent observability: s8_monitoring/agent_observability.md
+    - A5 - Agent observability: s8_monitoring/agent_observability.md
   - S9 - Scalable applications ⚖️:
     - s9_scalable_applications/README.md
     - M21 - Distributed Data Loading: s9_scalable_applications/data_loading.md

@@ -35,7 +35,7 @@
     Learn how to build an observer for your own coding agent, and find out how many tokens you use, on what, and what
     your agent did with them
 
-    [:octicons-arrow-right-24: A4: Agent observability](agent_observability.md)
+    [:octicons-arrow-right-24: A5: Agent observability](agent_observability.md)
 
 </div>
 

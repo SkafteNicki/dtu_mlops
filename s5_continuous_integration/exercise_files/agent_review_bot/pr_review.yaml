@@ -1,0 +1,79 @@
+name: Review pull request
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write  # needed to post the comment
+
+concurrency:
+  group: pr-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  MODEL: opencode/deepseek-v4.1-flash-free
+  PR_NUMBER: ${{ github.event.pull_request.number }}
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    # skip drafts, Dependabot, and forks, since a pull request from a fork is not allowed to post a comment
+    if: >-
+      github.event.pull_request.draft == false &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]'
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+      with:
+        fetch-depth: 0  # the diff needs the history of both branches
+        persist-credentials: false
+
+    - name: Install opencode
+      run: npm install -g @opencode/cli@2
+
+    - name: Get the diff and the previous review
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        git diff "origin/$GITHUB_BASE_REF...HEAD" | head -n 1500 > pr.diff
+        gh api "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" --paginate --jq '.[]
+          | select(.user.login == "github-actions[bot]")
+          | select(.body | startswith("<!-- pr-review-bot -->"))' > previous.json
+        jq -r '.body' previous.json > previous.md
+
+    - name: Review the diff
+      id: review
+      timeout-minutes: 10
+      env:
+        OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+      run: |
+        echo "Review the pull request in pr.diff. The previous review is in previous.md, which is empty the first time." |
+          opencode run --standalone --agent reviewer --model "$MODEL" --file pr.diff --file previous.md > review.md
+
+    - name: Post the review
+      if: ${{ !cancelled() && steps.review.conclusion != 'skipped' }}
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        echo "<!-- pr-review-bot -->" > comment.md
+        # some models write a sentence or two before the review, so only keep the review itself
+        sed -n -E '/^\*\*(Summary:|No issues found|Findings:)/,$p' review.md >> comment.md
+        if [ "$(wc -l < pr.diff)" -eq 1500 ]; then
+          echo -e "\n⚠️ Only the first 1,500 lines of the changes were reviewed." >> comment.md
+        fi
+        if ! grep -q -E '^\*\*(No issues found|Findings:)' comment.md; then
+          echo "⚠️ **Review failed**, see the log of the workflow." >> comment.md
+          failed=true
+        fi
+
+        comment_id=$(jq -r '.id' previous.json)
+        if [ -n "$comment_id" ]; then
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$comment_id" --field body=@comment.md
+        else
+          gh pr comment "$PR_NUMBER" --body-file comment.md
+        fi
+        [ -z "$failed" ]

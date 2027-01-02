@@ -26,6 +26,11 @@
 
     [:octicons-arrow-right-24: O7: Continuous Machine Learning](cml.md)
 
+- ![](../figures/icons/opencode.png){align=right : style="height:100px;width:100px"}
+    Learn how to build a bot that reviews your pull requests with a coding agent in GitHub Actions.
+
+    [:octicons-arrow-right-24: A4: Agent review bot](agent_review_bot.md)
+
 </div>
 
 Continuous integration is a sub-discipline of the general field of *Continuous X*. Continuous X is one of the core
