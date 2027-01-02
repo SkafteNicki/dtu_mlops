@@ -34,7 +34,7 @@ found, if any. You end with three files in your repository:
 You are done when the bot finds a bug that you have hidden in a pull request, and stops reporting it once you have fixed
 it. The module builds on the GitHub Actions module, and you work in the repository you used there.
 
-!!! warning "The agent gets new reach"
+!!! warning "Read Agent safety first"
 
     In this module, an agent runs without anyone watching, in a job that can write to your pull requests, and it reads
     code that someone else may have written. If you are not sure what prompt injection and the lethal trifecta are, go
@@ -42,7 +42,7 @@ it. The module builds on the GitHub Actions module, and you work in the reposito
 
 The commands in this module are for opencode version 2 and were tested with version 2.7.0. The ideas are the same in
 other harnesses, and the table in [Setting up a coding agent](../s1_development_environment/coding_agent.md) translates
-the commands. The difference is mostly how the agent logs in when it runs in GitHub Actions:
+the commands. The main difference is how the agent logs in when it runs in GitHub Actions:
 
 * **Gemini CLI** has an official [action](https://github.com/google-github-actions/run-gemini-cli). It needs an API key
     (`GEMINI_API_KEY`), since you cannot use the free sign-in with your Google account there.
@@ -59,7 +59,7 @@ different things. Cloudflare, e.g., uses agents to review code in
 change that each look for one type of problem, e.g., security or performance, and an extra agent that collects the
 findings. We build a single reviewer, and you can add more in your own projects.
 
-Today we'll start with these for your own bot:
+Our bot follows three rules:
 
 * **It gives advice, not approval.** Language models *still* miss bugs, and they report bugs that are not there. A
     person still has to approve the pull request.
@@ -74,7 +74,8 @@ Today we'll start with these for your own bot:
 
 We start on your own machine, where it is easy to try things out. *opencode* is the program that runs the agent, and
 DeepSeek V4.1 Flash is the model that does the thinking. It is one of the free models that come with opencode, so you do
-not need an account or a key. You can choose another model, and you should if DeepSeek also writes your code.
+not need an account or a key, but free models are not guaranteed to stay. If DeepSeek is gone, or if it also writes your
+code, use `opencode/mimo-v2.6-flash-free` as the reviewer instead.
 
 ### ❔ Exercises
 
@@ -119,8 +120,7 @@ not need an account or a key. You can choose another model, and you should if De
         send anything to others, and it cannot read `.env` files or files outside the project. *Untrusted content* is
         still there, since the bot has to read other people's code.
 
-        The only thing that gets out is the answer, which is posted as a comment. This is why you should keep secrets
-        out of the files that the agent can read.
+        The answer is posted as a comment, so keep secrets out of the files that the agent can read.
 
 3. Now we need something to review. Copy the file `bug.diff` from the same folder to the root of your project. It is a
     *diff*, meaning a description of a change, and this one adds a new file with a function that splits a dataset:
@@ -228,8 +228,8 @@ repositories since December 2026.
         default permissions.
     * `GH_TOKEN` is only given to the steps that read and write comments, and `OPENCODE_API_KEY` only to the step that
         runs the agent.
-    * The diff is made with three dots, `git diff origin/main...HEAD`. With two dots (or a space), the changes that
-        others have merged into `main` in the meantime can also be part of it.
+    * The diff is made with three dots, e.g., `git diff origin/main...HEAD`. With two dots (or a space), the changes
+        that others have merged into `main` in the meantime can also be part of it.
     * The comment is also posted when the step with the agent crashes or takes too long. GitHub normally skips the rest
         of the steps when one of them fails, so the last step needs its own `if:`. The 10 minutes belong on the step and
         not on the job, since a stopped job posts nothing.
@@ -248,13 +248,13 @@ repositories since December 2026.
 
 ## Testing the bot
 
-The bot also needs to be tested before you use it. There are two ways it can fail: it misses a real bug, or it complains
-about code that is fine. Let's test it on a real pull request.
+The bot also needs to be tested before you rely on it. There are two ways it can fail: it misses a real bug, or it
+complains about code that is fine. Let's test it on a real pull request.
 
 ### ❔ Exercises
 
-1. Create a branch from `main` and make a real change to your project, something that you wanted to do anyway. Your
-    coding agent may help you. Then hide **one** of these bugs in the change yourself:
+1. Pull `main`, create a branch from it and make a real change to your project, something that you wanted to do anyway.
+    Your coding agent may help you. Then hide **one** of these bugs in the change yourself:
 
     * *Data leakage*: calculate something from all the data, e.g., the mean for the normalization, before you split it.
     * *Wrong mode*: remove `model.eval()` before the evaluation. This is only a bug if your model has dropout or batch
