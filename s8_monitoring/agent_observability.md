@@ -74,19 +74,6 @@ Yours can be much smaller and only has to run on your laptop. It should be able 
 * **What happened**: the trace of any session you pick, with the tokens, duration and content of every call, its tools,
     and its subagents.
 
-## An observer for a whole team
-
-Your observer reads the files of one person on one machine. Now imagine a company with 50 developers. They use different
-harnesses, some of them work on several machines, and somebody has to pay the bill. The questions are the same, but the
-calls now have to get from 50 laptops to one place. There are three common ways to do that:
-
-* A job on each laptop **uploads the history files**, the same files that your observer reads.
-* The harness **sends telemetry** while it runs, typically with OpenTelemetry, as a service does.
-* All calls go through a **gateway**, a server between the harness and the provider that logs every call.
-
-The system also has to know who made each call, which turns a dashboard about tokens into a dashboard about people. Who
-can see what is then just as important as how the calls are stored.
-
 ## ❔ Exercises
 
 1. Copy the [exercise files](https://github.com/SkafteNicki/dtu_mlops/tree/main/s8_monitoring/exercise_files/agent_observability)
@@ -305,8 +292,16 @@ can see what is then just as important as how the calls are stored.
     8. Commit the observer and the README. Check what you are about to publish with `git ls-files`: there should be no
         databases, transcripts or exports of them.
 
-10. (Optional) Design an observer for the company with 50 developers. This is mostly a design exercise, so do it with
-    your group, on paper or a whiteboard.
+10. (Optional) Design an observer for the company with 50 developers. They use different harnesses, some of them work on 
+    several machines, and somebody has to pay the bill. The questions are the same, but the calls now have to get from 50 laptops to one place. 
+    There are three common ways to do that:
+
+    * A job on each laptop **uploads the history files**, the same files that your observer reads.
+    * The harness **sends telemetry** while it runs, typically with OpenTelemetry, as a service does.
+    * All calls go through a **gateway**, a server between the harness and the provider that logs every call.
+
+    The system also has to know who made each call, which turns a dashboard about tokens into a dashboard about people.
+    This is mostly a design exercise, so do it with your group, on paper or a whiteboard. 
 
     1. Draw the system that stores and shows the usage of everybody, from the laptop of a developer to the dashboard.
         Decide:
@@ -396,15 +391,6 @@ can see what is then just as important as how the calls are stored.
         traces of a service: a latency panel shows that requests got slower, and a trace of one slow request shows which
         step took the time. An agent needs traces even more, since each session takes a different path, and a session
         that went in circles still ends with a polite answer.
-
-4. Where did your agent go wrong while it built the observer, and how did you find out?
-
-    ??? success "Solution"
-
-        This depends on your own run. Typical answers are the mistakes from the solution about `check_observer.py`, a
-        trace view that silently leaves out subagents or failed calls, and an agent that says the numbers are verified
-        when it only ran the code. You find the first with a history where the answer is known, and the others by
-        looking up a session that you remember.
 
 This ends the module on agent observability. You have treated your agent like any other system in production: you
 collected what it does, checked the numbers, and looked at single traces to understand them. You built the observer
