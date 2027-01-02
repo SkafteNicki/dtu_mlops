@@ -288,6 +288,9 @@ with profile(activities=[ProfilerActivity.CPU]) as prof:
             x_hat, mean, log_var = model(x)
         ```
 
+        The profiler cannot record the GPU in a Mac. If you have one, set `DEVICE = torch.device("cpu")` in the script
+        such that all the work shows up in the profile.
+
         Print the table. Does the PyTorch profiler agree with `cProfile` on the bottleneck?
 
         ??? success "Solution"
