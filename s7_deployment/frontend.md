@@ -39,11 +39,11 @@ to get started with and it is very easy to integrate with our machine learning m
 
 In these exercises we go through the process of setting up a backend using `fastapi` and a frontend using `streamlit`,
 containerizing both applications and then deploying them to the cloud. We have already created an example of this
-which can be found in the `samples/frontend_backend` folder.
+which can be found in the `s7_deployment/exercise_files/frontend_backend` folder.
 
 1. Let's start by creating the backend application in a `backend.py` file. You can use essentially any backend you want,
-    but we will be using a simple imagenet classifier that we have created in the `samples/frontend_backend`
-    folder.
+    but we will be using a simple imagenet classifier that we have created in the
+    `s7_deployment/exercise_files/frontend_backend` folder.
 
     1. Create a new file called `backend.py` and implement a FastAPI interface with a single `/predict` endpoint that
         takes an image as input and returns the predicted class (and probabilities) of the image.
@@ -51,7 +51,7 @@ which can be found in the `samples/frontend_backend` folder.
         ??? success "Solution"
 
             ```python linenums="1" title="backend.py"
-            --8<-- "samples/frontend_backend/backend.py"
+            --8<-- "s7_deployment/exercise_files/frontend_backend/backend.py"
             ```
 
     2. Run the backend using `uvicorn`.
@@ -80,7 +80,7 @@ which can be found in the `samples/frontend_backend` folder.
         ??? success "Solution"
 
             ```plaintext linenums="1" title="requirements_backend.txt"
-            --8<-- "samples/frontend_backend/requirements_backend.txt"
+            --8<-- "s7_deployment/exercise_files/frontend_backend/requirements_backend.txt"
             ```
 
     5. Containerize the backend into a file called `backend.dockerfile`.
@@ -88,7 +88,7 @@ which can be found in the `samples/frontend_backend` folder.
         ??? success "Solution"
 
             ```dockerfile linenums="1" title="backend.dockerfile"
-            --8<-- "samples/frontend_backend/backend.dockerfile"
+            --8<-- "s7_deployment/exercise_files/frontend_backend/backend.dockerfile"
             ```
 
     6. Build the backend image.
@@ -167,7 +167,7 @@ which can be found in the `samples/frontend_backend` folder.
         ??? success "Solution"
 
             ```python linenums="1" title="frontend.py"
-            --8<-- "samples/frontend_backend/frontend.py"
+            --8<-- "s7_deployment/exercise_files/frontend_backend/frontend.py"
             ```
 
     3. We need to make sure that the frontend knows where the backend is located, and we want that to happen
@@ -210,7 +210,7 @@ which can be found in the `samples/frontend_backend` folder.
         ??? success "Solution"
 
             ```plaintext linenums="1" title="requirements_frontend.txt"
-            --8<-- "samples/frontend_backend/requirements_frontend.txt"
+            --8<-- "s7_deployment/exercise_files/frontend_backend/requirements_frontend.txt"
             ```
 
     6. Containerize the frontend into a file called `frontend.dockerfile`.
@@ -218,7 +218,7 @@ which can be found in the `samples/frontend_backend` folder.
         ??? success "Solution"
 
             ```dockerfile linenums="1" title="frontend.dockerfile"
-            --8<-- "samples/frontend_backend/frontend.dockerfile"
+            --8<-- "s7_deployment/exercise_files/frontend_backend/frontend.dockerfile"
             ```
 
     7. Build the frontend image.

@@ -74,10 +74,10 @@ as a group.
     * What models do you expect to use
 
 3. (Optional) If you want to think more about the product design of your project, feel free to fill out the
-    [MLOps canvas](https://github.com/SkafteNicki/dtu_mlops/blob/main/canvas/canvas_en.pdf) (or part of it). You can
-    read more about the different fields in the canvas
-    [in this document](https://github.com/SkafteNicki/dtu_mlops/blob/main/canvas/full_mlops_canvas_en.pdf). Module
-    [M35 on designing ML systems](../s10_extra/design.md) contains a worked example and exercises.
+    [MLOps canvas](https://github.com/SkafteNicki/dtu_mlops/blob/main/s10_extra/exercise_files/canvas/canvas_en.pdf)
+    (or part of it). You can read more about the different fields in the canvas
+    [in this document](https://github.com/SkafteNicki/dtu_mlops/blob/main/s10_extra/exercise_files/canvas/full_mlops_canvas_en.pdf).
+    Module [M35 on designing ML systems](../s10_extra/design.md) contains a worked example and exercises.
 
 4. After having done the project description, you can start on the actual coding of the project. In the next section,
     a to-do list is attached that summaries what we are doing in the course. You are NOT expected to fulfill all bullet

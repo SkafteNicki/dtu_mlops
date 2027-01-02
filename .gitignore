@@ -155,7 +155,6 @@ Gemfile.lock
 node_modules/
 
 # local stuff
-.vscode/
 latest_info.csv
 latest_repo_data.csv
 repo_data.csv
@@ -170,7 +169,9 @@ corruptmnist_v2/
 tools/learn_automate/extracted_files
 tools/course_stats/output
 tools/course_stats/data
-tools/to_pdf/**/*.pdf
+
+# worktrees
+.claude/worktrees
 
 # vscode
 .vscode/

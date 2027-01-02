@@ -87,7 +87,6 @@ plugins:
         - s10_extra/orchestration.md
         - s10_extra/calibration.md
         - s10_extra/quantization.md
-        - samples/README.md
         - tools/README.md
 
 extra_css:

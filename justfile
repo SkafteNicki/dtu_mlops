@@ -31,8 +31,8 @@ docker-running:
 
 # Render the MLOps canvas PDFs to the images used in the course material
 canvas: docker-running
-    docker run --rm -v "{{justfile_directory()}}":/app -w /app minidocks/poppler pdftoppm -png -r 200 -singlefile canvas/canvas_en.pdf canvas/canvas_en
-    docker run --rm -v "{{justfile_directory()}}":/app -w /app minidocks/poppler pdftoppm -png -r 150 -singlefile -f 3 -l 3 canvas/full_mlops_canvas_en.pdf canvas/full_mlops_canvas_en_p3
+    docker run --rm -v "{{justfile_directory()}}":/app -w /app minidocks/poppler pdftoppm -png -r 200 -singlefile s10_extra/exercise_files/canvas/canvas_en.pdf s10_extra/exercise_files/canvas/canvas_en
+    docker run --rm -v "{{justfile_directory()}}":/app -w /app minidocks/poppler pdftoppm -png -r 150 -singlefile -f 3 -l 3 s10_extra/exercise_files/canvas/full_mlops_canvas_en.pdf s10_extra/exercise_files/canvas/full_mlops_canvas_en_p3
 
 # Check for broken links. Use `just linkcheck offline` to only check local links and anchors
 linkcheck mode="online": docker-running

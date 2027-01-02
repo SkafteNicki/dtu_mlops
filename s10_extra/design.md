@@ -104,7 +104,7 @@ For writing down the design we use an MLOps canvas that was developed for this c
 more focus on what happens after the model is deployed.
 
 <figure markdown>
-![MLOps canvas](../canvas/canvas_en.png){ width="1000" }
+![MLOps canvas](exercise_files/canvas/canvas_en.png){ width="1000" }
 <figcaption>
 The one-page MLOps canvas (v1.1).
 </figcaption>
@@ -112,13 +112,13 @@ The one-page MLOps canvas (v1.1).
 
 The canvas comes as two PDFs:
 
-* [One-page canvas](../canvas/canvas_en.pdf), which is the one you fill out. You can either print it or use a tool
-    for annotating PDFs.
-* [Full guide with questions and references](../canvas/full_mlops_canvas_en.pdf), which helps you when you do not know
-    what to write in a box.
+* [One-page canvas](exercise_files/canvas/canvas_en.pdf), which is the one you fill out. You can either print it or
+    use a tool for annotating PDFs.
+* [Full guide with questions and references](exercise_files/canvas/full_mlops_canvas_en.pdf), which helps you when you do
+    not know what to write in a box.
 
 <figure markdown>
-![A page from the MLOps canvas guide](../canvas/full_mlops_canvas_en_p3.png){ width="600" }
+![A page from the MLOps canvas guide](exercise_files/canvas/full_mlops_canvas_en_p3.png){ width="600" }
 <figcaption>
 A page from the full guide. The questions shown here are for the Problem column.
 </figcaption>
@@ -246,7 +246,8 @@ module on the Risk column either, so here we recommend looking at the references
 
 All exercises can be done individually. If you already have a project group, you can also fill out the canvas together.
 
-1. Open the [one-page canvas](../canvas/canvas_en.pdf) and the [question guide](../canvas/full_mlops_canvas_en.pdf).
+1. Open the [one-page canvas](exercise_files/canvas/canvas_en.pdf) and the
+    [question guide](exercise_files/canvas/full_mlops_canvas_en.pdf).
     Pick **one** of the scenarios below, or use your course project if you already have one.
 
     ??? example "Scenario A: hospital readmissions"
