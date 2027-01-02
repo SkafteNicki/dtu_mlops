@@ -1,14 +1,14 @@
-"""Land a span of the production window in bronze as a new pending batch, and make it a Label Studio project.
+"""Land a span of the production window in raw/ as a new pending batch, and make it a Label Studio project.
 
     uv run python label_batch.py --window gs://$BUCKET --since 2026-12-22T09:00 --until 2026-12-22T10:00 \
         --batch batch-002 --data-root $DATA_ROOT [--dry-run]
 
 1. Read the window's records from ``--since`` up to ``--until`` (UTC if no time zone is given) and their images.
-2. Land the images in ``<data root>/bronze/images/<batch>/<id>.png``: a new batch, written create-only. A batch that
+2. Land the images in ``<data root>/raw/images/<batch>/<id>.png``: a new batch, written create-only. A batch that
    already has images is refused. An image is skipped if it is a copy of one in the holdout set
-   (``<data root>/holdout/``), if it was landed before, or if the same image is already in silver or earlier in the
-   span (the API stores the same upload as the same bytes, and the pipeline refuses an image twice). The images are
-   named by the ids the API made; nothing a client sent becomes part of a name.
+   (``<data root>/holdout/``), if it was landed before, or if the same image is already in the image table or earlier
+   in the span (the API stores the same upload as the same bytes, and the pipeline refuses an image twice). The images
+   are named by the ids the API made; nothing a client sent becomes part of a name.
 3. Create a Label Studio project named after the batch, connect it to the batch's folder in the bucket and import the
    images as tasks. Label Studio reads the images through your own Google login (proxy mode): no keys anywhere.
 
@@ -78,11 +78,11 @@ def holdout_fingerprints(data_root: Storage) -> dict[str, np.ndarray]:
     return fingerprints
 
 
-def silver_hashes(data_root: Storage) -> set[str]:
-    """The SHA-256 of every image in silver: the labelled images the pipeline already knows. Empty without silver."""
+def known_hashes(data_root: Storage) -> set[str]:
+    """The SHA-256 of every image in the pipeline's image table: the labelled images. Empty before its first run."""
     import pandas as pd
 
-    data = data_root.read(["silver/images.parquet"]).get("silver/images.parquet")
+    data = data_root.read(["processed/images.parquet"]).get("processed/images.parquet")
     return set(pd.read_parquet(io.BytesIO(data), columns=["sha256"])["sha256"]) if data else set()
 
 
@@ -91,16 +91,16 @@ def select(
 ) -> dict[str, bytes]:
     """The images that may be landed: readable, new, and not a copy of a holdout image.
 
-    ``landed`` holds the ids already in bronze, ``known`` the SHA-256 of the images already in silver.
+    ``landed`` holds the ids already in raw/, ``known`` the SHA-256 of the images in the image table.
     """
     keep, seen = {}, set(known)
     for image_id, data in sorted(images.items()):
         if image_id in landed:
-            print(f"skipped {image_id}: already in bronze")
+            print(f"skipped {image_id}: already in raw/")
             continue
         sha256 = hashlib.sha256(data).hexdigest()
         if sha256 in seen:
-            print(f"skipped {image_id}: the same image is already in silver or in this span")
+            print(f"skipped {image_id}: the same image is already labelled or in this span")
             continue
         try:
             fp = fingerprint(data)
@@ -109,7 +109,7 @@ def select(
             continue
         same = [name for name, h in holdout.items() if np.abs(fp - h).mean() < HOLDOUT_TOLERANCE]
         if same:
-            print(f"skipped {image_id}: a copy of {same[0]}")  # the holdout set never enters bronze
+            print(f"skipped {image_id}: a copy of {same[0]}")  # the holdout set never enters raw/
             continue
         seen.add(sha256)
         keep[image_id] = data
@@ -118,11 +118,11 @@ def select(
 
 def land(data_root: Storage, batch: str, images: dict[str, bytes]) -> list[str]:
     """Write the images as the new batch ``batch``, create-only. Returns their names relative to the data root."""
-    if data_root.names(f"bronze/images/{batch}/") or data_root.names(f"bronze/labels/{batch}/"):
-        sys.exit(f"bronze/images/{batch}/ already exists: bronze is append-only, choose a new batch name")
+    if data_root.names(f"raw/images/{batch}/") or data_root.names(f"raw/labels/{batch}/"):
+        sys.exit(f"raw/images/{batch}/ already exists: raw/ is append-only, choose a new batch name")
     names = []
     for image_id, data in images.items():
-        name = f"bronze/images/{batch}/{image_id}.png"
+        name = f"raw/images/{batch}/{image_id}.png"
         data_root.write(name, data)  # create-only: never replaces an object, even if another run got there first
         names.append(name)
     return names
@@ -152,9 +152,9 @@ def create_project(ls, batch: str, data_root: str, n_images: int) -> int:  # noq
     project = ls.projects.create(title=batch, label_config=label_config())
     storage = ls.import_storage.gcs.create(
         project=project.id,
-        title=f"bronze {batch}",
+        title=f"raw {batch}",
         bucket=bucket,
-        prefix=f"{prefix}/bronze/images/{batch}/" if prefix else f"bronze/images/{batch}/",
+        prefix=f"{prefix}/raw/images/{batch}/" if prefix else f"raw/images/{batch}/",
         regex_filter=r".*\.png",
         use_blob_urls=True,  # every object is one task, the image itself, not a file of tasks
         presign=False,  # proxy mode: Label Studio fetches the images with your login; the browser never gets a URL
@@ -174,7 +174,7 @@ def main() -> None:
     parser.add_argument("--since", required=True, type=parse_time, help="start of the span, e.g. 2026-12-22T09:00")
     parser.add_argument("--until", required=True, type=parse_time, help="end of the span (not included)")
     parser.add_argument("--batch", required=True, help="name of the new batch, e.g. batch-002")
-    parser.add_argument("--data-root", required=True, help="where bronze/ is: a folder or gs://<bucket>")
+    parser.add_argument("--data-root", required=True, help="where raw/ is: a folder or gs://<bucket>")
     parser.add_argument("--dry-run", action="store_true", help="only say what would be landed")
     args = parser.parse_args()
     if not BATCH_NAME.fullmatch(args.batch):
@@ -191,16 +191,16 @@ def main() -> None:
 
     images = window_images(Storage(args.window), args.since, args.until)
     print(f"{len(images)} images in the window from {args.since.isoformat()} to {args.until.isoformat()}")
-    landed = {n.rsplit("/", 1)[-1].removesuffix(".png") for n in data_root.names("bronze/images/")}
-    images = select(images, holdout_fingerprints(data_root), landed, silver_hashes(data_root))
+    landed = {n.rsplit("/", 1)[-1].removesuffix(".png") for n in data_root.names("raw/images/")}
+    images = select(images, holdout_fingerprints(data_root), landed, known_hashes(data_root))
     if not images:
         sys.exit("nothing to land")
     if args.dry_run:
-        print(f"would land {len(images)} images as bronze/images/{args.batch}/")
+        print(f"would land {len(images)} images as raw/images/{args.batch}/")
         return
 
     names = land(data_root, args.batch, images)
-    print(f"landed {len(names)} images in {data_root.uri}/bronze/images/{args.batch}/ (a pending batch)")
+    print(f"landed {len(names)} images in {data_root.uri}/raw/images/{args.batch}/ (a pending batch)")
     project_id = create_project(ls, args.batch, args.data_root, len(names))
     print(f"label them at {LABEL_STUDIO_URL}/projects/{project_id}/data")
 
