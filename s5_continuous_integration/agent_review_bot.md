@@ -74,7 +74,8 @@ Our bot follows three rules:
 
 We start on your own machine, where it is easy to try things out. *opencode* is the program that runs the agent, and
 DeepSeek V4.1 Flash is the model that does the thinking. It is one of the free models that come with opencode, so you do
-not need an account or a key, but free models are not guaranteed to stay.
+not need an account or a key, but free models are not guaranteed to stay. If you have any issues with DeepSeek, or if
+you already use it to write your code, consider `opencode/hy4-flash-free` (Hy4.1 flash from Tencent) instead.
 
 ### ❔ Exercises
 
