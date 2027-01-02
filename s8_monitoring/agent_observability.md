@@ -13,8 +13,9 @@ answers these questions from the history your agent already keeps on your machin
 
 This module is more open than the others. We show you what our own observer looks like, tell you which questions yours
 has to answer, and give you a way to check its numbers. How you build it is up to you. You end with the observer in a
-repository of your own, with a README that answers the questions about your own usage. Plan about two hours, and another
-hour for the optional last part, where you put an always-on agent on top of it. The module builds on
+repository of your own, with a README that answers the questions about your own usage. Plan about two hours. There are
+two optional parts after that: designing an observer for a whole team, and an always-on agent that looks at the numbers
+for you. The module builds on
 [System monitoring](monitoring.md), and on what
 [Set up a coding agent](../s1_development_environment/coding_agent.md) says about tokens and the context window.
 
@@ -146,7 +147,7 @@ Yours can be much smaller and only has to run on your laptop. It should be able 
 
     ??? note "Standards for agent traces"
 
-        OpenTelemetry has [conventions for generative AI](https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-agent-spans/)
+        OpenTelemetry has [conventions for generative AI](https://github.com/open-telemetry/semantic-conventions-genai)
         with names for these spans, such as `invoke_agent` and `execute_tool`. They are still in development, but many
         trace viewers understand them. Some harnesses can send telemetry on their own, for example
         [Claude Code](https://code.claude.com/docs/en/monitoring-usage). That only covers sessions from the moment you
@@ -250,7 +251,7 @@ Yours can be much smaller and only has to run on your laptop. It should be able 
     ```
 
     Compare the totals with a tool somebody else wrote. For opencode that is `opencode stats --all --json`, and
-    [ccusage](https://github.com/ryoppippi/ccusage) reads the history of most harnesses (`npx ccusage@latest`). Do they
+    [ccusage](https://github.com/ccusage/ccusage) reads the history of most harnesses (`npx ccusage@latest`). Do they
     agree? If not, find out who is right.
 
     ??? success "Solution"
@@ -298,9 +299,74 @@ yours.
 8. Commit the observer and the README. Check what you are about to publish with `git ls-files`: there should be no
     databases, transcripts or exports of them.
 
+## An observer for a whole team (optional)
+
+Your observer reads the files of one person on one machine. Now imagine a company with 50 developers. They use different
+harnesses, some of them work on several machines, and somebody has to pay the bill. This part is mostly a design
+exercise, so do it with your group, on paper or a whiteboard.
+
+### ❔ Exercises
+
+1. Design the system that stores and shows the usage of everybody. Draw it from the laptop of a developer to the
+    dashboard, and decide:
+
+    * **Collecting.** How do the calls get from 50 laptops to you? What happens if a laptop is offline, or if somebody
+        turns the collection off?
+    * **Identity.** How do you know who made a call, on which machine and for which project?
+    * **Storing.** What is one row? What if the same session is sent twice? Use your observer to find out how much
+        history you produce in a week, and calculate what 50 people produce in a year.
+    * **Showing.** What does a developer need to see, and what does the person who pays need to see?
+
+    ??? success "Solution"
+
+        There is no single right answer, but collecting is the choice that decides most of the others:
+
+        * *A job on each laptop uploads the history files.* You get everything, also from before you started. But it
+            has to be installed everywhere, and it breaks when a harness changes its format.
+        * *The harness sends telemetry while it runs.* There is little to build. But you only get what the harness
+            chooses to send, from the day you turn it on, and a developer may be able to turn it off.
+        * *All calls go through a gateway*, a server between the harness and the provider. It knows the user from
+            their key, and can stop somebody who spends too much. But it only sees the model calls and not what happens
+            on the laptop, some harnesses can't be sent through it, and if it is down, nobody can work.
+
+        For the rest, a reasonable design is one row per model call and per tool call, with the user, machine, project
+        and session on each row, and an id that makes it harmless to receive the same row twice. The totals are small
+        and can be kept for years. The prompts and tool outputs are nearly all of the data and nearly all of the risk,
+        so store them separately and delete them early, or don't collect them.
+
+        Compare with [how Langfuse is built](https://langfuse.com/self-hosting): new events are first written to
+        object storage and put in a queue, a worker moves them to ClickHouse, a database made for analytics, and
+        Postgres has things like users and settings. They
+        [kept the traces in Postgres as well](https://langfuse.com/blog/2026-03-10-simplify-langfuse-for-scale) until
+        the end of 2024, so that is a fine place for you to start.
+
+2. Decide who can see what. Can your manager read your prompts? Can they see a list of who uses the most tokens? What
+    would you want to be told before the system is turned on, and what would you do differently once it is?
+
+    ??? success "Solution"
+
+        Usage per person is personal data, and collecting it at work can be a control measure. In Denmark, the
+        [guidance from Datatilsynet](https://www.datatilsynet.dk/Media/0/8/Vejledning%20om%20databeskyttelse%20i%20forbindelse%20med%20ans%C3%A6ttelsesforhold.pdf)
+        (in Danish, section 5) says that employees must be told about a control measure and its purpose in clear
+        language, normally no later than when it starts.
+
+        One compromise is that you see your own traces, and everybody else sees totals per team. Claude Code has a
+        similar default: its [telemetry](https://code.claude.com/docs/en/monitoring-usage) has the tokens and the user,
+        but leaves out the prompts unless somebody turns them on. Be careful with lists of who uses the most. Many
+        tokens can mean a hard task, a bad habit or an agent that got stuck, and the number doesn't tell you which.
+
+3. Try the smallest version of it: add a `user` to everything your observer stores, and load the made-up opencode
+    history as one user and the Claude Code history as another. Then load both of them once more. The numbers of each
+    user should still pass `check_observer.py`, also after the second time.
+
+    ??? success "Solution"
+
+        If the numbers doubled, your rows have no fixed identity. Both harnesses give each model call an id, so use the
+        user and that id together as the primary key, and replace the row if it is already there.
+
 ## An always-on agent (optional)
 
-An observer only helps when you look at it. In this last part, you let an agent look at it for you: a job that runs on a
+An observer only helps when you look at it. In this part, you let an agent look at it for you: a job that runs on a
 schedule, and opens a GitHub issue when something needs your attention. It reports, and it does not fix anything.
 
 !!! warning "This agent runs without you"
@@ -404,6 +470,31 @@ flowchart LR
 
 6. Open your observer the next day, and find the sessions of the always-on agent. What does it cost you per month?
 
+## What others use
+
+You built an observer to learn what is in the data. At work, you would more likely use one of the packages that
+exist for it. In a [survey by LangChain](https://www.langchain.com/2026-state-of-agent-engineering) from the end of
+2025, 89% of 1,340 respondents had some form of observability for the agents they build, and 62% could look at single
+steps and tool calls. LangChain sells such a tool and anybody could answer, so don't read too much into the exact
+numbers. These are good places to start:
+
+| Kind | Examples | What you get |
+| ---- | -------- | ------------ |
+| Trace platform | [Langfuse](https://langfuse.com/resources/engineering/coding-agent-tracing), [MLflow](https://mlflow.org/docs/latest/genai/tracing/), [Phoenix](https://arize.com/docs/phoenix) | Stores traces and shows them with tokens, cost and users. All three can run on your own server and can trace coding agents, for example with the [Langfuse plugin for opencode](https://langfuse.com/integrations/developer-tools/opencode) |
+| Gateway | [LiteLLM](https://docs.litellm.ai/docs/proxy/cost_tracking) | One address for many providers, with a key, a budget and the spending for each user or team |
+| The monitoring you already have | [Claude Code telemetry](https://code.claude.com/docs/en/monitoring-usage), [Grafana Cloud](https://grafana.com/docs/grafana-cloud/monitor-infrastructure/integrations/integration-reference/integration-claude-code/) | The harness sends its usage with OpenTelemetry to Prometheus and Grafana, like any other service |
+| Local tool | [ccusage](https://github.com/ccusage/ccusage) | Totals from the history on your own machine, without a server |
+
+The same packages are used for the agents and LLM applications you build yourself, where the traces come from your own
+users. Before you connect one to your harness, check where it sends your prompts.
+
+If you want to read more:
+
+* [How LangChain made coding agent spend predictable](https://www.langchain.com/blog/how-we-made-coding-agent-spend-predictable)
+    is about a company that did the exercise above for its own developers, including what did not work.
+* [AgentOps: Enabling Observability of LLM Agents](https://arxiv.org/abs/2411.05285) goes through the existing tools and
+    lists what should be traced over the lifetime of an agent.
+
 ## 🧠 Knowledge check
 
 1. Most of the tokens of a coding agent are cache reads. Why, and does that mean that cache reads are also what you pay
@@ -453,6 +544,5 @@ flowchart LR
         looking up a session that you remember.
 
 This ends the module on agent observability. You have treated your agent like any other system in production: you
-collected what it does, checked the numbers, and looked at single traces to understand them. The same approach works for
-an agent your whole team uses, with one difference: a trace then shows how a colleague works, so agree on what you
-collect and who can see it before you start.
+collected what it does, checked the numbers, and looked at single traces to understand them. Whether you keep your own
+observer or move to one of the packages above, you now know what the numbers mean and how to check them.
