@@ -784,59 +784,130 @@ along but you will need to use a PyTorch model instead of an ONNX model.
     3. (Optional) Implement a server that consists of both sequential and concurrent services.
 
 7. Similar to deploying a FastAPI application to the cloud, deploying a `Ray Serve` application to the cloud
-    often requires you to first containerize the application.
+    often requires you to first containerize the application. Take any service from the previous exercises and try to
+    containerize it by writing a `dockerfile`.
 
-    1. Take any service from the previous exercises and try to containerize it by writing a `dockerfile`.
+    ??? success "Solution"
+
+        The following `dockerfile` can be used to containerize the very first service we implemented in this set of
+        exercises. The `model.onnx*` pattern makes sure that `model.onnx.data` is also copied, if your model was
+        exported with one.
+
+        ```dockerfile linenums="1" title="rayserve_service.dockerfile"
+        FROM ghcr.io/astral-sh/uv:python3.11-trixie-slim
+        WORKDIR /app
+        COPY rayserve_service.py .
+        COPY rayserve_config.yaml .
+        COPY model.onnx* .
+        RUN uv pip install --system onnxruntime numpy "ray[serve]==2.61.0"
+        CMD ["serve", "run", "rayserve_config.yaml"]
+        ```
+
+        The container can then be built and started with the following commands, after which the service can be
+        tested with the client from the previous exercises.
+
+        ```bash
+        docker build . -t rayserve_service:latest -f rayserve_service.dockerfile
+        docker run -p 8010:8010 rayserve_service:latest
+        ```
+
+8. Finally, let's deploy the container to the cloud. We use a virtual machine instead of Cloud Run, because Cloud Run
+    does its own scaling by starting more containers, whereas we want to see `Ray Serve` scale the number of replicas.
+
+    1. Add autoscaling with at most 2 replicas to your service, as in the exercise on replicas, and rebuild the
+        container. Then push it to the Artifact Registry, as you did in the
+        [module on using the cloud](../s6_the_cloud/using_the_cloud.md).
 
         ??? success "Solution"
 
-            The following `dockerfile` can be used to containerize the very first service we implemented in this set of
-            exercises. The `model.onnx*` pattern makes sure that `model.onnx.data` is also copied, if your model was
-            exported with one.
+            Change the decorator in `rayserve_service.py` to
 
-            ```dockerfile linenums="1" title="rayserve_service.dockerfile"
-            FROM ghcr.io/astral-sh/uv:python3.11-trixie-slim
-            WORKDIR /app
-            COPY rayserve_service.py .
-            COPY rayserve_config.yaml .
-            COPY model.onnx* .
-            RUN uv pip install --system onnxruntime numpy "ray[serve]==2.61.0"
-            CMD ["serve", "run", "rayserve_config.yaml"]
+            ```python
+            @serve.deployment(autoscaling_config={"min_replicas": 1, "max_replicas": 2, "upscale_delay_s": 5})
             ```
 
-            The container can then be built and started with the following commands, after which the service can be
-            tested with the client from the previous exercises.
+            and then build and push the container:
 
             ```bash
             docker build . -t rayserve_service:latest -f rayserve_service.dockerfile
-            docker run -p 8010:8010 rayserve_service:latest
+            docker tag rayserve_service:latest \
+                <region>-docker.pkg.dev/<project-id>/<registry-name>/rayserve_service:latest
+            docker push <region>-docker.pkg.dev/<project-id>/<registry-name>/rayserve_service:latest
             ```
 
-    2. Deploy the container to Google Cloud Run and test that it works.
+    2. Create a virtual machine that runs the container when it starts. Use the machine type `e2-medium`, because the
+        2 GB of memory in an `e2-small` is too tight for `Ray`. You also need a firewall rule that opens port 8010,
+        because only a few ports, such as the one for SSH, are open by default.
 
         ??? success "Solution"
 
-            The following command can be used to deploy the container to Google Cloud Run. We assume that you have
-            already built the container and called it `rayserve_service:latest`
+            We use the Container-Optimized OS from Google, which comes with Docker installed. The following startup
+            script gives Docker access to the Artifact Registry and starts the container:
 
-            ```bash
-            docker tag rayserve_service:latest \
-                <region>-docker.pkg.dev/<project-id>/<repository-name>/rayserve_service:latest
-            docker push <region>-docker.pkg.dev/<project-id>/<repository-name>/rayserve_service:latest
-            gcloud run deploy rayserve-service \
-                --image=<region>-docker.pkg.dev/<project-id>/<repository-name>/rayserve_service:latest \
-                --platform managed \
-                --port 8010 \
-                --memory 4Gi \
-                --execution-environment gen2 \
-                --no-cpu-throttling
+            ```bash title="startup.sh"
+            #!/bin/bash
+            export HOME=/home/rayserve && mkdir -p $HOME
+            docker-credential-gcr configure-docker --registries=<region>-docker.pkg.dev
+            docker run -d --name rayserve -p 8010:8010 \
+                <region>-docker.pkg.dev/<project-id>/<registry-name>/rayserve_service:latest
             ```
 
-            where `<project-id>` should be replaced with the id of the project you are deploying to. The last three
-            flags are there because of `Ray`: it needs more than the default 512 MiB of memory, it cannot start in the
-            default execution environment, and it has background processes that stop working if the CPU is throttled
-            between requests. The service should now be available at the URL that is printed in the terminal, but the
-            first requests may return a 404 error for around 30 seconds while the application is starting.
+            The firewall rule and the virtual machine are then created with:
+
+            ```bash
+            gcloud compute firewall-rules create rayserve-8010 --allow tcp:8010 --target-tags rayserve
+            gcloud compute instances create rayserve-demo \
+                --zone=europe-west1-b \
+                --machine-type=e2-medium \
+                --image-family=cos-stable \
+                --image-project=cos-cloud \
+                --tags=rayserve \
+                --metadata-from-file=startup-script=startup.sh
+            ```
+
+            If the virtual machine is not allowed to pull the container, its service account is missing the
+            `roles/artifactregistry.reader` role.
+
+    3. Replace `localhost` in your client with the external IP of the virtual machine, which is printed when it is
+        created, and check that you get a prediction. It takes a minute or two before the service is ready.
+
+    4. Use `locust` to send a burst of requests to the service. While it is running, log in to the virtual machine and
+        use `serve status` to check that a second replica is started.
+
+        ??? success "Solution"
+
+            Start the burst from your own computer:
+
+            ```bash
+            locust -f locustfile_rayserve.py --host http://<external-ip>:8010 --headless -u 20 -r 10 -t 60s
+            ```
+
+            and run the following command in another terminal a few times while it is running:
+
+            ```bash
+            gcloud compute ssh rayserve-demo --zone=europe-west1-b --command="docker exec rayserve serve status"
+            ```
+
+            Under `replica_states` you should see `RUNNING: 1` change to `RUNNING: 2` after 10-20 seconds. There is no
+            room for more replicas, because each of them reserves one CPU core and the machine only has two.
+
+    5. Delete the virtual machine and the firewall rule again. The virtual machine costs around 0.04 USD per hour for
+        as long as it is running, and the firewall rule leaves the port open to the whole internet.
+
+        ??? success "Solution"
+
+            ```bash
+            gcloud compute instances delete rayserve-demo --zone=europe-west1-b
+            gcloud compute firewall-rules delete rayserve-8010
+            ```
+
+    !!! info "Scaling beyond a single machine"
+
+        On a single virtual machine, the number of replicas is limited by the size of the machine. `Ray` can also run on
+        multiple machines, either by using
+        [`ray up`](https://docs.ray.io/en/latest/cluster/vms/getting-started.html) to start a cluster of virtual
+        machines, or by using [KubeRay](https://docs.ray.io/en/latest/cluster/kubernetes/index.html) to run on
+        Kubernetes.
 
 This completes the exercises on the `Ray Serve` framework. Two things we did not cover are task queues, for use cases
 that have a very long running time, and loading the served model from a model registry instead of a local file. For the
