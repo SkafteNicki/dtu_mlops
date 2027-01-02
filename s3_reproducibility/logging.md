@@ -51,7 +51,9 @@ There exist many tools for logging your experiments, with some of them being:
 All of the frameworks offer many of the same functionalities, you can see a (biased) review
 [comparing experiment tracking tools](https://dagshub.com/blog/best-8-experiment-tracking-tools-for-machine-learning-2023/).
 We are going to use Weights & Biases (wandb), as it supports everything we need in this course. Additionally, it is an
-excellent tool for collaboration and sharing of results.
+excellent tool for collaboration and sharing of results. Note that Weights & Biases is now part of
+[CoreWeave Forge](https://docs.coreweave.com/forge-whats-moved), so do not be confused when you end up on a CoreWeave
+page: it is still the same tool, and the Python package is still called `wandb`.
 
 <figure markdown>
 ![Image](../figures/wandb_example.png){ width="700" }
@@ -63,21 +65,21 @@ metrics. This allows for better iteration of models and training procedure.
 
 ### ❔ Exercises
 
-1. Start by creating an account at [wandb](https://wandb.ai/site). I recommend using your GitHub account but feel
-    free to choose what you want. When you are logged in, you need to create an API key: click the account selector in
-    the upper right corner, go to `User settings` and then the `API keys` section, and here create a new key. Copy the
-    key for later use, but make sure that you do not share it with anyone or leak it in any way. Note that the full key
-    is only shown once when you create it, so store it somewhere safe right away.
+1. Start by creating an account at [wandb](https://id.coreweave.com/signup). I recommend using your GitHub account but
+    feel free to choose what you want. When you are logged in, you need to create an API key: click the account selector
+    in the upper right corner, go to `User settings` and then the `API keys` section, and here create a new key. Copy
+    the key for later use, but make sure that you do not share it with anyone or leak it in any way. Note that the full
+    key is only shown once when you create it, so store it somewhere safe right away.
 
     !!! info "Create a team"
 
         Later in this module we are going to use the W&B Registry, which only accepts artifacts that have been logged
-        to a *team* entity and not to your personal account. We therefore recommend that you sign up for the free
-        [academic plan](https://wandb.ai/site/research) with your DTU email (which includes teams) and then create a
-        team right away: on the W&B home page click `Create a team to collaborate` under *Teams* in the left sidebar,
-        choose a name and click `Create team`. If you are working in a group, create one team for the whole group and
-        invite the other members. Then use the team name as the `entity` whenever you log runs, either by setting
-        `WANDB_ENTITY` (see the tip below) or by passing `entity="<team-name>"` to `wandb.init`.
+        to a *team* entity and not to your personal account. We therefore recommend that you apply for the free
+        [academic plan](https://www.coreweave.com/forge-pricing) with your DTU email (which includes teams) and then
+        create a team right away: on the W&B home page click `Create a team to collaborate` under *Teams* in the left
+        sidebar, choose a name and click `Create team`. If you are working in a group, create one team for the whole
+        group and invite the other members. Then use the team name as the `entity` whenever you log runs, either by
+        setting `WANDB_ENTITY` (see the tip below) or by passing `entity="<team-name>"` to `wandb.init`.
 
     !!! tip ".env file"
 
@@ -117,9 +119,9 @@ metrics. This allows for better iteration of models and training procedure.
 
 4. We are now ready to incorporate `wandb` into our code. We are going to continue development on our Rock-Paper-Scissors
     codebase from the previous sessions. For help, we recommend looking at this
-    [quickstart](https://docs.wandb.ai/quickstart) and this [guide](https://docs.wandb.ai/models/integrations/pytorch)
-    for PyTorch applications. Your first job is to alter your training script to include `wandb` logging which at
-    least does the following:
+    [quickstart](https://docs.coreweave.com/products/wandb/quickstart) and this
+    [guide](https://docs.coreweave.com/products/wandb/integrations/pytorch) for PyTorch applications. Your first job is
+    to alter your training script to include `wandb` logging which at least does the following:
 
     * Logs the hyperparameters of the model (the configuration).
     * Logs the training loss and training accuracy at each training step.
@@ -139,7 +141,7 @@ metrics. This allows for better iteration of models and training procedure.
 
         ??? success "Solution"
 
-            In this solution we log the input images to the model every 100 steps. Additionally, we also log a histogram
+            In this solution we log the input images to the model every 25 steps. Additionally, we also log a histogram
             of the gradients to inspect if the model is converging. Finally, we create an ROC curve which is a matplotlib
             figure and log that as well.
 
@@ -149,9 +151,9 @@ metrics. This allows for better iteration of models and training procedure.
 
     3. Finally, we want to log the model itself. This is done by saving the model as an artifact and then logging the
         artifact. You can read much more about what artifacts are
-        [in the wandb artifacts guide](https://docs.wandb.ai/guides/artifacts), but they are essentially one or more
-        files logged together with runs that can be versioned and equipped with metadata. Log the model after training
-        and see if you can find it in the wandb dashboard.
+        [in the wandb artifacts guide](https://docs.coreweave.com/products/wandb/artifacts), but they are essentially
+        one or more files logged together with runs that can be versioned and equipped with metadata. Log the model
+        after training and see if you can find it in the wandb dashboard.
 
         ??? success "Solution"
 
@@ -186,9 +188,8 @@ metrics. This allows for better iteration of models and training procedure.
         * The exact command used to launch the run.
         * The exact system environment (OS, Python version, installed packages, etc.) used for the run.
 
-        If you go to the `Files` tab you will also find that it has taken a snapshot of the script that was run (but
-        not the full source code) and created a `requirement.txt` file with the installed packages. The steps to
-        reproduce the run would then be:
+        If you go to the `Files` tab you will also find that it has created a `requirements.txt` file with the
+        installed packages. The steps to reproduce the run would then be:
 
         * Git clone the repository.
         * Checkout the specific commit hash.
@@ -198,12 +199,13 @@ metrics. This allows for better iteration of models and training procedure.
 
 6. Weights & Biases was created with collaboration in mind and let's therefore share our results with others.
 
-    1. Let's create a report that you can share. Click the **Create report** button (upper right corner when you are in
+    1. Let's create a report that you can share. Click the **New report** button (upper right corner when you are in
         a project workspace) and include some of the graphs/plots/images that you have generated in the report.
 
-    2. Make the report shareable by clicking the *Share* button and create a *view-only-link*. Send a link to your report
-        to a group member, fellow student or a friend. In the worst case that you have no one else to share with you can
-        send a link to my email `nsde@dtu.dk`, so I can check out your awesome work 😃
+    2. Make the report shareable by first clicking the *Publish to project* button and then the *Share* button, where
+        you can create a link that only gives access to view the report. Send a link to your report to a group member,
+        fellow student or a friend. In the worst case that you have no one else to share with you can send a link to my
+        email `nsde@dtu.dk`, so I can check out your awesome work 😃
 
 7. When calling `wandb.init` you can provide many additional arguments. Some of the most important are
 
@@ -216,7 +218,8 @@ metrics. This allows for better iteration of models and training procedure.
 
     ??? success "Solution"
 
-        Relevant documentation can be found [here](https://docs.wandb.ai/ref/python/init). The `project` indicates what
+        Relevant documentation can be found
+        [here](https://docs.coreweave.com/products/wandb/ref/python/functions/init). The `project` indicates what
         project all experiments and artifacts are logged to. We want to keep this the same for all group members. The
         `entity` is the username of the person or team who owns the project, which should also be the same for all group
         members. The job type is important if you have different jobs that log to the same project. A common example is
@@ -228,19 +231,19 @@ metrics. This allows for better iteration of models and training procedure.
         </figure>
 
 8. The `wandb` package also comes with a built-in feature for doing
-    [hyperparameter sweeping](https://docs.wandb.ai/guides/sweeps), which can be beneficial to get a better working
-    model. Look through the documentation on how to do a hyperparameter sweep in wandb. You at least need to create a
-    new file called `sweep.yaml` and make sure that you call `wandb.log` in your code on an appropriate value.
+    [hyperparameter sweeping](https://docs.coreweave.com/products/wandb/sweeps), which can be beneficial to get a better
+    working model. Look through the documentation on how to do a hyperparameter sweep in wandb. You at least need to
+    create a new file called `sweep.yaml` and make sure that you call `wandb.log` in your code on an appropriate value.
 
     1. Start by creating a `sweep.yaml` file. Relevant documentation can be found
-        [in the wandb sweeps configuration guide](https://docs.wandb.ai/guides/sweeps/define-sweep-configuration). We
-        recommend placing the file in a `configs` folder in your project.
+        [in the wandb sweeps configuration guide](https://docs.coreweave.com/products/wandb/sweeps/define-sweep-configuration).
+        We recommend placing the file in a `configs` folder in your project.
 
         ??? success "Solution"
 
             The `sweep.yaml` file will depend on the kind of hyperparameters your model accepts as arguments and how
             they are passed to the model. For this solution we assume that the model accepts the hyperparameters `lr`,
-            `batch_size` and `epochs` and that they are passed as `--args` (with hyphens) (1) e.g. this would be how we
+            `batch-size` and `epochs` and that they are passed as `--args` (with hyphens) (1) e.g. this would be how we
             run the script:
             {.annotate}
 
@@ -248,17 +251,19 @@ metrics. This allows for better iteration of models and training procedure.
                 [hydra](../s3_reproducibility/config_files.md) then you will need to change the default `command` config
                 in your `sweep.yaml` file. This is because `wandb` uses `--args` to pass hyperparameters to the script,
                 whereas `hydra` uses `args` (without the hyphen). See this
-                [page](https://docs.wandb.ai/guides/sweeps/define-sweep-configuration) for more information.
+                [page](https://docs.coreweave.com/products/wandb/sweeps/define-sweep-configuration) for more
+                information.
 
             ```bash
-            python train.py --lr=0.01 --batch_size=32 --epochs=10
+            python train.py --lr=0.01 --batch-size=32 --epochs=10
             ```
 
             The `sweep.yaml` could then look like this:
 
             ```yaml
-            program: train.py
+            program: src/my_project/train.py  # change this
             name: sweepdemo
+            method: bayes
             project: my_project  # change this
             entity: my_entity  # change this
             metric:
@@ -269,12 +274,17 @@ metrics. This allows for better iteration of models and training procedure.
                     min: 0.0001
                     max: 0.1
                     distribution: log_uniform_values
-                batch_size:
+                batch-size:
                     values: [16, 32, 64]
                 epochs:
                     values: [5, 10, 15]
             run_cap: 10
             ```
+
+            Note that the names under `parameters` have to match the arguments of your script. We write `batch-size`
+            and not `batch_size` because `typer` replaces underscores with hyphens. The metric also has to be something
+            that your script logs with `wandb.log`, in this case the loss on a validation set, meaning a part of the
+            training data that the model is not trained on.
 
     2. Afterwards, you need to create a sweep using the `wandb sweep` command:
 
@@ -316,7 +326,7 @@ metrics. This allows for better iteration of models and training procedure.
             3. Look at the importance/correlation plot to see what hyperparameters have the largest impact on the
                 results.
 
-9. Next we need to understand the [W&B Registry](https://docs.wandb.ai/guides/registry) (formerly known as the
+9. Next we need to understand the [W&B Registry](https://docs.coreweave.com/products/registry) (formerly known as the
     model registry), which will be very important later on when we get to the deployment of our models. The registry is
     a centralized place for storing and versioning models. Importantly, any model in the registry is immutable, meaning
     that once a model is uploaded it cannot be changed. This is important for reproducibility and traceability of
@@ -326,7 +336,7 @@ metrics. This allows for better iteration of models and training procedure.
     ![Image](../figures/model_registry.png){ width="600" }
     <figcaption>
     A registry is in general a repository of a team's trained models where ML practitioners publish candidates
-    for production and share them with others. Figure from [wandb](https://docs.wandb.ai/guides/registry).
+    for production and share them with others. Figure from [wandb](https://docs.coreweave.com/products/registry).
     </figcaption>
     </figure>
 
@@ -336,12 +346,13 @@ metrics. This allows for better iteration of models and training procedure.
         continuing. Note that artifacts logged to your personal account cannot be linked to a registry; artifacts
         need to be logged using a team entity (see the *Create a team* box in exercise 1).
 
-    2. Next let's create a registry. Go to the [registry app](https://wandb.ai/registry)
-        (left pane, visible from your homepage) and then click the `Create registry` button. Fill out the form:
+    2. Next let's create a registry. Go to the [registry app](https://forge.coreweave.com/registry)
+        (also found in the app menu in the upper left corner), open the `Overview` page and then click the
+        `Create registry` button. Fill out the form:
 
         * Give the registry a name, e.g. `rock_paper_scissors_models`.
         * Choose the registry visibility, e.g. `Organization`.
-        * Choose the accepted artifact types of the registry, e.g. `model`.
+        * Choose the accepted artifact types of the registry: select `Specify types` and add `model`.
         * (Optional) Provide a description of the registry.
 
         And click the create button.
@@ -428,10 +439,10 @@ metrics. This allows for better iteration of models and training procedure.
     previous exercise; it needs to happen automatically. Let's therefore look into how we can do that.
 
     1. First we need to generate an authentication key, or more precisely an API key. This is in general the way any
-        service (like a docker container) can authenticate. Start by going to <https://wandb.ai/home>, click your
-        profile icon in the upper right corner and then go to `User settings`. Scroll down to the `API keys` section
-        and generate a new API key (if you do not already have one) and finally copy it. Note that the full key is
-        only shown once, so copy it right away.
+        service (like a docker container) can authenticate. If you still have the key from exercise 1, you can use
+        that one. If not, go to <https://forge.coreweave.com/wandb/home> and create a new key in the same way as in
+        exercise 1: click the account selector in the upper right corner, go to `User settings` and then the `API keys`
+        section. Note that the full key is only shown once, so copy it right away.
 
     2. Next create a new dockerfile called `wandb.docker` and add the following code
 
