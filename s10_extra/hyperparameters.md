@@ -19,7 +19,7 @@ every combination. We need a smarter way to search.
 
 In this module we are going to use [Optuna](https://optuna.readthedocs.io/en/stable/index.html), a framework for
 exactly that. It looks at the results so far to decide which values to try next, which is known as Bayesian
-optimization, and it can stop a bad training run early. [Weights & Biases](../s3_reproducibility/logging.md) has a
+optimization, and it can stop a bad training run early. [Weights & Biases](../s4_debugging_and_logging/logging.md) has a
 similar feature called sweeps, while [MLflow](https://mlflow.org/) has no native search engine and is therefore often
 combined with Optuna.
 
@@ -27,7 +27,7 @@ Keep in mind that hyperparameter optimization will not fix bad data or a bug in 
 the last steps, when you already have a model that works and want to gain a little extra performance.
 
 <figure markdown>
-![Image](../figures/hyperparameters.jpg){width="500"}
+![Image](figures/hyperparameters_meme.jpg){width="500"}
 </figure>
 
 You rarely need to optimize every hyperparameter either. Many of them have a good rule of thumb, e.g. a learning rate
@@ -55,7 +55,7 @@ the most for your model and problem, and spending your time on those.
     testing at the end.
 
     <figure markdown>
-    ![Image](../figures/cifar10.png){ width="800" }
+    ![Image](figures/hyperparameters_cifar10.png){ width="800" }
     <figcaption>
     Three of the training images from each class. Some of them are hard to recognize, even for a human.
     </figcaption>

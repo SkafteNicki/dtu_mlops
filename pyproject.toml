@@ -33,7 +33,7 @@ exercises = [
   "cookiecutter<=2.6",
   "coverage<=7.16.2",
   "datasets<=5.0.1",
-  "dvc<=3.64",
+  "dvc<=3.68",
   "dvc-gdrive<=3.0.1",
   "dvc-gs<=3.0.2",
   # Evidently is pinned exactly: its API broke in 0.7.0 and still changes between minor versions, and the optional

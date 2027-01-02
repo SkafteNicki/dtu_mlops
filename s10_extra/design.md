@@ -234,10 +234,10 @@ Many of the other modules in the course give you tools for a specific part of th
 
 | Canvas column | Relevant modules |
 | --- | --- |
-| **Data** | [S4 on data foundations](../s4_data_foundations/README.md) |
-| **Model** | [O3 on config files](../s3_reproducibility/config_files.md), [M8 on logging](../s3_reproducibility/logging.md) and [O6 on continuous machine learning](../s5_continuous_integration/cml.md) |
-| **Operations** | [M16 on APIs](../s7_deployment/apis.md), [M17 on cloud deployment](../s7_deployment/cloud_deployment.md) and [O8 on frontends](../s7_deployment/frontend.md) |
-| **Monitoring** | [M19 on system monitoring](../s8_monitoring/monitoring.md) and [M20 on data drifting](../s8_monitoring/data_drifting.md) |
+| **Data** | [M7 on data version control](../s2_organisation_and_version_control/dvc.md) |
+| **Model** | [O3 on config files](../s3_reproducibility/config_files.md), [M10 on logging](../s4_debugging_and_logging/logging.md) and [O7 on continuous machine learning](../s5_continuous_integration/cml.md) |
+| **Operations** | [M15 on APIs](../s7_deployment/apis.md), [M16 on cloud deployment](../s7_deployment/cloud_deployment.md) and [O9 on frontends](../s7_deployment/frontend.md) |
+| **Monitoring** | [M18 on system monitoring](../s8_monitoring/monitoring.md) and [M19 on data drifting](../s8_monitoring/data_drifting.md) |
 
 The Problem column is not in the table because there is no tool that can define the problem for you. We do not have a
 module on the Risk column either, so here we recommend looking at the references on the last page of the full guide.

@@ -35,7 +35,7 @@ There are many reasons for using virtual machines:
     Virtual machines allow you to just launch a job and forget about it (at least until you run out of credit).
 
 <figure markdown>
-![Image](../figures/gcp_compute_engine.png){ width="800"  }
+![Image](figures/using_the_cloud_compute_engine.png){ width="800"  }
 </figure>
 
 ### ❔ Exercises
@@ -49,7 +49,7 @@ We are now going to start using the cloud.
 2. Click the `Create instance` button. You will see the following image below.
 
     <figure markdown>
-    ![Image](../figures/gcp4.PNG){ width="800"  }
+    ![Image](figures/using_the_cloud_create_instance.png){ width="800"  }
     </figure>
 
     Give the virtual machine a meaningful name, and set the location to some location that is closer to where you are
@@ -84,7 +84,7 @@ We are now going to start using the cloud.
     `View gcloud command` option in the Compute Engine overview (see image below).
 
     <figure markdown>
-    ![Image](../figures/gcp_ssh_command.png){ width="800"  }
+    ![Image](figures/using_the_cloud_ssh_command.png){ width="800"  }
     </figure>
 
 6. While logged into the instance, check if Python and PyTorch are installed.
@@ -229,14 +229,14 @@ We are now going to start using the cloud.
         session directly to the VMs you create:
 
         <figure markdown>
-        ![Image](../figures/gcp_vm_browser.png){ width="800" }
+        ![Image](figures/using_the_cloud_vm_browser.png){ width="800" }
         </figure>
 
 7. Everything that you have done locally can also be achieved through the web terminal, which of course comes
     pre-installed with the `gcloud` command etc.
 
     <figure markdown>
-    ![Image](../figures/gcp_terminal.png){ width="800"  }
+    ![Image](figures/using_the_cloud_terminal.png){ width="800"  }
     </figure>
 
     Try launching this and run some of the commands from the previous exercises.
@@ -260,14 +260,16 @@ data in the cloud including:
 * Data is stored in multiple locations, making sure that it is not lost in case of an emergency
 
 Cloud storage is luckily also very cheap. Google Cloud only takes around $0.026 per GB per month. This means that
-around 1 TB of data would cost you $26 which is more than what the same amount of data would cost on Google Drive, but
-the storage in Google Cloud is much more focused on enterprise usage such that you can access the data through code.
+around 1 TB of data would cost you $26 which is more than what the same amount of data would cost on a service like
+Google Drive, but the storage in Google Cloud is much more focused on enterprise usage such that you can access the data
+through code.
 
 ### ❔ Exercises
 
-When we did the exercise on data version control, we made `dvc` work together with our own Google Drive to store data.
-However, a big limitation of this is that we need to authenticate each time we try to either push or pull the data. The
-reason is that we need to use an API instead which is offered through GCP.
+When we did the exercises on [data version control](../s2_organisation_and_version_control/dvc.md), we made `dvc` store
+our data in a folder on our own laptop. A big limitation of this is that nothing else can get to the data: not the
+people you work with, not GitHub Actions and not the machines we use in the cloud. In these exercises we therefore move
+the data from the folder to a bucket that all of them can reach.
 
 We are going to follow the instructions from this
 [page](https://dvc.org/doc/user-guide/data-management/remote-storage/google-cloud-storage)
@@ -276,7 +278,7 @@ We are going to follow the instructions from this
     `Cloud Storage` (or search for it in the search bar). On the next page click `Create bucket`:
 
     <figure markdown>
-    ![Image](../figures/gcp5.PNG){ width="800" }
+    ![Image](figures/using_the_cloud_create_bucket.png){ width="800" }
     </figure>
 
     Give the bucket a unique name and set the location to a region close by. Finally, click `Create`.
@@ -300,14 +302,27 @@ We are going to follow the instructions from this
     Do note that many older guides use the [`gsutil`](https://cloud.google.com/storage/docs/gsutil) tool, but this is
     considered legacy and is no longer the recommended CLI.
 
+    !!! warning "Don't let the bucket delete your old data"
+
+        When you turn on object versioning, the console offers to `Add recommended lifecycle rules to manage version
+        costs`. Leave that box unticked. Those rules delete old versions of your files automatically, and `dvc` needs
+        them to go back to an earlier version of your data. If you have already added the rules, this removes them:
+
+        ```bash
+        gcloud storage buckets update gs://<bucket-name> --clear-lifecycle
+        ```
+
 3. Next, we need the Google storage extension for `dvc`.
 
     ```bash
     uv add dvc-gs
     ```
 
+    This changes `pyproject.toml` and `uv.lock`. Commit both, because everyone who pulls the data needs the extension.
+
 4. Now in your Rock-Paper-Scissors repository where you have already configured `dvc`, we are going to change the
-    storage from our Google Drive to our newly created Google Cloud storage.
+    storage from the folder on our laptop to our newly created Google Cloud storage. The `-d` flag makes the bucket the
+    new default. The old remote called `storage` stays in the configuration.
 
     ```bash
     uv run dvc remote add -d remote_storage gs://<bucket-name>
@@ -319,10 +334,38 @@ We are going to follow the instructions from this
     uv run dvc remote modify remote_storage version_aware true
     ```
 
-    This will change the default way that `dvc` handles data. Instead of just storing the latest version of the data as
-    [content-addressable storage](https://dvc.org/doc/user-guide/project-structure/internal-files#structure-of-the-cache-directory),
-    it will now store the data as it looks in our local repository, which allows us to not only use `dvc` to download
-    our data.
+    The box below explains what this does, and why you want it.
+
+    !!! info "What does `version_aware` do?"
+
+        By default, `dvc` stores your data as
+        [content-addressable storage](https://dvc.org/doc/user-guide/project-structure/internal-files#structure-of-the-cache-directory),
+        like in the `dvc_storage` folder: every file is named after a hash of its content, and only `dvc` can tell which
+        file is which. With `version_aware`, the files in the bucket have the same names and folders as on your laptop,
+        and the bucket's own object versioning keeps the old versions:
+
+        ```txt
+        default:        gs://<bucket-name>/files/md5/5b/bf5a52328e7439ae6e719dfe712200
+        version_aware:  gs://<bucket-name>/data/processed/train_images.pt
+        ```
+
+        The advantage is that you can also get the data without `dvc`. A training job in the cloud then needs neither
+        `dvc` nor your git repository, only access to the bucket:
+
+        ```bash
+        gcloud storage cp -r gs://<bucket-name>/data/processed .
+        ```
+
+        Later in this module, you will see that Vertex AI can even read the files directly, as if the bucket was a local
+        folder.
+
+        Two things to be aware of:
+
+        * Without `dvc`, you get the newest version of every file, whatever version of your code you have checked out.
+            Files that you have deleted from your data are also still there. Use `dvc pull` when you need exactly the
+            version that belongs to a commit.
+        * It is slow when you have many small files, because `dvc` looks up the version of each file, one at a time. If
+            you only use the data through `dvc`, you are better off without it.
 
 5. The above command will change the `.dvc/config` file. `git add` and `git commit` the changes to that file.
     Finally, push data to the cloud.
@@ -334,12 +377,56 @@ We are going to follow the instructions from this
     1. :man_raising_hand: The `--no-run-cache` flag is used to avoid pushing the cache file to the cloud, which is
         not supported by the Google Cloud storage.
 
-6. Finally, make sure that you can pull without having to give your credentials. The easiest way to see this
-    is to delete the `.dvc/cache` folder that should be on your laptop and afterward do a
+    This first push takes a while. For the Rock-Paper-Scissors dataset, with around 2,900 files, it took us
+    13 minutes, and most of that is after the upload itself, when `dvc` looks up which version each file got in the
+    bucket. Let it run in its own terminal and continue reading. Later pushes also check every file, which took us about
+    6 minutes for a small change.
+
+6. Run `git status` after the push. Which file has changed, and why?
+
+    ??? success "Solution"
+
+        `data.dvc` has changed. With `version_aware`, `dvc push` writes the version that every file got in the bucket
+        into `data.dvc`, which you can see with `git diff data.dvc`. This is how `dvc` finds the right version of a file
+        later, because the files in the bucket have the same names as on your laptop and not a hash. The `data.dvc` that
+        you committed before the push does not have this information, so someone who clones your repository cannot pull
+        the data from the bucket yet.
+
+    Commit the file again and push it to GitHub:
 
     ```bash
-    uv run dvc pull --no-run-cache
+    git add data.dvc
+    git commit -m "Move data to the bucket"
+    git push
     ```
+
+    From now on, the order when your data changes is `dvc add`, `dvc push`, `git add data.dvc`, `git commit` and
+    `git push`.
+
+7. Finally, make sure that you can pull the data from the bucket. The easiest way to see this is to act as someone new
+    on the project: clone your repository from GitHub into another folder, and pull the data there.
+
+    ```bash
+    cd ..
+    git clone <my-git-repo> bucket-test
+    cd bucket-test
+    uv sync
+    uv run dvc pull --no-run-cache data/processed
+    ```
+
+    Check that the four files in `data/processed` are there, and delete the `bucket-test` folder afterward. We only pull
+    the processed data because that takes seconds. A `dvc pull` of everything took us 20 minutes, again because of the
+    many small images. Only pulling what you need is a good habit in general.
+
+8. The tags `v1.0` and `v2.0` are from before the bucket existed. Where does `dvc pull` get the data from if you go back
+    to one of them, and what does that mean for the people you work with?
+
+    ??? success "Solution"
+
+        From the folder on your laptop. The `.dvc/config` file is part of the git history, so with `v1.0` checked out
+        the default remote is still `storage`. That works on your laptop as long as you keep the `dvc_storage` folder,
+        but nobody else can get that data. Only the versions that you push to the bucket from now on are available for
+        everyone. In a real project you would therefore set up shared storage before you make the first version.
 
 This setup should work when trying to access the data from your laptop, which we authenticated in the previous
 module. However, how can you access the data from a virtual machine, inside a docker container or from a different
@@ -424,7 +511,7 @@ the images we are used to that use PyTorch.
         `Create repository` button. You should see the following page:
 
         <figure markdown>
-        ![Image](../figures/artifact_registry.png){ width="800" }
+        ![Image](figures/using_the_cloud_artifact_registry.png){ width="800" }
         </figure>
 
         Give the repository a name, make sure to set the format to `Docker` and specify the region. At the bottom of the
@@ -553,7 +640,7 @@ the images we are used to that use PyTorch.
     page:
 
     <figure markdown>
-    ![Image](../figures/gcp_trigger_1.png){ width="800"  }
+    ![Image](figures/using_the_cloud_triggers.png){ width="800"  }
     </figure>
 
     Click the `Connect Repository` button.
@@ -563,7 +650,7 @@ the images we are used to that use PyTorch.
         pressing `Done` at the end.
 
         <figure markdown>
-        ![Image](../figures/gcp_trigger_2.png){ width="800"  }
+        ![Image](figures/using_the_cloud_connect_repository.png){ width="800"  }
         </figure>
 
     2. Navigate back to the `Triggers` homepage and click `Create trigger`. Set the following:
@@ -582,7 +669,7 @@ the images we are used to that use PyTorch.
     4. Go to the `Cloud Build` page and you should see the image being built and pushed.
 
         <figure markdown>
-        ![Image](../figures/gcp_build.png){ width="800"  }
+        ![Image](figures/using_the_cloud_build_history.png){ width="800"  }
         </figure>
 
         Try clicking on the build to check out the build process and build summary. As you can see from the image, if a
@@ -633,7 +720,7 @@ the images we are used to that use PyTorch.
     all operating systems. Let's try to implement this.
 
     <figure markdown>
-    ![Image](../figures/github_actions_job_dependency.png){ width="800"  }
+    ![Image](figures/using_the_cloud_job_dependency.png){ width="800"  }
     </figure>
 
     1. Start by adding a new secret to GitHub with the name `GCLOUD_SERVICE_KEY` and the value of the service account
@@ -954,7 +1041,7 @@ models, and then use other services for other parts of our pipeline.
     3. Assuming you manage to launch a job, you should see an output like this:
 
         <figure markdown>
-        ![Image](../figures/gcp_vertex_custom.PNG){ width="800"  }
+        ![Image](figures/using_the_cloud_vertex_custom.png){ width="800"  }
         </figure>
 
         Try executing the commands that are outputted to look at both the status and the progress of your job.
@@ -962,7 +1049,7 @@ models, and then use other services for other parts of our pipeline.
     4. In addition, you can also visit the `Custom Jobs` tab in the `training` part of Vertex AI.
 
         <figure markdown>
-        ![Image](../figures/gcp_vertex_job.PNG){ width="800"  }
+        ![Image](figures/using_the_cloud_vertex_job.png){ width="800"  }
         </figure>
 
         You will need to select the specific region that you submitted your job to in order to see the job.
@@ -980,6 +1067,9 @@ models, and then use other services for other parts of our pipeline.
         # writing to a bucket using mounted file system
         torch.save(data, '/gcs/<my-bucket-name>/data.pt')
         ```
+
+        If you pushed your data with `version_aware`, your processed data is in
+        `/gcs/<my-bucket-name>/data/processed/`.
 
         should speed up the training process a bit.
 
@@ -1045,7 +1135,7 @@ of injecting secrets into our code without having to store them in the code itse
         value and leave the rest as default. Add one or more secrets like in the image below.
 
         <figure markdown>
-        ![Image](../figures/gcp_secrets_manager.png){ width="800"  }
+        ![Image](figures/using_the_cloud_secret_manager.png){ width="800"  }
         </figure>
 
     3. We are going to inject the secrets into our training job by using cloudbuild. Create a new cloudbuild file called

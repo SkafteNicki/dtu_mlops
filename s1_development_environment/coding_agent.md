@@ -38,7 +38,7 @@ three parts:
     risky actions.
 
 <figure markdown>
-![Image](../figures/agent_harness.png){ width="800" }
+![Image](figures/coding_agent_harness.png){ width="800" }
 <figcaption> An agent is an LLM plus a harness. You talk to it through an interface. </figcaption>
 </figure>
 
@@ -49,7 +49,7 @@ harness and LLM well. You will see this in practice below, where you can choose 
 interface of the same agent.
 
 <figure markdown>
-![Image](../figures/agent_loop.png){ width="700" }
+![Image](figures/coding_agent_loop.png){ width="700" }
 <figcaption> The agent loop: the LLM plans, the harness acts, the result is observed, repeat. </figcaption>
 </figure>
 
@@ -245,7 +245,7 @@ and everything is checked with `uv run`.
         ```
 
         <figure markdown>
-        ![Image](../figures/opencode_tui.png){ width="700" }
+        ![Image](figures/coding_agent_opencode_tui.png){ width="700" }
         <figcaption> opencode in the terminal, started inside the practice project folder. </figcaption>
         </figure>
 
@@ -255,7 +255,7 @@ and everything is checked with `uv run`.
         Click it, choose *Add project* (`ctrl+o`) and select your `practice_project` folder.
 
         <figure markdown>
-        ![Image](../figures/opencode_desktop.png){ width="700" }
+        ![Image](figures/coding_agent_opencode_desktop.png){ width="700" }
         <figcaption> The opencode desktop app with the practice project opened. </figcaption>
         </figure>
 
@@ -426,7 +426,7 @@ hallucinate more and forget instructions as the context fills up. This is often 
 the context window where it becomes noticeable is sometimes called the *dumb zone*.
 
 <figure markdown>
-![Image](../figures/dumb_zone.png){ width="700" }
+![Image](figures/coding_agent_dumb_zone.png){ width="700" }
 <figcaption> The quality of the output goes down as the context fills up. Where the dumb zone starts depends on the
 model and the task, and it moves further out with every model generation. </figcaption>
 </figure>
@@ -490,7 +490,7 @@ a new piece of output back. A provider counts three kinds of tokens:
     4 to 8 times the price of input tokens.
 
 <figure markdown>
-![Image](../figures/context_window.png){ width="800" }
+![Image](figures/coding_agent_context_window.png){ width="800" }
 <figcaption> What is sent to the model in every step of the agent loop. </figcaption>
 </figure>
 

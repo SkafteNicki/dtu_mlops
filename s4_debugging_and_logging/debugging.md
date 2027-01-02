@@ -13,7 +13,7 @@ way of debugging when dealing with a very large codebase. You should therefore f
 [python debugger](https://docs.python.org/3/library/pdb.html) as it may come in handy during the course.
 
 <figure markdown>
-  ![Image](../figures/debug.jpg){width="700" }
+  ![Image](figures/debugging_meme.jpg){width="700" }
 </figure>
 
 To invoke the built-in Python debugger you can either:
@@ -45,7 +45,7 @@ To invoke the built-in Python debugger you can either:
 ## ❔ Exercises
 
 <!-- markdownlint-disable -->
-[Exercise files](https://github.com/SkafteNicki/dtu_mlops/tree/main/s10_extra/exercise_files){ .md-button }
+[Exercise files](https://github.com/SkafteNicki/dtu_mlops/tree/main/s4_debugging_and_logging/exercise_files){ .md-button }
 <!-- markdownlint-restore -->
 
 We here provide a script `vae_mnist_bugs.py` which contains a number of bugs that need to be fixed to get it running.
