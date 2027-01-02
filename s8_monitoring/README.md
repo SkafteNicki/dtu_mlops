@@ -57,7 +57,7 @@ specific to machine learning: a change in the data is invisible to the service l
 Monitoring tells you that the model needs new training data. The loop is how that data gets back into a new model:
 
 <figure markdown>
-![Image](../figures/retrain_model.png){ width="700" }
+![Image](figures/retrain_model.png){ width="700" }
 <figcaption>
 <a href="https://www.evidentlyai.com/blog/machine-learning-monitoring-data-and-concept-drift"> Image credit </a>
 </figcaption>

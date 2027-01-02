@@ -23,9 +23,9 @@ focuses on deep learning models.
 Regarding software for Deep Learning, the landscape is currently dominated by three software frameworks (listed in order
 of when they were published):
 
-![Logo](../figures/tensorflow.png){ align=right width="120"}
-![Logo](../figures/pytorch.png){ align=right width="130"}
-![Logo](../figures/jax.png){ align=right width="200"}
+![Logo](figures/tensorflow.png){ align=right width="120"}
+![Logo](figures/pytorch.png){ align=right width="130"}
+![Logo](figures/jax.png){ align=right width="200"}
 
 * [TensorFlow](https://github.com/tensorflow/tensorflow)
 
@@ -42,7 +42,7 @@ This course uses PyTorch due to its intuitive nature and its prevalence in our r
 dominant framework for published models, research papers, and competition winners.
 
 <figure markdown>
-![Image](../figures/pytorch_dominates.png){ width="800" }
+![Image](figures/pytorch_dominates.png){ width="800" }
 <figcaption>
 Framework use for generative AI in 2024, from the
 <a href="https://www.linuxfoundation.org/hubfs/LF%20Research/lfr_genai24_111924.pdf?hsLang=en"> Linux Foundation
@@ -61,7 +61,7 @@ The notebooks contain a lot of explanatory text. The exercises that you are supp
 in small "exercise" blocks:
 
 <figure markdown>
-![Image](../figures/exercise.PNG){width="1000"}
+![Image](figures/exercise.png){width="1000"}
 </figure>
 
 For a refresher on deep learning topics, consult the relevant chapters in the
@@ -90,7 +90,7 @@ the CPU only build of PyTorch is around 800 MB on disk. I always recommend going
 your system.
 
 <figure markdown>
-![Image](../figures/install_pytorch.png){ width="800" }
+![Image](figures/install_pytorch.png){ width="800" }
 <figcaption>
 <a href="https://pytorch.org/get-started/locally/"> Image credit </a>
 </figcaption>
@@ -331,7 +331,7 @@ future as you start to add more and more features. As subgoals, please complete 
         upper right corner:
 
         <figure markdown>
-        ![Image](../figures/vs_code_run.png){width="300"}
+        ![Image](figures/vs_code_run.png){width="300"}
         </figure>
 
         you will get an error message saying that you need to select a command to run e.g. `main.py` either needs the
@@ -391,7 +391,7 @@ even if you are only training on CPU. That said, you are allowed to upload your 
 then you can call your scripts from a Google Colab notebook, which is shown in the image below where all code is
 placed in the `fashion_trainer.py` script and the Colab notebook is just used to execute it.
 
-![colab](../figures/colab.PNG)
+![colab](figures/colab.png)
 
 Be sure to have completed the final exercise before the next session, as we will be building on top of the model
 you have created.

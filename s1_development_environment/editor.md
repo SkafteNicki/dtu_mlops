@@ -24,7 +24,7 @@ sections will focus on explaining VS Code.
 Below, you can see an overview of the VS Code interface.
 
 <figure markdown>
-![Image](../figures/vscode.PNG){ width="700" }
+![Image](figures/vscode.png){ width="700" }
 <figcaption> <a href="https://www.git-tower.com/learn/cheat-sheets/vscode/"> Image credit </a> </figcaption>
 </figure>
 
@@ -75,7 +75,7 @@ following exercises are just to get you started, but you can find many more tuto
 2. If you install the `Python` extension, you should see something like this in your status bar:
 
     <figure markdown>
-    ![Image](../figures/action_bar.PNG){ width="700" }
+    ![Image](figures/action_bar.png){ width="700" }
     </figure>
 
     which indicates that you are using the stock Python installation instead of the one you have created using `uv`.
@@ -87,14 +87,14 @@ following exercises are just to get you started, but you can find many more tuto
     completely clean workspace (as shown below). Click the `New file` button and create a file called `hello.py`.
 
     <figure markdown>
-    ![Image](../figures/toolbar_new_file.png){ width="700" }
+    ![Image](figures/toolbar_new_file.png){ width="700" }
     <figcaption> <a href="https://code.visualstudio.com/docs/python/python-tutorial"> Image credit </a> </figcaption>
     </figure>
 
 4. Finally, let's run some code. Add something simple to the `hello.py` file like:
 
     <figure markdown>
-    ![Image](../figures/run_python_file.png){ width="700" }
+    ![Image](figures/run_python_file.png){ width="700" }
     <figcaption> <a href="https://code.visualstudio.com/docs/python/python-tutorial"> Image credit </a> </figcaption>
     </figure>
 
@@ -176,7 +176,7 @@ code you are currently writing and in general just has access to a larger contex
     should open a chat window. Ask it to complete it with a convolutional neural network instead of a linear one.
 
     <figure markdown>
-    ![Image](../figures/github_copilot.png){ width="700" }
+    ![Image](figures/github_copilot.png){ width="700" }
     </figure>
 
 5. Finally, let's try the built-in chat feature. You can get to this by clicking the `Chat` icon in the Activity bar and
@@ -221,7 +221,7 @@ code you are currently writing and in general just has access to a larger contex
     change to get the code running?
 
     <figure markdown>
-    ![Image](../figures/github_copilot2.png){ width="700" }
+    ![Image](figures/github_copilot2.png){ width="700" }
     </figure>
 
 6. (Optional) Just to investigate the difference between using GitHub Copilot and ChatGPT, try to redo the previous

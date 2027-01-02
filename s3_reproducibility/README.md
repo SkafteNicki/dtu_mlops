@@ -44,7 +44,7 @@ Secondly, if we focus on why reproducibility matters especially in machine learn
 of making sure that machine learning is **trustworthy**.
 
 <figure markdown>
-![Image](../figures/trustworthy_ml.drawio.png){ width="600" }
+![Image](figures/trustworthy_ml.drawio.png){ width="600" }
 <figcaption>
 Many different aspects are needed if trustworthy machine learning is ever going to be a reality. We need robustness pipelines
 so we can trust that they will not fail under heavy load. We need integrity to make sure that pipelines are

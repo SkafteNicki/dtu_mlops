@@ -55,7 +55,7 @@ The lack of a standard dependency management approach, unlike `npm` for `node.js
 issue in the Python community.
 
 <figure markdown>
-![Image](../figures/standards.png){ width="700" }
+![Image](figures/standards.png){ width="700" }
 <figcaption> <a href="https://xkcd.com/927/"> Image credit </a> </figcaption>
 </figure>
 
@@ -136,7 +136,7 @@ to make it work. Note that a constraint that technically resolves can still fail
     should see something like this:
 
     <figure markdown>
-    ![Image](../figures/uv_command.png){ width="700" }
+    ![Image](figures/uv_command.png){ width="700" }
     </figure>
 
 3. I cannot recommend the [uv documentation](https://docs.astral.sh/uv/) enough. It will essentially go through all

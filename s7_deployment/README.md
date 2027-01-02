@@ -44,7 +44,7 @@ research setting, but in production, you need to be able to **deploy** the model
 contained such that people can just execute without looking (too hard) at the code.
 
 <figure markdown>
-  ![Image](../figures/deployment.jpg){ width="600" }
+  ![Image](figures/deployment.jpg){ width="600" }
   <figcaption> <a href="https://soliditydeveloper.com/deployments"> Image credit </a> </figcaption>
 </figure>
 

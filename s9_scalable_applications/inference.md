@@ -36,7 +36,7 @@ to the number of parameters (x-axis). However, we in general see that convolutio
 efficient than transformer (vit) for the same parameter budget.
 
 <figure markdown>
-![Image](../figures/infer_param_count.jpg){ width="800" }
+![Image](figures/infer_param_count.jpg){ width="800" }
 <figcaption> <a href="https://twitter.com/wightmanr/status/1453060491970953217"> Image credit </a> </figcaption>
 </figure>
 
@@ -130,7 +130,7 @@ Quantization is a technique where all computations are performed with integers i
 We are essentially taking all continuous signals and converting them into discretized signals.
 
 <figure markdown>
-![Image](../figures/quantization.png){ width="300" }
+![Image](figures/quantization.png){ width="300" }
 <figcaption> A continuous signal and its quantized version, which can only take a fixed set of values. </figcaption>
 </figure>
 
@@ -165,7 +165,7 @@ actually do computations in quantized format.
 
 <!-- markdownlint-disable -->
 <figure markdown>
-![Image](../figures/quantization_overview.png){ width="600" }
+![Image](figures/quantization_overview.png){ width="600" }
 <figcaption>
 <a href="https://devblog.pytorchlightning.ai/how-to-train-edge-optimized-speech-recognition-models-with-pytorch-lightning-part-2-quantization-2eaa676b1512"> Image credit </a>
 </figcaption>
@@ -211,7 +211,7 @@ intuitively makes sense, since weights in all linear operations (fully connected
 multiplied by the incoming value, thus a small weight means a small outgoing activation.
 
 <figure markdown>
-![Image](../figures/pruning.png){ width="800" }
+![Image](figures/pruning.png){ width="800" }
 <figcaption> <a href="https://arxiv.org/abs/1506.02626"> Image credit </a> </figcaption>
 </figure>
 
@@ -357,7 +357,7 @@ while containing 40% fewer weights and being 60% faster. You can see in the figu
 in size compared to other models developed at the same time.
 
 <figure markdown>
-![Image](../figures/distill.png){ width="800" }
+![Image](figures/distill.png){ width="800" }
 <figcaption> <a href="https://arxiv.org/pdf/1910.01108.pdf"> Image credit </a> </figcaption>
 </figure>
 
@@ -370,7 +370,7 @@ with softmax distributions from the teacher that explicitly encodes this inter-c
 the same capacity to learn as the teacher.
 
 <figure markdown>
-![Image](../figures/knowledge_distillation.png){ width="800" }
+![Image](figures/knowledge_distillation.png){ width="800" }
 <figcaption> <a href="https://deeplearningsystems.ai/#ch06/"> Image credit </a> </figcaption>
 </figure>
 
