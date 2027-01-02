@@ -22,7 +22,7 @@ may send a request to get the class of a specific image, which our application w
 response in terms of a label.
 
 <figure markdown>
-![Image](../figures/http.png){ width="800" }
+![Image](figures/apis_http.png){ width="800" }
 <figcaption> <a href="https://dev.to/adidoshi/http-request-methods-16ik"> Image credit </a> </figcaption>
 </figure>
 
@@ -322,7 +322,7 @@ you can look through for help.
     will give info on when and how your application is being invoked.
 
     <figure markdown>
-    ![Image](../figures/fastapi_request.PNG){ width="1000" }
+    ![Image](figures/apis_fastapi_request.png){ width="1000" }
     </figure>
 
     1. What webpage should you open to get the server to return `1`?
@@ -336,7 +336,7 @@ you can look through for help.
         your endpoint, the corresponding URL and response of your application. Try it out.
 
         <figure markdown>
-        ![Image](../figures/fastapi.PNG){ width="800" }
+        ![Image](figures/apis_fastapi_docs.png){ width="800" }
         </figure>
 
     4. You can also checkout `http://localhost:8000/openapi.json` to check out the schema that is generated
@@ -653,7 +653,7 @@ you can look through for help.
         <http://localhost/items/5?q=somequery>.
 
 This ends the module on APIs. If you want to go further in this direction we highly recommend that you check out
-[bentoml](https://github.com/bentoml/BentoML) which is a framework that focuses solely on creating
-easy-to-understand APIs and services for ml-applications. Additionally, we also highly recommend
+[Ray Serve](https://docs.ray.io/en/latest/serve/index.html) which is a framework that focuses solely on creating
+scalable APIs and services for ml-applications. Additionally, we also highly recommend
 checking out [Postman](https://www.postman.com/) which can help design, document and in particular test the API you are
 writing to make sure that it works as expected.

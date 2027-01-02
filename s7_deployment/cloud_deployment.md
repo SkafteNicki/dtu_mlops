@@ -18,7 +18,7 @@ and [Cloud Run](https://cloud.google.com/run/docs). Both services are serverless
 manage the server that runs your code.
 
 <figure markdown>
-![Image](../figures/gcp_deployment_options.png){ width="1000" }
+![Image](figures/cloud_deployment_options.png){ width="1000" }
 <figcaption>
 GCP in general has 5 core deployment options. We are going to focus on Cloud Functions and Cloud Run, which are two
 of the serverless options. In contrast to these two, you have the option to deploy to Kubernetes Engine and Compute
@@ -51,7 +51,7 @@ and deploy it. The service is great for small applications that can be encapsula
     been deployed, as we are going to use it later.
 
     <figure markdown>
-    ![Image](../figures/gcp_cloud_functions.png){ width="500" }
+    ![Image](figures/cloud_deployment_functions.png){ width="500" }
     </figure>
 
 3. In the create form, for `Runtime` pick the newest `Python` option available (e.g. `Python 3.13`). After clicking
@@ -61,7 +61,7 @@ and deploy it. The service is great for small applications that can be encapsula
     needed requirement of any Cloud Run function.
 
     <figure markdown>
-    ![Image](../figures/gcp_functions_code.png){ width="500" }
+    ![Image](figures/cloud_deployment_functions_code.png){ width="500" }
     </figure>
 
     After you have looked over the files, click the `Save and redeploy` button.
@@ -76,11 +76,11 @@ and deploy it. The service is great for small applications that can be encapsula
     the `Test` button.
 
     <figure markdown>
-    ![Image](../figures/gcp_test_function.png){ width="800" }
+    ![Image](figures/cloud_deployment_test_function.png){ width="800" }
     </figure>
 
 5. If you know what the application does, it should come as no surprise that it can run without any input. We
-    therefore just send an empty request by clicking the `Test` button. Does the function return
+    therefore just send an empty request by clicking the `Test in Cloud Shell` button. Does the function return
     the output you expected? Wait for the logs to show up. What do they show?
 
     1. What should the test request payload look like in the testing prompt for the program to respond with
@@ -295,27 +295,26 @@ deploying containers.
     gcloud services enable run.googleapis.com
     ```
 
-3. Click the `Deploy container` button which should bring up the `Create service` form, similar to the one below.
+3. Click the `Deploy container` button which should bring up a form similar to the one below.
 
     <figure markdown>
-    ![Image](../figures/gcp_run.PNG){ width="1000" }
+    ![Image](figures/cloud_deployment_run_create_service.png){ width="1000" }
     </figure>
 
     Do the following:
 
-    * For *Deploy one revision from an existing container image*, click the select button, which will bring up all
-        built containers, and pick the one you want to deploy. In the future, you probably want to choose the
-        *Continuously deploy new revisions from a source repository* such that a new version is always deployed when
-        a new container is built.
+    * For *Container image URL* (1 in the image), click the `Select` button, which will bring up all built containers,
+        and pick the one you want to deploy. In the future, you probably want to choose `Connect repository` on the
+        Cloud Run overview page instead, such that a new version is always deployed when a new container is built.
 
-    * Hereafter, give the service a name and select the region. We recommend choosing a region close to you.
+    * Hereafter, give the service a name and select the region (2). We recommend choosing a region close to you.
 
-    * Set the authentication method to *Allow public access* such that we can call it without
+    * Set the authentication method to *Allow public access* (3) such that we can call it without
         providing credentials. In the future, you may only set that authenticated invocations are allowed.
 
-    * Expand the *Containers, Networking, Security* section and edit the port such that it matches the port your
-        chosen application is listening on. If your docker file uses the `$PORT` environment variable you can set the
-        port to anything.
+    * Click `Edit advanced configuration` (4), go to the *Containers* tab and edit the port such that it matches the
+        port your chosen application is listening on. If your docker file uses the `$PORT` environment variable you can
+        set the port to anything.
 
     Finally, click the `Create` button and wait for the service to be deployed (may take some time).
 
@@ -362,7 +361,7 @@ deploying containers.
 4. If you manage to deploy the service you should see an image like this:
 
     <figure markdown>
-    ![Image](../figures/gcp_run2.PNG){ width="1000" }
+    ![Image](figures/cloud_deployment_run_service_metrics.png){ width="1000" }
     </figure>
 
     You can now access your application by clicking the URL. This will access the root of your application, so you may
@@ -539,7 +538,7 @@ deploying containers.
         *Variables and Secrets* section, see image below.
 
         <figure markdown>
-        ![Image](../figures/gcp_run_secrets.png){ width="500" }
+        ![Image](figures/cloud_deployment_run_secrets.png){ width="500" }
         </figure>
 
         In the `gcloud` command, you can set the secret by using the `--update-secrets` flag.

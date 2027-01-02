@@ -7,29 +7,29 @@
 - ![](../figures/icons/pytest.png){align=right : style="height:100px;width:100px"}
     Learn how to write unit tests that cover both data and models in your ML pipeline.
 
-    [:octicons-arrow-right-24: M12: Unit testing](unittesting.md)
+    [:octicons-arrow-right-24: M11: Unit testing](unittesting.md)
 
 - ![](../figures/icons/actions.png){align=right : style="height:100px;width:100px"}
     Learn how to implement continuous integration using GitHub actions such that tests are automatically executed upon
     code changes.
 
-    [:octicons-arrow-right-24: M13: GitHub Actions](github_actions.md)
+    [:octicons-arrow-right-24: M12: GitHub Actions](github_actions.md)
 
 - ![](../figures/icons/precommit.png){align=right : style="height:100px;width:100px"}
     Learn how to use pre-commit to ensure that code that is not up to standard does not get committed.
 
-    [:octicons-arrow-right-24: O5: Pre-commit](pre_commit.md)
+    [:octicons-arrow-right-24: O6: Pre-commit](pre_commit.md)
 
 - ![](../figures/icons/cml.png){align=right : style="height:100px;width:100px"}
 
     Learn how to implement continuous machine learning pipelines in GitHub actions.
 
-    [:octicons-arrow-right-24: O6: Continuous Machine Learning](cml.md)
+    [:octicons-arrow-right-24: O7: Continuous Machine Learning](cml.md)
 
 - ![](../figures/icons/opencode.png){align=right : style="height:100px;width:100px"}
     Learn how to build a bot that reviews your pull requests with a coding agent in GitHub Actions.
 
-    [:octicons-arrow-right-24: A6: Agent review bot](agent_review_bot.md)
+    [:octicons-arrow-right-24: A4: Agent review bot](agent_review_bot.md)
 
 </div>
 

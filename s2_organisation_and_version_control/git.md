@@ -24,7 +24,7 @@ you create a public repository with your code and use git to upload any code cha
 this into your own projects depends, but you are at least expected to be familiar with git+GitHub.
 
 <figure markdown>
-![Image](../figures/git.png){ width="400" }
+![Image](figures/git_joke.png){ width="400" }
 <figcaption> <a href="https://xkcd.com/1597/"> Image credit </a> </figcaption>
 </figure>
 
@@ -68,7 +68,7 @@ this into your own projects depends, but you are at least expected to be familia
 The most simple way to think of version control is that it is just nodes with lines connecting them:
 
 <figure markdown>
-  ![Image](../figures/git_branch.png){ width="1000" }
+  ![Image](figures/git_branch.png){ width="1000" }
 </figure>
 
 Each node, which we call a *commit*, is uniquely identified by a hash string. Each node stores what our code
@@ -79,7 +79,7 @@ The commits are made up of local changes that we make to our code. A basic workf
 adding commits can be seen below:
 
 <figure markdown>
-![Image](../figures/git_structure.PNG){ width="1000" }
+![Image](figures/git_structure.png){ width="1000" }
 </figure>
 
 Assuming that we have made some changes to our local *working directory* and that we
@@ -98,7 +98,7 @@ want to get these updates to be online in the *remote repository* we have to do 
 Of course, the real power of version control is the ability to make branches, as in the image below.
 
 <figure markdown>
-![Image](../figures/git_branches.png){ width="1000" }
+![Image](figures/git_branches.png){ width="1000" }
 <figcaption>
 <a href="https://dev.to/juanbelieni/creating-an-alias-for-deleting-useless-git-branches-105j"> Image credit </a>
 </figcaption>
@@ -217,7 +217,7 @@ working together on the same project.
         [the repository belonging to the course](https://github.com/SkafteNicki/dtu_mlops). Now fork the project by
         clicking the *fork* button.
 
-        ![forking](../figures/forking.PNG)
+        ![forking](figures/git_forking.png)
 
         This will create a copy of the repository under your own GitHub account, which you have full writing
         access to. Note that code updates to the original repository do not update the code in your fork.
@@ -271,7 +271,7 @@ working together on the same project.
         you choose a Python file you can just import some random packages at the top of the file. Commit the change.
 
         <figure markdown>
-        ![Image](../figures/git_edit.PNG){ width="1000" }
+        ![Image](figures/git_edit.png){ width="1000" }
         </figure>
 
     2. Make sure not to pull the change you just made to your local computer. Locally make changes to the same

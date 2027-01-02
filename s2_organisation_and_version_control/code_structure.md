@@ -47,10 +47,10 @@ people are using `cookiecutter` with the same template, the layout of their code
 enabling them to understand each other's code faster. Code organization is therefore not only to make the
 code easier for you to maintain but also for others to read and understand.
 
-Shown below is the default code structure of cookiecutter for data science projects.
+Shown below is the advanced code structure of cookiecutter for mlops_template.
 
 <figure markdown>
-![Image](../figures/cookie_cutter.png){ width="1000" }
+![Image](figures/code_structure_cookiecutter.png){ width="1000" }
 </figure>
 
 What is important to keep in mind when using a template is that it is precisely a template. By definition, a template is
@@ -265,7 +265,8 @@ your head around where files are located.
 
         The processed tensors are stored as integers in `[0, 255]`, because the data augmentation of the training images
         has to happen when an image is loaded, and it works best on the original pixel values. The `RockPaperScissors`
-        dataset scales the pixel values to `[0, 1]` after augmenting.
+        dataset scales the pixel values to `[0, 1]` after augmenting. The script reads every batch that has a label file,
+        not only `batch-000`, because we add a second batch in the module on [data version control](dvc.md).
 
         ```python linenums="1" title="data.py"
         --8<-- "s2_organisation_and_version_control/exercise_files/data_solution.py"

@@ -16,7 +16,7 @@ In this module, we are going to build a bot that reviews every pull request in y
 Copilot does here:
 
 <figure markdown>
-![Image](../figures/copilot_review.png){ width="700" }
+![Image](figures/agent_review_bot_copilot.png){ width="700" }
 <figcaption>
 GitHub Copilot has found a typo in a pull request.
 <a href="https://docs.github.com/en/copilot/how-tos/use-copilot-agents/request-a-code-review/use-code-review">
@@ -167,7 +167,7 @@ code, use `opencode/mimo-v2.6-flash-free` as the reviewer instead.
 Next, we move the reviewer into a workflow. It does the following every time you open a pull request or push to it:
 
 <figure markdown>
-![Image](../figures/agent_review_bot.png){ width="900" }
+![Image](figures/agent_review_bot_overview.png){ width="900" }
 <figcaption> The workflow saves the changes, lets the agent review them and posts the answer as a comment. </figcaption>
 </figure>
 
