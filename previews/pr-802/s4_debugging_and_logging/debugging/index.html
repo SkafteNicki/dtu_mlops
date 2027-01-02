@@ -11,28 +11,28 @@
       
       
       
-        <link rel="prev" href="../s3_reproducibility/agent_safety/">
+        <link rel="prev" href="../">
       
       
-        <link rel="next" href="../s5_continuous_integration/">
+        <link rel="next" href="../profiling/">
       
       
         
       
       
-      <link rel="icon" href="../figures/mlops_favicon.svg">
+      <link rel="icon" href="../../figures/mlops_favicon.svg">
       <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
     
     
       
-        <title>Data foundations - DTU-MLOps</title>
+        <title>O4 - Debugging - DTU-MLOps</title>
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
       
       
 
@@ -45,13 +45,13 @@
       
     
     
-      <link rel="stylesheet" href="../assets/_markdown_exec_pyodide.css">
+      <link rel="stylesheet" href="../../assets/_markdown_exec_pyodide.css">
     
-      <link rel="stylesheet" href="../assets/_markdown_exec_ansi.css">
+      <link rel="stylesheet" href="../../assets/_markdown_exec_ansi.css">
     
-      <link rel="stylesheet" href="../stylesheets/extra.css">
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -60,10 +60,10 @@
   <meta name="theme-color" content="#990000">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="DTU-MLOps">
-  <meta property="og:title" content="Data foundations">
+  <meta property="og:title" content="O4 - Debugging">
   <meta property="og:description" content="DTU course 02476 - Machine Learning Operations.">
 
-   <link href="../assets/stylesheets/glightbox.min.css" rel="stylesheet"/><style>
+   <link href="../../assets/stylesheets/glightbox.min.css" rel="stylesheet"/><style>
     html.glightbox-open { overflow: initial; height: 100%; }
     .gslide-title { margin-top: 0px; user-select: text; }
     .gslide-desc { color: #666; user-select: text; }
@@ -72,7 +72,7 @@
     .gdesc-inner { font-size: 0.75rem; }
     body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color);}
     body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color);}
-    body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color);}</style> <script src="../assets/javascripts/glightbox.min.js"></script></head>
+    body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color);}</style> <script src="../../assets/javascripts/glightbox.min.js"></script></head>
   
   
     
@@ -91,7 +91,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#data-foundations" class="md-skip">
+        <a href="#debugging" class="md-skip">
           Skip to content
         </a>
       
@@ -111,9 +111,9 @@
 
 <header class="md-header md-header--shadow" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href=".." title="DTU-MLOps" class="md-header__button md-logo" aria-label="DTU-MLOps" data-md-component="logo">
+    <a href="../.." title="DTU-MLOps" class="md-header__button md-logo" aria-label="DTU-MLOps" data-md-component="logo">
       
-  <img src="../figures/mlops_mark.svg" alt="logo">
+  <img src="../../figures/mlops_mark.svg" alt="logo">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -130,7 +130,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Data foundations
+              O4 - Debugging
             
           </span>
         </div>
@@ -248,9 +248,9 @@
 
 <nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href=".." title="DTU-MLOps" class="md-nav__button md-logo" aria-label="DTU-MLOps" data-md-component="logo">
+    <a href="../.." title="DTU-MLOps" class="md-nav__button md-logo" aria-label="DTU-MLOps" data-md-component="logo">
       
-  <img src="../figures/mlops_mark.svg" alt="logo">
+  <img src="../../figures/mlops_mark.svg" alt="logo">
 
     </a>
     DTU-MLOps
@@ -277,7 +277,7 @@
   
   
     <li class="md-nav__item">
-      <a href=".." class="md-nav__link">
+      <a href="../.." class="md-nav__link">
         
   
   
@@ -304,7 +304,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../pages/before/" class="md-nav__link">
+      <a href="../../pages/before/" class="md-nav__link">
         
   
   
@@ -359,7 +359,7 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../s1_development_environment/" class="md-nav__link ">
+            <a href="../../s1_development_environment/" class="md-nav__link ">
               
   
   
@@ -403,7 +403,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../s1_development_environment/command_line/" class="md-nav__link">
+      <a href="../../s1_development_environment/command_line/" class="md-nav__link">
         
   
   
@@ -431,7 +431,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../s1_development_environment/package_manager/" class="md-nav__link">
+      <a href="../../s1_development_environment/package_manager/" class="md-nav__link">
         
   
   
@@ -459,7 +459,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../s1_development_environment/editor/" class="md-nav__link">
+      <a href="../../s1_development_environment/editor/" class="md-nav__link">
         
   
   
@@ -487,7 +487,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../s1_development_environment/deep_learning_software/" class="md-nav__link">
+      <a href="../../s1_development_environment/deep_learning_software/" class="md-nav__link">
         
   
   
@@ -515,7 +515,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../s1_development_environment/coding_agent/" class="md-nav__link">
+      <a href="../../s1_development_environment/coding_agent/" class="md-nav__link">
         
   
   
@@ -566,6 +566,8 @@
       
         
       
+        
+      
     
     
     
@@ -578,7 +580,7 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../s2_organisation_and_version_control/" class="md-nav__link ">
+            <a href="../../s2_organisation_and_version_control/" class="md-nav__link ">
               
   
   
@@ -622,7 +624,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../s2_organisation_and_version_control/git/" class="md-nav__link">
+      <a href="../../s2_organisation_and_version_control/git/" class="md-nav__link">
         
   
   
@@ -650,7 +652,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../s2_organisation_and_version_control/code_structure/" class="md-nav__link">
+      <a href="../../s2_organisation_and_version_control/code_structure/" class="md-nav__link">
         
   
   
@@ -678,7 +680,35 @@
   
   
     <li class="md-nav__item">
-      <a href="../s2_organisation_and_version_control/good_coding_practice/" class="md-nav__link">
+      <a href="../../s2_organisation_and_version_control/dvc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M7 - Data version control
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../s2_organisation_and_version_control/good_coding_practice/" class="md-nav__link">
         
   
   
@@ -706,7 +736,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../s2_organisation_and_version_control/cli/" class="md-nav__link">
+      <a href="../../s2_organisation_and_version_control/cli/" class="md-nav__link">
         
   
   
@@ -734,7 +764,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../s2_organisation_and_version_control/agent_skills/" class="md-nav__link">
+      <a href="../../s2_organisation_and_version_control/agent_skills/" class="md-nav__link">
         
   
   
@@ -781,8 +811,6 @@
       
         
       
-        
-      
     
     
     
@@ -795,7 +823,7 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../s3_reproducibility/" class="md-nav__link ">
+            <a href="../../s3_reproducibility/" class="md-nav__link ">
               
   
   
@@ -839,14 +867,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../s3_reproducibility/docker/" class="md-nav__link">
+      <a href="../../s3_reproducibility/docker/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    M7 - Docker
+    M8 - Docker
   
 
     
@@ -867,7 +895,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../s3_reproducibility/config_files/" class="md-nav__link">
+      <a href="../../s3_reproducibility/config_files/" class="md-nav__link">
         
   
   
@@ -895,35 +923,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../s3_reproducibility/logging/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    M8 - Logging
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../s3_reproducibility/agent_safety/" class="md-nav__link">
+      <a href="../../s3_reproducibility/agent_safety/" class="md-nav__link">
         
   
   
@@ -966,6 +966,14 @@
           
         
       
+        
+      
+        
+      
+        
+      
+        
+      
     
     
     
@@ -978,14 +986,14 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="./" class="md-nav__link md-nav__link--active">
+            <a href="../" class="md-nav__link ">
               
   
   
   <span class="md-ellipsis">
     
   
-    S4 - Data foundations 🗄️
+    S4 - Debugging, Profiling and Logging ⏱️
   
 
     
@@ -995,6 +1003,11 @@
 
             </a>
             
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
           </div>
         
         <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
@@ -1002,12 +1015,182 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    S4 - Data foundations 🗄️
+    S4 - Debugging, Profiling and Logging ⏱️
   
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
             
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    O4 - Debugging
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    O4 - Debugging
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#exercises" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ❔ Exercises
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../profiling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M9 - Profiling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../logging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M10 - Logging
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../boilerplate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    O5 - Boilerplate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
               
             
           </ul>
@@ -1050,7 +1233,7 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../s5_continuous_integration/" class="md-nav__link ">
+            <a href="../../s5_continuous_integration/" class="md-nav__link ">
               
   
   
@@ -1094,14 +1277,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../s5_continuous_integration/unittesting/" class="md-nav__link">
+      <a href="../../s5_continuous_integration/unittesting/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    M12 - Unit testing
+    M11 - Unit testing
   
 
     
@@ -1122,14 +1305,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../s5_continuous_integration/github_actions/" class="md-nav__link">
+      <a href="../../s5_continuous_integration/github_actions/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    M13 - GitHub Actions
+    M12 - GitHub Actions
   
 
     
@@ -1150,14 +1333,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../s5_continuous_integration/pre_commit/" class="md-nav__link">
+      <a href="../../s5_continuous_integration/pre_commit/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    O5 - Pre-commit
+    O6 - Pre-commit
   
 
     
@@ -1178,14 +1361,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../s5_continuous_integration/cml/" class="md-nav__link">
+      <a href="../../s5_continuous_integration/cml/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    O6 - Continuous Machine Learning
+    O7 - Continuous Machine Learning
   
 
     
@@ -1235,7 +1418,7 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../s6_the_cloud/" class="md-nav__link ">
+            <a href="../../s6_the_cloud/" class="md-nav__link ">
               
   
   
@@ -1279,14 +1462,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../s6_the_cloud/cloud_setup/" class="md-nav__link">
+      <a href="../../s6_the_cloud/cloud_setup/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    M14 - Cloud Setup
+    M13 - Cloud Setup
   
 
     
@@ -1307,14 +1490,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../s6_the_cloud/using_the_cloud/" class="md-nav__link">
+      <a href="../../s6_the_cloud/using_the_cloud/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    M15 - Using the Cloud
+    M14 - Using the Cloud
   
 
     
@@ -1370,7 +1553,7 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../s7_deployment/" class="md-nav__link ">
+            <a href="../../s7_deployment/" class="md-nav__link ">
               
   
   
@@ -1414,14 +1597,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../s7_deployment/apis/" class="md-nav__link">
+      <a href="../../s7_deployment/apis/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    M16 - Requests and APIs
+    M15 - Requests and APIs
   
 
     
@@ -1442,14 +1625,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../s7_deployment/cloud_deployment/" class="md-nav__link">
+      <a href="../../s7_deployment/cloud_deployment/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    M17 - Cloud Deployment
+    M16 - Cloud Deployment
   
 
     
@@ -1470,14 +1653,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../s7_deployment/testing_apis/" class="md-nav__link">
+      <a href="../../s7_deployment/testing_apis/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    M18 - API Testing
+    M17 - API Testing
   
 
     
@@ -1498,14 +1681,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../s7_deployment/ml_deployment/" class="md-nav__link">
+      <a href="../../s7_deployment/ml_deployment/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    O7 - ML deployment
+    O8 - ML deployment
   
 
     
@@ -1526,14 +1709,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../s7_deployment/frontend/" class="md-nav__link">
+      <a href="../../s7_deployment/frontend/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    O8 - Frontend
+    O9 - Frontend
   
 
     
@@ -1587,7 +1770,7 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../s8_monitoring/" class="md-nav__link ">
+            <a href="../../s8_monitoring/" class="md-nav__link ">
               
   
   
@@ -1631,14 +1814,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../s8_monitoring/monitoring/" class="md-nav__link">
+      <a href="../../s8_monitoring/monitoring/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    M19 - System Monitoring
+    M18 - System Monitoring
   
 
     
@@ -1659,14 +1842,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../s8_monitoring/data_drifting/" class="md-nav__link">
+      <a href="../../s8_monitoring/data_drifting/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    M20 - Data Drifting
+    M19 - Data Drifting
   
 
     
@@ -1687,14 +1870,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../s8_monitoring/closing_the_loop/" class="md-nav__link">
+      <a href="../../s8_monitoring/closing_the_loop/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    M21 - Closing the Loop
+    M20 - Closing the Loop
   
 
     
@@ -1715,14 +1898,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../s8_monitoring/deployment_testing/" class="md-nav__link">
+      <a href="../../s8_monitoring/deployment_testing/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    O9 - Deployment testing
+    O10 - Deployment testing
   
 
     
@@ -1762,8 +1945,6 @@
       
         
       
-        
-      
     
     
     
@@ -1776,7 +1957,7 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../s9_scalable_applications/" class="md-nav__link ">
+            <a href="../../s9_scalable_applications/" class="md-nav__link ">
               
   
   
@@ -1820,14 +2001,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../s9_scalable_applications/profiling/" class="md-nav__link">
+      <a href="../../s9_scalable_applications/data_loading/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    O10 - Profiling
+    M21 - Distributed Data Loading
   
 
     
@@ -1848,35 +2029,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../s9_scalable_applications/data_loading/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    M22 - Distributed Data Loading
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../s9_scalable_applications/distributed_training/" class="md-nav__link">
+      <a href="../../s9_scalable_applications/distributed_training/" class="md-nav__link">
         
   
   
@@ -1904,7 +2057,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../s9_scalable_applications/inference/" class="md-nav__link">
+      <a href="../../s9_scalable_applications/inference/" class="md-nav__link">
         
   
   
@@ -1953,8 +2106,6 @@
       
         
       
-        
-      
     
     
     
@@ -1967,7 +2118,7 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../s10_extra/" class="md-nav__link ">
+            <a href="../../s10_extra/" class="md-nav__link ">
               
   
   
@@ -2011,14 +2162,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../s10_extra/debugging/" class="md-nav__link">
+      <a href="../../s10_extra/documentation/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    O13 - Debugging
+    O13 - Documentation
   
 
     
@@ -2039,14 +2190,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../s10_extra/documentation/" class="md-nav__link">
+      <a href="../../s10_extra/hyperparameters/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    O14 - Documentation
+    O14 - Hyperparameter optimization
   
 
     
@@ -2067,14 +2218,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../s10_extra/hyperparameters/" class="md-nav__link">
+      <a href="../../s10_extra/high_performance_clusters/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    O15 - Hyperparameter optimization
+    O15 - High Performance Clusters
   
 
     
@@ -2095,42 +2246,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../s10_extra/high_performance_clusters/" class="md-nav__link">
+      <a href="../../s10_extra/design/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    O16 - High Performance Clusters
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../s10_extra/design/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    O17 - Designing ML systems
+    O16 - Designing ML systems
   
 
     
@@ -2158,7 +2281,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../pages/overview/" class="md-nav__link">
+      <a href="../../pages/overview/" class="md-nav__link">
         
   
   
@@ -2185,7 +2308,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../pages/timeplan/" class="md-nav__link">
+      <a href="../../pages/timeplan/" class="md-nav__link">
         
   
   
@@ -2212,7 +2335,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../pages/projects/" class="md-nav__link">
+      <a href="../../pages/projects/" class="md-nav__link">
         
   
   
@@ -2239,7 +2362,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../pages/faq/" class="md-nav__link">
+      <a href="../../pages/faq/" class="md-nav__link">
         
   
   
@@ -2279,6 +2402,25 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#exercises" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ❔ Exercises
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -2294,7 +2436,7 @@
 
 
   
-    <a href="https://github.com/SkafteNicki/dtu_mlops/edit/main/s4_data_foundations/README.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+    <a href="https://github.com/SkafteNicki/dtu_mlops/edit/main/s4_debugging_and_logging/debugging.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
       
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20.71 7.04c.39-.39.39-1.04 0-1.41l-2.34-2.34c-.37-.39-1.02-.39-1.41 0l-1.84 1.83 3.75 3.75M3 17.25V21h3.75L17.81 9.93l-3.75-3.75z"/></svg>
     </a>
@@ -2303,22 +2445,157 @@
     
       
     
-    <a href="https://github.com/SkafteNicki/dtu_mlops/raw/main/s4_data_foundations/README.md" title="View source of this page" class="md-content__button md-icon">
+    <a href="https://github.com/SkafteNicki/dtu_mlops/raw/main/s4_debugging_and_logging/debugging.md" title="View source of this page" class="md-content__button md-icon">
       
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0 8a5 5 0 0 1-5-5 5 5 0 0 1 5-5 5 5 0 0 1 5 5 5 5 0 0 1-5 5m0-12.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5"/></svg>
     </a>
   
 
 
-<h1 id="data-foundations">Data foundations</h1>
-<div class="admonition warning">
-<p class="admonition-title">Under construction</p>
-<p>This session is being written for the January 2027 version of the course. Its modules will appear here as they
-are finished.</p>
+<p><a class="glightbox" href="../../figures/icons/debugger.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img align="right" alt="Logo" src="../../figures/icons/debugger.png" width="130" /></a></p>
+<h1 id="debugging">Debugging</h1>
+<hr />
+<div class="admonition info">
+<p class="admonition-title">Optional Module</p>
 </div>
-<p>Today is about the data that our models are trained on. We are going to look at how to store and version data in
-layers, how to label new data, how to validate it and how to tie all of it together in a reproducible data pipeline.
-The pipeline we build today is the same one that we later rerun when new data arrives from our deployed model.</p>
+<p>Debugging is very hard to teach and is one of the skills that just comes with experience. That said, there are good
+and bad ways to debug a program. We are all probably familiar with just inserting <code>print(...)</code> statements everywhere
+in our code. It is easy and can many times help narrow down where the problem happens. That said, this is not a great
+way of debugging when dealing with a very large codebase. You should therefore familiarize yourself with the built-in
+<a href="https://docs.python.org/3/library/pdb.html">python debugger</a> as it may come in handy during the course.</p>
+<figure>
+<p><a class="glightbox" href="../../figures/debug.jpg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../../figures/debug.jpg" width="700" /></a></p>
+</figure>
+<p>To invoke the built-in Python debugger you can either:</p>
+<ul>
+<li>
+<p>Set a trace directly with the Python debugger by calling</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">pdb</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">pdb</span><span class="o">.</span><span class="n">set_trace</span><span class="p">()</span>
+</span></code></pre></div>
+<p>anywhere you want to stop the code. Since Python 3.7 you can instead call the built-in
+<a href="https://docs.python.org/3/library/functions.html#breakpoint"><code>breakpoint()</code></a> function, which by default calls
+<code>pdb.set_trace()</code>. Then you can use different commands (see the <code>python_debugger_cheatsheet.pdf</code>) to step through
+the code.</p>
+</li>
+<li>
+<p>If you are using an editor, then you can insert breakpoints (in VS Code this can be done by pressing <code>F9</code>)
+    and then execute the script in debug mode (breakpoints can often be seen as small red dots to the left of
+    your code). The editor should then offer some interface to allow you to step through your code. Here is a guide to
+    using the built-in debugger <a href="https://code.visualstudio.com/docs/python/debugging#_basic-debugging">in VS Code</a>.</p>
+</li>
+<li>
+<p>Additionally, if your program is stopping on an error and you automatically want to start the debugger where it
+    happens, then you can simply launch the program like this from the terminal</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>pdb<span class="w"> </span>-c<span class="w"> </span><span class="k">continue</span><span class="w"> </span>my_script.py
+</span></code></pre></div>
+</li>
+</ul>
+<h2 id="exercises">❔ Exercises</h2>
+<!-- markdownlint-disable -->
+<p><a class="md-button" href="https://github.com/SkafteNicki/dtu_mlops/tree/main/s4_debugging_and_logging/exercise_files">Exercise files</a></p>
+<!-- markdownlint-restore -->
+
+<p>We here provide a script <code>vae_mnist_bugs.py</code> which contains a number of bugs that need to be fixed to get it running.
+Start by going over the script and try to understand what is going on. Afterwards, try to get it running by fixing the
+bugs. The following bugs exist in the script:</p>
+<ul>
+<li>One device bug (will only show if running on GPU or MPS, but try to find it anyways)</li>
+<li>One shape bug</li>
+<li>One math bug</li>
+<li>One training bug</li>
+</ul>
+<p>Some of the bugs prevent the script from running at all, while some of them influence the training dynamics. Try to
+find them all. We also provide a working version called <code>vae_mnist_working.py</code> (but please try to find the bugs before
+looking at the script). Successfully debugging and running the script should produce three files:</p>
+<ul>
+<li><code>orig_data.png</code> containing images from the standard MNIST test set</li>
+<li><code>reconstructions.png</code> reconstructions from the model</li>
+<li><code>generated_sample.png</code> samples from the model</li>
+</ul>
+<p>Again, we cannot stress enough that the exercise is not actually about finding the bugs but <strong>using a proper</strong> debugger
+to find them.</p>
+<details class="success">
+<summary>Solution for device bug</summary>
+<p>If you look at the reparameterization function in the <code>Encoder</code> class you can see that we initialize a noise tensor</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">reparameterization</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">mean</span><span class="p">,</span> <span class="n">var</span><span class="p">):</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">    </span><span class="sd">"""Reparameterization trick to sample z values."""</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="n">epsilon</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="o">*</span><span class="n">var</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="k">return</span> <span class="n">mean</span> <span class="o">+</span> <span class="n">var</span> <span class="o">*</span> <span class="n">epsilon</span>
+</span></code></pre></div>
+<p>this will fail with a
+<code>RuntimeError: Expected all tensors to be on the same device, but found at least two devices, cuda:0 and cpu!</code> if
+you are running on a GPU or MPS device, because the noise tensor is initialized on the CPU. You can fix this by
+initializing the noise tensor on the same device as the mean and var tensors.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">reparameterization</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">mean</span><span class="p">,</span> <span class="n">var</span><span class="p">):</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">    </span><span class="sd">"""Reparameterization trick to sample z values."""</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    <span class="n">epsilon</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="o">*</span><span class="n">var</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">mean</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="k">return</span> <span class="n">mean</span> <span class="o">+</span> <span class="n">var</span> <span class="o">*</span> <span class="n">epsilon</span>
+</span></code></pre></div>
+</details>
+<details class="success">
+<summary>Solution for shape bug</summary>
+<p>In the <code>Decoder</code> class we initialize the following fully connected layers</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="bp">self</span><span class="o">.</span><span class="n">FC_hidden</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">latent_dim</span><span class="p">,</span> <span class="n">hidden_dim</span><span class="p">)</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="bp">self</span><span class="o">.</span><span class="n">FC_output</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">latent_dim</span><span class="p">,</span> <span class="n">output_dim</span><span class="p">)</span>
+</span></code></pre></div>
+<p>which are used in the forward pass as</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">    </span><span class="sd">"""Forward pass of the decoder module."""</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    <span class="n">h</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">relu</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">FC_hidden</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    <span class="k">return</span> <span class="n">torch</span><span class="o">.</span><span class="n">sigmoid</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">FC_output</span><span class="p">(</span><span class="n">h</span><span class="p">))</span>
+</span></code></pre></div>
+<p>This means that <code>h</code> should be a tensor of shape <code>[bs, hidden_dim]</code>, but since we initialize the <code>FC_output</code>
+layer with <code>latent_dim</code> input dimensions, the forward pass will fail with a
+<code>RuntimeError: mat1 and mat2 shapes cannot be multiplied (100x400 and 20x784)</code> if <code>hidden_dim != latent_dim</code>. You
+can fix this by initializing the <code>FC_output</code> layer with <code>hidden_dim</code> input dimensions.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="bp">self</span><span class="o">.</span><span class="n">FC_output</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">hidden_dim</span><span class="p">,</span> <span class="n">output_dim</span><span class="p">)</span>
+</span></code></pre></div>
+</details>
+<details class="success">
+<summary>Solution for math bug</summary>
+<p>In the Encoder class you have the following code:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">    </span><span class="sd">"""Forward pass of the encoder module."""</span>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>    <span class="n">h_</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">relu</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">FC_input</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>    <span class="n">mean</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">FC_mean</span><span class="p">(</span><span class="n">h_</span><span class="p">)</span>
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>    <span class="n">log_var</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">FC_var</span><span class="p">(</span><span class="n">h_</span><span class="p">)</span>
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>    <span class="n">z</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">reparameterization</span><span class="p">(</span><span class="n">mean</span><span class="p">,</span> <span class="n">log_var</span><span class="p">)</span>
+</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>    <span class="k">return</span> <span class="n">z</span><span class="p">,</span> <span class="n">mean</span><span class="p">,</span> <span class="n">log_var</span>
+</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>
+</span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="k">def</span><span class="w"> </span><span class="nf">reparameterization</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">mean</span><span class="p">,</span> <span class="n">var</span><span class="p">):</span>
+</span><span id="__span-7-10"><a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="w">    </span><span class="sd">"""Reparameterization trick to sample z values."""</span>
+</span><span id="__span-7-11"><a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>    <span class="n">epsilon</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="o">*</span><span class="n">var</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+</span><span id="__span-7-12"><a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>    <span class="k">return</span> <span class="n">mean</span> <span class="o">+</span> <span class="n">var</span> <span class="o">*</span> <span class="n">epsilon</span>
+</span></code></pre></div>
+<p>From just the naming of the variables you can see that <code>log_var</code> is the log of the variance and not the variance
+itself. This means that you should exponentiate <code>log_var</code> before using it in the <code>reparameterization</code> function.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">z</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">reparameterization</span><span class="p">(</span><span class="n">mean</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">log_var</span><span class="p">))</span>
+</span></code></pre></div>
+<p>Alternatively, we can convert to using the standard deviation instead of the variance</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="n">z</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">reparameterization</span><span class="p">(</span><span class="n">mean</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="mf">0.5</span> <span class="o">*</span> <span class="n">log_var</span><span class="p">))</span>
+</span></code></pre></div>
+<p>and</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="n">epsilon</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn_like</span><span class="p">(</span><span class="n">std</span><span class="p">)</span>
+</span></code></pre></div>
+</details>
+<details class="success">
+<summary>Solution for training bug</summary>
+<p>Any training loop in PyTorch should have the following structure:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="k">for</span> <span class="n">epoch</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">num_epochs</span><span class="p">):</span>
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>    <span class="k">for</span> <span class="n">batch</span> <span class="ow">in</span> <span class="n">dataloader</span><span class="p">:</span>
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>        <span class="n">optimizer</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">()</span>
+</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>        <span class="n">loss</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">batch</span><span class="p">)</span>
+</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>        <span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>
+</span><span id="__span-11-6"><a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>        <span class="n">optimizer</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
+</span></code></pre></div>
+<p>If you look at the code for the training loop in the <code>vae_mnist_bugs.py</code> script you can see that the optimizer is
+not zeroed before the backward pass. This means that the gradients will accumulate over the batches and will
+explode. You can fix this by adding the line</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="n">optimizer</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">()</span>
+</span></code></pre></div>
+<p>to the beginning of the inner training loop.</p>
+</details>
 
 
 
@@ -2341,7 +2618,7 @@ The pipeline we build today is the same one that we later rerun when new data ar
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 6, 2026 20:47:55">December 6, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="January 2, 2027 08:18:00">January 2, 2027</span>
   </span>
 
     
@@ -2351,7 +2628,7 @@ The pipeline we build today is the same one that we later rerun when new data ar
     <span class="md-icon" title="Created">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14.47 15.08 11 13V7h1.5v5.25l3.08 1.83c-.41.28-.79.62-1.11 1m-1.39 4.84c-.36.05-.71.08-1.08.08-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8c0 .37-.03.72-.08 1.08.69.1 1.33.32 1.92.64.1-.56.16-1.13.16-1.72 0-5.5-4.5-10-10-10S2 6.5 2 12s4.47 10 10 10c.59 0 1.16-.06 1.72-.16-.32-.59-.54-1.23-.64-1.92M18 15v3h-3v2h3v3h2v-3h3v-2h-3v-3z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 6, 2026 20:47:55">December 6, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="August 30, 2021 12:18:38">August 30, 2021</span>
   </span>
 
     
@@ -2388,7 +2665,7 @@ The pipeline we build today is the same one that we later rerun when new data ar
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../s3_reproducibility/agent_safety/" class="md-footer__link md-footer__link--prev" aria-label="Previous: A2 - Agent safety">
+          <a href="../" class="md-footer__link md-footer__link--prev" aria-label="Previous: Debugging, Profiling, Logging and Boilerplate">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -2398,20 +2675,20 @@ The pipeline we build today is the same one that we later rerun when new data ar
                 Previous
               </span>
               <div class="md-ellipsis">
-                A2 - Agent safety
+                Debugging, Profiling, Logging and Boilerplate
               </div>
             </div>
           </a>
         
         
           
-          <a href="../s5_continuous_integration/" class="md-footer__link md-footer__link--next" aria-label="Next: Continuous Integration">
+          <a href="../profiling/" class="md-footer__link md-footer__link--next" aria-label="Next: M9 - Profiling">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Continuous Integration
+                M9 - Profiling
               </div>
             </div>
             <div class="md-footer__button md-icon">
@@ -2487,12 +2764,12 @@ The pipeline we build today is the same one that we later rerun when new data ar
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.indexes", "navigation.footer", "navigation.top", "toc.follow", "content.code.copy", "content.code.annotate", "content.action.edit", "content.action.view", "content.tabs.link", "search.suggest", "search.highlight"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"default": "latest", "provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.indexes", "navigation.footer", "navigation.top", "toc.follow", "content.code.copy", "content.code.annotate", "content.action.edit", "content.action.view", "content.tabs.link", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"default": "latest", "provider": "mike"}}</script>
     
     
-      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
       
-        <script src="../assets/_markdown_exec_pyodide.js"></script>
+        <script src="../../assets/_markdown_exec_pyodide.js"></script>
       
     
   <script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
