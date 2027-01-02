@@ -292,16 +292,16 @@ Yours can be much smaller and only has to run on your laptop. It should be able 
     8. Commit the observer and the README. Check what you are about to publish with `git ls-files`: there should be no
         databases, transcripts or exports of them.
 
-10. (Optional) Design an observer for the company with 50 developers. They use different harnesses, some of them work on 
-    several machines, and somebody has to pay the bill. The questions are the same, but the calls now have to get from 50 laptops to one place. 
-    There are three common ways to do that:
+10. (Optional) Design an observer for a company with 50 developers. They use different harnesses, some of them work on
+    several machines, and somebody has to pay the bill. The questions are the same, but the calls now have to get from
+    50 laptops to one place. There are three common ways to do that:
 
     * A job on each laptop **uploads the history files**, the same files that your observer reads.
     * The harness **sends telemetry** while it runs, typically with OpenTelemetry, as a service does.
     * All calls go through a **gateway**, a server between the harness and the provider that logs every call.
 
     The system also has to know who made each call, which turns a dashboard about tokens into a dashboard about people.
-    This is mostly a design exercise, so do it with your group, on paper or a whiteboard. 
+    This is mostly a design exercise, so do it with your group, on paper or a whiteboard.
 
     1. Draw the system that stores and shows the usage of everybody, from the laptop of a developer to the dashboard.
         Decide:
