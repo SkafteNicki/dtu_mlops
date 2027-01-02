@@ -26,7 +26,7 @@ const right = computed(() => (Array.isArray(props.answer) ? props.answer : [prop
     <div class="options" :style="{ gridTemplateColumns: `repeat(${columns}, 1fr)` }">
       <div v-for="(o, i) in options" :key="i" class="option" :class="{ right: shown && right.includes(i), wrong: shown && !right.includes(i) }">
         <b>{{ 'ABCDEFGH'[i] }}</b>
-        <span>{{ o }}</span>
+        <span :data-visual-prop="`options.${i}`">{{ o }}</span>
       </div>
     </div>
     <div v-click="at" class="why callout"><slot /></div>

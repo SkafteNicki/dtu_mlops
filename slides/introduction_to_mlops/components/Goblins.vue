@@ -1,8 +1,12 @@
 <!-- OpenAI, 29 April 2026: "Nerdy" was 2.5% of ChatGPT responses and 66.7% of all "goblin" mentions. -->
+<script setup lang="ts">
+defineProps<{ lines: string[] }>()
+</script>
+
 <template>
   <div class="gob">
     <div>
-      <div class="say"><Say tail="right">Think of your bug as a tiny goblin that lives in the cache.</Say></div>
+      <div class="say"><Say tail="right"><span data-visual-prop="lines.0">{{ lines[0] }}</span></Say></div>
       <svg viewBox="0 0 300 250" role="img" aria-label="The course robot as a goblin, with pointy ears and fangs">
         <g transform="translate(50 0)" class="goblin">
           <path class="ears" d="M46,62 L-34,34 Q-14,88 46,98 z M154,62 L234,34 Q214,88 154,98 z" />
@@ -12,9 +16,9 @@
       </svg>
     </div>
     <div>
-      <div class="lbl">ChatGPT answers in the “Nerdy” personality</div>
+      <div class="lbl"><span data-visual-prop="lines.1">{{ lines[1] }}</span></div>
       <div class="bar"><i style="width: 2.5%" /><b>2.5%</b></div>
-      <div class="lbl">Share of all goblins that live there</div>
+      <div class="lbl"><span data-visual-prop="lines.2">{{ lines[2] }}</span></div>
       <div class="bar hl"><i style="width: 66.7%" /><b>66.7%</b></div>
       <slot />
     </div>

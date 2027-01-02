@@ -1,9 +1,14 @@
-<!-- Title slide. Default slot: `# Title` and an optional one-line teaser. `::figure::` slot: the cover figure. -->
+<!-- Title slide. `title` and `subtitle` (a one-line teaser) come from the headmatter. `::figure::` slot: the cover figure. -->
+<script setup lang="ts">
+import { fieldHtml, fieldStyle } from '../setup/field'
+</script>
+
 <template>
   <div class="slidev-layout cover">
     <div class="words">
       <div class="kicker">02476 Machine Learning Operations</div>
-      <slot />
+      <h1 data-frontmatter="title" :style="fieldStyle($frontmatter, 'title')" v-html="fieldHtml($frontmatter.title)" />
+      <p v-if="$frontmatter.subtitle" data-frontmatter="subtitle" :style="fieldStyle($frontmatter, 'subtitle')" v-html="fieldHtml($frontmatter.subtitle)" />
       <div class="who">Nicki Skafte Detlefsen<br />Associate Professor, DTU Compute<br />January 2027</div>
     </div>
     <div class="figure"><slot name="figure" /></div>
@@ -17,13 +22,13 @@
   gap: 2.5rem;
   align-items: center;
 }
-.cover :deep(h1) {
+.cover h1 {
   max-width: none;
   margin: 0.4rem 0 0.8rem;
   font-size: 3rem;
   line-height: 1.08;
 }
-.words > :deep(p) {
+.words > p {
   color: var(--muted);
   font-size: 1.25rem;
 }

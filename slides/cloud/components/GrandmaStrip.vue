@@ -1,9 +1,13 @@
 <!-- "Renting computers": the old meme as a two-panel robot strip. Captions are verbatim. -->
+<script setup lang="ts">
+defineProps<{ lines: string[] }>()
+</script>
+
 <template>
   <div class="strip">
     <div class="panel">
-      <div class="cap">Me: telling grandma what is this GCP that I work on</div>
-      <div class="bubble"><Say tail="right">oh, so you're renting computers?</Say></div>
+      <div class="cap"><span data-visual-prop="lines.0">{{ lines[0] }}</span></div>
+      <div class="bubble"><Say tail="right"><span data-visual-prop="lines.1">{{ lines[1] }}</span></Say></div>
       <svg viewBox="0 0 400 268" role="img" aria-label="A robot points at its cloud drawing; grandma robot sits with her knitting">
         <g transform="translate(-4 14) scale(0.99)"><Robot bare mood="happy" arms="point" /></g>
         <!-- grandma: the same robot in grey, with a bun, glasses, a shawl and her knitting -->
@@ -24,7 +28,7 @@
     </div>
     <div class="panel">
       <div class="cap">&nbsp;</div>
-      <div class="bubble"><Say>You just insulted my entire industry</Say></div>
+      <div class="bubble"><Say><span data-visual-prop="lines.2">{{ lines[2] }}</span></Say></div>
       <svg viewBox="0 0 400 268" role="img" aria-label="The robot, offended">
         <g transform="translate(-4 14) scale(0.99)"><Robot bare mood="angry" arms="hips" /></g>
         <text v-click class="yes" x="290" y="150">But yes.</text>

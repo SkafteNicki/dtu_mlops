@@ -1,18 +1,18 @@
 <!--
   A task for the room.
 
-    <Discuss :min="2">What would you monitor first?</Discuss>       "Turn to your neighbour · 2 min"
+    <Discuss label="Turn to your neighbour" :min="2">What would you monitor first?</Discuss>
     <Discuss label="Hands up">Who has lost a model file?</Discuss>
 -->
 <script setup lang="ts">
-withDefaults(defineProps<{ label?: string; min?: number }>(), { label: 'Turn to your neighbour' })
+defineProps<{ label: string; min?: number }>()
 </script>
 
 <template>
   <div class="discuss">
     <div class="mark" aria-hidden="true">?</div>
     <div>
-      <div class="label">{{ label }}<template v-if="min"> · {{ min }} min</template></div>
+      <div class="label"><span data-visual-prop="label">{{ label }}</span><template v-if="min"> · {{ min }} min</template></div>
       <slot />
     </div>
   </div>

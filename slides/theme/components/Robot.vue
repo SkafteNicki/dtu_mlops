@@ -99,7 +99,7 @@ const transform = computed(() => (props.flip ? 'translate(200 0) scale(-1 1)' : 
     <!-- the badge is drawn outside the mirrored group -->
     <g v-if="badge">
       <rect class="plate" x="66" y="150" width="68" height="28" rx="5" />
-      <text class="badge" x="100" y="165">{{ badge }}</text>
+      <text class="badge" data-visual-prop="badge" x="100" y="165">{{ badge }}</text>
     </g>
     <g v-else class="buttons"><circle cx="88" cy="164" r="5" /><circle cx="112" cy="164" r="5" /></g>
     <g v-if="arms === 'hold'" :transform="transform">

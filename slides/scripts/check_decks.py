@@ -6,6 +6,7 @@ Runs as a pre-commit hook on the changed files and as part of `pnpm lint` on all
 * Notes: a speaker note is the last comment on a slide and has at most three one-line bullets; maintenance comments
   (`src:`, `fig:`, `todo:`) never come last, since Slidev would show them to the presenter.
 * Sources: every `[n]` in a footline is listed on the Sources slide, and the other way around.
+* Text: written as HTML, because prezzi's visual editor cannot edit markdown. Code blocks stay markdown.
 """
 
 import re
@@ -23,6 +24,7 @@ RAW_COLOUR = re.compile(
 )
 COMMENT = re.compile(r"<!--(.*?)-->", re.DOTALL)
 FENCE = re.compile(r"^(`{3,}|~{3,}).*?^\1", re.DOTALL | re.MULTILINE)
+STYLE = re.compile(r"<style.*?</style>", re.DOTALL)
 MAINTENANCE = re.compile(r"\s*(src|fig|todo):")
 MAX_BULLETS = 3
 MAX_NOTE_LINE = 140
@@ -85,12 +87,28 @@ def check_sources(path: Path, slides: list[tuple[int, str]]) -> list[str]:
     cited, listed = set(), set()
     for _, slide in slides:
         numbers = {int(n) for n in re.findall(r"\[(\d+)\](?!\()", FENCE.sub("", slide))}
-        if re.search(r"^# Sources", slide, re.MULTILINE):
+        if "<h1>Sources</h1>" in slide:
             listed |= numbers
         elif foot := re.findall(r'class="[^"]*\bfootline\b[^"]*".*?</div>', slide, re.DOTALL):
             cited |= {int(n) for block in foot for n in re.findall(r"\[(\d+)\]", block)}
     problems = [f"{path}: [{n}] is cited but not on the Sources slide" for n in sorted(cited - listed)]
     return problems + [f"{path}: [{n}] is on the Sources slide but never cited" for n in sorted(listed - cited)]
+
+
+def check_text(path: Path, slides: list[tuple[int, str]]) -> list[str]:
+    """Find markdown text: a block that does not start with an HTML tag or a slot marker."""
+    problems = []
+    for start, slide in slides:
+        body = re.sub(r"\A---\n.*?^---$", lambda m: re.sub(r"[^\n]", "", m[0]), slide, flags=re.DOTALL | re.MULTILINE)
+        for pattern in (FENCE, COMMENT, STYLE):
+            body = pattern.sub(lambda m: "<" + re.sub(r"[^\n]", "", m[0]), body)
+        lines = ["", *body.splitlines()]
+        problems += [
+            f"{path}:{start + n - 1}: markdown text, which prezzi cannot edit: write it as HTML: {line[:50]}"
+            for n, line in enumerate(lines)
+            if n and line.strip() and not lines[n - 1].strip() and not re.match(r"\s*<|::\w+::$|---$", line)
+        ]
+    return problems
 
 
 def main() -> int:
@@ -107,7 +125,7 @@ def main() -> int:
         problems += check_colours(file, text)
         if file.name == "slides.md":
             slides = split_slides(text)
-            problems += check_notes(file, slides) + check_sources(file, slides)
+            problems += check_notes(file, slides) + check_sources(file, slides) + check_text(file, slides)
     print("\n".join(problems), end="\n" if problems else "")
     return bool(problems)
 

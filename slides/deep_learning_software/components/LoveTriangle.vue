@@ -1,8 +1,12 @@
 <!-- The framework love triangle, as an original robot strip. Logos are on the chests so nobody gets confused. -->
+<script setup lang="ts">
+defineProps<{ lines: string[] }>()
+</script>
+
 <template>
   <div class="strip">
     <div class="panel">
-      <Say>You're so intuitive.</Say>
+      <Say><span data-visual-prop="lines.0">{{ lines[0] }}</span></Say>
       <svg viewBox="0 0 270 262" role="img" aria-label="The robot is in love with PyTorch">
         <g transform="translate(-2 40) scale(0.78)" class="me"><Robot bare mood="love" arms="point" /></g>
         <g transform="translate(118 40) scale(0.78)" class="pt">
@@ -13,7 +17,7 @@
       </svg>
     </div>
     <div class="panel">
-      <Say tail="right" shout>Who is THIS?!</Say>
+      <Say tail="right" shout><span data-visual-prop="lines.1">{{ lines[1] }}</span></Say>
       <svg viewBox="0 0 270 262" role="img" aria-label="TensorFlow walks in, the robot sweats">
         <g transform="translate(-2 40) scale(0.78)" class="me"><Robot bare mood="worried" arms="shrug" /></g>
         <g transform="translate(118 40) scale(0.78)" class="tf">
@@ -24,7 +28,7 @@
       </svg>
     </div>
     <div class="panel">
-      <Say tail="right">I have no side effects.</Say>
+      <Say tail="right"><span data-visual-prop="lines.2">{{ lines[2] }}</span></Say>
       <svg viewBox="0 0 270 262" role="img" aria-label="JAX shows up as well">
         <g transform="translate(-2 40) scale(0.78)" class="me"><Robot bare mood="surprised" arms="up" /></g>
         <g transform="translate(118 40) scale(0.78)" class="jx">

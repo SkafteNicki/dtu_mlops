@@ -1,23 +1,24 @@
 <!-- Data drift as a strip. Photo: Wikimedia Commons, CC BY 4.0. A Fuerte is green when it is ripe, so the model never says yes. -->
 <script setup lang="ts">
+defineProps<{ lines: string[] }>()
 import shop from '../images/fuerte.jpg'
 </script>
 
 <template>
   <div class="strip">
     <div class="panel photo">
-      <div class="cap">Monday. The shop has a new supplier</div>
+      <div class="cap"><span data-visual-prop="lines.0">{{ lines[0] }}</span></div>
       <img :src="shop" alt="A basket of bright green Fuerte avocados in a shop, with a price sign" />
       <div class="cap under"><b>Fuerte:</b> stays green when it is ripe</div>
     </div>
     <div class="panel">
-      <div class="cap">Thursday. It is soft</div>
-      <Say tail="right">Not ripe.</Say>
+      <div class="cap"><span data-visual-prop="lines.1">{{ lines[1] }}</span></div>
+      <Say tail="right"><span data-visual-prop="lines.2">{{ lines[2] }}</span></Say>
       <svg viewBox="0 0 230 250"><g transform="translate(0 122) scale(0.72)"><Avocado /></g><g transform="translate(74 18) scale(0.88)"><Robot bare flip mood="happy" arms="point" /></g></svg>
     </div>
     <div class="panel">
-      <div class="cap">Next week. It is fluffy</div>
-      <Say tail="right">Still not ripe.</Say>
+      <div class="cap"><span data-visual-prop="lines.3">{{ lines[3] }}</span></div>
+      <Say tail="right"><span data-visual-prop="lines.4">{{ lines[4] }}</span></Say>
       <svg viewBox="0 0 230 250"><g transform="translate(0 122) scale(0.72)"><Avocado kind="rotten" /></g><g transform="translate(74 18) scale(0.88)"><Robot bare flip mood="smug" arms="point" /></g></svg>
     </div>
   </div>

@@ -4,11 +4,11 @@ import { computed } from 'vue'
 import { useSlideContext } from '@slidev/client'
 
 const { $page, $frontmatter } = useSlideContext()
-const bare = computed(() => ['cover', 'section'].includes($frontmatter.layout ?? '') || $page.value === 1)
+const bare = computed(() => $frontmatter.layout === 'cover' || $frontmatter.class === 'section' || $page.value === 1)
 </script>
 
 <template>
-  <div class="chrome">
+  <div class="chrome" data-visual-ignore>
     <DtuLogo />
     <span v-if="!bare" class="pageno">{{ $page }}</span>
   </div>

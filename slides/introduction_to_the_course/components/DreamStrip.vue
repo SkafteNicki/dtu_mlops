@@ -1,8 +1,12 @@
 <!-- "Of course you can pass without studying. In your imagination." as a two-panel robot strip. -->
+<script setup lang="ts">
+defineProps<{ lines: string[] }>()
+</script>
+
 <template>
   <div class="strip">
     <div class="panel">
-      <Say>Of course you can pass without studying…</Say>
+      <Say><span data-visual-prop="lines.0">{{ lines[0] }}</span></Say>
       <svg viewBox="0 0 230 214" role="img" aria-label="A confident robot"><g transform="translate(22 2) scale(0.88)"><Robot bare mood="smug" arms="point" /></g></svg>
     </div>
     <div class="panel">
@@ -16,7 +20,7 @@
         <circle class="seal" cx="146" cy="78" r="9" />
         <g transform="translate(58 124) scale(0.56)"><Robot bare mood="asleep" /></g>
       </svg>
-      <div class="punch">…in your imagination.</div>
+      <div class="punch"><span data-visual-prop="lines.1">{{ lines[1] }}</span></div>
     </div>
   </div>
 </template>

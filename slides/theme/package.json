@@ -12,7 +12,6 @@
       "transition": "fade",
       "aspectRatio": "16/9",
       "canvasWidth": 980,
-      "routerMode": "hash",
       "download": true,
       "highlighter": "shiki",
       "fonts": {

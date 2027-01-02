@@ -19,7 +19,7 @@ const PILE = [
     <image v-for="([src, x, y, a], i) in PILE" :key="i" :href="src" :x="x" :y="y" width="38" height="38" :transform="`rotate(${a} ${x + 19} ${y + 19})`" />
     <path class="wood" d="M0,-82 H142 V-34 H0 Z" />
     <path class="hitch" d="M142,-42 H176" />
-    <text x="71" y="-57">{{ label }}</text>
+    <text data-visual-prop="label" x="71" y="-57">{{ label }}</text>
     <g v-for="x in [32, 112]" :key="x"><circle class="tyre" :cx="x" cy="-20" r="20" /><circle class="rim" :cx="x" cy="-20" r="8" /></g>
     <g transform="translate(160 0)">
       <text v-for="(c, i) in [[128, -152, 24], [142, -176, 32], [126, -208, 42]]" :key="i" class="snore" :x="c[0]" :y="c[1]" :style="{ fontSize: `${c[2]}px` }">z</text>

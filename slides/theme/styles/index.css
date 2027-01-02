@@ -16,6 +16,13 @@
   --font-mono: 'JetBrains Mono', monospace;
   --slidev-code-font-family: var(--font-mono);
   --slidev-code-background: var(--surface);
+  /* prezzi draws its editor and its colour menu with these */
+  --prezzi-bg: var(--paper);
+  --prezzi-fg: var(--ink);
+  --prezzi-muted: var(--muted);
+  --prezzi-accent: var(--accent);
+  --prezzi-surface: var(--surface);
+  --prezzi-rule: var(--line);
 }
 html.dark {
   --paper: #161415;
@@ -265,6 +272,10 @@ html.dark .slidev-layout pre code span[style*='758575'] {
 .footline a {
   color: inherit;
 }
+/* Parts of a footline that appear on a click are paragraphs of their own, on the same line. */
+.slidev-layout .footline p {
+  display: inline;
+}
 .sources {
   font-size: 0.9rem;
   line-height: 1.35;
@@ -281,6 +292,47 @@ html.dark .slidev-layout pre code span[style*='758575'] {
   display: block;
   margin: 0 auto;
   border-radius: 6px;
+}
+
+/* Whole-slide styles, set with `class:` in the frontmatter. They are classes and not layouts, because prezzi only edits
+   the text of slides on the `default` layout. */
+.slidev-layout.center,
+.slidev-layout.section,
+.slidev-layout.quote {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.slidev-layout.center {
+  align-items: center;
+  text-align: center;
+}
+.slidev-layout.center h1 {
+  max-width: 85%;
+  font-size: 3rem;
+}
+.slidev-layout.section h1 {
+  max-width: 85%;
+  margin: 0 0 0.6rem;
+  padding-left: 1.4rem;
+  border-left: 5px solid var(--accent);
+  font-size: 3.4rem;
+}
+.slidev-layout.section p {
+  padding-left: 1.7rem;
+  color: var(--muted);
+  font-size: 1.35rem;
+}
+.slidev-layout.quote blockquote {
+  max-width: 88%;
+  padding-left: 1.8rem;
+  border-left-width: 5px;
+  font-size: 2.1rem;
+}
+.slidev-layout.quote .author {
+  margin: 1rem 0 0;
+  padding-left: 2.1rem;
+  color: var(--muted);
 }
 
 /* Mermaid */

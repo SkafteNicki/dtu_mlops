@@ -1,8 +1,12 @@
 <!-- "Works on my machine", the origin story of containers as a robot strip. -->
+<script setup lang="ts">
+defineProps<{ lines: string[] }>()
+</script>
+
 <template>
   <div class="strip">
     <div class="panel">
-      <div class="bubble"><Say>It works on my machine.</Say></div>
+      <div class="bubble"><Say><span data-visual-prop="lines.0">{{ lines[0] }}</span></Say></div>
       <svg viewBox="0 0 280 262" role="img" aria-label="A smug robot holds its laptop">
         <g transform="translate(34 6)">
           <Robot bare mood="smug" arms="hold">
@@ -16,7 +20,7 @@
       </svg>
     </div>
     <div class="panel">
-      <div class="bubble"><Say tail="right">Nice. But we can't ship your machine.</Say></div>
+      <div class="bubble"><Say tail="right"><span data-visual-prop="lines.1">{{ lines[1] }}</span></Say></div>
       <svg viewBox="0 0 280 262" role="img" aria-label="A grey robot in a tie answers, hands on its hips">
         <g transform="translate(42 6)" class="boss">
           <Robot bare mood="angry" arms="hips" />
@@ -25,7 +29,7 @@
       </svg>
     </div>
     <div class="panel">
-      <div class="bubble"><Say>Hold my antenna.</Say></div>
+      <div class="bubble"><Say><span data-visual-prop="lines.2">{{ lines[2] }}</span></Say></div>
       <svg viewBox="0 0 280 262" role="img" aria-label="The robot sails away in a shipping container with its laptop">
         <g transform="translate(72 -2) scale(0.66)"><Robot bare mood="happy" arms="up" /></g>
         <path class="box" d="M52,106 H228 V190 H52 Z" />

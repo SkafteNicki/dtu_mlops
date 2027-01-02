@@ -1,10 +1,14 @@
 <!-- Same model, same scan, two hospitals. -->
+<script setup lang="ts">
+defineProps<{ lines: string[] }>()
+</script>
+
 <template>
   <div class="strip">
-    <div v-for="p in [{ where: 'Hospital A', mood: 'happy', arms: 'shrug', say: 'You are fine. Go home.' }, { where: 'Hospital B', mood: 'surprised', arms: 'up', say: 'SURGERY. NOW.', shout: true }]" :key="p.where" class="panel">
+    <div v-for="(p, i) in [{ where: 'Hospital A', mood: 'happy', arms: 'shrug' }, { where: 'Hospital B', mood: 'surprised', arms: 'up', shout: true }]" :key="p.where" class="panel">
       <div class="cap">{{ p.where }}</div>
-      <div class="bubble"><Say :shout="p.shout">{{ p.say }}</Say></div>
-      <svg viewBox="0 0 400 214" role="img" :aria-label="`${p.where}: the robot doctor says: ${p.say}`">
+      <div class="bubble"><Say :shout="p.shout"><span :data-visual-prop="`lines.${i}`">{{ lines[i] }}</span></Say></div>
+      <svg viewBox="0 0 400 214" role="img" :aria-label="`${p.where}: the robot doctor says: ${lines[i]}`">
         <g transform="translate(6 4) scale(0.83)">
           <Robot bare :mood="p.mood" :arms="p.arms" />
           <path class="scope" d="M76,136 Q78,172 100,174 Q122,172 124,136" />

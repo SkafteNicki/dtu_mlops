@@ -1,15 +1,14 @@
 ---
 theme: ../theme
 title: Monitoring
+subtitle: The model is online and every light is green. Can we go home?
 info: Lecture in 02476 Machine Learning Operations, DTU
 exportFilename: monitoring
 duration: 45min
 layout: cover
+defaults:
+  layout: default
 ---
-
-# Monitoring
-
-The model is online and every light is green. Can we go home?
 
 ::figure::
 
@@ -19,16 +18,11 @@ The model is online and every light is green. Can we go home?
 clicks: 1
 ---
 
-# In these 70 seconds the model breaks. Where?
-
+<h1>In these 70 seconds the model breaks. Where?</h1>
 <Trace :step="$clicks" />
-
 <div v-click="1" class="text-xl mt-1">
-
-At C, strangers began to send **real photos**. Nothing crashed. The answer is still `200 OK`, just wrong.
-
+<p>At C, strangers began to send <strong>real photos</strong>. Nothing crashed. The answer is still <code>200 OK</code>, just wrong.</p>
 </div>
-
 <div class="footline">Our measurement: today’s API on a laptop, 1,362 requests, every value over the last 5 seconds. The few failing requests are broken files we sent on purpose. This is today’s course model, not the one from Day 1.</div>
 
 <!--
@@ -38,17 +32,12 @@ At C, strangers began to send **real photos**. Nothing crashed. The answer is st
 
 ---
 
-# We are in the endgame now, and models get old
-
+<h1>We are in the endgame now, and models get old</h1>
 <Lemons />
-
 <div class="callout mt-3 text-xl">
-
-Researchers let 128 combinations of model and dataset grow old. **91% got worse.** Nobody had touched the models.
-
+<p>Researchers let 128 combinations of model and dataset grow old. <strong>91% got worse.</strong> Nobody had touched the models.</p>
 </div>
-
-<div class="footline">Lemons: a drawing, not data. [1] Vela et al., <i>Scientific Reports</i>, 2022: four model types, 32 datasets from healthcare, transport, finance and weather.</div>
+<div class="footline">Lemons: a drawing, not data. [1] Vela et al., <em>Scientific Reports</em>, 2022: four model types, 32 datasets from healthcare, transport, finance and weather.</div>
 
 <!--
 - Training takes days, the time online takes years. The course spent ten days on the yellow lemon.
@@ -58,30 +47,21 @@ Researchers let 128 combinations of model and dataset grow old. **91% got worse.
 clicks: 1
 ---
 
-# Spring 2020: fewer patients. How many alarms?
-
+<h1>Spring 2020: fewer patients. How many alarms?</h1>
 <div class="grid grid-cols-[1.75fr_1fr] gap-7 items-start">
 <Sepsis :step="$clicks" />
 <div class="text-xl">
-
-A model in 24 US hospitals warns for **sepsis**, a dangerous reaction to an infection.
-
-Then COVID-19 comes. The hospitals now have **a third fewer patients**.
-
+<p>A model in 24 US hospitals warns for <strong>sepsis</strong>, a dangerous reaction to an infection.</p>
+<p>Then COVID-19 comes. The hospitals now have <strong>a third fewer patients</strong>.</p>
 <div v-if="$clicks === 0" class="mt-5">
-
-**Fewer alarms, the same, or more?**
-
+<p><strong>Fewer alarms, the same, or more?</strong></p>
 </div>
 <div v-else class="callout mt-5">
-
-**Alarms per day: +43%.** The University of Michigan switched the model off, after **the nurses** had complained. The model never did.
-
+<p><strong>Alarms per day: +43%.</strong> The University of Michigan switched the model off, after <strong>the nurses</strong> had complained. The model never did.</p>
 </div>
 </div>
 </div>
-
-<div class="footline">[2] Wong et al., 2021; 100 = the average before.<span v-if="$clicks > 0"> +43%: three weeks before against after; sicker patients may explain a part. [3] Finlayson et al., 2021: switched off in April 2020.</span></div>
+<div class="footline"><p>[2] Wong et al., 2021; 100 = the average before.</p> <p v-if="$clicks > 0">+43%: three weeks before against after; sicker patients may explain a part. [3] Finlayson et al., 2021: switched off in April 2020.</p></div>
 
 <!--
 - Fever used to mean "maybe sepsis". In April 2020 it meant "maybe COVID". Same input, new meaning.
@@ -92,14 +72,10 @@ Then COVID-19 comes. The hospitals now have **a third fewer patients**.
 clicks: 3
 ---
 
-# Four questions, and each is harder to answer
-
+<h1>Four questions, and each is harder to answer</h1>
 <FourLayers :step="$clicks" />
-
 <div v-click="3" class="callout mt-4 text-xl">
-
-The three calm graphs were all from one row, Service. **Machine learning breaks in the upper two.**
-
+<p>The three calm graphs were all from one row, Service. <strong>Machine learning breaks in the upper two.</strong></p>
 </div>
 
 <!--
@@ -108,8 +84,7 @@ The three calm graphs were all from one row, Service. **Machine learning breaks 
 
 ---
 
-# Your app counts. Prometheus reads the meter
-
+<h1>Your app counts. Prometheus reads the meter</h1>
 <div class="grid grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-6">
 <div>
 
@@ -146,16 +121,12 @@ predict_latency_seconds
 
 </div>
 </div>
-
 <div class="grid grid-cols-[auto_1fr] gap-6 items-center mt-5">
 <div class="flex gap-5 items-center text-6xl"><simple-icons-fastapi /><mdi-arrow-left class="text-3xl text-muted" /><logos-prometheus /><mdi-arrow-left class="text-3xl text-muted" /><logos-grafana /></div>
 <div class="text-xl">
-
-Like the electricity meter at home: it only goes up, and somebody comes by to read it, **every 15 seconds**.
-
+<p>Like the electricity meter at home: it only goes up, and somebody comes by to read it, <strong>every 15 seconds</strong>.</p>
 </div>
 </div>
-
 <div class="footline">Read near the end of our 70 seconds, and shortened. We sent about as many of each hand. The meter knew.</div>
 
 <!--
@@ -168,8 +139,7 @@ Like the electricity meter at home: it only goes up, and somebody comes by to re
 clicks: 5
 ---
 
-# Let’s set up a monitored system
-
+<h1>Let’s set up a monitored system</h1>
 <MonitoredSystem :step="$clicks" />
 
 <!--
@@ -181,20 +151,13 @@ clicks: 5
 clicks: 2
 ---
 
-# You lend out money for five years. Is the model right?
-
-<Discuss :min="1">
-
-**When** do you know that the model was wrong? And what do you look at **until then**?
-
+<h1>You lend out money for five years. Is the model right?</h1>
+<Discuss label="Turn to your neighbour" :min="1">
+<p><strong>When</strong> do you know that the model was wrong? And what do you look at <strong>until then</strong>?</p>
 </Discuss>
-
 <LabelLag class="mt-7" :step="$clicks" />
-
 <div v-click="2" class="callout mt-5 text-xl">
-
-Until then: missed payments, **who** is applying, and what the model answers. None of it is the truth, but all of it is there **today**.
-
+<p>Until then: missed payments, <strong>who</strong> is applying, and what the model answers. None of it is the truth, but all of it is there <strong>today</strong>.</p>
 </div>
 
 <!--
@@ -206,32 +169,22 @@ Until then: missed payments, **who** is applying, and what the model answers. No
 clicks: 3
 ---
 
-# Labels for free: what can OpenAI get out of me?
-
+<h1>Labels for free: what can OpenAI get out of me?</h1>
 <ChatSignals :step="$clicks" />
-
 <div class="callout mt-5 text-xl">
-
-What could **your** app learn from people who never press a thumb?
-
+<p>What could <strong>your</strong> app learn from people who never press a thumb?</p>
 </div>
-
 <div class="footline">A made-up chat, and our guesses. Free labels are noisy: people also copy wrong answers.</div>
 
 ---
 clicks: 1
 ---
 
-# No labels yet? Then watch the photos
-
+<h1>No labels yet? Then watch the photos</h1>
 <div class="text-xl mb-3">
-
-One photo is 64 × 64 × 3 = 12,288 numbers. Start with **one**: how bright is it on average?
-
+<p>One photo is 64 × 64 × 3 = 12,288 numbers. Start with <strong>one</strong>: how bright is it on average?</p>
 </div>
-
 <NumberLine :step="$clicks" />
-
 <div class="footline">Mean of the red values. Each dot stands for 1/61 of the 2,370 training images or the 150 photos. Hands: Laurence Moroney, CC BY 2.0 [5]. Photos: Julien de la Bruère-Terreault, CC BY-SA 4.0 [6].</div>
 
 <!--
@@ -242,56 +195,61 @@ One photo is 64 × 64 × 3 = 12,288 numbers. Start with **one**: how bright is i
 clicks: 1
 ---
 
-# The KS test looks for the biggest gap
-
+<h1>The KS test looks for the biggest gap</h1>
 <div class="grid grid-cols-[1.6fr_1fr] gap-8 items-center">
 <KsGap :step="$clicks" />
 <div class="text-xl">
-
-For every brightness: how many images are **darker**?
-
-Draw the training images, draw the new ones, and measure the biggest gap.
-
+<p>For every brightness: how many images are <strong>darker</strong>?</p>
+<p>Draw the training images, draw the new ones, and measure the biggest gap.</p>
 <div v-if="$clicks === 0" class="callout mt-5">
-
-A gap of 0.10 is **normal luck** with 150 images. We ring the bell above 0.15.
-
+<p>A gap of 0.10 is <strong>normal luck</strong> with 150 images. We ring the bell above 0.15.</p>
 </div>
 <div v-else class="callout mt-5">
-
-Drift: the two do not overlap **enough** anymore. A gap of **1.00** means not at all.
-
+<p>Drift: the two do not overlap <strong>enough</strong> anymore. A gap of <strong>1.00</strong> means not at all.</p>
 </div>
 </div>
 </div>
-
 <div class="footline">Our measurement: 2,370 training images, 150 new images, 150 photos. KS: Kolmogorov and Smirnov. The threshold is a choice, today’s module explains ours.</div>
 
 ---
 clicks: 1
 ---
 
-# You cannot spot the difference. The p-value can
-
+<h1>You cannot spot the difference. The p-value can</h1>
 <div class="grid grid-cols-[1.15fr_1fr] gap-9 items-center">
 <Spot />
 <div :class="{ invisible: $clicks < 1 }">
-
-| photos | p < 0.05? | gap > 0.15? |
-| ---: | :--- | :--- |
-| 300 | no, 0.09 | no, 0.07 |
-| 3,000 | **yes**, 7 × 10<sup>-15</sup> | no, 0.08 |
-| 30,000 | **yes**, 1 × 10<sup>-76</sup> | no, 0.08 |
-
+<table>
+<thead>
+<tr>
+<th style="text-align:right">photos</th>
+<th style="text-align:left">p &lt; 0.05?</th>
+<th style="text-align:left">gap &gt; 0.15?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">300</td>
+<td style="text-align:left">no, 0.09</td>
+<td style="text-align:left">no, 0.07</td>
+</tr>
+<tr>
+<td style="text-align:right">3,000</td>
+<td style="text-align:left"><strong>yes</strong>, 7 × 10<sup>-15</sup></td>
+<td style="text-align:left">no, 0.08</td>
+</tr>
+<tr>
+<td style="text-align:right">30,000</td>
+<td style="text-align:left"><strong>yes</strong>, 1 × 10<sup>-76</sup></td>
+<td style="text-align:left">no, 0.08</td>
+</tr>
+</tbody>
+</table>
 </div>
 </div>
-
 <div v-click="1" class="callout mt-6 text-xl">
-
-The right one is **1% brighter**. With enough photos the p-value proves that. It never asks if anybody cares, so our bell needs **both**: a small p-value and a gap above 0.15.
-
+<p>The right one is <strong>1% brighter</strong>. With enough photos the p-value proves that. It never asks if anybody cares, so our bell needs <strong>both</strong>: a small p-value and a gap above 0.15.</p>
 </div>
-
 <div class="footline">Table: made-up brightness values, one run, the exercise in today’s module Data drifting.</div>
 
 <!--
@@ -308,40 +266,25 @@ table {
 
 ---
 
-# Drift, drift and more drift: three kinds
-
+<h1>Drift, drift and more drift: three kinds</h1>
 <div class="text-lg mb-3">
-
-A test for **diabetes**. Every dot is a person: <span class="dot full"></span> ill, <span class="dot"></span> healthy. The line is the rule.
-
+<p>A test for <strong>diabetes</strong>. Every dot is a person: <span class="dot full"></span> ill, <span class="dot"></span> healthy. The line is the rule.</p>
 </div>
-
 <ThreeDrifts />
-
-<div class="grid grid-cols-3 gap-10 mt-3 text-lg">
+<div class="grid grid-cols-3 gap-10 mt-3 text-lg kinds">
 <div>
-
-### Other people <span class="maths">$P(X)$</span>
-
-Trained in Copenhagen, used in rural Jutland. People are older, **the rule still holds**.
-
+<h3>Other people <em>P(X)</em></h3>
+<p>Trained in Copenhagen, used in rural Jutland. People are older, <strong>the rule still holds</strong>.</p>
 </div>
 <div>
-
-### Another mix <span class="maths">$P(Y)$</span>
-
-Trained on everybody, used at a clinic at Rigshospitalet. **Most of them are ill.**
-
+<h3>Another mix <em>P(Y)</em></h3>
+<p>Trained on everybody, used at a clinic at Rigshospitalet. <strong>Most of them are ill.</strong></p>
 </div>
 <div>
-
-### Another rule <span class="maths">$P(Y \mid X)$</span>
-
-In 2012 Denmark got a new way to diagnose diabetes. Same people, **other labels**.
-
+<h3>Another rule <em>P(Y | X)</em></h3>
+<p>In 2012 Denmark got a new way to diagnose diabetes. Same people, <strong>other labels</strong>.</p>
 </div>
 </div>
-
 <div class="footline">A drawing, not data. New: long-term blood sugar, HbA1c. New cases per year fell by 36% until 2018 [7]. Names in the literature: covariate, label and concept drift.</div>
 
 <!--
@@ -360,7 +303,7 @@ In 2012 Denmark got a new way to diagnose diabetes. Same people, **other labels*
 .dot.full {
   background: var(--ink);
 }
-.maths {
+.kinds h3 em {
   margin-left: 0.4rem;
   color: var(--muted);
   font-weight: 400;
@@ -371,23 +314,16 @@ In 2012 Denmark got a new way to diagnose diabetes. Same people, **other labels*
 clicks: 2
 ---
 
-# The bell rings. Is the model wrong?
-
+<h1>The bell rings. Is the model wrong?</h1>
 <Signals :step="$clicks" />
-
 <div class="grid grid-cols-[1.15fr_1fr] gap-7 mt-5 text-xl items-center">
 <div v-click="1" class="callout">
-
-New hands: the bell rang, and the model was **fine**. Drift says “go and look”, it does not say “broken”.
-
+<p>New hands: the bell rang, and the model was <strong>fine</strong>. Drift says “go and look”, it does not say “broken”.</p>
 </div>
 <div v-click="2">
-
-And confidence? On the hand from Day 1, that day’s model was **99.7% sure** and 33% right.
-
+<p>And confidence? On the hand from Day 1, that day’s model was <strong>99.7% sure</strong> and 33% right.</p>
 </div>
 </div>
-
 <div class="footline">Our measurement. PSI compares how often the model answers rock, paper and scissors; above 0.25 means act, a rule of thumb. Of 150 real photos, 141 got “scissors”.</div>
 
 <!--
@@ -399,16 +335,11 @@ And confidence? On the hand from Day 1, that day’s model was **99.7% sure** an
 clicks: 5
 ---
 
-# It is 03:00. Do you get out of bed?
-
+<h1>It is 03:00. Do you get out of bed?</h1>
 <WakeUp :step="$clicks" />
-
 <div class="text-xl mt-4">
-
-**Stand up** if you would. Stay down if it can wait until nine.
-
+<p><strong>Stand up</strong> if you would. Stay down if it can wait until nine.</p>
 </div>
-
 <div class="footline">Made-up alarms. The course rule: alert on what users feel, put drift on the dashboard.</div>
 
 <!--
@@ -419,26 +350,20 @@ clicks: 5
 
 ---
 
-# If a robot could fix it, do not wake a human
-
+<h1>If a robot could fix it, do not wake a human</h1>
 <div class="grid grid-cols-[1fr_1.25fr] gap-8 items-center">
 <div class="flex gap-2 items-end"><Robot mood="smug" arms="hips" :size="205" /><Say class="mb-20!">Disk full. Deleted the logs. 14th time this week!</Say></div>
 <div>
-
-> “Every page response should require intelligence. If a page merely merits a robotic response, it shouldn’t be a page.”
-
+<blockquote>
+<p>“Every page response should require intelligence. If a page merely merits a robotic response, it shouldn’t be a page.”</p>
+</blockquote>
 <div class="small ml-5">Google’s book on running their services. A page is an alarm that wakes you.</div>
-
 </div>
 </div>
-
 <div class="callout mt-8 text-2xl">
-
-On most nights **nothing** rings. Google plans for at most two incidents in a 12-hour shift.
-
+<p>On most nights <strong>nothing</strong> rings. Google plans for at most two incidents in a 12-hour shift.</p>
 </div>
-
-<div class="footline">[8] Beyer et al., <i>Site Reliability Engineering</i>, 2016. The robot is ours.</div>
+<div class="footline">[8] Beyer et al., <em>Site Reliability Engineering</em>, 2016. The robot is ours.</div>
 
 <!--
 - Too many alarms: people ignore them, and also the one that mattered. Too few: a nurse tells you, or a newspaper.
@@ -447,11 +372,38 @@ On most nights **nothing** rings. Google plans for at most two incidents in a 12
 
 ---
 
-# At nine, somebody looks. Three possible answers
-
-<ThreeAnswers class="mt-2" />
-
+<h1>At nine, somebody looks. Three possible answers</h1>
+<div class="answers mt-2">
+  <div>
+    <div class="pic black" role="img" aria-label="A completely black photo"></div>
+    <h3>1. The data is broken</h3>
+    <p>The new app version sends <strong>black photos</strong>.</p>
+    <div class="todo">Fix the app. Do not retrain!</div>
+  </div>
+  <div>
+    <img class="pic" src="/real-rock.jpg" alt="A real fist on a green table" />
+    <h3>2. The world changed</h3>
+    <p>People play with <strong>real hands</strong>, on a green table.</p>
+    <div class="todo hot">Label some, then retrain.</div>
+  </div>
+  <div>
+    <img class="pic" src="/cgi-paper.jpg" alt="A computer-made open hand" />
+    <h3>3. It is fine</h3>
+    <p>New hands, but the model <strong>still gets them right</strong>.</p>
+    <div class="todo">Coffee. Then adjust the bell.</div>
+  </div>
+</div>
 <div class="footline">Check for broken data first: engineers in one interview study met it more often than a changed world [4]. Photo: Julien de la Bruère-Terreault, CC BY-SA 4.0 [6].</div>
+
+<style>
+.answers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+.answers .pic { width: 100%; height: 185px; margin-bottom: 14px; border-radius: 6px; object-fit: cover; }
+.answers .black { border: 2px solid var(--outline); background: #000000; /* encoding: a black photo */ }
+.answers h3 { font-size: 1.45rem !important; }
+.answers p { margin: 0 !important; font-size: 1.2rem; }
+.answers .todo { margin-top: 12px; padding-left: 12px; border-left: 4px solid var(--outline); font-size: 1.3rem; font-weight: 700; }
+.answers .todo.hot { border-color: var(--accent); }
+</style>
 
 <!--
 - Retraining on black photos gives you a model that is very good at black photos.
@@ -460,49 +412,34 @@ On most nights **nothing** rings. Google plans for at most two incidents in a 12
 
 ---
 
-# To retrain you need labels. We made 24
-
+<h1>To retrain you need labels. We made 24</h1>
 <div class="grid grid-cols-[1.55fr_1fr] gap-7 items-center mb-4">
 <Batch />
 <div class="text-xl">
-
-Eight per hand, a few minutes of clicking in Label Studio.
-
-We add them to our 2,520 computer-made images and train again.
-
-It was right 36% of the time. **And now?**
-
+<p>Eight per hand, a few minutes of clicking in Label Studio.</p>
+<p>We add them to our 2,520 computer-made images and train again.</p>
+<p>It was right 36% of the time. <strong>And now?</strong></p>
 </div>
 </div>
-
 <Quiz :columns="3" :options="['About 35%', 'About 60%', 'About 90%']" :answer="0">
-
-**Nothing happened.** Only 1 image in 100 is a real photo, so the model learns that they do not matter.
-
+<p><strong>Nothing happened.</strong> Only 1 image in 100 is a real photo, so the model learns that they do not matter.</p>
 </Quiz>
-
-<div class="footline">Our measurement<span v-if="$clicks > 0">, mean of five runs (30% to 40%)</span>, on 150 other photos of the same collection. Photos: Julien de la Bruère-Terreault, CC BY-SA 4.0 [6].</div>
+<div v-if="$clicks === 0" class="footline">Our measurement, on 150 other photos of the same collection. Photos: Julien de la Bruère-Terreault, CC BY-SA 4.0 [6].</div>
+<div v-else class="footline">Our measurement, mean of five runs (30% to 40%), on 150 other photos of the same collection. Photos: Julien de la Bruère-Terreault, CC BY-SA 4.0 [6].</div>
 
 ---
 
-# Same 24 photos, but give them a real share
-
+<h1>Same 24 photos, but give them a real share</h1>
 <div class="grid grid-cols-[1.7fr_1fr] gap-7 items-center">
 <RetrainChart />
 <div class="text-xl">
-
-Now every **batch of data** gets the same share of the training. The new photos are a third of what the model sees.
-
-Look at the dots: with one photo per hand you get **luck**, with five you get a model.
-
+<p>Now every <strong>batch of data</strong> gets the same share of the training. The new photos are a third of what the model sees.</p>
+<p>Look at the dots: with one photo per hand you get <strong>luck</strong>, with five you get a model.</p>
 <div class="callout mt-5">
-
-24 photos were enough. **They only needed room.**
-
+<p>24 photos were enough. <strong>They only needed room.</strong></p>
 </div>
 </div>
 </div>
-
 <div class="footline">Our measurement: today’s model and recipe, five runs per point, the line is their mean, 150 other photos of the same green table. A new table is a new test.</div>
 
 <!--
@@ -514,10 +451,8 @@ Look at the dots: with one photo per hand you get **luck**, with five you get a 
 clicks: 1
 ---
 
-# Better on real hands, worse on the old test. Ship it?
-
+<h1>Better on real hands, worse on the old test. Ship it?</h1>
 <Gate />
-
 <div v-click="1" class="grid grid-cols-[1.15fr_1fr] gap-7 mt-5 items-center">
 
 ```python
@@ -526,12 +461,9 @@ if candidate > live + 0.05:  # on real hands
 ```
 
 <div class="text-xl">
-
-Nobody plays with computer-made hands, so **yes**. Write down what “better” means **before** you train.
-
+<p>Nobody plays with computer-made hands, so <strong>yes</strong>. Write down what “better” means <strong>before</strong> you train.</p>
 </div>
 </div>
-
 <div class="footline">The run in today’s module Closing the loop. In our five runs the old test lost 3 to 20 points. Why + 0.05: you test on about 30 photos, so one photo is already 3 points.</div>
 
 <!--
@@ -543,24 +475,16 @@ Nobody plays with computer-made hands, so **yes**. Write down what “better” 
 clicks: 1
 ---
 
-# Remember the human in the loop
-
+<h1>Remember the human in the loop</h1>
 <div class="grid grid-cols-[1.75fr_1fr] gap-7 items-center">
 <LoopWho :step="$clicks" />
 <div class="text-xl">
-
-Today you run this loop **by hand** first. Then GitHub Actions runs it for you.
-
+<p>Today you run this loop <strong>by hand</strong> first. Then GitHub Actions runs it for you.</p>
 <div v-click="1">
-
-It still stops for you before the model goes out.
-
+<p>It still stops for you before the model goes out.</p>
 <div class="flex gap-1 items-end mt-4"><Robot mood="love" arms="hold" :size="140" /><Say class="mb-10!">I approve of me!</Say></div>
-
 <div class="callout mt-3">
-
-The model never signs its **own** report card.
-
+<p>The model never signs its <strong>own</strong> report card.</p>
 </div>
 </div>
 </div>
@@ -573,16 +497,11 @@ The model never signs its **own** report card.
 
 ---
 
-# Day 1 made you a promise
-
+<h1>Day 1 made you a promise</h1>
 <Payoff />
-
 <div class="callout mt-5 text-2xl">
-
-Same network. Somebody **noticed**, and labelled fifteen photos. One hand is easy; on many hands it went from 36% to **85%**.
-
+<p>Same network. Somebody <strong>noticed</strong>, and labelled fifteen photos. One hand is easy; on many hands it went from 36% to <strong>85%</strong>.</p>
 </div>
-
 <div class="footline">Our measurement, mean of five runs. Left number: the hand from Day 1, one person, one background. Many hands: the photos on the green table.</div>
 
 <!--
@@ -591,29 +510,20 @@ Same network. Somebody **noticed**, and labelled fifteen photos. One hand is eas
 
 ---
 
-# Today: close the loop
-
+<h1>Today: close the loop</h1>
 <div class="grid grid-cols-[1.35fr_1fr] gap-9 items-center">
 <div>
-
 <ol class="steps text-lg">
-<li><b><a href="https://skaftenicki.github.io/dtu_mlops/latest/s8_monitoring/monitoring/">System monitoring</a></b><br />Count, draw, and let your own API wake you up</li>
-<li><b><a href="https://skaftenicki.github.io/dtu_mlops/latest/s8_monitoring/data_drifting/">Data drifting</a></b><br />Send photos of your own hand and watch the bells</li>
-<li><b><a href="https://skaftenicki.github.io/dtu_mlops/latest/s8_monitoring/closing_the_loop/">Closing the loop</a></b><br />Label about 30, retrain, and pass your own gate</li>
+<li><div><strong><a href="https://skaftenicki.github.io/dtu_mlops/latest/s8_monitoring/monitoring/">System monitoring</a></strong></div><div>Count, draw, and let your own API wake you up</div></li>
+<li><div><strong><a href="https://skaftenicki.github.io/dtu_mlops/latest/s8_monitoring/data_drifting/">Data drifting</a></strong></div><div>Send photos of your own hand and watch the bells</div></li>
+<li><div><strong><a href="https://skaftenicki.github.io/dtu_mlops/latest/s8_monitoring/closing_the_loop/">Closing the loop</a></strong></div><div>Label about 30, retrain, and pass your own gate</div></li>
 </ol>
-
 <div class="mt-3 text-lg">
-
-Hungry for more: <a href="https://skaftenicki.github.io/dtu_mlops/latest/s8_monitoring/deployment_testing/">Deployment testing</a>, with shadow, canary and A/B.
-
+<p>Hungry for more: <a href="https://skaftenicki.github.io/dtu_mlops/latest/s8_monitoring/deployment_testing/">Deployment testing</a>, with shadow, canary and A/B.</p>
 </div>
-
 <div class="callout mt-3 text-xl">
-
-Take the photos **now**, before the coffee: a dark room and an ugly table are welcome.
-
+<p>Take the photos <strong>now</strong>, before the coffee: a dark room and an ugly table are welcome.</p>
 </div>
-
 </div>
 <LifecycleLoop :highlight="['Monitor', 'Feedback', 'Data']" center="closed today" :size="370" />
 </div>
@@ -625,26 +535,15 @@ Take the photos **now**, before the coffee: a dark room and an ugly table are we
 
 ---
 
-# Sources
-
+<h1>Sources</h1>
 <div class="sources">
-
-[1] Vela et al., [Temporal quality degradation in AI models](https://pmc.ncbi.nlm.nih.gov/articles/PMC9270447/), Scientific Reports, 2022
-
-[2] Wong et al., [Quantification of Sepsis Model Alerts in 24 US Hospitals Before and During the COVID-19 Pandemic](https://pmc.ncbi.nlm.nih.gov/articles/PMC8605481/), JAMA Network Open, 2021
-
-[3] Finlayson et al., [The Clinician and Dataset Shift in Artificial Intelligence](https://doi.org/10.1056/NEJMc2104626), New England Journal of Medicine, 2021
-
-[4] Shankar et al., [Operationalizing Machine Learning: An Interview Study](https://arxiv.org/abs/2209.09125), 2022
-
-[5] Laurence Moroney, Rock Paper Scissors, CC BY 2.0, from the [course mirror](https://huggingface.co/datasets/skaftenicki/rock-paper-scissors), v1
-
-[6] Julien de la Bruère-Terreault, [rps-cv](https://github.com/DrGFreeman/rps-cv), photos of rock, paper and scissors, CC BY-SA 4.0
-
-[7] Knudsen et al., [Changes in type 2 diabetes incidence and mortality associated with introduction of HbA1c as diagnostic option](https://pmc.ncbi.nlm.nih.gov/articles/PMC8733171/), Lancet Regional Health Europe, 2022
-
-[8] Beyer et al., Site Reliability Engineering, 2016: [Monitoring Distributed Systems](https://sre.google/sre-book/monitoring-distributed-systems/) and [Being On-Call](https://sre.google/sre-book/being-on-call/)
-
-Unnumbered measurements are ours, with the course model and the code of today’s modules, December 2026.
-
+<p>[1] Vela et al., <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9270447/">Temporal quality degradation in AI models</a>, Scientific Reports, 2022</p>
+<p>[2] Wong et al., <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8605481/">Quantification of Sepsis Model Alerts in 24 US Hospitals Before and During the COVID-19 Pandemic</a>, JAMA Network Open, 2021</p>
+<p>[3] Finlayson et al., <a href="https://doi.org/10.1056/NEJMc2104626">The Clinician and Dataset Shift in Artificial Intelligence</a>, New England Journal of Medicine, 2021</p>
+<p>[4] Shankar et al., <a href="https://arxiv.org/abs/2209.09125">Operationalizing Machine Learning: An Interview Study</a>, 2022</p>
+<p>[5] Laurence Moroney, Rock Paper Scissors, CC BY 2.0, from the <a href="https://huggingface.co/datasets/skaftenicki/rock-paper-scissors">course mirror</a>, v1</p>
+<p>[6] Julien de la Bruère-Terreault, <a href="https://github.com/DrGFreeman/rps-cv">rps-cv</a>, photos of rock, paper and scissors, CC BY-SA 4.0</p>
+<p>[7] Knudsen et al., <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8733171/">Changes in type 2 diabetes incidence and mortality associated with introduction of HbA1c as diagnostic option</a>, Lancet Regional Health Europe, 2022</p>
+<p>[8] Beyer et al., Site Reliability Engineering, 2016: <a href="https://sre.google/sre-book/monitoring-distributed-systems/">Monitoring Distributed Systems</a> and <a href="https://sre.google/sre-book/being-on-call/">Being On-Call</a></p>
+<p>Unnumbered measurements are ours, with the course model and the code of today’s modules, December 2026.</p>
 </div>
