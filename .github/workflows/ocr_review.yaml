@@ -89,7 +89,7 @@ jobs:
             core.setOutput('head_sha', pr.head.sha);
 
       - name: Run Open Code Review
-        uses: alibaba/open-code-review@f6379f71edba1e59dbc056e8f455df1f84396498 # v1.14.3
+        uses: alibaba/open-code-review@e5fa828b46402260be812065b284e84211358f4e # v1.15.2
         with:
           ocr_version: "1.14.0"
           llm_url: https://api.mistral.ai/v1
