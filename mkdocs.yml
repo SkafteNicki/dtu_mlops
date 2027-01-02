@@ -127,53 +127,55 @@ nav:
     - s2_organisation_and_version_control/README.md
     - M5 - Git: s2_organisation_and_version_control/git.md
     - M6 - Code structure: s2_organisation_and_version_control/code_structure.md
+    - M7 - Data version control: s2_organisation_and_version_control/dvc.md
     - O1 - Good coding practice: s2_organisation_and_version_control/good_coding_practice.md
     - O2 - Command Line Interfaces: s2_organisation_and_version_control/cli.md
     - A4 - Creating good, reproducible skills: s2_organisation_and_version_control/agent_skills.md
   - S3 - Reproducibility ♻️:
     - s3_reproducibility/README.md
-    - M7 - Docker: s3_reproducibility/docker.md
+    - M8 - Docker: s3_reproducibility/docker.md
     - O3 - Config Files: s3_reproducibility/config_files.md
-    - M8 - Logging: s3_reproducibility/logging.md
     - A2 - Agent safety: s3_reproducibility/agent_safety.md
-  - S4 - Data foundations 🗄️:
-    - s4_data_foundations/README.md
+  - S4 - Debugging, Profiling and Logging ⏱️:
+    - s4_debugging_and_logging/README.md
+    - O4 - Debugging: s4_debugging_and_logging/debugging.md
+    - M9 - Profiling: s4_debugging_and_logging/profiling.md
+    - M10 - Logging: s4_debugging_and_logging/logging.md
+    - O5 - Boilerplate: s4_debugging_and_logging/boilerplate.md
   - S5 - Continuous Integration ✔️:
     - s5_continuous_integration/README.md
-    - M12 - Unit testing: s5_continuous_integration/unittesting.md
-    - M13 - GitHub Actions: s5_continuous_integration/github_actions.md
-    - O5 - Pre-commit: s5_continuous_integration/pre_commit.md
-    - O6 - Continuous Machine Learning: s5_continuous_integration/cml.md
+    - M11 - Unit testing: s5_continuous_integration/unittesting.md
+    - M12 - GitHub Actions: s5_continuous_integration/github_actions.md
+    - O6 - Pre-commit: s5_continuous_integration/pre_commit.md
+    - O7 - Continuous Machine Learning: s5_continuous_integration/cml.md
   - S6 - The cloud 🌐:
     - s6_the_cloud/README.md
-    - M14 - Cloud Setup: s6_the_cloud/cloud_setup.md
-    - M15 - Using the Cloud: s6_the_cloud/using_the_cloud.md
+    - M13 - Cloud Setup: s6_the_cloud/cloud_setup.md
+    - M14 - Using the Cloud: s6_the_cloud/using_the_cloud.md
   - S7 - Deployment 📦:
     - s7_deployment/README.md
-    - M16 - Requests and APIs: s7_deployment/apis.md
-    - M17 - Cloud Deployment: s7_deployment/cloud_deployment.md
-    - M18 - API Testing: s7_deployment/testing_apis.md
-    - O7 - ML deployment: s7_deployment/ml_deployment.md
-    - O8 - Frontend: s7_deployment/frontend.md
+    - M15 - Requests and APIs: s7_deployment/apis.md
+    - M16 - Cloud Deployment: s7_deployment/cloud_deployment.md
+    - M17 - API Testing: s7_deployment/testing_apis.md
+    - O8 - ML deployment: s7_deployment/ml_deployment.md
+    - O9 - Frontend: s7_deployment/frontend.md
   - S8 - Monitoring 📊:
     - s8_monitoring/README.md
-    - M19 - System Monitoring: s8_monitoring/monitoring.md
-    - M20 - Data Drifting: s8_monitoring/data_drifting.md
-    - M21 - Closing the Loop: s8_monitoring/closing_the_loop.md
-    - O9 - Deployment testing: s8_monitoring/deployment_testing.md
+    - M18 - System Monitoring: s8_monitoring/monitoring.md
+    - M19 - Data Drifting: s8_monitoring/data_drifting.md
+    - M20 - Closing the Loop: s8_monitoring/closing_the_loop.md
+    - O10 - Deployment testing: s8_monitoring/deployment_testing.md
   - S9 - Scalable applications ⚖️:
     - s9_scalable_applications/README.md
-    - O10 - Profiling: s9_scalable_applications/profiling.md
-    - M22 - Distributed Data Loading: s9_scalable_applications/data_loading.md
+    - M21 - Distributed Data Loading: s9_scalable_applications/data_loading.md
     - O11 - Distributed Training: s9_scalable_applications/distributed_training.md
     - O12 - Scalable Inference: s9_scalable_applications/inference.md
   - S10 - Extra 🔥:
     - s10_extra/README.md
-    - O13 - Debugging: s10_extra/debugging.md
-    - O14 - Documentation: s10_extra/documentation.md
-    - O15 - Hyperparameter optimization: s10_extra/hyperparameters.md
-    - O16 - High Performance Clusters: s10_extra/high_performance_clusters.md
-    - O17 - Designing ML systems: s10_extra/design.md
+    - O13 - Documentation: s10_extra/documentation.md
+    - O14 - Hyperparameter optimization: s10_extra/hyperparameters.md
+    - O15 - High Performance Clusters: s10_extra/high_performance_clusters.md
+    - O16 - Designing ML systems: s10_extra/design.md
   - Summary: pages/overview.md
   - Time plan: pages/timeplan.md
   - Projects: pages/projects.md
