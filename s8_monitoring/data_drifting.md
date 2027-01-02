@@ -266,17 +266,17 @@ fast, and when you change the features next month, you can compute them again fr
 
     Which data is that? You can't tell from the model file. It has to be recorded when the model is trained, as
     **lineage**: in W&B, the training run *uses* a dataset artifact and *logs* a model artifact, and the
-    [registry](../s3_reproducibility/logging.md) points the alias `production` at the model that is live. From the alias
-    you can follow the graph back: the model, the run that logged it, and the dataset that run used. In your project,
-    that dataset is the versioned output of your [Data foundations](../s4_data_foundations/README.md) pipeline. Here,
-    `train.py --wandb` records the same chain for the model you serve.
+    [registry](../s4_debugging_and_logging/logging.md) points the alias `production` at the model that is live. From the
+    alias you can follow the graph back: the model, the run that logged it, and the dataset that run used. In your
+    project, that dataset is the versioned output of your Data foundations pipeline. Here, `train.py --wandb` records
+    the same chain for the model you serve.
 
     Train again, this time with the lineage recorded in W&B. If you set up your own environment in System monitoring,
     add W&B first (`uv add wandb`). You need to be logged in (`uv run wandb login`). The run goes to your default
     entity, your username or a team; set `WANDB_ENTITY` to log it somewhere else. It can't be the name of your
     organization: W&B refuses runs logged directly to an organization. If linking to the registry fails from your
-    personal entity, use a team entity (see [Logging](../s3_reproducibility/logging.md)). This takes as long as before,
-    plus a few seconds to upload about 30 MB:
+    personal entity, use a team entity (see [Logging](../s4_debugging_and_logging/logging.md)). This takes as long as
+    before, plus a few seconds to upload about 30 MB:
 
     ```bash
     uv run python train.py --wandb

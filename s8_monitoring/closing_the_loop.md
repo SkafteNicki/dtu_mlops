@@ -117,7 +117,7 @@ export WANDB_PROJECT=s8-monitoring
         as much.
 
 3. The loop keeps its data in a bucket of its own, `gs://$PROJECT-data`, laid out the way your
-    [Data foundations](../s4_data_foundations/README.md) pipeline expects it:
+    Data foundations pipeline expects it:
 
     | Path in `gs://$PROJECT-data/` | What it holds |
     | --- | --- |
@@ -1060,7 +1060,7 @@ from there. At the end you add a human approval before the deploy.
         ends with `ERROR: (gcloud.run.jobs.execute) The execution failed.` and a link to the execution in the Cloud
         console, whose logs show pandera's report: which check failed for which rows. `train`, `gate` and `promote`
         are skipped, so nothing is trained on the bad batch, and the run's summary says what to do. The fix is the
-        one from your [Data foundations](../s4_data_foundations/README.md) pipeline: a reviewed `drop` or `relabel`
+        one from your Data foundations pipeline: a reviewed `drop` or `relabel`
         rule in the pipeline's git-tracked rules file, keyed on the image's path in bronze. Bronze itself is never
         edited. Once the rule is in, run the loop again for the batch from the *Actions* tab: *Run workflow*.
 
