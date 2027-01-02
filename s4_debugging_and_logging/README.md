@@ -58,6 +58,7 @@ it working.
     * Understand the basics of debugging and how to use a debugger to find bugs in your code
     * Be able to use a profiler to identify bottlenecks in your code and from those profiles optimize the runtime of
         your programs
+    * Be able to verify that an optimization, whether made by you or an AI agent, is a real improvement
     * Be familiar with an experiment logging framework for tracking experiments and hyperparameters of your code to
         make it reproducible
     * Be able to use the `pytorch-lightning` framework to minimize boilerplate code and structure deep learning models
