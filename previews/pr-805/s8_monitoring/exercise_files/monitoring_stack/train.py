@@ -33,7 +33,7 @@ def log_to_wandb(images: torch.Tensor, labels: torch.Tensor, checkpoint: Path, a
     """Record the lineage in W&B: this run used this training data and produced this model, which is now live.
 
     The training data is stored as 64 x 64 images, ``{"images": uint8 N x 3 x 64 x 64, "labels": int64 N}`` in a file
-    train.pt, the same form as the training split of the Data foundations pipeline. The model goes into the W&B
+    train.pt, the same form as the training split pipeline.py builds in Closing the loop. The model goes into the W&B
     registry with the alias ``production``: Data drifting finds its reference data from there.
     """
     import wandb

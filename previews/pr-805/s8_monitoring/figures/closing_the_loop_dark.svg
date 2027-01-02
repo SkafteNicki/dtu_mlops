@@ -26,7 +26,7 @@
 <text x="378" y="156.0" font-size="15" font-weight="700" fill="#ecebea">evaluations/</text>
 <text x="378" y="175.0" font-size="13" fill="#a5a3a0">holdout metrics</text>
 <rect x="630" y="10" width="240" height="200" rx="10" fill="#26272e" stroke="#45464f" stroke-width="1.5"/>
-<text x="644" y="33" font-size="14" font-weight="700" fill="#a5a3a0">Data bucket: bronze/</text>
+<text x="644" y="33" font-size="14" font-weight="700" fill="#a5a3a0">Data bucket: raw/</text>
 <rect x="640" y="44" width="220" height="70" rx="7" fill="#1c1d22" stroke="#45464f"/>
 <g transform="translate(653 67.0)" fill="none" stroke="#ecebea" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="8" ry="2.8"/><path d="M4 5.5v13c0 1.5 3.6 2.8 8 2.8s8-1.3 8-2.8v-13"/><path d="M4 12c0 1.5 3.6 2.8 8 2.8s8-1.3 8-2.8"/></g>
 <text x="688" y="76.0" font-size="15" font-weight="700" fill="#ecebea">images/&lt;batch&gt;/</text>
@@ -65,13 +65,13 @@
 <rect x="310" y="554" width="220" height="70" rx="7" fill="#1c1d22" stroke="#45464f"/>
 <g transform="translate(323 577.0)" fill="none" stroke="#ecebea" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="8" ry="2.8"/><path d="M4 5.5v13c0 1.5 3.6 2.8 8 2.8s8-1.3 8-2.8v-13"/><path d="M4 12c0 1.5 3.6 2.8 8 2.8s8-1.3 8-2.8"/></g>
 <text x="358" y="586.0" font-size="15" font-weight="700" fill="#ecebea">holdout set</text>
-<text x="358" y="605.0" font-size="13" fill="#a5a3a0">real photos, not in bronze/</text>
+<text x="358" y="605.0" font-size="13" fill="#a5a3a0">real photos, not in raw/</text>
 <rect x="560" y="510" width="310" height="130" rx="10" fill="#26272e" stroke="#45464f" stroke-width="1.5"/>
 <text x="574" y="533" font-size="14" font-weight="700" fill="#a5a3a0">W&amp;B</text>
 <rect x="570" y="554" width="290" height="70" rx="7" fill="#1c1d22" stroke="#45464f"/>
 <g transform="translate(583 577.0)" fill="none" stroke="#ecebea" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="8" ry="2.8"/><path d="M4 5.5v13c0 1.5 3.6 2.8 8 2.8s8-1.3 8-2.8v-13"/><path d="M4 12c0 1.5 3.6 2.8 8 2.8s8-1.3 8-2.8"/></g>
-<text x="618" y="586.0" font-size="15" font-weight="700" fill="#ecebea">rps-gold</text>
-<text x="618" y="605.0" font-size="13" fill="#a5a3a0">versioned gold data</text>
+<text x="618" y="586.0" font-size="15" font-weight="700" fill="#ecebea">rps-processed</text>
+<text x="618" y="605.0" font-size="13" fill="#a5a3a0">versioned training data</text>
 <path d="M220 79 L328 79" fill="none" stroke="#6fb0e0" stroke-width="2" marker-end="url(#dark-data)"/>
 <text x="274" y="70" font-size="13" fill="#a5a3a0" text-anchor="middle">writes</text>
 <path d="M530 79 L638 79" fill="none" stroke="#6fb0e0" stroke-width="2" marker-end="url(#dark-data)"/>
@@ -81,7 +81,7 @@
 <path d="M1040 114 L1040 159 L862 159" fill="none" stroke="#6fb0e0" stroke-width="2" marker-end="url(#dark-data)"/>
 <text x="950" y="177" font-size="13" fill="#a5a3a0" text-anchor="middle">export_labels.py</text>
 <path d="M770 210 L770 343" fill="none" stroke="#6fb0e0" stroke-width="2" marker-end="url(#dark-data)"/>
-<text x="778" y="262" font-size="13" fill="#a5a3a0" text-anchor="start">all of bronze/</text>
+<text x="778" y="262" font-size="13" fill="#a5a3a0" text-anchor="start">all of raw/</text>
 <path d="M680 380 L642 380" fill="none" stroke="#6fb0e0" stroke-width="2" marker-end="url(#dark-data)"/>
 <path d="M780 415 L780 552" fill="none" stroke="#6fb0e0" stroke-width="2" marker-end="url(#dark-data)"/>
 <path d="M622 552 L622 417" fill="none" stroke="#6fb0e0" stroke-width="2" marker-end="url(#dark-data)"/>
@@ -90,7 +90,7 @@
 <text x="490" y="247" font-size="13" fill="#a5a3a0" text-anchor="middle">writes</text>
 <path d="M460 380 L422 380" fill="none" stroke="#6fb0e0" stroke-width="2" marker-end="url(#dark-data)"/>
 <path d="M1110 114 L1110 395 L862 395" fill="none" stroke="#b9b7b4" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#dark-trigger)"/>
-<text x="1100" y="300" font-size="13" fill="#b9b7b4" text-anchor="end">repository_dispatch</text>
+<text x="1100" y="300" font-size="13" fill="#b9b7b4" text-anchor="end">push of raw.dvc</text>
 <path d="M240 380 L202 380" fill="none" stroke="#f0645f" stroke-width="2" marker-end="url(#dark-promo)"/>
 <path d="M110 345 L110 196" fill="none" stroke="#f0645f" stroke-width="2" marker-end="url(#dark-promo)"/>
 <text x="118" y="250" font-size="13" fill="#f0645f" text-anchor="start">new revision,</text>
