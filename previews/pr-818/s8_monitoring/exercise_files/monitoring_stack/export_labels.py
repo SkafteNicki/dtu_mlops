@@ -1,14 +1,14 @@
 """Export the labels of a batch from Label Studio, check them, and write them once as the batch's label snapshot.
 
-    uv run python export_labels.py --batch batch-002 --data-root $DATA_ROOT [--dispatch]
+    uv run python export_labels.py --batch batch-002 --data-root $DATA_ROOT
 
-The snapshot is ``<data root>/bronze/labels/<batch>/labels.csv`` with the columns image, label, annotator and
+The snapshot is ``<data root>/raw/labels/<batch>/labels.csv`` with the columns image, label, annotator and
 labeled_at, one row per image, sorted by image. It is written create-only, so it is never edited: a second export of
-the same batch is refused. A wrong label is fixed by a reviewed rule in the pipeline, not by changing bronze.
+the same batch is refused. A wrong label is fixed by a reviewed rule in the pipeline, not by changing raw/.
 
 The export is treated like any input from outside: every task must point to an image of this batch in this bucket,
 carry exactly one annotation that was not cancelled, choose one known class, and every landed image must be labelled.
-Otherwise nothing is written. With ``--dispatch``, the snapshot then starts the automated loop (dispatch.py).
+Otherwise nothing is written.
 
 Environment: LABEL_STUDIO_URL (default http://localhost:8080), LABEL_STUDIO_API_KEY (your personal access token).
 """
@@ -29,7 +29,7 @@ COLUMNS = ("image", "label", "annotator", "labeled_at")
 
 def image_uri_pattern(data_root: str, batch: str) -> re.Pattern:
     """The only image URIs a task of ``batch`` may have: a landed image of the batch, ``<id>.png``, in this bucket."""
-    return re.compile(re.escape(f"{data_root.rstrip('/')}/bronze/images/{batch}/") + r"([0-9a-f]{32})\.png")
+    return re.compile(re.escape(f"{data_root.rstrip('/')}/raw/images/{batch}/") + r"([0-9a-f]{32})\.png")
 
 
 def field(obj: object, key: str) -> object:
@@ -53,7 +53,7 @@ def task_label(task: object, pattern: re.Pattern) -> tuple[str, str, dict]:
 def snapshot_rows(tasks: object, data_root: str, batch: str, landed: set[str]) -> list[dict]:
     """Check the exported ``tasks`` and turn them into the rows of the label snapshot, sorted by image.
 
-    ``landed`` holds the ids of the images in ``bronze/images/<batch>/``. Raises ``ValueError`` listing every problem.
+    ``landed`` holds the ids of the images in ``raw/images/<batch>/``. Raises ``ValueError`` listing every problem.
     """
     pattern, rows, problems = image_uri_pattern(data_root, batch), {}, []
     for task in tasks if isinstance(tasks, list) else [tasks]:
@@ -63,7 +63,7 @@ def snapshot_rows(tasks: object, data_root: str, batch: str, landed: set[str]) -
                 msg = f"{image_id} is labelled in two tasks"
                 raise ValueError(msg)
             rows[image_id] = {
-                "image": f"bronze/images/{batch}/{image_id}.png",  # relative to the data root, as in every labels.csv
+                "image": f"raw/images/{batch}/{image_id}.png",  # relative to the data root, as in every labels.csv
                 "label": label,
                 "annotator": annotator(field(annotation, "completed_by")),
                 "labeled_at": labeled_at(field(annotation, "updated_at") or field(annotation, "created_at")),
@@ -108,8 +108,8 @@ def to_csv(rows: list[dict]) -> bytes:
 
 def write_snapshot(storage: Storage, batch: str, rows: list[dict]) -> str:
     """Write the label snapshot of ``batch``, create-only. Returns its name relative to the data root."""
-    name = f"bronze/labels/{batch}/labels.csv"
-    if storage.names(f"bronze/labels/{batch}/"):
+    name = f"raw/labels/{batch}/labels.csv"
+    if storage.names(f"raw/labels/{batch}/"):
         sys.exit(f"{name} exists: a label snapshot is written once and never changed")
     storage.write(name, to_csv(rows))  # create-only: fails, rather than replace a snapshot written in the meantime
     return name
@@ -125,19 +125,18 @@ def export_tasks(batch: str) -> list:
 
 
 def main() -> None:
-    """Export, check, snapshot and, with --dispatch, start the loop."""
+    """Export, check and snapshot."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--batch", required=True, help="the batch, as given to label_batch.py")
-    parser.add_argument("--data-root", required=True, help="where bronze/ is: gs://<bucket>")
-    parser.add_argument("--dispatch", action="store_true", help="then start the automated loop (dispatch.py)")
+    parser.add_argument("--data-root", required=True, help="where raw/ is: gs://<bucket>")
     args = parser.parse_args()
     if not BATCH_NAME.fullmatch(args.batch):
         parser.error(f"not a batch name: {args.batch!r}")
 
     storage = Storage(args.data_root)
-    landed = {n.rsplit("/", 1)[-1].removesuffix(".png") for n in storage.names(f"bronze/images/{args.batch}/")}
+    landed = {n.rsplit("/", 1)[-1].removesuffix(".png") for n in storage.names(f"raw/images/{args.batch}/")}
     if not landed:
-        sys.exit(f"bronze/images/{args.batch}/ is empty: land the batch with label_batch.py first")
+        sys.exit(f"raw/images/{args.batch}/ is empty: land the batch with label_batch.py first")
     try:
         rows = snapshot_rows(export_tasks(args.batch), args.data_root, args.batch, landed)
     except ValueError as err:
@@ -145,17 +144,6 @@ def main() -> None:
     name = write_snapshot(storage, args.batch, rows)
     counts = {label: sum(r["label"] == label for r in rows) for label in CLASSES}
     print(f"wrote {storage.uri}/{name}: {len(rows)} labels, {counts}")
-    if args.dispatch:
-        from dispatch import DispatchError, fire_dispatch
-
-        try:
-            fire_dispatch(args.batch)
-        except (DispatchError, ValueError) as err:  # the snapshot is written either way: only the event is missing
-            sys.exit(
-                f"the snapshot is written, but the event was not sent: {err}\n"
-                f"send it again with: uv run python dispatch.py {args.batch}"
-            )
-        print(f"sent the new-labels event for {args.batch}")
 
 
 if __name__ == "__main__":
