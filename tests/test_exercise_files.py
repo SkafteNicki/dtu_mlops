@@ -94,27 +94,25 @@ SKIP_IMPORT: dict[str, str] = {
         "fits a KNN model on iris and pickles it to model.pkl at import time"
     ),
     "s10_extra/exercise_files/knn_iris.py": "fits a KNN pipeline on iris and writes model.joblib at import time",
-    "s10_extra/exercise_files/cross_validate.py": "runs a 200-combination random forest grid search at import time",
     # Packages that are not part of the exercises dependency group.
     "s4_debugging_and_logging/exercise_files/my_logger.py": "needs loguru, which the exercise tells students to add",
     "s4_debugging_and_logging/exercise_files/my_logger_hydra.py": (
         "needs loguru and a hydra config, which the exercise tells students to add"
     ),
-    "s7_deployment/exercise_files/bentoml_client.py": "needs bentoml, which is not in the exercises group",
-    "s7_deployment/exercise_files/bentoml_service.py": "needs bentoml, which is not in the exercises group",
-    "s7_deployment/exercise_files/bentoml_service_adaptive_batching.py": (
-        "needs bentoml, which is not in the exercises group"
-    ),
-    "s7_deployment/exercise_files/bentoml_service_composition_concurrent.py": (
-        "needs bentoml, which is not in the exercises group"
-    ),
-    "s7_deployment/exercise_files/bentoml_service_composition_sequential.py": (
-        "needs bentoml, which is not in the exercises group"
-    ),
     "s7_deployment/exercise_files/onnx_benchmark.py": (
         "exports resnet18 to ONNX and opens an onnxruntime session at import time (needs onnx/onnxscript)"
     ),
     "s7_deployment/exercise_files/onnx_simple.py": "needs onnx, which the exercise tells students to add",
+    "s7_deployment/exercise_files/rayserve_service.py": "needs ray[serve], which is not in the exercises group",
+    "s7_deployment/exercise_files/rayserve_service_batching.py": (
+        "needs ray[serve], which is not in the exercises group"
+    ),
+    "s7_deployment/exercise_files/rayserve_service_composition_concurrent.py": (
+        "needs ray[serve], which is not in the exercises group"
+    ),
+    "s7_deployment/exercise_files/rayserve_service_composition_sequential.py": (
+        "needs ray[serve], which is not in the exercises group"
+    ),
     "s7_deployment/exercise_files/sklearn_main_function.py": (
         "needs functions_framework (Google Cloud Functions), which is not in the exercises group"
     ),

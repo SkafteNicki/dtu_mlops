@@ -1,5 +1,5 @@
-import bentoml
 import numpy as np
+import requests
 from PIL import Image
 
 if __name__ == "__main__":
@@ -9,6 +9,5 @@ if __name__ == "__main__":
     image = np.transpose(image, (2, 0, 1))  # Change to CHW format
     image = np.expand_dims(image, axis=0)  # Add batch dimension
 
-    with bentoml.SyncHTTPClient("http://localhost:3000") as client:
-        resp = client.predict(image=image)
-        print(resp)
+    response = requests.post("http://localhost:8010/predict", json=image.tolist(), timeout=10)
+    print(np.array(response.json()))
