@@ -34,6 +34,12 @@
 
     [:octicons-arrow-right-24: O2: Command Line Interfaces](cli.md)
 
+- ![](../figures/icons/skills.png){align=right : style="height:100px;width:100px"}
+
+    Learn how to write good, reproducible skills that teach your coding agent to work the way you and your team do.
+
+    [:octicons-arrow-right-24: A4: Creating good, reproducible skills](agent_skills.md)
+
 </div>
 
 Today we take our first steps into the world of MLOps. The set of modules in this session focuses on getting organized
