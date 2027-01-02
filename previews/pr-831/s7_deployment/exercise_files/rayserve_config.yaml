@@ -1,5 +1,0 @@
-http_options:
-  port: 8010
-
-applications:
-  - import_path: rayserve_service:app
