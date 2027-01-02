@@ -2499,7 +2499,7 @@ improve if more was added. However, as deep learning models have become deeper a
 performance seems to be ever-increasing or at least not reaching a plateau in the same way as for
 traditional machine learning.</p>
 <figure>
-<p><a class="glightbox" href="../../figures/ml_data.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../../figures/ml_data.png" width="500" /></a></p>
+<p><a class="glightbox" href="../figures/ml_data.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/ml_data.png" width="500" /></a></p>
 <figcaption>
 <a href="https://www.codesofinterest.com/2017/04/how-deep-should-deep-learning-be.html"> Image credit </a>
 </figcaption>
@@ -2518,7 +2518,7 @@ at what is going on behind the scenes when we use PyTorch to parallelize data lo
 <p>Before we talk distributed applications it is important to understand the physical layout of a standard CPU (the
 brain of your computer).</p>
 <figure>
-<p><a class="glightbox" href="../../figures/cpu_layout.PNG" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../../figures/cpu_layout.PNG" width="500" /></a></p>
+<p><a class="glightbox" href="../figures/cpu_layout.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/cpu_layout.png" width="500" /></a></p>
 </figure>
 <p>Most modern CPUs are a single chip that consists of multiple <em>cores</em>. Each core can further be divided into <em>threads</em>.
 In most laptops, the core count is 4 and there are commonly 2 threads per core. This means that the common laptop has
@@ -2554,18 +2554,18 @@ we must understand that we have a thread that plays the role of the <em>main</em
 example we request 4) are called <em>workers</em>. When the dataloader is created, we create this structure and make sure that
 all threads have a copy of our dataset definition so each can call the <code>__getitem__</code> method.</p>
 <figure>
-<p><a class="glightbox" href="../../figures/cpu_data_loading1.PNG" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../../figures/cpu_data_loading1.PNG" width="500" /></a></p>
+<p><a class="glightbox" href="../figures/cpu_data_loading1.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/cpu_data_loading1.png" width="500" /></a></p>
 </figure>
 <p>Then comes the actual part where we request a batch of data. Assume that we have a batch size of 8 and we do not do
 any shuffling. In this step, the master thread then distributes the list of requested data points (<code>[0,1,2,3,4,5,6,7]</code>)
 to the four worker threads. With 8 indices and 4 workers, each worker will receive 2 indices.</p>
 <figure>
-<p><a class="glightbox" href="../../figures/cpu_data_loading2.PNG" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../../figures/cpu_data_loading2.PNG" width="500" /></a></p>
+<p><a class="glightbox" href="../figures/cpu_data_loading2.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/cpu_data_loading2.png" width="500" /></a></p>
 </figure>
 <p>Each worker thread then calls the <code>__getitem__</code> method for all the indices it has received. When all processes are done,
 the loaded images get sent back to the master thread and collected into a single structure/tensor.</p>
 <figure>
-<p><a class="glightbox" href="../../figures/cpu_data_loading3.PNG" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../../figures/cpu_data_loading3.PNG" width="500" /></a></p>
+<p><a class="glightbox" href="../figures/cpu_data_loading3.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/cpu_data_loading3.png" width="500" /></a></p>
 </figure>
 <p>Each arrow corresponds to a communication between two threads, which is not a free operation. In total to get a
 single batch (not counting the initial startup cost) in this example we need to do 8 communication operations. This may
@@ -2662,7 +2662,7 @@ loading in PyTorch works and performance benchmarks.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 27, 2026 20:46:11">November 27, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="January 2, 2027 09:37:14">January 2, 2027</span>
   </span>
 
     
