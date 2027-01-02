@@ -74,8 +74,7 @@ Our bot follows three rules:
 
 We start on your own machine, where it is easy to try things out. *opencode* is the program that runs the agent, and
 DeepSeek V4.1 Flash is the model that does the thinking. It is one of the free models that come with opencode, so you do
-not need an account or a key, but free models are not guaranteed to stay. If DeepSeek is gone, or if it also writes your
-code, use `opencode/mimo-v2.6-flash-free` as the reviewer instead.
+not need an account or a key, but free models are not guaranteed to stay.
 
 ### ❔ Exercises
 
@@ -318,12 +317,23 @@ you know what to check before you give it access to your code:
         reported last time, so it cannot check whether those bugs have been fixed. The downside is that a wrong finding
         in the previous review can be repeated in the next one.
 
-3. Say that your coding agent forgot the `if:` on the step that posts the comment. What happens when the review crashes?
+3. The bot finds a real password in your pull request. You delete the line and push again, and now the bot writes "No
+    issues found". Why is the password still not safe?
 
     ??? success "Solution"
 
-        GitHub skips the step, so nothing is posted. An old comment with "No issues found" then stays on the pull
-        request, even though the new code was never reviewed.
+        The bot only looks at the difference between `main` and the newest version of your branch, and the password is
+        gone from there. It is still in the earlier commit, where everyone who can see the repository can find it, so
+        you have to change the password itself.
+
+4. You asked your coding agent to cancel the workflow if something new is pushed to the same pull request. It wrote
+    `group: pr-review` and `cancel-in-progress: true`. What did it get wrong?
+
+    ??? success "Solution"
+
+        The group needs the number of the pull request, as in our solution. Without it, all pull requests share the same
+        group, so a push to one pull request cancels a review that is still running on another, and that review is never
+        posted.
 
 We recommend that you keep the bot running for the rest of the course, and add a line to the skill whenever it reports
 something you do not care about. Just remember that it is there to help the person who reviews, and not to replace them.
