@@ -87,7 +87,7 @@ clicks: 1
 
 <h1>It has never heard of scissors</h1>
 <div class="scene">
-  <img src="/hand-scissors.jpg" alt="Computer-generated hand showing scissors" />
+  <img src="./images/hand-scissors.jpg" alt="Computer-generated hand showing scissors" />
   <div class="talk">
     <Say>That is a rock.</Say>
     <Robot mood="smug" arms="point" flip :size="210" />

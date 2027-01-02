@@ -72,7 +72,7 @@ defaults:
     <div class="who"><mdi-cellphone /><div>the stranger sends</div></div>
     <div class="row"><span>method</span><div class="mono"><strong>POST</strong></div><small>here is something new</small></div>
     <div class="row"><span>URL</span><div class="mono">rps-….run.app<strong>/predict</strong></div><small>which of your functions</small></div>
-    <div class="row"><span>body</span><img src="/rock.jpg" alt="A computer-generated hand making a rock" /><small>the photo, as bytes</small></div>
+    <div class="row"><span>body</span><img src="./images/rock.jpg" alt="A computer-generated hand making a rock" /><small>the photo, as bytes</small></div>
   </div>
   <div class="arrows" aria-hidden="true"><mdi-arrow-right-bold /><mdi-arrow-left-bold class="back" /></div>
   <div class="card hl">

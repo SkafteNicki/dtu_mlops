@@ -6,8 +6,7 @@ One [Slidev](https://sli.dev) deck per lecture, all in one pnpm project with a s
 ```text
 slides/
   <deck>/slides.md      the deck; name = topic in snake_case = permanent URL, no day numbers
-  <deck>/public/        images used in slides.md, referenced as /<file>
-  <deck>/images/        images used by this deck's components, imported from there
+  <deck>/images/        images of this deck, referenced as ./images/<file>
   <deck>/components/    Vue components only this deck uses
   theme/                look, layouts and components shared by all decks
   scripts/              build, source checks and render checks

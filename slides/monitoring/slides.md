@@ -381,13 +381,13 @@ clicks: 5
     <div class="todo">Fix the app. Do not retrain!</div>
   </div>
   <div>
-    <img class="pic" src="/real-rock.jpg" alt="A real fist on a green table" />
+    <img class="pic" src="./images/real-rock.jpg" alt="A real fist on a green table" />
     <h3>2. The world changed</h3>
     <p>People play with <strong>real hands</strong>, on a green table.</p>
     <div class="todo hot">Label some, then retrain.</div>
   </div>
   <div>
-    <img class="pic" src="/cgi-paper.jpg" alt="A computer-made open hand" />
+    <img class="pic" src="./images/cgi-paper.jpg" alt="A computer-made open hand" />
     <h3>3. It is fine</h3>
     <p>New hands, but the model <strong>still gets them right</strong>.</p>
     <div class="todo">Coffee. Then adjust the bell.</div>

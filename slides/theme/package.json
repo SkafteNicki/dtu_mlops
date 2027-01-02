@@ -13,6 +13,7 @@
       "aspectRatio": "16/9",
       "canvasWidth": 980,
       "download": true,
+      "preloadImages": false,
       "highlighter": "shiki",
       "fonts": {
         "provider": "none",
