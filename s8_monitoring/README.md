@@ -9,26 +9,26 @@
     Learn how to instrument an API with Prometheus metrics, watch it in Grafana on an always-on VM and send an alert
     to a channel
 
-    [:octicons-arrow-right-24: M19: System Monitoring](monitoring.md)
+    [:octicons-arrow-right-24: M18: System Monitoring](monitoring.md)
 
 - ![](../figures/icons/evidentlyai.png){align=right : style="height:100px;width:100px"}
 
     Learn how to store a production window and detect data drift with a scheduled drift job that reports to your
     dashboard
 
-    [:octicons-arrow-right-24: M20: Data Drifting](data_drifting.md)
+    [:octicons-arrow-right-24: M19: Data Drifting](data_drifting.md)
 
 - ![](../figures/icons/labelstudio.png){align=right : style="height:100px;width:100px"}
 
     Learn how to label a production window, rerun the pipeline, retrain and redeploy the model behind a promotion gate
 
-    [:octicons-arrow-right-24: M21: Closing the Loop](closing_the_loop.md)
+    [:octicons-arrow-right-24: M20: Closing the Loop](closing_the_loop.md)
 
 - ![](../figures/icons/gcp.png){align=right : style="height:100px;width:100px"}
 
     Learn how to roll out a new model safely with shadow deployments, canary deployments and A/B tests
 
-    [:octicons-arrow-right-24: O9: Deployment testing](deployment_testing.md)
+    [:octicons-arrow-right-24: O10: Deployment testing](deployment_testing.md)
 
 </div>
 
@@ -64,10 +64,11 @@ Monitoring tells you that the model needs new training data. The loop is how tha
 </figure>
 
 The deployed model stores a **production window**, the requests it answered in a time span. Part of the window becomes
-a new batch in `bronze/`, and a human labels it. The [Data foundations](../s4_data_foundations/README.md) pipeline
-reruns unchanged, a candidate model is trained on its output and compared with the live model on a fixed holdout set,
-and a promotion gate decides whether the candidate replaces the live model. You run the loop by hand first, and then as
-a GitHub Actions workflow that waits for a human approval before it deploys. The optional
+a new batch in `raw/`, the raw data, and a human labels it. A data pipeline rebuilds the training data from all
+labelled batches, a candidate model is trained on its output and compared with the live model on a fixed holdout set,
+and a promotion gate decides whether the candidate replaces the live model. You run the loop by hand first. Then you
+track `raw/` with [DVC](../s2_organisation_and_version_control/dvc.md), so that a changed `.dvc` file starts the same
+steps in a GitHub Actions workflow, which waits for a human approval before it deploys. The optional
 [Deployment testing](deployment_testing.md) module shows how to roll out the candidate more carefully than an outright
 swap.
 
@@ -87,7 +88,8 @@ do those in project time, not during the module.
     * Be able to store a production window and detect data drift against the reference data with a scheduled drift job
         that reports to your monitoring stack, with thresholds you can explain
     * Be able to close the loop: turn a production window into labelled data, rerun the data pipeline, retrain, and
-        redeploy behind a tested promotion gate, first by hand and then with GitHub Actions
+        redeploy behind a tested promotion gate, first by hand and then with GitHub Actions, started by a changed `.dvc`
+        file
     * Know why the holdout set must never enter the training data, and how to keep it out
     * Understand what a human approval step before promotion adds and costs
     * Be able to roll out a new model with shadow deployments, canary deployments and A/B tests

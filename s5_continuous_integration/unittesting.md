@@ -122,8 +122,11 @@ The following exercises should be applied to your Rock-Paper-Scissors repository
             assert that all labels are represented
         ```
 
-        where `N_train` should be 2,370 (the `batch-000` training images) and `N_test` should be 372 (the `test`
-        images).
+        where `N_test` should be 372 (the `test` images). `N_train` depends on the version of your data: it is 2,370 with
+        only `batch-000`, and 2,520 after you added `batch-001` in the module on
+        [data version control](../s2_organisation_and_version_control/dvc.md). Accept both, so that the test also passes
+        when you check out the first version of your data, but nothing else: any other number means that images went
+        missing or were counted twice.
 
         ??? success "Solution"
 
@@ -134,7 +137,7 @@ The following exercises should be applied to your Rock-Paper-Scissors repository
 
             def test_data():
                 train, test = rock_paper_scissors()
-                assert len(train) == 2370
+                assert len(train) in (2370, 2520), "Expected data v1.0 (2,370 images) or v2.0 (2,520 images)"
                 assert len(test) == 372
                 for dataset in [train, test]:
                     for x, y in dataset:

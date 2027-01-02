@@ -246,64 +246,52 @@ Let's take a look at how a GitHub workflow file is organized:
         ![Image](figures/branch_protection_rules3.png){ width="800" }
         </figure>
 
-9. (Optional, only continue if you have done the DVC module on
-    data version control) One problem you may have encountered is running tests that have to do with your data, with
-    the core problem being that your data is not stored on GitHub and therefore cannot be tested. However, we can
-    download data while running our continuous integration. Let's try to create that.
+9. (Optional, come back to this exercise after the module on [using the cloud](../s6_the_cloud/using_the_cloud.md)) One
+    problem you may have encountered is running tests that have to do with your data, with the core problem being that
+    your data is not stored on GitHub and therefore cannot be tested. However, we can download data while running our
+    continuous integration. The machine that runs your workflow cannot reach the `dvc_storage` folder on your laptop
+    from the module on [data version control](../s2_organisation_and_version_control/dvc.md), so you need to have moved
+    your data to a bucket first. That is why this exercise has to wait.
 
-    1. The first problem is that we need our continuous integration pipeline to be able to authenticate with our storage
-        solution. We can take advantage of an authentication file that is created the first time we push with DVC. It is
-        located in `$CACHE_HOME/pydrive2fs/{gdrive_client_id}/default.json` where `$CACHE_HOME` depends on your
-        operating system:
-
-        === "macOS"
-            ```~/Library/Caches```
-
-        === "Linux"
-            ```~/.cache``` <br>
-            This is the typical location, but it may vary depending on what distro you are running
-
-        === "Windows"
-            ```{user}/AppData/Local```
-
-        Find the file. The content should look similar to this (only some fields are shown):
-
-        ```json
-        {
-            "access_token": ...,
-            "client_id": ...,
-            "client_secret": ...,
-            "refresh_token": ...,
-            ...
-        }
-        ```
-
-    2. The content of that file should be treated as a password and not shared with the world and the relevant
-        question is therefore how to use this info in a *public* repository. The answer is GitHub *secrets*, where we
-        can store information and access it in our workflow files and it is still not public. Navigate to
-        `Settings -> Secrets and variables -> Actions` (as shown below) and create a secret with the name
-        `GDRIVE_CREDENTIALS_DATA` that contains the content of the file you found in the previous exercise.
+    1. The first problem is that our workflow needs to authenticate with the bucket. In the module on
+        [cloud setup](../s6_the_cloud/cloud_setup.md) you created a service account with the role `Storage Object
+        Viewer`, which is exactly enough to download data, and a key for it in a JSON file. The content of that file
+        should be treated as a password and not shared with the world and the relevant question is therefore how to use
+        it in a *public* repository. The answer is GitHub *secrets*, where we can store information and access it in our
+        workflow files and it is still not public. Navigate to `Settings -> Secrets and variables -> Actions` (as shown
+        below) and create a secret with the name `GCP_SA_KEY` that contains the content of the JSON file.
 
         <figure markdown>
         ![Image](figures/github_secrets.png){ width="1000" }
         </figure>
 
-    3. Afterward, add the following code to your workflow file:
+    2. Make sure that `dvc` and `dvc-gs` are in your `pyproject.toml` file, and that the changes to `pyproject.toml`,
+        `uv.lock`, `.dvc/config` and `data.dvc` are pushed to GitHub. Then add these steps to your workflow file, after
+        the step that installs your dependencies and before the step that runs the tests:
 
         ```yaml
-        - uses: treeverse/setup-dvc@v3
+        - name: Authenticate with Google Cloud
+          uses: google-github-actions/auth@v3
+          with:
+            credentials_json: ${{ secrets.GCP_SA_KEY }}
         - name: Get data
-          run: dvc pull
-          env:
-            GDRIVE_CREDENTIALS_DATA: ${{ secrets.GDRIVE_CREDENTIALS_DATA }}
+          run: uv run dvc pull --no-run-cache data/processed
         ```
 
-        which runs `dvc pull` using the secret authentication file. Note that the action used to be called
-        `iterative/setup-dvc` (the repository has since moved). For help you can visit this
-        [small repository](https://github.com/SkafteNicki/gha_dvc_test) that implements the same workflow.
+        The first step writes the key to a temporary file and points the environment variable
+        `GOOGLE_APPLICATION_CREDENTIALS` to it, which is where `dvc` looks for credentials. It has to come after the step
+        that checks out your code.
 
-    4. Finally, add the changes, commit, push and confirm that everything works as expected. You should now be able to
+    3. Finally, add the changes, commit, push and confirm that everything works as expected. You should now be able to
         run unit tests that depend on your input data.
+
+    4. Why do we give `dvc pull` the path `data/processed` instead of pulling everything?
+
+        ??? success "Solution"
+
+            Your unit tests only read the processed data, which is four files. The raw data is around 2,900 images that
+            `dvc` checks one by one. We measured 18 seconds for the processed data and 20 minutes for
+            everything, and the workflow does this every time you push.
 
 10. In the [Good coding practice](../s2_organisation_and_version_control/good_coding_practice.md) module (optional)
     of the course you were introduced to a couple of good coding practices such as being consistent
