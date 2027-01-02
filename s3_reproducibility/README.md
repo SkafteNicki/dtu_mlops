@@ -8,7 +8,7 @@
 
     Learn how to create reproducible computing environments using `docker` and how to use them to run your code.
 
-    [:octicons-arrow-right-24: M7: Docker](docker.md)
+    [:octicons-arrow-right-24: M8: Docker](docker.md)
 
 - ![](../figures/icons/hydra.png){align=right : style="height:100px;width:100px"}
 
@@ -16,18 +16,19 @@
 
     [:octicons-arrow-right-24: O3: Config Files](config_files.md)
 
-- ![](../figures/icons/w&b.png){align=right : style="height:100px;width:100px"}
+- ![](../figures/icons/docker.png){align=right : style="height:100px;width:100px"}
 
-    Learn how to systematically log experiments and hyperparameters to make your code reproducible.
+    Learn how to limit what a coding agent can do, with permissions, Docker Sandboxes, a network allowlist and
+    guardrails.
 
-    [:octicons-arrow-right-24: M8: Logging](logging.md)
+    [:octicons-arrow-right-24: A3: Agent safety](agent_safety.md)
 
 </div>
 
 Today is all about reproducibility - one of those concepts that everyone agrees is very important and something should
 be done about, but the reality is that it is very hard to ensure complete reproducibility. The last sessions have already
 touched a bit on how tools like `uv` and code organization can help make code more reproducible. Today we are going
-all the way to ensure that our scripts, our computing environment and our experiments are fully reproducible.
+all the way to ensure that our scripts and our computing environment are fully reproducible.
 
 ## Why does reproducibility matter
 Reproducibility is closely related to the scientific method:
@@ -43,7 +44,7 @@ Secondly, if we focus on why reproducibility matters especially in machine learn
 of making sure that machine learning is **trustworthy**.
 
 <figure markdown>
-![Image](../figures/trustworthy_ml.drawio.png){ width="600" }
+![Image](figures/readme_trustworthy_ml.drawio.png){ width="600" }
 <figcaption>
 Many different aspects are needed if trustworthy machine learning is ever going to be a reality. We need robustness pipelines
 so we can trust that they will not fail under heavy load. We need integrity to make sure that pipelines are
@@ -67,5 +68,3 @@ diagnosis (given the same input).
     * Understand the importance of reproducibility in computer science
     * Be able to use `docker` to create a reproducible container, including how to build them from scratch
     * Understand different ways of configuring your code and how to use `hydra` to integrate with config files
-    * Be familiar with an experiment logging framework for tracking experiments and hyperparameters of your code to
-        make it reproducible

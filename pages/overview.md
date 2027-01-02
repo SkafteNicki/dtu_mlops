@@ -42,7 +42,12 @@ a different stack of tools that better fits your needs. Regardless of the stack,
 | ![Functions](../figures/icons/functions.png){ width="50" } | For simple deployments of our code we can use **Cloud functions** that allows us to run our code in response to events through simple Python functions |
 | ![Run](../figures/icons/run.png){ width="50" } | For more complex deployments of our code we can use **Cloud run** that allows us to run our code in response to events through docker containers |
 | ![Locust](../figures/icons/locust.png){ width="50" } | For load testing our deployed model we can use **Locust** |
-| ![Monitor](../figures/icons/monitoring.png){ width="50" } | **Cloud monitoring** gives us the tools to keep track of important logs and errors from the other cloud services |
-| ![Evidently](../figures/icons/evidentlyai.png){ width="50" } | To monitor whether our deployed model is experiencing any drift, we can use **Evidently AI**, which provides a framework and dashboard for drift monitoring |
-| ![Telemetry](../figures/icons/opentelemetry.png){ width="50" } | For monitoring the telemetry of our deployed model we can use **OpenTelemetry** that provides a standard for collecting and exporting telemetry data |
+| ![Prometheus](../figures/icons/prometheus.png){ width="50" } | For collecting metrics from our deployed application, such as the number of requests and how long they take, we use **Prometheus** |
+| ![Grafana](../figures/icons/grafana.png){ width="50" } | For showing those metrics on a dashboard and sending an alert when something is wrong, we use **Grafana** |
+| ![Monitor](../figures/icons/monitoring.png){ width="50" } | **Cloud logging** gives us the tools to look up logs and errors from the other cloud services |
+| ![Evidently](../figures/icons/evidentlyai.png){ width="50" } | To monitor whether our deployed model is experiencing any drift, we write our own scheduled drift check. **Evidently AI** is a framework that runs many such drift tests at once and writes a report |
+| ![Telemetry](../figures/icons/opentelemetry.png){ width="50" } | For sending metrics, logs and traces to any monitoring system we can use **OpenTelemetry**, which is the common standard for collecting and exporting telemetry data |
+| ![Label Studio](../figures/icons/labelstudio.png){ width="50" } | For labeling the data that our deployed model has seen, we use **Label Studio** |
+| | For checking that new data has the format and values we expect before we train on it, we use **pandera** |
+| ![Prefect](../figures/icons/prefect.png){ width="50" } | For running the steps of our data pipeline in the right order, and seeing which step failed, we use **Prefect** |
 <!-- markdownlint-restore -->
