@@ -1118,15 +1118,15 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#profilers_1" class="md-nav__link">
+  <a href="#python-profiling" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Profilers
+        Python profiling
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Profilers">
+    <nav class="md-nav" aria-label="Python profiling">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1170,6 +1170,45 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verifying-a-speedup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verifying a speedup
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Verifying a speedup">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#exercises_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ❔ Exercises
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#knowledge-check" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧠 Knowledge check
+      
+    </span>
+  </a>
   
 </li>
       
@@ -2484,15 +2523,15 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#profilers_1" class="md-nav__link">
+  <a href="#python-profiling" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Profilers
+        Python profiling
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Profilers">
+    <nav class="md-nav" aria-label="Python profiling">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2539,6 +2578,45 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#verifying-a-speedup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verifying a speedup
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Verifying a speedup">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#exercises_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ❔ Exercises
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#knowledge-check" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧠 Knowledge check
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2578,33 +2656,63 @@
 <div class="admonition info">
 <p class="admonition-title">Core Module</p>
 </div>
-<h2 id="profilers_1">Profilers</h2>
-<p>In general profiling code is about improving the performance of your code. In this session we are going to take a
-somewhat narrow approach to what "performance" is: runtime, meaning the time it takes to execute your program.</p>
-<p>At the bare minimum, the two questions a proper profiling of your program should be able to answer is:</p>
+<p>Profiling is about finding out where your program spends its resources. In this module we take a narrow view and only
+look at runtime, meaning the time it takes to execute your program. A profiler should at least be able to answer two
+questions:</p>
 <ul>
-<li><em>“How many times is each method in my code called?”</em></li>
-<li><em>“How long does each of these methods take?”</em></li>
+<li><em>"How many times is each function in my code called?"</em></li>
+<li><em>"How long does each of these functions take?"</em></li>
 </ul>
-<p>The first question can help us prioritize what to optimize. If two methods <code>A</code> and <code>B</code> have approximately the same
-runtime, but <code>A</code> is called 1000 more times than <code>B</code> we should probably spend time optimizing <code>A</code> over <code>B</code> if we want
-to speed up our code. The second question directly tells us which methods are expensive to call.</p>
-<p>Using profilers can help you find bottlenecks in your code. In this exercise we will look at two different
-profilers, with the first one being the <a href="https://docs.python.org/3/library/profile.html">cProfile</a>. <code>cProfile</code> is
-python's built-in profiler that can help give you an overview of the runtime of all the functions and methods
-involved in your programs.</p>
+<p>Together, the answers tell you what is worth optimizing. Making a function ten times faster is a waste of your time if
+the program only spends 1% of its runtime there.</p>
+<p>Today you can ask an AI agent to make your code faster, and it will often do a decent job. It will also happily report a
+speedup that is not there. The agent may have timed the code once on a noisy machine, processed less data than before, or
+made the model worse in exchange for speed. You can only catch this if you know how to measure yourself. Therefore you
+should go through the full process by hand once:</p>
+<ol>
+<li><strong>Measure</strong> how long the program takes and how good the result is. This is your <em>baseline</em>.</li>
+<li><strong>Profile</strong> to find the bottleneck, and work out how much you can gain by removing it.</li>
+<li><strong>Change</strong> one thing.</li>
+<li><strong>Verify</strong> that the program is faster and still does the same job.</li>
+</ol>
+<p>The first two sections go through all four steps using two different profilers. In the last section you get four optimizations
+from an agent, and your job is to find out which of them hold up.</p>
+<h2 id="python-profiling">Python profiling</h2>
+<p><a href="https://docs.python.org/3/library/profile.html">cProfile</a> is Python's built-in profiler. It records every function call
+in your program, which gives you exact call counts. The price is that recording takes time, so your program runs slower
+while being profiled. Use a profiler to find out <em>where</em> the time goes, and a normal run without the profiler to find out
+<em>how long</em> the program takes.</p>
+<div class="admonition note">
+<p class="admonition-title">Python 3.15 and newer</p>
+<p>Python 3.15 collected its profilers in a new <a href="https://docs.python.org/3/library/profiling.html">profiling</a> package.
+<code>cProfile</code> still works, but is now an alias for <code>profiling.tracing</code>. The package also adds <code>profiling.sampling</code>,
+which looks at what the program is doing at regular intervals instead of recording every call. This has close to no
+overhead. The exercises below work on all Python versions used in the course.</p>
+</div>
 <h3 id="exercises">❔ Exercises</h3>
+<!-- markdownlint-disable -->
+<p><a class="md-button" href="https://github.com/SkafteNicki/dtu_mlops/tree/main/s4_debugging_and_logging/exercise_files">Exercise files</a></p>
+<!-- markdownlint-restore -->
+
 <ol>
 <li>
-<p>Run <code>cProfile</code> on the <code>vae_mnist_working.py</code> script. Hint: you can directly call the profiler on a
-    script using the <code>-m</code> arg:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>cProfile<span class="w"> </span>-s<span class="w"> </span>&lt;sort_order&gt;<span class="w"> </span>myscript.py
+<p>We are going to optimize the <code>vae_mnist_working.py</code> script, which trains a small model on MNIST. Start by running it
+    once without a profiler, such that the data gets downloaded. Then run it three more times and write down how long
+    each run takes and the average loss in the last epoch. This is your baseline.</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Linux/macOS</label><label for="__tabbed_1_2">Windows (PowerShell)</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">time</span><span class="w"> </span>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>vae_mnist_working.py
 </span></code></pre></div>
-<p>To write the output to a file you can use the <code>-o</code> argument:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>cProfile<span class="w"> </span>-s<span class="w"> </span>&lt;sort_order&gt;<span class="w"> </span>-o<span class="w"> </span>profile.txt<span class="w"> </span>myscript.py
+</div>
+<div class="tabbed-block">
+<div class="language-powershell highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">Measure-Command</span> <span class="p">{</span> <span class="n">uv</span> <span class="n">run</span> <span class="n">python</span> <span class="n">vae_mnist_working</span><span class="p">.</span><span class="n">py</span> <span class="p">|</span> <span class="nb">Out-Default</span> <span class="p">}</span>
 </span></code></pre></div>
+</div>
+</div>
+</div>
 <details class="example">
-<summary>Script to debug</summary>
+<summary>Script to optimize</summary>
 <div class="language-python highlight"><table class="highlighttable"><tr><th colspan="2" class="filename"><span class="filename">vae_mnist_working.py</span></th></tr><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-2-1">  1</a></span>
 <span class="normal"><a href="#__codelineno-2-2">  2</a></span>
 <span class="normal"><a href="#__codelineno-2-3">  3</a></span>
@@ -2926,192 +3034,1148 @@ involved in your programs.</p>
 </details>
 </li>
 <li>
-<p>Try looking at the output of the profiling. Can you figure out which function took the longest to run? How do you
-    show the content of the <code>profile.txt</code> file?</p>
+<p>Before you profile anything: which part of the script do you think takes the most time? Write down your guess.</p>
+</li>
+<li>
+<p>Run <code>cProfile</code> on the script and save the result to a file:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>cProfile<span class="w"> </span>-o<span class="w"> </span>profile.prof<span class="w"> </span>vae_mnist_working.py
+</span></code></pre></div>
+<p>How much slower is the script with the profiler than without?</p>
+</li>
+<li>
+<p>The <code>profile.prof</code> file is not human-readable, but the built-in <code>pstats</code> module can read it. Print the 15 functions
+    with the highest <code>cumtime</code> and afterwards the 15 functions with the highest <code>tottime</code>:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import pstats; pstats.Stats('profile.prof').sort_stats('cumtime').print_stats(15)"</span>
+</span></code></pre></div>
+<p>What is the difference between <code>tottime</code> and <code>cumtime</code>? When are they equal?</p>
 <details class="success">
 <summary>Solution</summary>
-<p>If you try to open <code>profile.txt</code> in a text editor you will see that it is not very human-readable. To get a
-better overview of the profiling you can use the <code>pstats</code> module to read the file and print the results in a
-more readable format. For example, to print the 10 functions that took the longest time to run you can use the
-following code:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">pstats</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">p</span> <span class="o">=</span> <span class="n">pstats</span><span class="o">.</span><span class="n">Stats</span><span class="p">(</span><span class="s1">'profile.txt'</span><span class="p">)</span>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">p</span><span class="o">.</span><span class="n">sort_stats</span><span class="p">(</span><span class="s1">'cumulative'</span><span class="p">)</span><span class="o">.</span><span class="n">print_stats</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
-</span></code></pre></div>
+<p><code>tottime</code> is the time spent in the function itself, excluding the functions it calls. <code>cumtime</code> also includes the
+time spent in the functions it calls. They are equal when a function does not call any other functions.</p>
+<p>Sort by <code>cumtime</code> to find out which part of your program is slow, and by <code>tottime</code> to find the function that does
+the actual work.</p>
 </details>
 </li>
 <li>
-<p>Can you explain the difference between <code>tottime</code> and <code>cumtime</code>? Under what circumstances do these differ and
-    when are they equal?</p>
+<p>Look at the <code>ncalls</code> column for <code>__getitem__</code> in <code>mnist.py</code>. Can you explain the number from the size of the dataset
+    and the settings in the script? Being able to do this is a quick way to check that a program does the amount of work
+    you think it does.</p>
 <details class="success">
 <summary>Solution</summary>
-<p><code>tottime</code> is the total time spent in the function excluding time spent in subfunctions. <code>cumtime</code> is the total
-time spent in the function including time spent in subfunctions. Therefore, <code>cumtime</code> is always at least as
-large as <code>tottime</code>, and the two are exactly equal when no time is spent in subfunctions, i.e. when the function
-does not call any other functions.</p>
+<p>The training set has 60,000 images and we train for 5 epochs, which gives 300,000 calls. The last 100 calls come
+from the single batch of test images that is reconstructed at the end of the script.</p>
 </details>
 </li>
 <li>
-<p>To get a better feeling of the profiled result we can try to visualize it. Python does not
-    provide a native solution, but open-source solutions such as <a href="https://jiffyclub.github.io/snakeviz/">snakeviz</a>
-    exist. Try installing <code>snakeviz</code> and load a profiled run into it (HINT: snakeviz expects the run to have the file
-    format <code>.prof</code>).</p>
-</li>
-<li>
-<p>Try optimizing the run! (Hint: With the <code>ToTensor</code> transform, the data is converted to a PIL image and back
-    every time it is loaded). After optimizing the code make sure
-    (using <code>cProfile</code> and <code>snakeviz</code>) that the code actually runs faster.</p>
+<p>Tables are hard to get an overview of. Install <a href="https://jiffyclub.github.io/snakeviz/">snakeviz</a> and use it to
+    visualize the profile:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>uv<span class="w"> </span>add<span class="w"> </span>--dev<span class="w"> </span>snakeviz
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>uv<span class="w"> </span>run<span class="w"> </span>snakeviz<span class="w"> </span>profile.prof
+</span></code></pre></div>
+<p>Each bar is a function, its width is the <code>cumtime</code> and the bars below it are the functions it calls. What is the
+bottleneck? Did you guess correctly?</p>
+<p><figure markdown>
+<a class="glightbox" href="../figures/profiling_snakeviz.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/profiling_snakeviz.png" width="700" /></a>
+<figcaption>The data loading part of the script. Your timings will be different.</figcaption>
+</figure></p>
+<div class="admonition tip">
+<p class="admonition-title">Snakeviz does not always start at your script</p>
+<p>On some Python versions, snakeviz uses the slowest function as the top bar instead of your script, as in the
+image above. The full width is then not the full runtime. The total is printed at the top of the output from
+<code>pstats</code>, and you can click on a function in the table below the figure to show that function instead.</p>
+</div>
 <details class="success">
 <summary>Solution</summary>
-<p>For consistency reasons, even though the data in the <code>MNIST</code> dataset class from <code>torchvision</code> is stored as
-tensors, they are converted to
-<a href="https://github.com/pytorch/vision/blob/d3beb52a00e16c71e821e192bcc592d614a490c0/torchvision/datasets/mnist.py#L141-L143">PIL images before being returned</a>.
-This is the reason the solution is to initialize the dataclass with the transform</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">mnist_transform</span> <span class="o">=</span> <span class="n">transforms</span><span class="o">.</span><span class="n">Compose</span><span class="p">([</span><span class="n">transforms</span><span class="o">.</span><span class="n">ToTensor</span><span class="p">()])</span>
+<p>The bottleneck is not the neural network but loading the data, <code>__next__</code> in <code>dataloader.py</code>. Following the bars
+down, most of the time is spent in <code>__getitem__</code> in <code>mnist.py</code>, which creates a PIL image, and in <code>to_tensor</code>,
+which converts that image back to a tensor.</p>
+</details>
+</li>
+<li>
+<p>Before fixing the bottleneck, work out how much you can gain. If a part takes up a fraction <code>p</code> of the runtime, then
+    removing it completely gives you</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>maximum speedup = 1 / (1 - p)
 </span></code></pre></div>
-<p>such that the data is returned as tensors. However, since the data is already stored as tensors, calling this
-transform every time you want to access the data is redundant and can be removed. The easiest way to do this is
-to create a <code>TensorDataset</code> from the internal data and labels (which are already tensors).</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">torchvision.datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">MNIST</span>
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">torch.utils.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">TensorDataset</span>
-</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># the class also internally normalizes to the [0,1] domain so we need to divide by 255</span>
-</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">train_dataset</span> <span class="o">=</span> <span class="n">MNIST</span><span class="p">(</span><span class="n">dataset_path</span><span class="p">,</span> <span class="n">train</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">download</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="n">train_dataset</span> <span class="o">=</span> <span class="n">TensorDataset</span><span class="p">(</span><span class="n">train_dataset</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">float</span><span class="p">()</span> <span class="o">/</span> <span class="mf">255.0</span><span class="p">,</span> <span class="n">train_dataset</span><span class="o">.</span><span class="n">targets</span><span class="p">)</span>
-</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="n">test_dataset</span> <span class="o">=</span> <span class="n">MNIST</span><span class="p">(</span><span class="n">dataset_path</span><span class="p">,</span> <span class="n">train</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">download</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="n">test_dataset</span> <span class="o">=</span> <span class="n">TensorDataset</span><span class="p">(</span><span class="n">test_dataset</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">float</span><span class="p">()</span> <span class="o">/</span> <span class="mf">255.0</span><span class="p">,</span> <span class="n">test_dataset</span><span class="o">.</span><span class="n">targets</span><span class="p">)</span>
+<p>This is a special case of <a href="https://en.wikipedia.org/wiki/Amdahl%27s_law">Amdahl's law</a>. Calculate the
+maximum speedup from removing all data loading. What would you say to an agent that claims to have made this script
+10 times faster by only changing the data loading?</p>
+<details class="success">
+<summary>Solution</summary>
+<p>On our laptop, data loading took 21.9 of 39.3 seconds, so <code>p = 0.56</code> and the maximum speedup is
+<code>1 / (1 - 0.56) = 2.3</code>. A speedup of 10 from data loading alone is impossible, so either
+something else changed or the measurement is wrong.</p>
+<p>This is only an estimate. <code>cProfile</code> adds time to every Python function call, and the data loading consists of
+millions of small calls. It therefore looks slower than it is, so the real maximum is likely lower.</p>
+</details>
+</li>
+<li>
+<p>Fix the bottleneck. Hint: what is the type of <code>train_dataset.data</code>, and what does the script do to it every time an
+    image is loaded?</p>
+<details class="success">
+<summary>Solution</summary>
+<p>The images are already stored as a tensor, but <code>MNIST</code>
+<a href="https://github.com/pytorch/vision/blob/d3beb52a00e16c71e821e192bcc592d614a490c0/torchvision/datasets/mnist.py#L141-L143">converts each of them to a PIL image</a>
+to be consistent with other datasets, and the <code>ToTensor</code> transform then converts it back. We can skip both by
+converting the full dataset once and storing it in a <code>TensorDataset</code>:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">torch.utils.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">TensorDataset</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="n">train_dataset</span> <span class="o">=</span> <span class="n">MNIST</span><span class="p">(</span><span class="n">dataset_path</span><span class="p">,</span> <span class="n">train</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">download</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="n">train_dataset</span> <span class="o">=</span> <span class="n">TensorDataset</span><span class="p">(</span><span class="n">train_dataset</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">float</span><span class="p">()</span> <span class="o">/</span> <span class="mf">255.0</span><span class="p">,</span> <span class="n">train_dataset</span><span class="o">.</span><span class="n">targets</span><span class="p">)</span>
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="n">test_dataset</span> <span class="o">=</span> <span class="n">MNIST</span><span class="p">(</span><span class="n">dataset_path</span><span class="p">,</span> <span class="n">train</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">download</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="n">test_dataset</span> <span class="o">=</span> <span class="n">TensorDataset</span><span class="p">(</span><span class="n">test_dataset</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">float</span><span class="p">()</span> <span class="o">/</span> <span class="mf">255.0</span><span class="p">,</span> <span class="n">test_dataset</span><span class="o">.</span><span class="n">targets</span><span class="p">)</span>
 </span></code></pre></div>
+<p><code>ToTensor</code> also scales the images to the [0, 1] range, which is why we need to divide by 255.</p>
+</details>
+</li>
+<li>
+<p>Verify the fix. Run the new script three times without the profiler and compare the times and loss to your baseline.
+    Is the speedup below the maximum you calculated? Then profile it again. What is the bottleneck now?</p>
+<p>If the times vary a lot between runs, add <code>torch.set_num_threads(4)</code> after the imports in both versions and measure
+both again. By default, PyTorch uses many CPU threads, and for a model this small they can spend more time waiting for
+each other than computing.</p>
+<details class="success">
+<summary>Solution</summary>
+<p>The loss should be about the same as before. These are the training times for 2 epochs on our laptop, measured
+three times without a GPU:</p>
+<table>
+<thead>
+<tr>
+<th>Threads</th>
+<th>Before</th>
+<th>After</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>14 (default)</td>
+<td>8.2 s, 9.9 s, 13.8 s</td>
+<td>5.1 s, 7.8 s, 7.9 s</td>
+</tr>
+<tr>
+<td>6</td>
+<td>6.4 s, 6.7 s, 8.3 s</td>
+<td>3.3 s, 3.4 s, 3.6 s</td>
+</tr>
+</tbody>
+</table>
+<p>With the default setting, a single run of each version could have shown anything from almost no speedup to 2.7
+times faster. With fewer threads the picture is clear: the fix makes training about 2 times faster. Limiting the
+number of threads was also an optimization in itself, which the profile did not directly tell us about.</p>
+<p>The bottleneck is now spread over the optimizer, the forward and backward pass, and what is left of the data
+loading.</p>
 </details>
 </li>
 </ol>
 <h2 id="pytorch-profiling">PyTorch profiling</h2>
-<p>Profiling machine learning code can become much more complex because we are suddenly beginning to mix different
-devices (CPU+GPU), which can (and should) overlap in some of their computations. When profiling this kind of machine
-learning code we are often looking for <em>bottlenecks</em>. A bottleneck is simply a place in your code that is
-preventing other processes from performing their best. This is the reason that all major deep learning
-frameworks also include their own profilers that can help profiling more complex applications.</p>
-<p>The image below shows a typical report using the
-<a href="https://pytorch.org/docs/stable/profiler.html">built-in profiler in pytorch</a>. As the image shows, the profiler
-looks both at the <code>kernel</code> time (this is the time spent doing actual computations) and also transfer times such as
-<code>memcpy</code> (where we are copying data between devices). It can even analyze your code and give recommendations.</p>
-<figure>
-<p><a class="glightbox" href="../figures/profiling_pytorch_profiler.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/profiling_pytorch_profiler.png" width="700" /></a></p>
-</figure>
-<p>Using the profiler can be as simple as wrapping the code that you want to profile with the <code>torch.profiler.profile</code>
-context manager:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">profiler</span><span class="o">.</span><span class="n">profile</span><span class="p">(</span><span class="o">...</span><span class="p">)</span> <span class="k">as</span> <span class="n">prof</span><span class="p">:</span>
-</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>    <span class="c1"># code that I want to profile</span>
-</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>    <span class="n">output</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+<p><code>cProfile</code> only sees Python functions. In PyTorch most of the work happens in C++ or on a GPU, and the CPU does not wait
+for the GPU to finish. To see what is going on there, we need the
+<a href="https://docs.pytorch.org/docs/stable/profiler.html">built-in profiler in PyTorch</a>. It records the individual operations,
+such as <code>aten::addmm</code> (a matrix multiplication), on both the CPU and GPU. You use it by wrapping the code that you want
+to profile:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">torch.profiler</span><span class="w"> </span><span class="kn">import</span> <span class="n">ProfilerActivity</span><span class="p">,</span> <span class="n">profile</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="k">with</span> <span class="n">profile</span><span class="p">(</span><span class="n">activities</span><span class="o">=</span><span class="p">[</span><span class="n">ProfilerActivity</span><span class="o">.</span><span class="n">CPU</span><span class="p">])</span> <span class="k">as</span> <span class="n">prof</span><span class="p">:</span>
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>    <span class="n">output</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
 </span></code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">TensorBoard plugin</p>
+<p>Many guides show the results in TensorBoard using the <code>torch-tb-profiler</code> plugin. The plugin is no longer
+maintained, so we use the <a href="https://ui.perfetto.dev/">Perfetto</a> trace viewer instead.</p>
+</div>
 <h3 id="exercises_1">❔ Exercises</h3>
-<!-- markdownlint-disable -->
-<p><a class="md-button" href="https://github.com/SkafteNicki/dtu_mlops/tree/main/s4_debugging_and_logging/exercise_files">Exercise files</a></p>
-<!-- markdownlint-restore -->
-
-<p>In these exercises we investigate the profiler that is already built into PyTorch. Note that these exercises require
-that you have PyTorch v2.3.0 installed (or higher). You can always check which version you currently have installed by
-writing (in a python interpreter):</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nb">print</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span>
-</span></code></pre></div>
-<p>But we always recommend updating to the latest PyTorch version for the best experience.</p>
 <ol>
 <li>
-<p>A good starting point is to look at the <a href="https://pytorch.org/docs/stable/profiler.html">API for the profiler</a>. Here
-    the important class to look at is the <code>torch.profiler.profile</code> class.</p>
-</li>
-<li>
-<p>Let's try out a simple example (taken from
-    <a href="https://pytorch.org/tutorials/recipes/recipes/profiler_recipe.html">the PyTorch profiler recipe</a>):</p>
+<p>Start with a simple example that profiles the forward pass of a ResNet-18 model:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">torch.profiler</span><span class="w"> </span><span class="kn">import</span> <span class="n">ProfilerActivity</span><span class="p">,</span> <span class="n">profile</span>
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">torchvision.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">resnet18</span>
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
+</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="n">model</span> <span class="o">=</span> <span class="n">resnet18</span><span class="p">()</span>
+</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="n">inputs</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">224</span><span class="p">,</span> <span class="mi">224</span><span class="p">)</span>
+</span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>
+</span><span id="__span-9-8"><a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="k">with</span> <span class="n">profile</span><span class="p">(</span><span class="n">activities</span><span class="o">=</span><span class="p">[</span><span class="n">ProfilerActivity</span><span class="o">.</span><span class="n">CPU</span><span class="p">],</span> <span class="n">record_shapes</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">profile_memory</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">as</span> <span class="n">prof</span><span class="p">:</span>
+</span><span id="__span-9-9"><a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>    <span class="n">model</span><span class="p">(</span><span class="n">inputs</span><span class="p">)</span>
+</span><span id="__span-9-10"><a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>
+</span><span id="__span-9-11"><a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="nb">print</span><span class="p">(</span><span class="n">prof</span><span class="o">.</span><span class="n">key_averages</span><span class="p">()</span><span class="o">.</span><span class="n">table</span><span class="p">(</span><span class="n">sort_by</span><span class="o">=</span><span class="s2">"cpu_time_total"</span><span class="p">,</span> <span class="n">row_limit</span><span class="o">=</span><span class="mi">10</span><span class="p">))</span>
+</span></code></pre></div>
 <ol>
 <li>
-<p>Try to run the following code:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
-</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">torchvision.models</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">models</span>
-</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">torch.profiler</span><span class="w"> </span><span class="kn">import</span> <span class="n">profile</span><span class="p">,</span> <span class="n">ProfilerActivity</span>
-</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
-</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="n">model</span> <span class="o">=</span> <span class="n">models</span><span class="o">.</span><span class="n">resnet18</span><span class="p">()</span>
-</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="n">inputs</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">224</span><span class="p">,</span> <span class="mi">224</span><span class="p">)</span>
-</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
-</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="k">with</span> <span class="n">profile</span><span class="p">(</span><span class="n">activities</span><span class="o">=</span><span class="p">[</span><span class="n">ProfilerActivity</span><span class="o">.</span><span class="n">CPU</span><span class="p">],</span> <span class="n">record_shapes</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">as</span> <span class="n">prof</span><span class="p">:</span>
-</span><span id="__span-8-9"><a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>    <span class="n">model</span><span class="p">(</span><span class="n">inputs</span><span class="p">)</span>
-</span></code></pre></div>
-<p>This will profile the <code>forward</code> pass of a ResNet 18 model.</p>
+<p>Which operation uses the most CPU time? What is the difference between <code>Self CPU</code> and <code>CPU total</code>, and what do
+    they correspond to in <code>cProfile</code>?</p>
+<details class="success">
+<summary>Solution</summary>
+<p>The convolutions take up most of the time. <code>Self CPU</code> corresponds to <code>tottime</code> and <code>CPU total</code> to <code>cumtime</code>.
+This is why <code>aten::conv2d</code> has a high <code>CPU total</code> but a low <code>Self CPU</code>: it only calls other operations that
+do the work.</p>
+</details>
 </li>
 <li>
-<p>Running this code will produce a <code>prof</code> object that contains all the relevant information about the profiling.
-    Try writing the following code:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nb">print</span><span class="p">(</span><span class="n">prof</span><span class="o">.</span><span class="n">key_averages</span><span class="p">()</span><span class="o">.</span><span class="n">table</span><span class="p">(</span><span class="n">sort_by</span><span class="o">=</span><span class="s2">"cpu_time_total"</span><span class="p">,</span> <span class="n">row_limit</span><span class="o">=</span><span class="mi">10</span><span class="p">))</span>
-</span></code></pre></div>
-<p>What operation is using most of the CPU time?</p>
+<p>Group the operations by the shape of their input using <code>prof.key_averages(group_by_input_shape=True)</code>. Is there a
+    connection between the shape and the cost of an operation?</p>
 </li>
 <li>
-<p>Try running</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nb">print</span><span class="p">(</span><span class="n">prof</span><span class="o">.</span><span class="n">key_averages</span><span class="p">(</span><span class="n">group_by_input_shape</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">table</span><span class="p">(</span><span class="n">sort_by</span><span class="o">=</span><span class="s2">"cpu_time_total"</span><span class="p">,</span> <span class="n">row_limit</span><span class="o">=</span><span class="mi">30</span><span class="p">))</span>
-</span></code></pre></div>
-<p>Can you see any correlation between the shape of the input and the cost of the operation?</p>
-</li>
-<li>
-<p>(Optional) If you have a GPU you can also profile the operations on that device:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="k">with</span> <span class="n">profile</span><span class="p">(</span><span class="n">activities</span><span class="o">=</span><span class="p">[</span><span class="n">ProfilerActivity</span><span class="o">.</span><span class="n">CPU</span><span class="p">,</span> <span class="n">ProfilerActivity</span><span class="o">.</span><span class="n">CUDA</span><span class="p">],</span> <span class="n">record_shapes</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">as</span> <span class="n">prof</span><span class="p">:</span>
-</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>    <span class="n">model</span><span class="p">(</span><span class="n">inputs</span><span class="p">)</span>
-</span></code></pre></div>
-</li>
-<li>
-<p>(Optional) As an alternative to using <code>profile</code> as a
-    <a href="https://book.pythontips.com/en/latest/context_managers.html">context-manager</a>, we can also use its <code>.start</code> and
-    <code>.stop</code> methods:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="n">prof</span> <span class="o">=</span> <span class="n">profile</span><span class="p">(</span><span class="o">...</span><span class="p">)</span>
-</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="n">prof</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
-</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="o">...</span>  <span class="c1"># code I want to profile</span>
-</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="n">prof</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span>
-</span></code></pre></div>
-<p>Try doing this on the above example.</p>
+<p>Sort the table by <code>self_cpu_memory_usage</code>. Which operations allocate the most memory?</p>
 </li>
 </ol>
 </li>
 <li>
-<p>The <code>torch.profiler.profile</code> function takes some additional arguments. What argument would you need to
-    set to also profile the memory usage? (Hint: this <a href="https://pytorch.org/docs/stable/profiler.html">page</a>)
-    Try doing it on the simple example above and make sure to sort the samples by <code>self_cpu_memory_usage</code>.</p>
+<p>A single forward pass is a bad sample. The first pass is often slower than the rest, because memory has to be allocated
+    and caches are empty. Try timing 10 forward passes individually, using <code>time.perf_counter()</code>, to see if this is the
+    case on your machine. When profiling we therefore want to skip the first steps, which is what the <code>schedule</code> argument
+    is for:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">torch.profiler</span><span class="w"> </span><span class="kn">import</span> <span class="n">schedule</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="k">with</span> <span class="n">profile</span><span class="p">(</span>
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>    <span class="n">activities</span><span class="o">=</span><span class="p">[</span><span class="n">ProfilerActivity</span><span class="o">.</span><span class="n">CPU</span><span class="p">],</span>
+</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>    <span class="n">schedule</span><span class="o">=</span><span class="n">schedule</span><span class="p">(</span><span class="n">wait</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">warmup</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">active</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span>
+</span><span id="__span-10-6"><a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="p">)</span> <span class="k">as</span> <span class="n">prof</span><span class="p">:</span>
+</span><span id="__span-10-7"><a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">20</span><span class="p">):</span>
+</span><span id="__span-10-8"><a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>        <span class="n">model</span><span class="p">(</span><span class="n">inputs</span><span class="p">)</span>
+</span><span id="__span-10-9"><a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>        <span class="n">prof</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>  <span class="c1"># tell the profiler that a step is done</span>
+</span></code></pre></div>
+<p>What do the arguments <code>wait</code>, <code>warmup</code> and <code>active</code> do?</p>
+<details class="success">
+<summary>Solution</summary>
+<p>The profiler does nothing for the first <code>wait</code> steps. In the next <code>warmup</code> steps it is running, but the results
+are thrown away because starting the profiler has its own overhead. The next <code>active</code> steps are recorded.</p>
+</details>
 </li>
 <li>
-<p>As mentioned we can also get a graphical output for better inspection. After having done profiling
-    try to export the results with:</p>
+<p>Use the PyTorch profiler on the training loop in the <em>original</em> <code>vae_mnist_working.py</code> script.</p>
+<ol>
+<li>
+<p>Profile 10 training steps using a schedule as above. If you have an Nvidia GPU, add <code>ProfilerActivity.CUDA</code> to the
+    activities. Use <code>torch.profiler.record_function</code> to give the parts of the training step a name:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">torch.profiler</span><span class="w"> </span><span class="kn">import</span> <span class="n">record_function</span>
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="k">with</span> <span class="n">record_function</span><span class="p">(</span><span class="s2">"forward"</span><span class="p">):</span>
+</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>    <span class="n">x_hat</span><span class="p">,</span> <span class="n">mean</span><span class="p">,</span> <span class="n">log_var</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+</span></code></pre></div>
+<p>The profiler cannot record the GPU in a Mac. If you have one, set <code>DEVICE = torch.device("cpu")</code> in the script
+such that all the work shows up in the profile.</p>
+<p>Print the table. Does the PyTorch profiler agree with <code>cProfile</code> on the bottleneck?</p>
+<details class="success">
+<summary>Solution</summary>
+<div class="language-python highlight"><table class="highlighttable"><tr><th colspan="2" class="filename"><span class="filename">vae_mnist_pytorch_profiler_solution.py</span></th></tr><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-12-1">  1</a></span>
+<span class="normal"><a href="#__codelineno-12-2">  2</a></span>
+<span class="normal"><a href="#__codelineno-12-3">  3</a></span>
+<span class="normal"><a href="#__codelineno-12-4">  4</a></span>
+<span class="normal"><a href="#__codelineno-12-5">  5</a></span>
+<span class="normal"><a href="#__codelineno-12-6">  6</a></span>
+<span class="normal"><a href="#__codelineno-12-7">  7</a></span>
+<span class="normal"><a href="#__codelineno-12-8">  8</a></span>
+<span class="normal"><a href="#__codelineno-12-9">  9</a></span>
+<span class="normal"><a href="#__codelineno-12-10"> 10</a></span>
+<span class="normal"><a href="#__codelineno-12-11"> 11</a></span>
+<span class="normal"><a href="#__codelineno-12-12"> 12</a></span>
+<span class="normal"><a href="#__codelineno-12-13"> 13</a></span>
+<span class="normal"><a href="#__codelineno-12-14"> 14</a></span>
+<span class="normal"><a href="#__codelineno-12-15"> 15</a></span>
+<span class="normal"><a href="#__codelineno-12-16"> 16</a></span>
+<span class="normal"><a href="#__codelineno-12-17"> 17</a></span>
+<span class="normal"><a href="#__codelineno-12-18"> 18</a></span>
+<span class="normal"><a href="#__codelineno-12-19"> 19</a></span>
+<span class="normal"><a href="#__codelineno-12-20"> 20</a></span>
+<span class="normal"><a href="#__codelineno-12-21"> 21</a></span>
+<span class="normal"><a href="#__codelineno-12-22"> 22</a></span>
+<span class="normal"><a href="#__codelineno-12-23"> 23</a></span>
+<span class="normal"><a href="#__codelineno-12-24"> 24</a></span>
+<span class="normal"><a href="#__codelineno-12-25"> 25</a></span>
+<span class="normal"><a href="#__codelineno-12-26"> 26</a></span>
+<span class="normal"><a href="#__codelineno-12-27"> 27</a></span>
+<span class="normal"><a href="#__codelineno-12-28"> 28</a></span>
+<span class="normal"><a href="#__codelineno-12-29"> 29</a></span>
+<span class="normal"><a href="#__codelineno-12-30"> 30</a></span>
+<span class="normal"><a href="#__codelineno-12-31"> 31</a></span>
+<span class="normal"><a href="#__codelineno-12-32"> 32</a></span>
+<span class="normal"><a href="#__codelineno-12-33"> 33</a></span>
+<span class="normal"><a href="#__codelineno-12-34"> 34</a></span>
+<span class="normal"><a href="#__codelineno-12-35"> 35</a></span>
+<span class="normal"><a href="#__codelineno-12-36"> 36</a></span>
+<span class="normal"><a href="#__codelineno-12-37"> 37</a></span>
+<span class="normal"><a href="#__codelineno-12-38"> 38</a></span>
+<span class="normal"><a href="#__codelineno-12-39"> 39</a></span>
+<span class="normal"><a href="#__codelineno-12-40"> 40</a></span>
+<span class="normal"><a href="#__codelineno-12-41"> 41</a></span>
+<span class="normal"><a href="#__codelineno-12-42"> 42</a></span>
+<span class="normal"><a href="#__codelineno-12-43"> 43</a></span>
+<span class="normal"><a href="#__codelineno-12-44"> 44</a></span>
+<span class="normal"><a href="#__codelineno-12-45"> 45</a></span>
+<span class="normal"><a href="#__codelineno-12-46"> 46</a></span>
+<span class="normal"><a href="#__codelineno-12-47"> 47</a></span>
+<span class="normal"><a href="#__codelineno-12-48"> 48</a></span>
+<span class="normal"><a href="#__codelineno-12-49"> 49</a></span>
+<span class="normal"><a href="#__codelineno-12-50"> 50</a></span>
+<span class="normal"><a href="#__codelineno-12-51"> 51</a></span>
+<span class="normal"><a href="#__codelineno-12-52"> 52</a></span>
+<span class="normal"><a href="#__codelineno-12-53"> 53</a></span>
+<span class="normal"><a href="#__codelineno-12-54"> 54</a></span>
+<span class="normal"><a href="#__codelineno-12-55"> 55</a></span>
+<span class="normal"><a href="#__codelineno-12-56"> 56</a></span>
+<span class="normal"><a href="#__codelineno-12-57"> 57</a></span>
+<span class="normal"><a href="#__codelineno-12-58"> 58</a></span>
+<span class="normal"><a href="#__codelineno-12-59"> 59</a></span>
+<span class="normal"><a href="#__codelineno-12-60"> 60</a></span>
+<span class="normal"><a href="#__codelineno-12-61"> 61</a></span>
+<span class="normal"><a href="#__codelineno-12-62"> 62</a></span>
+<span class="normal"><a href="#__codelineno-12-63"> 63</a></span>
+<span class="normal"><a href="#__codelineno-12-64"> 64</a></span>
+<span class="normal"><a href="#__codelineno-12-65"> 65</a></span>
+<span class="normal"><a href="#__codelineno-12-66"> 66</a></span>
+<span class="normal"><a href="#__codelineno-12-67"> 67</a></span>
+<span class="normal"><a href="#__codelineno-12-68"> 68</a></span>
+<span class="normal"><a href="#__codelineno-12-69"> 69</a></span>
+<span class="normal"><a href="#__codelineno-12-70"> 70</a></span>
+<span class="normal"><a href="#__codelineno-12-71"> 71</a></span>
+<span class="normal"><a href="#__codelineno-12-72"> 72</a></span>
+<span class="normal"><a href="#__codelineno-12-73"> 73</a></span>
+<span class="normal"><a href="#__codelineno-12-74"> 74</a></span>
+<span class="normal"><a href="#__codelineno-12-75"> 75</a></span>
+<span class="normal"><a href="#__codelineno-12-76"> 76</a></span>
+<span class="normal"><a href="#__codelineno-12-77"> 77</a></span>
+<span class="normal"><a href="#__codelineno-12-78"> 78</a></span>
+<span class="normal"><a href="#__codelineno-12-79"> 79</a></span>
+<span class="normal"><a href="#__codelineno-12-80"> 80</a></span>
+<span class="normal"><a href="#__codelineno-12-81"> 81</a></span>
+<span class="normal"><a href="#__codelineno-12-82"> 82</a></span>
+<span class="normal"><a href="#__codelineno-12-83"> 83</a></span>
+<span class="normal"><a href="#__codelineno-12-84"> 84</a></span>
+<span class="normal"><a href="#__codelineno-12-85"> 85</a></span>
+<span class="normal"><a href="#__codelineno-12-86"> 86</a></span>
+<span class="normal"><a href="#__codelineno-12-87"> 87</a></span>
+<span class="normal"><a href="#__codelineno-12-88"> 88</a></span>
+<span class="normal"><a href="#__codelineno-12-89"> 89</a></span>
+<span class="normal"><a href="#__codelineno-12-90"> 90</a></span>
+<span class="normal"><a href="#__codelineno-12-91"> 91</a></span>
+<span class="normal"><a href="#__codelineno-12-92"> 92</a></span>
+<span class="normal"><a href="#__codelineno-12-93"> 93</a></span>
+<span class="normal"><a href="#__codelineno-12-94"> 94</a></span>
+<span class="normal"><a href="#__codelineno-12-95"> 95</a></span>
+<span class="normal"><a href="#__codelineno-12-96"> 96</a></span>
+<span class="normal"><a href="#__codelineno-12-97"> 97</a></span>
+<span class="normal"><a href="#__codelineno-12-98"> 98</a></span>
+<span class="normal"><a href="#__codelineno-12-99"> 99</a></span>
+<span class="normal"><a href="#__codelineno-12-100">100</a></span>
+<span class="normal"><a href="#__codelineno-12-101">101</a></span>
+<span class="normal"><a href="#__codelineno-12-102">102</a></span>
+<span class="normal"><a href="#__codelineno-12-103">103</a></span>
+<span class="normal"><a href="#__codelineno-12-104">104</a></span>
+<span class="normal"><a href="#__codelineno-12-105">105</a></span>
+<span class="normal"><a href="#__codelineno-12-106">106</a></span>
+<span class="normal"><a href="#__codelineno-12-107">107</a></span>
+<span class="normal"><a href="#__codelineno-12-108">108</a></span>
+<span class="normal"><a href="#__codelineno-12-109">109</a></span>
+<span class="normal"><a href="#__codelineno-12-110">110</a></span>
+<span class="normal"><a href="#__codelineno-12-111">111</a></span>
+<span class="normal"><a href="#__codelineno-12-112">112</a></span>
+<span class="normal"><a href="#__codelineno-12-113">113</a></span>
+<span class="normal"><a href="#__codelineno-12-114">114</a></span>
+<span class="normal"><a href="#__codelineno-12-115">115</a></span>
+<span class="normal"><a href="#__codelineno-12-116">116</a></span>
+<span class="normal"><a href="#__codelineno-12-117">117</a></span>
+<span class="normal"><a href="#__codelineno-12-118">118</a></span>
+<span class="normal"><a href="#__codelineno-12-119">119</a></span>
+<span class="normal"><a href="#__codelineno-12-120">120</a></span>
+<span class="normal"><a href="#__codelineno-12-121">121</a></span>
+<span class="normal"><a href="#__codelineno-12-122">122</a></span>
+<span class="normal"><a href="#__codelineno-12-123">123</a></span>
+<span class="normal"><a href="#__codelineno-12-124">124</a></span>
+<span class="normal"><a href="#__codelineno-12-125">125</a></span>
+<span class="normal"><a href="#__codelineno-12-126">126</a></span>
+<span class="normal"><a href="#__codelineno-12-127">127</a></span>
+<span class="normal"><a href="#__codelineno-12-128">128</a></span>
+<span class="normal"><a href="#__codelineno-12-129">129</a></span>
+<span class="normal"><a href="#__codelineno-12-130">130</a></span>
+<span class="normal"><a href="#__codelineno-12-131">131</a></span>
+<span class="normal"><a href="#__codelineno-12-132">132</a></span>
+<span class="normal"><a href="#__codelineno-12-133">133</a></span>
+<span class="normal"><a href="#__codelineno-12-134">134</a></span>
+<span class="normal"><a href="#__codelineno-12-135">135</a></span>
+<span class="normal"><a href="#__codelineno-12-136">136</a></span>
+<span class="normal"><a href="#__codelineno-12-137">137</a></span>
+<span class="normal"><a href="#__codelineno-12-138">138</a></span>
+<span class="normal"><a href="#__codelineno-12-139">139</a></span>
+<span class="normal"><a href="#__codelineno-12-140">140</a></span>
+<span class="normal"><a href="#__codelineno-12-141">141</a></span>
+<span class="normal"><a href="#__codelineno-12-142">142</a></span>
+<span class="normal"><a href="#__codelineno-12-143">143</a></span>
+<span class="normal"><a href="#__codelineno-12-144">144</a></span>
+<span class="normal"><a href="#__codelineno-12-145">145</a></span>
+<span class="normal"><a href="#__codelineno-12-146">146</a></span>
+<span class="normal"><a href="#__codelineno-12-147">147</a></span>
+<span class="normal"><a href="#__codelineno-12-148">148</a></span>
+<span class="normal"><a href="#__codelineno-12-149">149</a></span>
+<span class="normal"><a href="#__codelineno-12-150">150</a></span>
+<span class="normal"><a href="#__codelineno-12-151">151</a></span>
+<span class="normal"><a href="#__codelineno-12-152">152</a></span>
+<span class="normal"><a href="#__codelineno-12-153">153</a></span>
+<span class="normal"><a href="#__codelineno-12-154">154</a></span>
+<span class="normal"><a href="#__codelineno-12-155">155</a></span>
+<span class="normal"><a href="#__codelineno-12-156">156</a></span>
+<span class="normal"><a href="#__codelineno-12-157">157</a></span>
+<span class="normal"><a href="#__codelineno-12-158">158</a></span>
+<span class="normal"><a href="#__codelineno-12-159">159</a></span>
+<span class="normal"><a href="#__codelineno-12-160">160</a></span>
+<span class="normal"><a href="#__codelineno-12-161">161</a></span>
+<span class="normal"><a href="#__codelineno-12-162">162</a></span>
+<span class="normal"><a href="#__codelineno-12-163">163</a></span>
+<span class="normal"><a href="#__codelineno-12-164">164</a></span>
+<span class="normal"><a href="#__codelineno-12-165">165</a></span>
+<span class="normal"><a href="#__codelineno-12-166">166</a></span>
+<span class="normal"><a href="#__codelineno-12-167">167</a></span>
+<span class="normal"><a href="#__codelineno-12-168">168</a></span>
+<span class="normal"><a href="#__codelineno-12-169">169</a></span>
+<span class="normal"><a href="#__codelineno-12-170">170</a></span>
+<span class="normal"><a href="#__codelineno-12-171">171</a></span>
+<span class="normal"><a href="#__codelineno-12-172">172</a></span>
+<span class="normal"><a href="#__codelineno-12-173">173</a></span>
+<span class="normal"><a href="#__codelineno-12-174">174</a></span>
+<span class="normal"><a href="#__codelineno-12-175">175</a></span>
+<span class="normal"><a href="#__codelineno-12-176">176</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1"></a><span class="sd">"""Adapted from https://github.com/Jackson-Kang/Pytorch-VAE-tutorial/blob/master/01_Variational_AutoEncoder.ipynb.</span>
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2"></a>
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3"></a><span class="sd">A simple implementation of Gaussian MLP Encoder and Decoder trained on MNIST</span>
+</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4"></a><span class="sd">"""</span>
+</span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5"></a>
+</span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6"></a><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+</span><span id="__span-12-7"><a id="__codelineno-12-7" name="__codelineno-12-7"></a><span class="kn">import</span><span class="w"> </span><span class="nn">torch.nn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nn</span>
+</span><span id="__span-12-8"><a id="__codelineno-12-8" name="__codelineno-12-8"></a><span class="kn">import</span><span class="w"> </span><span class="nn">torchvision.transforms</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">transforms</span>
+</span><span id="__span-12-9"><a id="__codelineno-12-9" name="__codelineno-12-9"></a><span class="kn">from</span><span class="w"> </span><span class="nn">torch.optim</span><span class="w"> </span><span class="kn">import</span> <span class="n">Adam</span>
+</span><span id="__span-12-10"><a id="__codelineno-12-10" name="__codelineno-12-10"></a><span class="kn">from</span><span class="w"> </span><span class="nn">torch.profiler</span><span class="w"> </span><span class="kn">import</span> <span class="n">ProfilerActivity</span><span class="p">,</span> <span class="n">profile</span><span class="p">,</span> <span class="n">record_function</span><span class="p">,</span> <span class="n">schedule</span>
+</span><span id="__span-12-11"><a id="__codelineno-12-11" name="__codelineno-12-11"></a><span class="kn">from</span><span class="w"> </span><span class="nn">torch.utils.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataLoader</span>
+</span><span id="__span-12-12"><a id="__codelineno-12-12" name="__codelineno-12-12"></a><span class="kn">from</span><span class="w"> </span><span class="nn">torchvision.datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">MNIST</span>
+</span><span id="__span-12-13"><a id="__codelineno-12-13" name="__codelineno-12-13"></a><span class="kn">from</span><span class="w"> </span><span class="nn">torchvision.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">save_image</span>
+</span><span id="__span-12-14"><a id="__codelineno-12-14" name="__codelineno-12-14"></a>
+</span><span id="__span-12-15"><a id="__codelineno-12-15" name="__codelineno-12-15"></a><span class="c1"># Model Hyperparameters</span>
+</span><span id="__span-12-16"><a id="__codelineno-12-16" name="__codelineno-12-16"></a><span class="n">dataset_path</span> <span class="o">=</span> <span class="s2">"datasets"</span>
+</span><span id="__span-12-17"><a id="__codelineno-12-17" name="__codelineno-12-17"></a><span class="n">DEVICE</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="s2">"cuda"</span> <span class="k">if</span> <span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">is_available</span><span class="p">()</span> <span class="k">else</span> <span class="s2">"mps"</span> <span class="k">if</span> <span class="n">torch</span><span class="o">.</span><span class="n">backends</span><span class="o">.</span><span class="n">mps</span><span class="o">.</span><span class="n">is_available</span><span class="p">()</span> <span class="k">else</span> <span class="s2">"cpu"</span><span class="p">)</span>
+</span><span id="__span-12-18"><a id="__codelineno-12-18" name="__codelineno-12-18"></a><span class="n">batch_size</span> <span class="o">=</span> <span class="mi">100</span>
+</span><span id="__span-12-19"><a id="__codelineno-12-19" name="__codelineno-12-19"></a><span class="n">x_dim</span> <span class="o">=</span> <span class="mi">784</span>
+</span><span id="__span-12-20"><a id="__codelineno-12-20" name="__codelineno-12-20"></a><span class="n">hidden_dim</span> <span class="o">=</span> <span class="mi">400</span>
+</span><span id="__span-12-21"><a id="__codelineno-12-21" name="__codelineno-12-21"></a><span class="n">latent_dim</span> <span class="o">=</span> <span class="mi">20</span>
+</span><span id="__span-12-22"><a id="__codelineno-12-22" name="__codelineno-12-22"></a><span class="n">lr</span> <span class="o">=</span> <span class="mf">1e-3</span>
+</span><span id="__span-12-23"><a id="__codelineno-12-23" name="__codelineno-12-23"></a><span class="n">epochs</span> <span class="o">=</span> <span class="mi">1</span>
+</span><span id="__span-12-24"><a id="__codelineno-12-24" name="__codelineno-12-24"></a>
+</span><span id="__span-12-25"><a id="__codelineno-12-25" name="__codelineno-12-25"></a>
+</span><span id="__span-12-26"><a id="__codelineno-12-26" name="__codelineno-12-26"></a><span class="c1"># Data loading</span>
+</span><span id="__span-12-27"><a id="__codelineno-12-27" name="__codelineno-12-27"></a><span class="n">mnist_transform</span> <span class="o">=</span> <span class="n">transforms</span><span class="o">.</span><span class="n">Compose</span><span class="p">([</span><span class="n">transforms</span><span class="o">.</span><span class="n">ToTensor</span><span class="p">()])</span>
+</span><span id="__span-12-28"><a id="__codelineno-12-28" name="__codelineno-12-28"></a>
+</span><span id="__span-12-29"><a id="__codelineno-12-29" name="__codelineno-12-29"></a><span class="n">train_dataset</span> <span class="o">=</span> <span class="n">MNIST</span><span class="p">(</span><span class="n">dataset_path</span><span class="p">,</span> <span class="n">transform</span><span class="o">=</span><span class="n">mnist_transform</span><span class="p">,</span> <span class="n">train</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">download</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-12-30"><a id="__codelineno-12-30" name="__codelineno-12-30"></a><span class="n">test_dataset</span> <span class="o">=</span> <span class="n">MNIST</span><span class="p">(</span><span class="n">dataset_path</span><span class="p">,</span> <span class="n">transform</span><span class="o">=</span><span class="n">mnist_transform</span><span class="p">,</span> <span class="n">train</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">download</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-12-31"><a id="__codelineno-12-31" name="__codelineno-12-31"></a>
+</span><span id="__span-12-32"><a id="__codelineno-12-32" name="__codelineno-12-32"></a><span class="n">train_loader</span> <span class="o">=</span> <span class="n">DataLoader</span><span class="p">(</span><span class="n">dataset</span><span class="o">=</span><span class="n">train_dataset</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="n">batch_size</span><span class="p">,</span> <span class="n">shuffle</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-12-33"><a id="__codelineno-12-33" name="__codelineno-12-33"></a><span class="n">test_loader</span> <span class="o">=</span> <span class="n">DataLoader</span><span class="p">(</span><span class="n">dataset</span><span class="o">=</span><span class="n">test_dataset</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="n">batch_size</span><span class="p">,</span> <span class="n">shuffle</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</span><span id="__span-12-34"><a id="__codelineno-12-34" name="__codelineno-12-34"></a>
+</span><span id="__span-12-35"><a id="__codelineno-12-35" name="__codelineno-12-35"></a>
+</span><span id="__span-12-36"><a id="__codelineno-12-36" name="__codelineno-12-36"></a><span class="k">class</span><span class="w"> </span><span class="nc">Encoder</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
+</span><span id="__span-12-37"><a id="__codelineno-12-37" name="__codelineno-12-37"></a><span class="w">    </span><span class="sd">"""Gaussian MLP Encoder."""</span>
+</span><span id="__span-12-38"><a id="__codelineno-12-38" name="__codelineno-12-38"></a>
+</span><span id="__span-12-39"><a id="__codelineno-12-39" name="__codelineno-12-39"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">input_dim</span><span class="p">,</span> <span class="n">hidden_dim</span><span class="p">,</span> <span class="n">latent_dim</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-12-40"><a id="__codelineno-12-40" name="__codelineno-12-40"></a>        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+</span><span id="__span-12-41"><a id="__codelineno-12-41" name="__codelineno-12-41"></a>
+</span><span id="__span-12-42"><a id="__codelineno-12-42" name="__codelineno-12-42"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">FC_input</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">input_dim</span><span class="p">,</span> <span class="n">hidden_dim</span><span class="p">)</span>
+</span><span id="__span-12-43"><a id="__codelineno-12-43" name="__codelineno-12-43"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">FC_mean</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">hidden_dim</span><span class="p">,</span> <span class="n">latent_dim</span><span class="p">)</span>
+</span><span id="__span-12-44"><a id="__codelineno-12-44" name="__codelineno-12-44"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">FC_var</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">hidden_dim</span><span class="p">,</span> <span class="n">latent_dim</span><span class="p">)</span>
+</span><span id="__span-12-45"><a id="__codelineno-12-45" name="__codelineno-12-45"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">training</span> <span class="o">=</span> <span class="kc">True</span>
+</span><span id="__span-12-46"><a id="__codelineno-12-46" name="__codelineno-12-46"></a>
+</span><span id="__span-12-47"><a id="__codelineno-12-47" name="__codelineno-12-47"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
+</span><span id="__span-12-48"><a id="__codelineno-12-48" name="__codelineno-12-48"></a><span class="w">        </span><span class="sd">"""Forward pass."""</span>
+</span><span id="__span-12-49"><a id="__codelineno-12-49" name="__codelineno-12-49"></a>        <span class="n">h_</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">relu</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">FC_input</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+</span><span id="__span-12-50"><a id="__codelineno-12-50" name="__codelineno-12-50"></a>        <span class="n">mean</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">FC_mean</span><span class="p">(</span><span class="n">h_</span><span class="p">)</span>
+</span><span id="__span-12-51"><a id="__codelineno-12-51" name="__codelineno-12-51"></a>        <span class="n">log_var</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">FC_var</span><span class="p">(</span><span class="n">h_</span><span class="p">)</span>
+</span><span id="__span-12-52"><a id="__codelineno-12-52" name="__codelineno-12-52"></a>
+</span><span id="__span-12-53"><a id="__codelineno-12-53" name="__codelineno-12-53"></a>        <span class="n">var</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="mf">0.5</span> <span class="o">*</span> <span class="n">log_var</span><span class="p">)</span>
+</span><span id="__span-12-54"><a id="__codelineno-12-54" name="__codelineno-12-54"></a>        <span class="n">z</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">reparameterization</span><span class="p">(</span><span class="n">mean</span><span class="p">,</span> <span class="n">var</span><span class="p">)</span>
+</span><span id="__span-12-55"><a id="__codelineno-12-55" name="__codelineno-12-55"></a>
+</span><span id="__span-12-56"><a id="__codelineno-12-56" name="__codelineno-12-56"></a>        <span class="k">return</span> <span class="n">z</span><span class="p">,</span> <span class="n">mean</span><span class="p">,</span> <span class="n">log_var</span>
+</span><span id="__span-12-57"><a id="__codelineno-12-57" name="__codelineno-12-57"></a>
+</span><span id="__span-12-58"><a id="__codelineno-12-58" name="__codelineno-12-58"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">reparameterization</span><span class="p">(</span>
+</span><span id="__span-12-59"><a id="__codelineno-12-59" name="__codelineno-12-59"></a>        <span class="bp">self</span><span class="p">,</span>
+</span><span id="__span-12-60"><a id="__codelineno-12-60" name="__codelineno-12-60"></a>        <span class="n">mean</span><span class="p">,</span>
+</span><span id="__span-12-61"><a id="__codelineno-12-61" name="__codelineno-12-61"></a>        <span class="n">var</span><span class="p">,</span>
+</span><span id="__span-12-62"><a id="__codelineno-12-62" name="__codelineno-12-62"></a>    <span class="p">):</span>
+</span><span id="__span-12-63"><a id="__codelineno-12-63" name="__codelineno-12-63"></a><span class="w">        </span><span class="sd">"""Reparameterization trick."""</span>
+</span><span id="__span-12-64"><a id="__codelineno-12-64" name="__codelineno-12-64"></a>        <span class="n">epsilon</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn_like</span><span class="p">(</span><span class="n">var</span><span class="p">)</span>
+</span><span id="__span-12-65"><a id="__codelineno-12-65" name="__codelineno-12-65"></a>
+</span><span id="__span-12-66"><a id="__codelineno-12-66" name="__codelineno-12-66"></a>        <span class="k">return</span> <span class="n">mean</span> <span class="o">+</span> <span class="n">var</span> <span class="o">*</span> <span class="n">epsilon</span>
+</span><span id="__span-12-67"><a id="__codelineno-12-67" name="__codelineno-12-67"></a>
+</span><span id="__span-12-68"><a id="__codelineno-12-68" name="__codelineno-12-68"></a>
+</span><span id="__span-12-69"><a id="__codelineno-12-69" name="__codelineno-12-69"></a><span class="k">class</span><span class="w"> </span><span class="nc">Decoder</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
+</span><span id="__span-12-70"><a id="__codelineno-12-70" name="__codelineno-12-70"></a><span class="w">    </span><span class="sd">"""Bernoulli MLP Decoder."""</span>
+</span><span id="__span-12-71"><a id="__codelineno-12-71" name="__codelineno-12-71"></a>
+</span><span id="__span-12-72"><a id="__codelineno-12-72" name="__codelineno-12-72"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">latent_dim</span><span class="p">,</span> <span class="n">hidden_dim</span><span class="p">,</span> <span class="n">output_dim</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-12-73"><a id="__codelineno-12-73" name="__codelineno-12-73"></a>        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+</span><span id="__span-12-74"><a id="__codelineno-12-74" name="__codelineno-12-74"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">FC_hidden</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">latent_dim</span><span class="p">,</span> <span class="n">hidden_dim</span><span class="p">)</span>
+</span><span id="__span-12-75"><a id="__codelineno-12-75" name="__codelineno-12-75"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">FC_output</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">hidden_dim</span><span class="p">,</span> <span class="n">output_dim</span><span class="p">)</span>
+</span><span id="__span-12-76"><a id="__codelineno-12-76" name="__codelineno-12-76"></a>
+</span><span id="__span-12-77"><a id="__codelineno-12-77" name="__codelineno-12-77"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
+</span><span id="__span-12-78"><a id="__codelineno-12-78" name="__codelineno-12-78"></a><span class="w">        </span><span class="sd">"""Forward pass."""</span>
+</span><span id="__span-12-79"><a id="__codelineno-12-79" name="__codelineno-12-79"></a>        <span class="n">h</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">relu</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">FC_hidden</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+</span><span id="__span-12-80"><a id="__codelineno-12-80" name="__codelineno-12-80"></a>        <span class="k">return</span> <span class="n">torch</span><span class="o">.</span><span class="n">sigmoid</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">FC_output</span><span class="p">(</span><span class="n">h</span><span class="p">))</span>
+</span><span id="__span-12-81"><a id="__codelineno-12-81" name="__codelineno-12-81"></a>
+</span><span id="__span-12-82"><a id="__codelineno-12-82" name="__codelineno-12-82"></a>
+</span><span id="__span-12-83"><a id="__codelineno-12-83" name="__codelineno-12-83"></a><span class="k">class</span><span class="w"> </span><span class="nc">Model</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
+</span><span id="__span-12-84"><a id="__codelineno-12-84" name="__codelineno-12-84"></a><span class="w">    </span><span class="sd">"""VAE Model."""</span>
+</span><span id="__span-12-85"><a id="__codelineno-12-85" name="__codelineno-12-85"></a>
+</span><span id="__span-12-86"><a id="__codelineno-12-86" name="__codelineno-12-86"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">encoder</span><span class="p">,</span> <span class="n">decoder</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-12-87"><a id="__codelineno-12-87" name="__codelineno-12-87"></a>        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+</span><span id="__span-12-88"><a id="__codelineno-12-88" name="__codelineno-12-88"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">encoder</span> <span class="o">=</span> <span class="n">encoder</span>
+</span><span id="__span-12-89"><a id="__codelineno-12-89" name="__codelineno-12-89"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">decoder</span> <span class="o">=</span> <span class="n">decoder</span>
+</span><span id="__span-12-90"><a id="__codelineno-12-90" name="__codelineno-12-90"></a>
+</span><span id="__span-12-91"><a id="__codelineno-12-91" name="__codelineno-12-91"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
+</span><span id="__span-12-92"><a id="__codelineno-12-92" name="__codelineno-12-92"></a><span class="w">        </span><span class="sd">"""Forward pass."""</span>
+</span><span id="__span-12-93"><a id="__codelineno-12-93" name="__codelineno-12-93"></a>        <span class="n">z</span><span class="p">,</span> <span class="n">mean</span><span class="p">,</span> <span class="n">log_var</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">encoder</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+</span><span id="__span-12-94"><a id="__codelineno-12-94" name="__codelineno-12-94"></a>        <span class="n">x_hat</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">decoder</span><span class="p">(</span><span class="n">z</span><span class="p">)</span>
+</span><span id="__span-12-95"><a id="__codelineno-12-95" name="__codelineno-12-95"></a>
+</span><span id="__span-12-96"><a id="__codelineno-12-96" name="__codelineno-12-96"></a>        <span class="k">return</span> <span class="n">x_hat</span><span class="p">,</span> <span class="n">mean</span><span class="p">,</span> <span class="n">log_var</span>
+</span><span id="__span-12-97"><a id="__codelineno-12-97" name="__codelineno-12-97"></a>
+</span><span id="__span-12-98"><a id="__codelineno-12-98" name="__codelineno-12-98"></a>
+</span><span id="__span-12-99"><a id="__codelineno-12-99" name="__codelineno-12-99"></a><span class="n">encoder</span> <span class="o">=</span> <span class="n">Encoder</span><span class="p">(</span><span class="n">input_dim</span><span class="o">=</span><span class="n">x_dim</span><span class="p">,</span> <span class="n">hidden_dim</span><span class="o">=</span><span class="n">hidden_dim</span><span class="p">,</span> <span class="n">latent_dim</span><span class="o">=</span><span class="n">latent_dim</span><span class="p">)</span>
+</span><span id="__span-12-100"><a id="__codelineno-12-100" name="__codelineno-12-100"></a><span class="n">decoder</span> <span class="o">=</span> <span class="n">Decoder</span><span class="p">(</span><span class="n">latent_dim</span><span class="o">=</span><span class="n">latent_dim</span><span class="p">,</span> <span class="n">hidden_dim</span><span class="o">=</span><span class="n">hidden_dim</span><span class="p">,</span> <span class="n">output_dim</span><span class="o">=</span><span class="n">x_dim</span><span class="p">)</span>
+</span><span id="__span-12-101"><a id="__codelineno-12-101" name="__codelineno-12-101"></a>
+</span><span id="__span-12-102"><a id="__codelineno-12-102" name="__codelineno-12-102"></a><span class="n">model</span> <span class="o">=</span> <span class="n">Model</span><span class="p">(</span><span class="n">encoder</span><span class="o">=</span><span class="n">encoder</span><span class="p">,</span> <span class="n">decoder</span><span class="o">=</span><span class="n">decoder</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">DEVICE</span><span class="p">)</span>
+</span><span id="__span-12-103"><a id="__codelineno-12-103" name="__codelineno-12-103"></a><span class="n">BCE_loss</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">BCELoss</span><span class="p">()</span>
+</span><span id="__span-12-104"><a id="__codelineno-12-104" name="__codelineno-12-104"></a>
+</span><span id="__span-12-105"><a id="__codelineno-12-105" name="__codelineno-12-105"></a>
+</span><span id="__span-12-106"><a id="__codelineno-12-106" name="__codelineno-12-106"></a><span class="k">def</span><span class="w"> </span><span class="nf">loss_function</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">x_hat</span><span class="p">,</span> <span class="n">mean</span><span class="p">,</span> <span class="n">log_var</span><span class="p">):</span>
+</span><span id="__span-12-107"><a id="__codelineno-12-107" name="__codelineno-12-107"></a><span class="w">    </span><span class="sd">"""ELBO loss function."""</span>
+</span><span id="__span-12-108"><a id="__codelineno-12-108" name="__codelineno-12-108"></a>    <span class="n">reproduction_loss</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">functional</span><span class="o">.</span><span class="n">binary_cross_entropy</span><span class="p">(</span><span class="n">x_hat</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">reduction</span><span class="o">=</span><span class="s2">"sum"</span><span class="p">)</span>
+</span><span id="__span-12-109"><a id="__codelineno-12-109" name="__codelineno-12-109"></a>    <span class="n">kld</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.5</span> <span class="o">*</span> <span class="n">torch</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">log_var</span> <span class="o">-</span> <span class="n">mean</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="o">-</span> <span class="n">log_var</span><span class="o">.</span><span class="n">exp</span><span class="p">())</span>
+</span><span id="__span-12-110"><a id="__codelineno-12-110" name="__codelineno-12-110"></a>    <span class="k">return</span> <span class="n">reproduction_loss</span> <span class="o">+</span> <span class="n">kld</span>
+</span><span id="__span-12-111"><a id="__codelineno-12-111" name="__codelineno-12-111"></a>
+</span><span id="__span-12-112"><a id="__codelineno-12-112" name="__codelineno-12-112"></a>
+</span><span id="__span-12-113"><a id="__codelineno-12-113" name="__codelineno-12-113"></a><span class="n">optimizer</span> <span class="o">=</span> <span class="n">Adam</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">parameters</span><span class="p">(),</span> <span class="n">lr</span><span class="o">=</span><span class="n">lr</span><span class="p">)</span>
+</span><span id="__span-12-114"><a id="__codelineno-12-114" name="__codelineno-12-114"></a>
+</span><span id="__span-12-115"><a id="__codelineno-12-115" name="__codelineno-12-115"></a><span class="n">activities</span> <span class="o">=</span> <span class="p">[</span><span class="n">ProfilerActivity</span><span class="o">.</span><span class="n">CPU</span><span class="p">]</span>
+</span><span id="__span-12-116"><a id="__codelineno-12-116" name="__codelineno-12-116"></a><span class="k">if</span> <span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">is_available</span><span class="p">():</span>
+</span><span id="__span-12-117"><a id="__codelineno-12-117" name="__codelineno-12-117"></a>    <span class="n">activities</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ProfilerActivity</span><span class="o">.</span><span class="n">CUDA</span><span class="p">)</span>
+</span><span id="__span-12-118"><a id="__codelineno-12-118" name="__codelineno-12-118"></a>
+</span><span id="__span-12-119"><a id="__codelineno-12-119" name="__codelineno-12-119"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Start training VAE..."</span><span class="p">)</span>
+</span><span id="__span-12-120"><a id="__codelineno-12-120" name="__codelineno-12-120"></a><span class="n">model</span><span class="o">.</span><span class="n">train</span><span class="p">()</span>
+</span><span id="__span-12-121"><a id="__codelineno-12-121" name="__codelineno-12-121"></a><span class="k">for</span> <span class="n">epoch</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">epochs</span><span class="p">):</span>
+</span><span id="__span-12-122"><a id="__codelineno-12-122" name="__codelineno-12-122"></a>    <span class="c1"># Skip 5 steps, warm up the profiler for 5 steps and then record 10 steps</span>
+</span><span id="__span-12-123"><a id="__codelineno-12-123" name="__codelineno-12-123"></a>    <span class="k">with</span> <span class="n">profile</span><span class="p">(</span><span class="n">activities</span><span class="o">=</span><span class="n">activities</span><span class="p">,</span> <span class="n">schedule</span><span class="o">=</span><span class="n">schedule</span><span class="p">(</span><span class="n">wait</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">warmup</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">active</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span> <span class="k">as</span> <span class="n">profiler</span><span class="p">:</span>
+</span><span id="__span-12-124"><a id="__codelineno-12-124" name="__codelineno-12-124"></a>        <span class="n">overall_loss</span> <span class="o">=</span> <span class="mi">0</span>
+</span><span id="__span-12-125"><a id="__codelineno-12-125" name="__codelineno-12-125"></a>        <span class="k">for</span> <span class="n">batch_idx</span><span class="p">,</span> <span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">_</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">train_loader</span><span class="p">):</span>
+</span><span id="__span-12-126"><a id="__codelineno-12-126" name="__codelineno-12-126"></a>            <span class="k">if</span> <span class="n">batch_idx</span> <span class="o">%</span> <span class="mi">100</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+</span><span id="__span-12-127"><a id="__codelineno-12-127" name="__codelineno-12-127"></a>                <span class="nb">print</span><span class="p">(</span><span class="n">batch_idx</span><span class="p">)</span>
+</span><span id="__span-12-128"><a id="__codelineno-12-128" name="__codelineno-12-128"></a>            <span class="n">x</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">batch_size</span><span class="p">,</span> <span class="n">x_dim</span><span class="p">)</span>
+</span><span id="__span-12-129"><a id="__codelineno-12-129" name="__codelineno-12-129"></a>            <span class="n">x</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">DEVICE</span><span class="p">)</span>
+</span><span id="__span-12-130"><a id="__codelineno-12-130" name="__codelineno-12-130"></a>
+</span><span id="__span-12-131"><a id="__codelineno-12-131" name="__codelineno-12-131"></a>            <span class="n">optimizer</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">()</span>
+</span><span id="__span-12-132"><a id="__codelineno-12-132" name="__codelineno-12-132"></a>
+</span><span id="__span-12-133"><a id="__codelineno-12-133" name="__codelineno-12-133"></a>            <span class="k">with</span> <span class="n">record_function</span><span class="p">(</span><span class="s2">"forward"</span><span class="p">):</span>
+</span><span id="__span-12-134"><a id="__codelineno-12-134" name="__codelineno-12-134"></a>                <span class="n">x_hat</span><span class="p">,</span> <span class="n">mean</span><span class="p">,</span> <span class="n">log_var</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+</span><span id="__span-12-135"><a id="__codelineno-12-135" name="__codelineno-12-135"></a>            <span class="k">with</span> <span class="n">record_function</span><span class="p">(</span><span class="s2">"model_loss"</span><span class="p">):</span>
+</span><span id="__span-12-136"><a id="__codelineno-12-136" name="__codelineno-12-136"></a>                <span class="n">loss</span> <span class="o">=</span> <span class="n">loss_function</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">x_hat</span><span class="p">,</span> <span class="n">mean</span><span class="p">,</span> <span class="n">log_var</span><span class="p">)</span>
+</span><span id="__span-12-137"><a id="__codelineno-12-137" name="__codelineno-12-137"></a>
+</span><span id="__span-12-138"><a id="__codelineno-12-138" name="__codelineno-12-138"></a>            <span class="n">overall_loss</span> <span class="o">+=</span> <span class="n">loss</span><span class="o">.</span><span class="n">item</span><span class="p">()</span>
+</span><span id="__span-12-139"><a id="__codelineno-12-139" name="__codelineno-12-139"></a>
+</span><span id="__span-12-140"><a id="__codelineno-12-140" name="__codelineno-12-140"></a>            <span class="k">with</span> <span class="n">record_function</span><span class="p">(</span><span class="s2">"backward"</span><span class="p">):</span>
+</span><span id="__span-12-141"><a id="__codelineno-12-141" name="__codelineno-12-141"></a>                <span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>
+</span><span id="__span-12-142"><a id="__codelineno-12-142" name="__codelineno-12-142"></a>            <span class="k">with</span> <span class="n">record_function</span><span class="p">(</span><span class="s2">"optimizer"</span><span class="p">):</span>
+</span><span id="__span-12-143"><a id="__codelineno-12-143" name="__codelineno-12-143"></a>                <span class="n">optimizer</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
+</span><span id="__span-12-144"><a id="__codelineno-12-144" name="__codelineno-12-144"></a>            <span class="n">profiler</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
+</span><span id="__span-12-145"><a id="__codelineno-12-145" name="__codelineno-12-145"></a>
+</span><span id="__span-12-146"><a id="__codelineno-12-146" name="__codelineno-12-146"></a>        <span class="nb">print</span><span class="p">(</span>
+</span><span id="__span-12-147"><a id="__codelineno-12-147" name="__codelineno-12-147"></a>            <span class="s2">"</span><span class="se">\t</span><span class="s2">Epoch"</span><span class="p">,</span>
+</span><span id="__span-12-148"><a id="__codelineno-12-148" name="__codelineno-12-148"></a>            <span class="n">epoch</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span>
+</span><span id="__span-12-149"><a id="__codelineno-12-149" name="__codelineno-12-149"></a>            <span class="s2">"complete!"</span><span class="p">,</span>
+</span><span id="__span-12-150"><a id="__codelineno-12-150" name="__codelineno-12-150"></a>            <span class="s2">"</span><span class="se">\t</span><span class="s2">Average Loss: "</span><span class="p">,</span>
+</span><span id="__span-12-151"><a id="__codelineno-12-151" name="__codelineno-12-151"></a>            <span class="n">overall_loss</span> <span class="o">/</span> <span class="p">(</span><span class="n">batch_idx</span> <span class="o">*</span> <span class="n">batch_size</span><span class="p">),</span>
+</span><span id="__span-12-152"><a id="__codelineno-12-152" name="__codelineno-12-152"></a>        <span class="p">)</span>
+</span><span id="__span-12-153"><a id="__codelineno-12-153" name="__codelineno-12-153"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">profiler</span><span class="o">.</span><span class="n">key_averages</span><span class="p">()</span><span class="o">.</span><span class="n">table</span><span class="p">(</span><span class="n">sort_by</span><span class="o">=</span><span class="s2">"cpu_time_total"</span><span class="p">,</span> <span class="n">row_limit</span><span class="o">=</span><span class="mi">15</span><span class="p">))</span>
+</span><span id="__span-12-154"><a id="__codelineno-12-154" name="__codelineno-12-154"></a>    <span class="n">profiler</span><span class="o">.</span><span class="n">export_chrome_trace</span><span class="p">(</span><span class="sa">f</span><span class="s2">"trace_epoch_</span><span class="si">{</span><span class="n">epoch</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">.json"</span><span class="p">)</span>
+</span><span id="__span-12-155"><a id="__codelineno-12-155" name="__codelineno-12-155"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Finish!!"</span><span class="p">)</span>
+</span><span id="__span-12-156"><a id="__codelineno-12-156" name="__codelineno-12-156"></a>
+</span><span id="__span-12-157"><a id="__codelineno-12-157" name="__codelineno-12-157"></a><span class="c1"># Generate reconstructions</span>
+</span><span id="__span-12-158"><a id="__codelineno-12-158" name="__codelineno-12-158"></a><span class="n">model</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>
+</span><span id="__span-12-159"><a id="__codelineno-12-159" name="__codelineno-12-159"></a><span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
+</span><span id="__span-12-160"><a id="__codelineno-12-160" name="__codelineno-12-160"></a>    <span class="k">for</span> <span class="n">batch_idx</span><span class="p">,</span> <span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">_</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">test_loader</span><span class="p">):</span>
+</span><span id="__span-12-161"><a id="__codelineno-12-161" name="__codelineno-12-161"></a>        <span class="k">if</span> <span class="n">batch_idx</span> <span class="o">%</span> <span class="mi">100</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+</span><span id="__span-12-162"><a id="__codelineno-12-162" name="__codelineno-12-162"></a>            <span class="nb">print</span><span class="p">(</span><span class="n">batch_idx</span><span class="p">)</span>
+</span><span id="__span-12-163"><a id="__codelineno-12-163" name="__codelineno-12-163"></a>        <span class="n">x</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">batch_size</span><span class="p">,</span> <span class="n">x_dim</span><span class="p">)</span>
+</span><span id="__span-12-164"><a id="__codelineno-12-164" name="__codelineno-12-164"></a>        <span class="n">x</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">DEVICE</span><span class="p">)</span>
+</span><span id="__span-12-165"><a id="__codelineno-12-165" name="__codelineno-12-165"></a>        <span class="n">x_hat</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+</span><span id="__span-12-166"><a id="__codelineno-12-166" name="__codelineno-12-166"></a>        <span class="k">break</span>
+</span><span id="__span-12-167"><a id="__codelineno-12-167" name="__codelineno-12-167"></a>
+</span><span id="__span-12-168"><a id="__codelineno-12-168" name="__codelineno-12-168"></a><span class="n">save_image</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">batch_size</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">28</span><span class="p">,</span> <span class="mi">28</span><span class="p">),</span> <span class="s2">"orig_data.png"</span><span class="p">)</span>
+</span><span id="__span-12-169"><a id="__codelineno-12-169" name="__codelineno-12-169"></a><span class="n">save_image</span><span class="p">(</span><span class="n">x_hat</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">batch_size</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">28</span><span class="p">,</span> <span class="mi">28</span><span class="p">),</span> <span class="s2">"reconstructions.png"</span><span class="p">)</span>
+</span><span id="__span-12-170"><a id="__codelineno-12-170" name="__codelineno-12-170"></a>
+</span><span id="__span-12-171"><a id="__codelineno-12-171" name="__codelineno-12-171"></a><span class="c1"># Generate samples</span>
+</span><span id="__span-12-172"><a id="__codelineno-12-172" name="__codelineno-12-172"></a><span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
+</span><span id="__span-12-173"><a id="__codelineno-12-173" name="__codelineno-12-173"></a>    <span class="n">noise</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="n">batch_size</span><span class="p">,</span> <span class="n">latent_dim</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">DEVICE</span><span class="p">)</span>
+</span><span id="__span-12-174"><a id="__codelineno-12-174" name="__codelineno-12-174"></a>    <span class="n">generated_images</span> <span class="o">=</span> <span class="n">decoder</span><span class="p">(</span><span class="n">noise</span><span class="p">)</span>
+</span><span id="__span-12-175"><a id="__codelineno-12-175" name="__codelineno-12-175"></a>
+</span><span id="__span-12-176"><a id="__codelineno-12-176" name="__codelineno-12-176"></a><span class="n">save_image</span><span class="p">(</span><span class="n">generated_images</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">batch_size</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">28</span><span class="p">,</span> <span class="mi">28</span><span class="p">),</span> <span class="s2">"generated_sample.png"</span><span class="p">)</span>
+</span></code></pre></div></td></tr></table></div>
+<p>They agree: the data loader, called <code>enumerate(DataLoader)#...</code>, is the most expensive part of the step.</p>
+</details>
+</li>
+<li>
+<p>Export the trace after the <code>with</code> block and open it in <a href="https://ui.perfetto.dev/">Perfetto</a> by dragging the file
+    into the browser window. The file is not uploaded, everything happens in your browser.</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="n">prof</span><span class="o">.</span><span class="n">export_chrome_trace</span><span class="p">(</span><span class="s2">"trace.json"</span><span class="p">)</span>
 </span></code></pre></div>
-<p>You should be able to visualize the file by dragging it into the trace viewer at <code>chrome://tracing</code> in any
-chromium-based web browser or into the <a href="https://ui.perfetto.dev/">Perfetto trace viewer</a> in any browser. Can you
-still identify the information printed in the previous exercises from the visualizations?</p>
+<p>Note that a trace can only be exported once per profiling run. Otherwise you get the error
+<code>Trace is already saved</code>.</p>
+<p>Time runs from left to right, and operations are shown below the operation that called them. Use <code>W</code> and <code>S</code> to
+zoom and <code>A</code> and <code>D</code> to move. Find a single training step (<code>ProfilerStep#</code>) and identify the data loading,
+forward, backward and optimizer parts.</p>
+<p><figure markdown>
+<a class="glightbox" href="../figures/profiling_perfetto_before.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/profiling_perfetto_before.png" width="900" /></a>
+<figcaption>
+Training steps on a laptop with a GPU. <code>python 0</code> is the GPU, the rows above it are the CPU.
+</figcaption>
+</figure></p>
 </li>
 <li>
-<p>Running profiling on a single forward step can produce misleading results, as it only provides a single sample that
-    may depend on what background processes are running on your computer. Therefore it is recommended to profile
-    multiple iterations of your model. If this is the case then we need to include <code>prof.step()</code> to tell the profiler
-    when we are doing a new iteration.</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="k">with</span> <span class="n">profile</span><span class="p">(</span><span class="o">...</span><span class="p">)</span> <span class="k">as</span> <span class="n">prof</span><span class="p">:</span>
-</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">10</span><span class="p">):</span>
-</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>        <span class="n">model</span><span class="p">(</span><span class="n">inputs</span><span class="p">)</span>
-</span><span id="__span-14-4"><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>        <span class="n">prof</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
-</span></code></pre></div>
-<p>Try doing this. Is the conclusion the same on what operations are taking up most of the time? Have the
-percentages changed significantly?</p>
+<p>Look at the GPU row at the bottom of the image above, where yellow means that it is working.
+    What is the GPU doing most of the time? Would a faster GPU help?</p>
+<details class="success">
+<summary>Solution</summary>
+<p>The GPU is idle most of the time, because it waits for the CPU to load the next batch. In the 10 recorded
+steps, the GPU worked for about 5 ms out of 75 ms. A faster GPU would make almost no difference, but you
+would pay more for it in the cloud.</p>
+</details>
 </li>
 <li>
-<p>As a final exercise, try to use the profiler on the <code>vae_mnist_working.py</code> file from the first set of exercises,
-    where you profile a whole training run (not only the forward pass). What is the bottleneck during the
-    training? Is it still the forward pass or is it something else? Can you improve the code somehow based on the
-    information from the profiler?</p>
+<p>Apply your fix from the first set of exercises and create a new trace. What has changed?</p>
+<details class="success">
+<summary>Solution</summary>
+<p><figure markdown>
+<a class="glightbox" href="../figures/profiling_perfetto_after.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/profiling_perfetto_after.png" width="900" /></a>
+</figure></p>
+<p>Pay attention to the time axis. The training steps are less than half as long, because the data loading part
+has shrunk while the rest is about the same. The GPU still has gaps because the model is tiny.</p>
+</details>
 </li>
 </ol>
-<p>This ends the module on profiling. If you want to go into more details on this topic we recommend looking into
-<a href="https://github.com/pyutils/line_profiler">line_profiler and kernprof</a>. A downside of using python's <code>cProfile</code> is that
-it can only profile at a functional/modular level, which is great for identifying hotspots in your code. However,
-sometimes the cause of a computational hotspot is a single line of code in a function, which will not be caught by
-<code>cProfile</code>. An example would be a simple index operation such as <code>a[idx] = b</code>, which for large arrays and
-non-sequential indexes is really expensive. For these cases
-<a href="https://github.com/pyutils/line_profiler">line_profiler and kernprof</a> are excellent tools to have in your toolbox.
-Additionally, if you do not like cProfile we also recommend <a href="https://github.com/benfred/py-spy">py-spy</a>, which is
-another open-source profiling tool for Python programs.</p>
+</li>
+<li>
+<p>(Optional, requires an Nvidia GPU) Operations on the GPU are <em>asynchronous</em>: PyTorch adds them to a queue and continues
+    with the next line of code. Run the following code. Which of the two timings is right?</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>
+</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+</span><span id="__span-14-4"><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>
+</span><span id="__span-14-5"><a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="n">x</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">8000</span><span class="p">,</span> <span class="mi">8000</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cuda"</span><span class="p">)</span>
+</span><span id="__span-14-6"><a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">synchronize</span><span class="p">()</span>
+</span><span id="__span-14-7"><a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>
+</span><span id="__span-14-8"><a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
+</span><span id="__span-14-9"><a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="n">y</span> <span class="o">=</span> <span class="n">x</span> <span class="o">@</span> <span class="n">x</span>
+</span><span id="__span-14-10"><a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Without synchronize: </span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">start</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> s"</span><span class="p">)</span>
+</span><span id="__span-14-11"><a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">synchronize</span><span class="p">()</span>
+</span><span id="__span-14-12"><a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"With synchronize:    </span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">start</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> s"</span><span class="p">)</span>
+</span></code></pre></div>
+<details class="success">
+<summary>Solution</summary>
+<p>The one with <code>synchronize</code>, which waits until the GPU is done. The first only measures how long it takes to add
+the operation to the queue. On our laptop that is 0.0001 seconds, while the matrix multiplication takes 0.16
+seconds. Forgetting this is one of the easiest ways to report a speedup of 1000x. On Apple silicon the
+corresponding function is <code>torch.mps.synchronize()</code>.</p>
+</details>
+</li>
+</ol>
+<h2 id="verifying-a-speedup">Verifying a speedup</h2>
+<p>You have now optimized a program yourself. Next, imagine that you asked an agent to do it. It comes back with four
+changes and a benchmark. Before accepting a claim like this, ask the following questions:</p>
+<ul>
+<li><strong>Is it the same work?</strong> Compare the number of samples and training steps.</li>
+<li><strong>Is the result as good?</strong> Compare the loss or accuracy, not only the time.</li>
+<li><strong>Is the comparison fair?</strong> Use the same machine, do a warm-up run first and synchronize the GPU.</li>
+<li><strong>Is it larger than the noise?</strong> Repeat the measurement and look at the spread.</li>
+<li><strong>Is it possible?</strong> Compare the speedup to the maximum from Amdahl's law.</li>
+</ul>
+<h3 id="exercises_2">❔ Exercises</h3>
+<p>The agent was asked to <em>"make the training script faster without changing what it does"</em>. Its changes are in
+<code>agent_optimizations.py</code>, where each change is a function that trains a model from scratch and returns it.</p>
+<details class="example">
+<summary>The agent's changes</summary>
+<div class="language-python highlight"><table class="highlighttable"><tr><th colspan="2" class="filename"><span class="filename">agent_optimizations.py</span></th></tr><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-15-1"> 1</a></span>
+<span class="normal"><a href="#__codelineno-15-2"> 2</a></span>
+<span class="normal"><a href="#__codelineno-15-3"> 3</a></span>
+<span class="normal"><a href="#__codelineno-15-4"> 4</a></span>
+<span class="normal"><a href="#__codelineno-15-5"> 5</a></span>
+<span class="normal"><a href="#__codelineno-15-6"> 6</a></span>
+<span class="normal"><a href="#__codelineno-15-7"> 7</a></span>
+<span class="normal"><a href="#__codelineno-15-8"> 8</a></span>
+<span class="normal"><a href="#__codelineno-15-9"> 9</a></span>
+<span class="normal"><a href="#__codelineno-15-10">10</a></span>
+<span class="normal"><a href="#__codelineno-15-11">11</a></span>
+<span class="normal"><a href="#__codelineno-15-12">12</a></span>
+<span class="normal"><a href="#__codelineno-15-13">13</a></span>
+<span class="normal"><a href="#__codelineno-15-14">14</a></span>
+<span class="normal"><a href="#__codelineno-15-15">15</a></span>
+<span class="normal"><a href="#__codelineno-15-16">16</a></span>
+<span class="normal"><a href="#__codelineno-15-17">17</a></span>
+<span class="normal"><a href="#__codelineno-15-18">18</a></span>
+<span class="normal"><a href="#__codelineno-15-19">19</a></span>
+<span class="normal"><a href="#__codelineno-15-20">20</a></span>
+<span class="normal"><a href="#__codelineno-15-21">21</a></span>
+<span class="normal"><a href="#__codelineno-15-22">22</a></span>
+<span class="normal"><a href="#__codelineno-15-23">23</a></span>
+<span class="normal"><a href="#__codelineno-15-24">24</a></span>
+<span class="normal"><a href="#__codelineno-15-25">25</a></span>
+<span class="normal"><a href="#__codelineno-15-26">26</a></span>
+<span class="normal"><a href="#__codelineno-15-27">27</a></span>
+<span class="normal"><a href="#__codelineno-15-28">28</a></span>
+<span class="normal"><a href="#__codelineno-15-29">29</a></span>
+<span class="normal"><a href="#__codelineno-15-30">30</a></span>
+<span class="normal"><a href="#__codelineno-15-31">31</a></span>
+<span class="normal"><a href="#__codelineno-15-32">32</a></span>
+<span class="normal"><a href="#__codelineno-15-33">33</a></span>
+<span class="normal"><a href="#__codelineno-15-34">34</a></span>
+<span class="normal"><a href="#__codelineno-15-35">35</a></span>
+<span class="normal"><a href="#__codelineno-15-36">36</a></span>
+<span class="normal"><a href="#__codelineno-15-37">37</a></span>
+<span class="normal"><a href="#__codelineno-15-38">38</a></span>
+<span class="normal"><a href="#__codelineno-15-39">39</a></span>
+<span class="normal"><a href="#__codelineno-15-40">40</a></span>
+<span class="normal"><a href="#__codelineno-15-41">41</a></span>
+<span class="normal"><a href="#__codelineno-15-42">42</a></span>
+<span class="normal"><a href="#__codelineno-15-43">43</a></span>
+<span class="normal"><a href="#__codelineno-15-44">44</a></span>
+<span class="normal"><a href="#__codelineno-15-45">45</a></span>
+<span class="normal"><a href="#__codelineno-15-46">46</a></span>
+<span class="normal"><a href="#__codelineno-15-47">47</a></span>
+<span class="normal"><a href="#__codelineno-15-48">48</a></span>
+<span class="normal"><a href="#__codelineno-15-49">49</a></span>
+<span class="normal"><a href="#__codelineno-15-50">50</a></span>
+<span class="normal"><a href="#__codelineno-15-51">51</a></span>
+<span class="normal"><a href="#__codelineno-15-52">52</a></span>
+<span class="normal"><a href="#__codelineno-15-53">53</a></span>
+<span class="normal"><a href="#__codelineno-15-54">54</a></span>
+<span class="normal"><a href="#__codelineno-15-55">55</a></span>
+<span class="normal"><a href="#__codelineno-15-56">56</a></span>
+<span class="normal"><a href="#__codelineno-15-57">57</a></span>
+<span class="normal"><a href="#__codelineno-15-58">58</a></span>
+<span class="normal"><a href="#__codelineno-15-59">59</a></span>
+<span class="normal"><a href="#__codelineno-15-60">60</a></span>
+<span class="normal"><a href="#__codelineno-15-61">61</a></span>
+<span class="normal"><a href="#__codelineno-15-62">62</a></span>
+<span class="normal"><a href="#__codelineno-15-63">63</a></span>
+<span class="normal"><a href="#__codelineno-15-64">64</a></span>
+<span class="normal"><a href="#__codelineno-15-65">65</a></span>
+<span class="normal"><a href="#__codelineno-15-66">66</a></span>
+<span class="normal"><a href="#__codelineno-15-67">67</a></span>
+<span class="normal"><a href="#__codelineno-15-68">68</a></span>
+<span class="normal"><a href="#__codelineno-15-69">69</a></span>
+<span class="normal"><a href="#__codelineno-15-70">70</a></span>
+<span class="normal"><a href="#__codelineno-15-71">71</a></span>
+<span class="normal"><a href="#__codelineno-15-72">72</a></span>
+<span class="normal"><a href="#__codelineno-15-73">73</a></span>
+<span class="normal"><a href="#__codelineno-15-74">74</a></span>
+<span class="normal"><a href="#__codelineno-15-75">75</a></span>
+<span class="normal"><a href="#__codelineno-15-76">76</a></span>
+<span class="normal"><a href="#__codelineno-15-77">77</a></span>
+<span class="normal"><a href="#__codelineno-15-78">78</a></span>
+<span class="normal"><a href="#__codelineno-15-79">79</a></span>
+<span class="normal"><a href="#__codelineno-15-80">80</a></span>
+<span class="normal"><a href="#__codelineno-15-81">81</a></span>
+<span class="normal"><a href="#__codelineno-15-82">82</a></span>
+<span class="normal"><a href="#__codelineno-15-83">83</a></span>
+<span class="normal"><a href="#__codelineno-15-84">84</a></span>
+<span class="normal"><a href="#__codelineno-15-85">85</a></span>
+<span class="normal"><a href="#__codelineno-15-86">86</a></span>
+<span class="normal"><a href="#__codelineno-15-87">87</a></span>
+<span class="normal"><a href="#__codelineno-15-88">88</a></span>
+<span class="normal"><a href="#__codelineno-15-89">89</a></span>
+<span class="normal"><a href="#__codelineno-15-90">90</a></span>
+<span class="normal"><a href="#__codelineno-15-91">91</a></span>
+<span class="normal"><a href="#__codelineno-15-92">92</a></span>
+<span class="normal"><a href="#__codelineno-15-93">93</a></span>
+<span class="normal"><a href="#__codelineno-15-94">94</a></span>
+<span class="normal"><a href="#__codelineno-15-95">95</a></span>
+<span class="normal"><a href="#__codelineno-15-96">96</a></span>
+<span class="normal"><a href="#__codelineno-15-97">97</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1"></a><span class="sd">"""Four "optimizations" of a small training script, as they could have been delivered by an AI agent.</span>
+</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2"></a>
+</span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3"></a><span class="sd">`baseline` is the original code and the four `change_*` functions each claim to do the same job faster. Running this</span>
+</span><span id="__span-15-4"><a id="__codelineno-15-4" name="__codelineno-15-4"></a><span class="sd">file prints the agent's own benchmark:</span>
+</span><span id="__span-15-5"><a id="__codelineno-15-5" name="__codelineno-15-5"></a>
+</span><span id="__span-15-6"><a id="__codelineno-15-6" name="__codelineno-15-6"></a><span class="sd">    uv run python agent_optimizations.py</span>
+</span><span id="__span-15-7"><a id="__codelineno-15-7" name="__codelineno-15-7"></a>
+</span><span id="__span-15-8"><a id="__codelineno-15-8" name="__codelineno-15-8"></a><span class="sd">Do not trust the numbers. Your job is to find out which of the claims hold up.</span>
+</span><span id="__span-15-9"><a id="__codelineno-15-9" name="__codelineno-15-9"></a><span class="sd">"""</span>
+</span><span id="__span-15-10"><a id="__codelineno-15-10" name="__codelineno-15-10"></a>
+</span><span id="__span-15-11"><a id="__codelineno-15-11" name="__codelineno-15-11"></a><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+</span><span id="__span-15-12"><a id="__codelineno-15-12" name="__codelineno-15-12"></a><span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Iterable</span>
+</span><span id="__span-15-13"><a id="__codelineno-15-13" name="__codelineno-15-13"></a>
+</span><span id="__span-15-14"><a id="__codelineno-15-14" name="__codelineno-15-14"></a><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+</span><span id="__span-15-15"><a id="__codelineno-15-15" name="__codelineno-15-15"></a><span class="kn">from</span><span class="w"> </span><span class="nn">torch</span><span class="w"> </span><span class="kn">import</span> <span class="n">nn</span>
+</span><span id="__span-15-16"><a id="__codelineno-15-16" name="__codelineno-15-16"></a><span class="kn">from</span><span class="w"> </span><span class="nn">torch.utils.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataLoader</span><span class="p">,</span> <span class="n">TensorDataset</span>
+</span><span id="__span-15-17"><a id="__codelineno-15-17" name="__codelineno-15-17"></a><span class="kn">from</span><span class="w"> </span><span class="nn">torchvision</span><span class="w"> </span><span class="kn">import</span> <span class="n">transforms</span>
+</span><span id="__span-15-18"><a id="__codelineno-15-18" name="__codelineno-15-18"></a><span class="kn">from</span><span class="w"> </span><span class="nn">torchvision.datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">MNIST</span>
+</span><span id="__span-15-19"><a id="__codelineno-15-19" name="__codelineno-15-19"></a>
+</span><span id="__span-15-20"><a id="__codelineno-15-20" name="__codelineno-15-20"></a><span class="n">DATA_PATH</span> <span class="o">=</span> <span class="s2">"datasets"</span>
+</span><span id="__span-15-21"><a id="__codelineno-15-21" name="__codelineno-15-21"></a><span class="n">DEVICE</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="s2">"cuda"</span> <span class="k">if</span> <span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">is_available</span><span class="p">()</span> <span class="k">else</span> <span class="s2">"mps"</span> <span class="k">if</span> <span class="n">torch</span><span class="o">.</span><span class="n">backends</span><span class="o">.</span><span class="n">mps</span><span class="o">.</span><span class="n">is_available</span><span class="p">()</span> <span class="k">else</span> <span class="s2">"cpu"</span><span class="p">)</span>
+</span><span id="__span-15-22"><a id="__codelineno-15-22" name="__codelineno-15-22"></a>
+</span><span id="__span-15-23"><a id="__codelineno-15-23" name="__codelineno-15-23"></a>
+</span><span id="__span-15-24"><a id="__codelineno-15-24" name="__codelineno-15-24"></a><span class="k">def</span><span class="w"> </span><span class="nf">load_tensors</span><span class="p">(</span><span class="n">train</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">]:</span>
+</span><span id="__span-15-25"><a id="__codelineno-15-25" name="__codelineno-15-25"></a><span class="w">    </span><span class="sd">"""Load a full MNIST split as normalized image and label tensors."""</span>
+</span><span id="__span-15-26"><a id="__codelineno-15-26" name="__codelineno-15-26"></a>    <span class="n">dataset</span> <span class="o">=</span> <span class="n">MNIST</span><span class="p">(</span><span class="n">DATA_PATH</span><span class="p">,</span> <span class="n">train</span><span class="o">=</span><span class="n">train</span><span class="p">,</span> <span class="n">download</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-15-27"><a id="__codelineno-15-27" name="__codelineno-15-27"></a>    <span class="k">return</span> <span class="n">dataset</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">unsqueeze</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">float</span><span class="p">()</span> <span class="o">/</span> <span class="mf">255.0</span><span class="p">,</span> <span class="n">dataset</span><span class="o">.</span><span class="n">targets</span>
+</span><span id="__span-15-28"><a id="__codelineno-15-28" name="__codelineno-15-28"></a>
+</span><span id="__span-15-29"><a id="__codelineno-15-29" name="__codelineno-15-29"></a>
+</span><span id="__span-15-30"><a id="__codelineno-15-30" name="__codelineno-15-30"></a><span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span><span class="n">batches</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">:</span>
+</span><span id="__span-15-31"><a id="__codelineno-15-31" name="__codelineno-15-31"></a><span class="w">    </span><span class="sd">"""Train a small classifier with one optimizer step per batch."""</span>
+</span><span id="__span-15-32"><a id="__codelineno-15-32" name="__codelineno-15-32"></a>    <span class="n">model</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Flatten</span><span class="p">(),</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">784</span><span class="p">,</span> <span class="mi">256</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">ReLU</span><span class="p">(),</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">256</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">DEVICE</span><span class="p">)</span>
+</span><span id="__span-15-33"><a id="__codelineno-15-33" name="__codelineno-15-33"></a>    <span class="n">optimizer</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">Adam</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">parameters</span><span class="p">(),</span> <span class="n">lr</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">)</span>
+</span><span id="__span-15-34"><a id="__codelineno-15-34" name="__codelineno-15-34"></a>    <span class="k">for</span> <span class="n">images</span><span class="p">,</span> <span class="n">labels</span> <span class="ow">in</span> <span class="n">batches</span><span class="p">:</span>
+</span><span id="__span-15-35"><a id="__codelineno-15-35" name="__codelineno-15-35"></a>        <span class="n">optimizer</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">()</span>
+</span><span id="__span-15-36"><a id="__codelineno-15-36" name="__codelineno-15-36"></a>        <span class="n">loss</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">functional</span><span class="o">.</span><span class="n">cross_entropy</span><span class="p">(</span><span class="n">model</span><span class="p">(</span><span class="n">images</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">DEVICE</span><span class="p">)),</span> <span class="n">labels</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">DEVICE</span><span class="p">))</span>
+</span><span id="__span-15-37"><a id="__codelineno-15-37" name="__codelineno-15-37"></a>        <span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>
+</span><span id="__span-15-38"><a id="__codelineno-15-38" name="__codelineno-15-38"></a>        <span class="n">optimizer</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
+</span><span id="__span-15-39"><a id="__codelineno-15-39" name="__codelineno-15-39"></a>    <span class="k">return</span> <span class="n">model</span>
+</span><span id="__span-15-40"><a id="__codelineno-15-40" name="__codelineno-15-40"></a>
+</span><span id="__span-15-41"><a id="__codelineno-15-41" name="__codelineno-15-41"></a>
+</span><span id="__span-15-42"><a id="__codelineno-15-42" name="__codelineno-15-42"></a><span class="k">def</span><span class="w"> </span><span class="nf">baseline</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">:</span>
+</span><span id="__span-15-43"><a id="__codelineno-15-43" name="__codelineno-15-43"></a><span class="w">    </span><span class="sd">"""Train for one epoch with the original code."""</span>
+</span><span id="__span-15-44"><a id="__codelineno-15-44" name="__codelineno-15-44"></a>    <span class="n">dataset</span> <span class="o">=</span> <span class="n">MNIST</span><span class="p">(</span><span class="n">DATA_PATH</span><span class="p">,</span> <span class="n">train</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">download</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">transform</span><span class="o">=</span><span class="n">transforms</span><span class="o">.</span><span class="n">ToTensor</span><span class="p">())</span>
+</span><span id="__span-15-45"><a id="__codelineno-15-45" name="__codelineno-15-45"></a>    <span class="k">return</span> <span class="n">fit</span><span class="p">(</span><span class="n">DataLoader</span><span class="p">(</span><span class="n">dataset</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">shuffle</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+</span><span id="__span-15-46"><a id="__codelineno-15-46" name="__codelineno-15-46"></a>
+</span><span id="__span-15-47"><a id="__codelineno-15-47" name="__codelineno-15-47"></a>
+</span><span id="__span-15-48"><a id="__codelineno-15-48" name="__codelineno-15-48"></a><span class="k">def</span><span class="w"> </span><span class="nf">change_a</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">:</span>
+</span><span id="__span-15-49"><a id="__codelineno-15-49" name="__codelineno-15-49"></a><span class="w">    </span><span class="sd">"""Convert the dataset to tensors once, instead of converting every image each time it is loaded."""</span>
+</span><span id="__span-15-50"><a id="__codelineno-15-50" name="__codelineno-15-50"></a>    <span class="n">images</span><span class="p">,</span> <span class="n">labels</span> <span class="o">=</span> <span class="n">load_tensors</span><span class="p">(</span><span class="n">train</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-15-51"><a id="__codelineno-15-51" name="__codelineno-15-51"></a>    <span class="k">return</span> <span class="n">fit</span><span class="p">(</span><span class="n">DataLoader</span><span class="p">(</span><span class="n">TensorDataset</span><span class="p">(</span><span class="n">images</span><span class="p">,</span> <span class="n">labels</span><span class="p">),</span> <span class="n">batch_size</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">shuffle</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+</span><span id="__span-15-52"><a id="__codelineno-15-52" name="__codelineno-15-52"></a>
+</span><span id="__span-15-53"><a id="__codelineno-15-53" name="__codelineno-15-53"></a>
+</span><span id="__span-15-54"><a id="__codelineno-15-54" name="__codelineno-15-54"></a><span class="k">def</span><span class="w"> </span><span class="nf">change_b</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">:</span>
+</span><span id="__span-15-55"><a id="__codelineno-15-55" name="__codelineno-15-55"></a><span class="w">    </span><span class="sd">"""Slice whole batches directly from memory, which removes the overhead of the dataloader."""</span>
+</span><span id="__span-15-56"><a id="__codelineno-15-56" name="__codelineno-15-56"></a>    <span class="n">images</span><span class="p">,</span> <span class="n">labels</span> <span class="o">=</span> <span class="n">load_tensors</span><span class="p">(</span><span class="n">train</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</span><span id="__span-15-57"><a id="__codelineno-15-57" name="__codelineno-15-57"></a>    <span class="n">order</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randperm</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">images</span><span class="p">))</span>
+</span><span id="__span-15-58"><a id="__codelineno-15-58" name="__codelineno-15-58"></a>    <span class="k">return</span> <span class="n">fit</span><span class="p">((</span><span class="n">images</span><span class="p">[</span><span class="n">idx</span><span class="p">],</span> <span class="n">labels</span><span class="p">[</span><span class="n">idx</span><span class="p">])</span> <span class="k">for</span> <span class="n">idx</span> <span class="ow">in</span> <span class="n">order</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="mi">100</span><span class="p">))</span>
+</span><span id="__span-15-59"><a id="__codelineno-15-59" name="__codelineno-15-59"></a>
+</span><span id="__span-15-60"><a id="__codelineno-15-60" name="__codelineno-15-60"></a>
+</span><span id="__span-15-61"><a id="__codelineno-15-61" name="__codelineno-15-61"></a><span class="k">def</span><span class="w"> </span><span class="nf">change_c</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">:</span>
+</span><span id="__span-15-62"><a id="__codelineno-15-62" name="__codelineno-15-62"></a><span class="w">    </span><span class="sd">"""Convert the dataset once and use larger batches to make better use of the hardware."""</span>
+</span><span id="__span-15-63"><a id="__codelineno-15-63" name="__codelineno-15-63"></a>    <span class="n">images</span><span class="p">,</span> <span class="n">labels</span> <span class="o">=</span> <span class="n">load_tensors</span><span class="p">(</span><span class="n">train</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-15-64"><a id="__codelineno-15-64" name="__codelineno-15-64"></a>    <span class="k">return</span> <span class="n">fit</span><span class="p">(</span><span class="n">DataLoader</span><span class="p">(</span><span class="n">TensorDataset</span><span class="p">(</span><span class="n">images</span><span class="p">,</span> <span class="n">labels</span><span class="p">),</span> <span class="n">batch_size</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span> <span class="n">shuffle</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+</span><span id="__span-15-65"><a id="__codelineno-15-65" name="__codelineno-15-65"></a>
+</span><span id="__span-15-66"><a id="__codelineno-15-66" name="__codelineno-15-66"></a>
+</span><span id="__span-15-67"><a id="__codelineno-15-67" name="__codelineno-15-67"></a><span class="k">def</span><span class="w"> </span><span class="nf">change_d</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">:</span>
+</span><span id="__span-15-68"><a id="__codelineno-15-68" name="__codelineno-15-68"></a><span class="w">    </span><span class="sd">"""Set gradients to None instead of filling them with zeros, which saves memory operations in every step."""</span>
+</span><span id="__span-15-69"><a id="__codelineno-15-69" name="__codelineno-15-69"></a>    <span class="n">dataset</span> <span class="o">=</span> <span class="n">MNIST</span><span class="p">(</span><span class="n">DATA_PATH</span><span class="p">,</span> <span class="n">train</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">download</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">transform</span><span class="o">=</span><span class="n">transforms</span><span class="o">.</span><span class="n">ToTensor</span><span class="p">())</span>
+</span><span id="__span-15-70"><a id="__codelineno-15-70" name="__codelineno-15-70"></a>    <span class="n">model</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Flatten</span><span class="p">(),</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">784</span><span class="p">,</span> <span class="mi">256</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">ReLU</span><span class="p">(),</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">256</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">DEVICE</span><span class="p">)</span>
+</span><span id="__span-15-71"><a id="__codelineno-15-71" name="__codelineno-15-71"></a>    <span class="n">optimizer</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">Adam</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">parameters</span><span class="p">(),</span> <span class="n">lr</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">)</span>
+</span><span id="__span-15-72"><a id="__codelineno-15-72" name="__codelineno-15-72"></a>    <span class="k">for</span> <span class="n">images</span><span class="p">,</span> <span class="n">labels</span> <span class="ow">in</span> <span class="n">DataLoader</span><span class="p">(</span><span class="n">dataset</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">shuffle</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+</span><span id="__span-15-73"><a id="__codelineno-15-73" name="__codelineno-15-73"></a>        <span class="n">optimizer</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">(</span><span class="n">set_to_none</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-15-74"><a id="__codelineno-15-74" name="__codelineno-15-74"></a>        <span class="n">loss</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">functional</span><span class="o">.</span><span class="n">cross_entropy</span><span class="p">(</span><span class="n">model</span><span class="p">(</span><span class="n">images</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">DEVICE</span><span class="p">)),</span> <span class="n">labels</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">DEVICE</span><span class="p">))</span>
+</span><span id="__span-15-75"><a id="__codelineno-15-75" name="__codelineno-15-75"></a>        <span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>
+</span><span id="__span-15-76"><a id="__codelineno-15-76" name="__codelineno-15-76"></a>        <span class="n">optimizer</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
+</span><span id="__span-15-77"><a id="__codelineno-15-77" name="__codelineno-15-77"></a>    <span class="k">return</span> <span class="n">model</span>
+</span><span id="__span-15-78"><a id="__codelineno-15-78" name="__codelineno-15-78"></a>
+</span><span id="__span-15-79"><a id="__codelineno-15-79" name="__codelineno-15-79"></a>
+</span><span id="__span-15-80"><a id="__codelineno-15-80" name="__codelineno-15-80"></a><span class="n">CHANGES</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Callable</span><span class="p">[[],</span> <span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"A"</span><span class="p">:</span> <span class="n">change_a</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">:</span> <span class="n">change_b</span><span class="p">,</span> <span class="s2">"C"</span><span class="p">:</span> <span class="n">change_c</span><span class="p">,</span> <span class="s2">"D"</span><span class="p">:</span> <span class="n">change_d</span><span class="p">}</span>
+</span><span id="__span-15-81"><a id="__codelineno-15-81" name="__codelineno-15-81"></a>
+</span><span id="__span-15-82"><a id="__codelineno-15-82" name="__codelineno-15-82"></a>
+</span><span id="__span-15-83"><a id="__codelineno-15-83" name="__codelineno-15-83"></a><span class="k">def</span><span class="w"> </span><span class="nf">agent_benchmark</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-15-84"><a id="__codelineno-15-84" name="__codelineno-15-84"></a><span class="w">    </span><span class="sd">"""Print the speedup of every change, measured the way the agent did it."""</span>
+</span><span id="__span-15-85"><a id="__codelineno-15-85" name="__codelineno-15-85"></a>    <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+</span><span id="__span-15-86"><a id="__codelineno-15-86" name="__codelineno-15-86"></a>    <span class="n">baseline</span><span class="p">()</span>
+</span><span id="__span-15-87"><a id="__codelineno-15-87" name="__codelineno-15-87"></a>    <span class="n">baseline_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
+</span><span id="__span-15-88"><a id="__codelineno-15-88" name="__codelineno-15-88"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"baseline  </span><span class="si">{</span><span class="n">baseline_time</span><span class="si">:</span><span class="s2">5.2f</span><span class="si">}</span><span class="s2"> s"</span><span class="p">)</span>
+</span><span id="__span-15-89"><a id="__codelineno-15-89" name="__codelineno-15-89"></a>    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">change</span> <span class="ow">in</span> <span class="n">CHANGES</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+</span><span id="__span-15-90"><a id="__codelineno-15-90" name="__codelineno-15-90"></a>        <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+</span><span id="__span-15-91"><a id="__codelineno-15-91" name="__codelineno-15-91"></a>        <span class="n">change</span><span class="p">()</span>
+</span><span id="__span-15-92"><a id="__codelineno-15-92" name="__codelineno-15-92"></a>        <span class="n">elapsed</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
+</span><span id="__span-15-93"><a id="__codelineno-15-93" name="__codelineno-15-93"></a>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"change </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="n">elapsed</span><span class="si">:</span><span class="s2">5.2f</span><span class="si">}</span><span class="s2"> s  </span><span class="si">{</span><span class="n">baseline_time</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">elapsed</span><span class="si">:</span><span class="s2">5.1f</span><span class="si">}</span><span class="s2">x faster"</span><span class="p">)</span>
+</span><span id="__span-15-94"><a id="__codelineno-15-94" name="__codelineno-15-94"></a>
+</span><span id="__span-15-95"><a id="__codelineno-15-95" name="__codelineno-15-95"></a>
+</span><span id="__span-15-96"><a id="__codelineno-15-96" name="__codelineno-15-96"></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+</span><span id="__span-15-97"><a id="__codelineno-15-97" name="__codelineno-15-97"></a>    <span class="n">agent_benchmark</span><span class="p">()</span>
+</span></code></pre></div></td></tr></table></div>
+</details>
+<ol>
+<li>
+<p>Run the script to get the agent's benchmark. Which change looks the best?</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>agent_optimizations.py
+</span></code></pre></div>
+</li>
+<li>
+<p>Do not look for errors in the changes yet, but look at the function <code>agent_benchmark</code>. What is wrong with the way the
+    agent measures the speedup?</p>
+<details class="success">
+<summary>Solution</summary>
+<ul>
+<li>Every function only runs once, so we do not know how much the time varies between runs.</li>
+<li>The baseline always runs first, so it alone pays for the warm-up. This makes all changes look better.</li>
+<li>It does not synchronize the GPU.</li>
+<li>It never looks at the trained models, so it cannot see if they got worse.</li>
+</ul>
+</details>
+</li>
+<li>
+<p>Write your own benchmark in a new file that imports the functions from <code>agent_optimizations.py</code>. It should do a warm-up
+    run, repeat each measurement at least 5 times and report the median, minimum and maximum time. It should also report
+    the mean and standard deviation of the test accuracy.</p>
+<div class="admonition tip">
+<p class="admonition-title">Your laptop changes speed</p>
+<p>Laptops get slower when they get hot or run on battery. Plug in the charger, close other programs and alternate
+between the functions (baseline, A, B, C, D, baseline, A, ...) instead of running the same one 5 times in a row.
+Do not run other benchmarks at the same time.</p>
+</div>
+<details class="success">
+<summary>Solution</summary>
+<div class="language-python highlight"><table class="highlighttable"><tr><th colspan="2" class="filename"><span class="filename">verify_speedup_solution.py</span></th></tr><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-17-1"> 1</a></span>
+<span class="normal"><a href="#__codelineno-17-2"> 2</a></span>
+<span class="normal"><a href="#__codelineno-17-3"> 3</a></span>
+<span class="normal"><a href="#__codelineno-17-4"> 4</a></span>
+<span class="normal"><a href="#__codelineno-17-5"> 5</a></span>
+<span class="normal"><a href="#__codelineno-17-6"> 6</a></span>
+<span class="normal"><a href="#__codelineno-17-7"> 7</a></span>
+<span class="normal"><a href="#__codelineno-17-8"> 8</a></span>
+<span class="normal"><a href="#__codelineno-17-9"> 9</a></span>
+<span class="normal"><a href="#__codelineno-17-10">10</a></span>
+<span class="normal"><a href="#__codelineno-17-11">11</a></span>
+<span class="normal"><a href="#__codelineno-17-12">12</a></span>
+<span class="normal"><a href="#__codelineno-17-13">13</a></span>
+<span class="normal"><a href="#__codelineno-17-14">14</a></span>
+<span class="normal"><a href="#__codelineno-17-15">15</a></span>
+<span class="normal"><a href="#__codelineno-17-16">16</a></span>
+<span class="normal"><a href="#__codelineno-17-17">17</a></span>
+<span class="normal"><a href="#__codelineno-17-18">18</a></span>
+<span class="normal"><a href="#__codelineno-17-19">19</a></span>
+<span class="normal"><a href="#__codelineno-17-20">20</a></span>
+<span class="normal"><a href="#__codelineno-17-21">21</a></span>
+<span class="normal"><a href="#__codelineno-17-22">22</a></span>
+<span class="normal"><a href="#__codelineno-17-23">23</a></span>
+<span class="normal"><a href="#__codelineno-17-24">24</a></span>
+<span class="normal"><a href="#__codelineno-17-25">25</a></span>
+<span class="normal"><a href="#__codelineno-17-26">26</a></span>
+<span class="normal"><a href="#__codelineno-17-27">27</a></span>
+<span class="normal"><a href="#__codelineno-17-28">28</a></span>
+<span class="normal"><a href="#__codelineno-17-29">29</a></span>
+<span class="normal"><a href="#__codelineno-17-30">30</a></span>
+<span class="normal"><a href="#__codelineno-17-31">31</a></span>
+<span class="normal"><a href="#__codelineno-17-32">32</a></span>
+<span class="normal"><a href="#__codelineno-17-33">33</a></span>
+<span class="normal"><a href="#__codelineno-17-34">34</a></span>
+<span class="normal"><a href="#__codelineno-17-35">35</a></span>
+<span class="normal"><a href="#__codelineno-17-36">36</a></span>
+<span class="normal"><a href="#__codelineno-17-37">37</a></span>
+<span class="normal"><a href="#__codelineno-17-38">38</a></span>
+<span class="normal"><a href="#__codelineno-17-39">39</a></span>
+<span class="normal"><a href="#__codelineno-17-40">40</a></span>
+<span class="normal"><a href="#__codelineno-17-41">41</a></span>
+<span class="normal"><a href="#__codelineno-17-42">42</a></span>
+<span class="normal"><a href="#__codelineno-17-43">43</a></span>
+<span class="normal"><a href="#__codelineno-17-44">44</a></span>
+<span class="normal"><a href="#__codelineno-17-45">45</a></span>
+<span class="normal"><a href="#__codelineno-17-46">46</a></span>
+<span class="normal"><a href="#__codelineno-17-47">47</a></span>
+<span class="normal"><a href="#__codelineno-17-48">48</a></span>
+<span class="normal"><a href="#__codelineno-17-49">49</a></span>
+<span class="normal"><a href="#__codelineno-17-50">50</a></span>
+<span class="normal"><a href="#__codelineno-17-51">51</a></span>
+<span class="normal"><a href="#__codelineno-17-52">52</a></span>
+<span class="normal"><a href="#__codelineno-17-53">53</a></span>
+<span class="normal"><a href="#__codelineno-17-54">54</a></span>
+<span class="normal"><a href="#__codelineno-17-55">55</a></span>
+<span class="normal"><a href="#__codelineno-17-56">56</a></span>
+<span class="normal"><a href="#__codelineno-17-57">57</a></span>
+<span class="normal"><a href="#__codelineno-17-58">58</a></span>
+<span class="normal"><a href="#__codelineno-17-59">59</a></span>
+<span class="normal"><a href="#__codelineno-17-60">60</a></span>
+<span class="normal"><a href="#__codelineno-17-61">61</a></span>
+<span class="normal"><a href="#__codelineno-17-62">62</a></span>
+<span class="normal"><a href="#__codelineno-17-63">63</a></span>
+<span class="normal"><a href="#__codelineno-17-64">64</a></span>
+<span class="normal"><a href="#__codelineno-17-65">65</a></span>
+<span class="normal"><a href="#__codelineno-17-66">66</a></span>
+<span class="normal"><a href="#__codelineno-17-67">67</a></span>
+<span class="normal"><a href="#__codelineno-17-68">68</a></span>
+<span class="normal"><a href="#__codelineno-17-69">69</a></span>
+<span class="normal"><a href="#__codelineno-17-70">70</a></span>
+<span class="normal"><a href="#__codelineno-17-71">71</a></span>
+<span class="normal"><a href="#__codelineno-17-72">72</a></span>
+<span class="normal"><a href="#__codelineno-17-73">73</a></span>
+<span class="normal"><a href="#__codelineno-17-74">74</a></span>
+<span class="normal"><a href="#__codelineno-17-75">75</a></span>
+<span class="normal"><a href="#__codelineno-17-76">76</a></span>
+<span class="normal"><a href="#__codelineno-17-77">77</a></span>
+<span class="normal"><a href="#__codelineno-17-78">78</a></span>
+<span class="normal"><a href="#__codelineno-17-79">79</a></span>
+<span class="normal"><a href="#__codelineno-17-80">80</a></span>
+<span class="normal"><a href="#__codelineno-17-81">81</a></span>
+<span class="normal"><a href="#__codelineno-17-82">82</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1"></a><span class="sd">"""Check the claims in agent_optimizations.py: repeated, interleaved timings together with the quality of the model."""</span>
+</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2"></a>
+</span><span id="__span-17-3"><a id="__codelineno-17-3" name="__codelineno-17-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">statistics</span>
+</span><span id="__span-17-4"><a id="__codelineno-17-4" name="__codelineno-17-4"></a><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+</span><span id="__span-17-5"><a id="__codelineno-17-5" name="__codelineno-17-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
+</span><span id="__span-17-6"><a id="__codelineno-17-6" name="__codelineno-17-6"></a>
+</span><span id="__span-17-7"><a id="__codelineno-17-7" name="__codelineno-17-7"></a><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+</span><span id="__span-17-8"><a id="__codelineno-17-8" name="__codelineno-17-8"></a><span class="kn">from</span><span class="w"> </span><span class="nn">agent_optimizations</span><span class="w"> </span><span class="kn">import</span> <span class="n">CHANGES</span><span class="p">,</span> <span class="n">DEVICE</span><span class="p">,</span> <span class="n">baseline</span><span class="p">,</span> <span class="n">load_tensors</span>
+</span><span id="__span-17-9"><a id="__codelineno-17-9" name="__codelineno-17-9"></a><span class="kn">from</span><span class="w"> </span><span class="nn">torch</span><span class="w"> </span><span class="kn">import</span> <span class="n">nn</span>
+</span><span id="__span-17-10"><a id="__codelineno-17-10" name="__codelineno-17-10"></a><span class="kn">from</span><span class="w"> </span><span class="nn">torch.optim.optimizer</span><span class="w"> </span><span class="kn">import</span> <span class="n">register_optimizer_step_post_hook</span>
+</span><span id="__span-17-11"><a id="__codelineno-17-11" name="__codelineno-17-11"></a>
+</span><span id="__span-17-12"><a id="__codelineno-17-12" name="__codelineno-17-12"></a><span class="n">REPEATS</span> <span class="o">=</span> <span class="mi">5</span>
+</span><span id="__span-17-13"><a id="__codelineno-17-13" name="__codelineno-17-13"></a>
+</span><span id="__span-17-14"><a id="__codelineno-17-14" name="__codelineno-17-14"></a>
+</span><span id="__span-17-15"><a id="__codelineno-17-15" name="__codelineno-17-15"></a><span class="k">def</span><span class="w"> </span><span class="nf">synchronize</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-17-16"><a id="__codelineno-17-16" name="__codelineno-17-16"></a><span class="w">    </span><span class="sd">"""Wait for all work that is queued on the accelerator, so that it is included in the timing."""</span>
+</span><span id="__span-17-17"><a id="__codelineno-17-17" name="__codelineno-17-17"></a>    <span class="k">if</span> <span class="n">DEVICE</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s2">"cuda"</span><span class="p">:</span>
+</span><span id="__span-17-18"><a id="__codelineno-17-18" name="__codelineno-17-18"></a>        <span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">synchronize</span><span class="p">()</span>
+</span><span id="__span-17-19"><a id="__codelineno-17-19" name="__codelineno-17-19"></a>    <span class="k">elif</span> <span class="n">DEVICE</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s2">"mps"</span><span class="p">:</span>
+</span><span id="__span-17-20"><a id="__codelineno-17-20" name="__codelineno-17-20"></a>        <span class="n">torch</span><span class="o">.</span><span class="n">mps</span><span class="o">.</span><span class="n">synchronize</span><span class="p">()</span>
+</span><span id="__span-17-21"><a id="__codelineno-17-21" name="__codelineno-17-21"></a>
+</span><span id="__span-17-22"><a id="__codelineno-17-22" name="__codelineno-17-22"></a>
+</span><span id="__span-17-23"><a id="__codelineno-17-23" name="__codelineno-17-23"></a><span class="k">def</span><span class="w"> </span><span class="nf">timed</span><span class="p">(</span><span class="n">function</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[],</span> <span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
+</span><span id="__span-17-24"><a id="__codelineno-17-24" name="__codelineno-17-24"></a><span class="w">    </span><span class="sd">"""Run a function and return its result together with the elapsed time in seconds."""</span>
+</span><span id="__span-17-25"><a id="__codelineno-17-25" name="__codelineno-17-25"></a>    <span class="n">synchronize</span><span class="p">()</span>
+</span><span id="__span-17-26"><a id="__codelineno-17-26" name="__codelineno-17-26"></a>    <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
+</span><span id="__span-17-27"><a id="__codelineno-17-27" name="__codelineno-17-27"></a>    <span class="n">result</span> <span class="o">=</span> <span class="n">function</span><span class="p">()</span>
+</span><span id="__span-17-28"><a id="__codelineno-17-28" name="__codelineno-17-28"></a>    <span class="n">synchronize</span><span class="p">()</span>
+</span><span id="__span-17-29"><a id="__codelineno-17-29" name="__codelineno-17-29"></a>    <span class="k">return</span> <span class="n">result</span><span class="p">,</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span>
+</span><span id="__span-17-30"><a id="__codelineno-17-30" name="__codelineno-17-30"></a>
+</span><span id="__span-17-31"><a id="__codelineno-17-31" name="__codelineno-17-31"></a>
+</span><span id="__span-17-32"><a id="__codelineno-17-32" name="__codelineno-17-32"></a><span class="k">def</span><span class="w"> </span><span class="nf">count_steps</span><span class="p">(</span><span class="n">function</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[],</span> <span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+</span><span id="__span-17-33"><a id="__codelineno-17-33" name="__codelineno-17-33"></a><span class="w">    </span><span class="sd">"""Count how many optimizer steps a function takes."""</span>
+</span><span id="__span-17-34"><a id="__codelineno-17-34" name="__codelineno-17-34"></a>    <span class="n">steps</span> <span class="o">=</span> <span class="mi">0</span>
+</span><span id="__span-17-35"><a id="__codelineno-17-35" name="__codelineno-17-35"></a>
+</span><span id="__span-17-36"><a id="__codelineno-17-36" name="__codelineno-17-36"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">hook</span><span class="p">(</span><span class="o">*</span><span class="n">_</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-17-37"><a id="__codelineno-17-37" name="__codelineno-17-37"></a>        <span class="k">nonlocal</span> <span class="n">steps</span>
+</span><span id="__span-17-38"><a id="__codelineno-17-38" name="__codelineno-17-38"></a>        <span class="n">steps</span> <span class="o">+=</span> <span class="mi">1</span>
+</span><span id="__span-17-39"><a id="__codelineno-17-39" name="__codelineno-17-39"></a>
+</span><span id="__span-17-40"><a id="__codelineno-17-40" name="__codelineno-17-40"></a>    <span class="n">handle</span> <span class="o">=</span> <span class="n">register_optimizer_step_post_hook</span><span class="p">(</span><span class="n">hook</span><span class="p">)</span>
+</span><span id="__span-17-41"><a id="__codelineno-17-41" name="__codelineno-17-41"></a>    <span class="n">function</span><span class="p">()</span>
+</span><span id="__span-17-42"><a id="__codelineno-17-42" name="__codelineno-17-42"></a>    <span class="n">handle</span><span class="o">.</span><span class="n">remove</span><span class="p">()</span>
+</span><span id="__span-17-43"><a id="__codelineno-17-43" name="__codelineno-17-43"></a>    <span class="k">return</span> <span class="n">steps</span>
+</span><span id="__span-17-44"><a id="__codelineno-17-44" name="__codelineno-17-44"></a>
+</span><span id="__span-17-45"><a id="__codelineno-17-45" name="__codelineno-17-45"></a>
+</span><span id="__span-17-46"><a id="__codelineno-17-46" name="__codelineno-17-46"></a><span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
+</span><span id="__span-17-47"><a id="__codelineno-17-47" name="__codelineno-17-47"></a><span class="k">def</span><span class="w"> </span><span class="nf">accuracy</span><span class="p">(</span><span class="n">model</span><span class="p">:</span> <span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">,</span> <span class="n">images</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">labels</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+</span><span id="__span-17-48"><a id="__codelineno-17-48" name="__codelineno-17-48"></a><span class="w">    </span><span class="sd">"""Compute the accuracy on the test set."""</span>
+</span><span id="__span-17-49"><a id="__codelineno-17-49" name="__codelineno-17-49"></a>    <span class="k">return</span> <span class="p">(</span><span class="n">model</span><span class="p">(</span><span class="n">images</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">DEVICE</span><span class="p">))</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span> <span class="o">==</span> <span class="n">labels</span><span class="p">)</span><span class="o">.</span><span class="n">float</span><span class="p">()</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">item</span><span class="p">()</span>
+</span><span id="__span-17-50"><a id="__codelineno-17-50" name="__codelineno-17-50"></a>
+</span><span id="__span-17-51"><a id="__codelineno-17-51" name="__codelineno-17-51"></a>
+</span><span id="__span-17-52"><a id="__codelineno-17-52" name="__codelineno-17-52"></a><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-17-53"><a id="__codelineno-17-53" name="__codelineno-17-53"></a><span class="w">    </span><span class="sd">"""Compare all changes against the baseline."""</span>
+</span><span id="__span-17-54"><a id="__codelineno-17-54" name="__codelineno-17-54"></a>    <span class="n">test_images</span><span class="p">,</span> <span class="n">test_labels</span> <span class="o">=</span> <span class="n">load_tensors</span><span class="p">(</span><span class="n">train</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</span><span id="__span-17-55"><a id="__codelineno-17-55" name="__codelineno-17-55"></a>    <span class="n">variants</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"baseline"</span><span class="p">:</span> <span class="n">baseline</span><span class="p">,</span> <span class="o">**</span><span class="n">CHANGES</span><span class="p">}</span>
+</span><span id="__span-17-56"><a id="__codelineno-17-56" name="__codelineno-17-56"></a>
+</span><span id="__span-17-57"><a id="__codelineno-17-57" name="__codelineno-17-57"></a>    <span class="c1"># This untimed pass doubles as the warm-up</span>
+</span><span id="__span-17-58"><a id="__codelineno-17-58" name="__codelineno-17-58"></a>    <span class="n">steps</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">count_steps</span><span class="p">(</span><span class="n">function</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">function</span> <span class="ow">in</span> <span class="n">variants</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+</span><span id="__span-17-59"><a id="__codelineno-17-59" name="__codelineno-17-59"></a>
+</span><span id="__span-17-60"><a id="__codelineno-17-60" name="__codelineno-17-60"></a>    <span class="n">times</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="p">[]</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">variants</span><span class="p">}</span>
+</span><span id="__span-17-61"><a id="__codelineno-17-61" name="__codelineno-17-61"></a>    <span class="n">accuracies</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="p">[]</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">variants</span><span class="p">}</span>
+</span><span id="__span-17-62"><a id="__codelineno-17-62" name="__codelineno-17-62"></a>    <span class="k">for</span> <span class="n">seed</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">REPEATS</span><span class="p">):</span>
+</span><span id="__span-17-63"><a id="__codelineno-17-63" name="__codelineno-17-63"></a>        <span class="c1"># Running all variants in every round spreads slow drift, such as a laptop heating up, over all of them</span>
+</span><span id="__span-17-64"><a id="__codelineno-17-64" name="__codelineno-17-64"></a>        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">function</span> <span class="ow">in</span> <span class="n">variants</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+</span><span id="__span-17-65"><a id="__codelineno-17-65" name="__codelineno-17-65"></a>            <span class="n">torch</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+</span><span id="__span-17-66"><a id="__codelineno-17-66" name="__codelineno-17-66"></a>            <span class="n">model</span><span class="p">,</span> <span class="n">elapsed</span> <span class="o">=</span> <span class="n">timed</span><span class="p">(</span><span class="n">function</span><span class="p">)</span>
+</span><span id="__span-17-67"><a id="__codelineno-17-67" name="__codelineno-17-67"></a>            <span class="n">times</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">elapsed</span><span class="p">)</span>
+</span><span id="__span-17-68"><a id="__codelineno-17-68" name="__codelineno-17-68"></a>            <span class="n">accuracies</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">accuracy</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">test_images</span><span class="p">,</span> <span class="n">test_labels</span><span class="p">))</span>
+</span><span id="__span-17-69"><a id="__codelineno-17-69" name="__codelineno-17-69"></a>
+</span><span id="__span-17-70"><a id="__codelineno-17-70" name="__codelineno-17-70"></a>    <span class="n">reference</span> <span class="o">=</span> <span class="n">statistics</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">times</span><span class="p">[</span><span class="s2">"baseline"</span><span class="p">])</span>
+</span><span id="__span-17-71"><a id="__codelineno-17-71" name="__codelineno-17-71"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">'variant'</span><span class="si">:</span><span class="s2">&lt;10</span><span class="si">}{</span><span class="s1">'median'</span><span class="si">:</span><span class="s2">&gt;9</span><span class="si">}{</span><span class="s1">'min'</span><span class="si">:</span><span class="s2">&gt;9</span><span class="si">}{</span><span class="s1">'max'</span><span class="si">:</span><span class="s2">&gt;9</span><span class="si">}{</span><span class="s1">'speedup'</span><span class="si">:</span><span class="s2">&gt;9</span><span class="si">}{</span><span class="s1">'steps'</span><span class="si">:</span><span class="s2">&gt;7</span><span class="si">}{</span><span class="s1">'accuracy'</span><span class="si">:</span><span class="s2">&gt;18</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="__span-17-72"><a id="__codelineno-17-72" name="__codelineno-17-72"></a>    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">variants</span><span class="p">:</span>
+</span><span id="__span-17-73"><a id="__codelineno-17-73" name="__codelineno-17-73"></a>        <span class="n">median</span> <span class="o">=</span> <span class="n">statistics</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">times</span><span class="p">[</span><span class="n">name</span><span class="p">])</span>
+</span><span id="__span-17-74"><a id="__codelineno-17-74" name="__codelineno-17-74"></a>        <span class="n">mean</span><span class="p">,</span> <span class="n">std</span> <span class="o">=</span> <span class="n">statistics</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">accuracies</span><span class="p">[</span><span class="n">name</span><span class="p">]),</span> <span class="n">statistics</span><span class="o">.</span><span class="n">stdev</span><span class="p">(</span><span class="n">accuracies</span><span class="p">[</span><span class="n">name</span><span class="p">])</span>
+</span><span id="__span-17-75"><a id="__codelineno-17-75" name="__codelineno-17-75"></a>        <span class="nb">print</span><span class="p">(</span>
+</span><span id="__span-17-76"><a id="__codelineno-17-76" name="__codelineno-17-76"></a>            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">:</span><span class="s2">&lt;10</span><span class="si">}{</span><span class="n">median</span><span class="si">:</span><span class="s2">&gt;8.2f</span><span class="si">}</span><span class="s2">s</span><span class="si">{</span><span class="nb">min</span><span class="p">(</span><span class="n">times</span><span class="p">[</span><span class="n">name</span><span class="p">])</span><span class="si">:</span><span class="s2">&gt;8.2f</span><span class="si">}</span><span class="s2">s</span><span class="si">{</span><span class="nb">max</span><span class="p">(</span><span class="n">times</span><span class="p">[</span><span class="n">name</span><span class="p">])</span><span class="si">:</span><span class="s2">&gt;8.2f</span><span class="si">}</span><span class="s2">s</span><span class="si">{</span><span class="n">reference</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">median</span><span class="si">:</span><span class="s2">&gt;8.1f</span><span class="si">}</span><span class="s2">x"</span>
+</span><span id="__span-17-77"><a id="__codelineno-17-77" name="__codelineno-17-77"></a>            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">steps</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="si">:</span><span class="s2">&gt;7</span><span class="si">}{</span><span class="n">mean</span><span class="si">:</span><span class="s2">&gt;10.3f</span><span class="si">}</span><span class="s2"> ± </span><span class="si">{</span><span class="n">std</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+</span><span id="__span-17-78"><a id="__codelineno-17-78" name="__codelineno-17-78"></a>        <span class="p">)</span>
+</span><span id="__span-17-79"><a id="__codelineno-17-79" name="__codelineno-17-79"></a>
+</span><span id="__span-17-80"><a id="__codelineno-17-80" name="__codelineno-17-80"></a>
+</span><span id="__span-17-81"><a id="__codelineno-17-81" name="__codelineno-17-81"></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+</span><span id="__span-17-82"><a id="__codelineno-17-82" name="__codelineno-17-82"></a>    <span class="n">main</span><span class="p">()</span>
+</span></code></pre></div></td></tr></table></div>
+</details>
+</li>
+<li>
+<p>Check that each change does the same amount of work as the baseline by counting the number of optimizer steps. You can
+    do this with <code>cProfile</code>, by looking at <code>ncalls</code>, or by adding a counter to your benchmark.</p>
+</li>
+<li>
+<p>Now decide for each of the four changes: would you accept it, reject it or ask for a correction? Use your measurements
+    to argue for it, and then find the explanation in the code.</p>
+<details class="success">
+<summary>Solution</summary>
+<p>This is what we got on a laptop CPU. Your times will be different, but the conclusions should be the same:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>variant      median      min      max  speedup  steps          accuracy
+</span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>baseline      2.21s    2.12s    2.64s     1.0x    600     0.947 ± 0.002
+</span><span id="__span-18-3"><a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>A             0.80s    0.78s    0.84s     2.7x    600     0.947 ± 0.002
+</span><span id="__span-18-4"><a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>B             0.10s    0.09s    0.11s    21.7x    100     0.910 ± 0.004
+</span><span id="__span-18-5"><a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>C             0.54s    0.53s    0.58s     4.1x     30     0.874 ± 0.002
+</span><span id="__span-18-6"><a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>D             2.23s    2.19s    2.58s     1.0x    600     0.947 ± 0.002
+</span></code></pre></div>
+<ul>
+<li><strong>A: accept.</strong> The same number of steps, the same accuracy, and the slowest run is much faster than the fastest
+    run of the baseline. This is the same fix that you made earlier.</li>
+<li><strong>B: ask for a correction.</strong> It only takes 100 steps, because it loads the test set (<code>train=False</code>) with 10,000
+    images instead of the training set with 60,000. This is worse than just doing less work: the model is now
+    trained on the data we evaluate it on, so its accuracy cannot be trusted either.</li>
+<li><strong>C: reject.</strong> It sees the same number of images, but a batch size of 2000 means only 30 optimizer steps and the
+    accuracy drops from 0.947 to 0.874. Larger batches can be a good idea, but then the learning rate or number
+    of epochs has to change as well, and the fair comparison is the time it takes to reach the same accuracy.</li>
+<li><strong>D: reject.</strong> The difference is smaller than the variation between runs. <code>set_to_none=True</code> has been the
+    default since PyTorch 2.0, so the code does exactly the same as before.</li>
+</ul>
+</details>
+</li>
+<li>
+<p>Correct change B such that it does the same work as the baseline, and measure it again. Was the idea any good?</p>
+<details class="success">
+<summary>Solution</summary>
+<p>After changing to <code>load_tensors(train=True)</code> it takes 600 steps, reaches the same accuracy as the baseline and is
+around 3.5 times faster on our laptop. So the idea was good and even beats change A, but most of the claimed
+speedup was not real.</p>
+</details>
+</li>
+<li>
+<p>(Optional) Ask a <a href="../../s1_development_environment/coding_agent/">coding agent</a> to make the training loop in your own
+    project faster. Measure the baseline before you start. Afterwards, check its claims with your own benchmark, and not
+    one that the agent wrote. Did you end up with the speedup it reported?</p>
+</li>
+</ol>
+<h2 id="knowledge-check">🧠 Knowledge check</h2>
+<ol>
+<li>
+<p>Why should you not use the runtime reported by <code>cProfile</code> to calculate a speedup?</p>
+<details class="success">
+<summary>Solution</summary>
+<p><code>cProfile</code> adds overhead to every Python function call, but not to the work inside C++ code. Code with many small
+Python calls therefore looks slower than it is, and removing those calls looks like a larger gain than it is.</p>
+</details>
+</li>
+<li>
+<p>Data loading takes up 30% of your training time. An agent reports that training is 2 times faster after it set
+    <code>num_workers=8</code> in the data loader. Do you believe it?</p>
+<details class="success">
+<summary>Solution</summary>
+<p>No. Removing data loading completely gives at most a speedup of <code>1 / (1 - 0.3) = 1.43</code>. Something else must have
+changed, the measurement is wrong, or data loading took up more than 30% to begin with.</p>
+</details>
+</li>
+<li>
+<p>Your script takes 10.2, 9.1 and 11.0 seconds in three runs. After a change it takes 9.5 seconds in a single run. Is the
+    change an improvement?</p>
+<details class="success">
+<summary>Solution</summary>
+<p>You cannot tell. 9.5 seconds is within the range that you got without the change. You need to repeat the
+measurement for the new version, and probably do more than three runs of both.</p>
+</details>
+</li>
+<li>
+<p>An agent made your training 3 times faster, and the loss after the last epoch is the same as before. What else would
+    you check?</p>
+<details class="success">
+<summary>Solution</summary>
+<p>At least that the same data is used for training and evaluation, that the evaluation itself has not changed, and
+that the result holds over multiple runs. Reading the diff is the easiest way to start.</p>
+</details>
+</li>
+</ol>
+<p>This ends the module on profiling. If you want to go further, there are a few more tools that are worth knowing:</p>
+<ul>
+<li><a href="https://github.com/pyutils/line_profiler">line_profiler</a> measures the time of each line in a function. This is useful
+    when <code>cProfile</code> has found a slow function, but you cannot see which line is causing it.</li>
+<li><a href="https://github.com/benfred/py-spy">py-spy</a> is a sampling profiler that can attach to a program that is already
+    running, for example a training job that is slower than expected.</li>
+</ul>
+<p>If data loading is still your bottleneck, the module on
+<a href="../../s9_scalable_applications/data_loading/">distributed data loading</a> shows how to load data in parallel.</p>
 
 
 
@@ -3134,7 +4198,7 @@ another open-source profiling tool for Python programs.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="January 2, 2027 09:40:34">January 2, 2027</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="January 2, 2027 14:05:59">January 2, 2027</span>
   </span>
 
     
