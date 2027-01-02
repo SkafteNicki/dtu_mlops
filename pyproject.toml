@@ -54,7 +54,7 @@ exercises = [
   "neural-compressor<=3.10",
   "onnxruntime<=1.25.1",
   "opencv-python-headless<=5.0.0.93",
-  "optuna<=4.6",
+  "optuna<=5.1",
   "pandas<3",
   "pandera<=0.37.1",
   "pipreqs<=0.4.13",
