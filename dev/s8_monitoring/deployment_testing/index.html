@@ -3440,7 +3440,7 @@ the candidate runs alongside the live model. Every incoming request is sent to t
 sent to the candidate. Users only receive the answer from the live model, while the answer from the candidate is logged
 and compared afterwards.</p>
 <figure>
-<p><a class="glightbox" href="../figures/shadow_testing.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/shadow_testing.svg" width="400" /></a></p>
+<p><a class="glightbox" href="../figures/deployment_testing_shadow.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/deployment_testing_shadow.svg" width="400" /></a></p>
 <figcaption>
 In a shadow deployment the load balancer mirrors production traffic to the new version. Only the responses from
 version 1 are returned to the user.
@@ -4023,7 +4023,7 @@ calls <em>scissors</em> and the candidate <em>paper</em>. These are good images 
 photos through the proxy instead, the agreement drops: in our run it fell to 32%, and the matrix had a single
 non-empty row, because the live model predicted <em>rock</em> for every photo.</p>
 <p><figure markdown>
-<a class="glightbox" href="../figures/shadow_analysis.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/shadow_analysis.png" width="800" /></a>
+<a class="glightbox" href="../figures/deployment_testing_shadow_analysis.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/deployment_testing_shadow_analysis.png" width="800" /></a>
 </figure></p>
 </details>
 </li>
@@ -4067,7 +4067,7 @@ small share of real users receive the candidate. This is a <strong>canary deploy
 took into coal mines: if the canary got sick, the miners knew there was a problem before it affected them. Likewise, if
 something is wrong with the candidate, only the small share of users routed to the canary is affected.</p>
 <figure>
-<p><a class="glightbox" href="../figures/canary_deployment.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/canary_deployment.svg" width="800" /></a></p>
+<p><a class="glightbox" href="../figures/deployment_testing_canary.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/deployment_testing_canary.svg" width="800" /></a></p>
 <figcaption>
 A canary deployment gradually moves traffic from version 1 to version 2: (A) all users are on version 1, (B) a few
 users are routed to version 2, (C) most users are routed to version 2, and (D) all users are on version 2.
@@ -4921,8 +4921,8 @@ them failed. In the run in the figure, none of those few requests failed, and th
 With 300 ms of extra latency, the canary's p95 went from about 25 ms to almost 500 ms and it was rolled back at
 5%.</p>
 <p><figure markdown>
-<a class="glightbox" href="../figures/canary_rollout_success.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/canary_rollout_success.png" width="800" /></a>
-<a class="glightbox" href="../figures/canary_rollout_rollback.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/canary_rollout_rollback.png" width="800" /></a>
+<a class="glightbox" href="../figures/deployment_testing_canary_success.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/deployment_testing_canary_success.png" width="800" /></a>
+<a class="glightbox" href="../figures/deployment_testing_canary_rollback.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/deployment_testing_canary_rollback.png" width="800" /></a>
 <figcaption>
 Top: a healthy canary is promoted to 100%. Bottom: a canary with a 5% failure rate is rolled back.
 </figcaption>
@@ -5098,7 +5098,7 @@ the live model (the <em>control</em>) and group B gets the candidate (the <em>tr
 only systematic difference between the two groups is the version they are using, so any difference in our metrics that
 is larger than what we would expect by chance can be attributed to the candidate.</p>
 <figure>
-<p><a class="glightbox" href="../figures/a_b_testing_example.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/a_b_testing_example.png" width="500" /></a></p>
+<p><a class="glightbox" href="../figures/deployment_testing_ab_example.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/deployment_testing_ab_example.png" width="500" /></a></p>
 <figcaption>
 A classic A/B test from web development: does the color of the button affect how many users click it? Users are
 randomly split into two groups, and the click rates are compared with a statistical test.
@@ -5106,7 +5106,7 @@ randomly split into two groups, and the click rates are compared with a statisti
 </figcaption>
 </figure>
 <figure>
-<p><a class="glightbox" href="../figures/a_b_testing.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/a_b_testing.svg" width="500" /></a></p>
+<p><a class="glightbox" href="../figures/deployment_testing_ab.svg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/deployment_testing_ab.svg" width="500" /></a></p>
 <figcaption>
 In an A/B test the load balancer routes users to different versions based on routing rules.
 <a href="https://web.archive.org/web/20240428093229/https://cloud.google.com/architecture/application-deployment-and-testing-strategies">
@@ -5183,7 +5183,7 @@ be made before the experiment starts:</p>
 <p>The smaller the improvement you want to detect, the more samples you need. The relationship is quadratic: halving the
 MDE requires roughly four times as many samples.</p>
 <figure>
-<p><a class="glightbox" href="../figures/ab_power_curve.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/ab_power_curve.png" width="600" /></a></p>
+<p><a class="glightbox" href="../figures/deployment_testing_ab_power_curve.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/deployment_testing_ab_power_curve.png" width="600" /></a></p>
 <figcaption>
 Required number of samples per group for detecting an improvement in accuracy from a baseline of 92%, as a function
 of the minimum detectable effect. The y-axis is logarithmic.
@@ -6274,7 +6274,7 @@ deviate from 50/50 far more than chance would suggest, even when the assignment 
 significant p-value gives a false positive rate of almost 40%, even though there is no difference between the
 two variants.</p>
 <p><figure markdown>
-<a class="glightbox" href="../figures/ab_peeking.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/ab_peeking.png" width="800" /></a>
+<a class="glightbox" href="../figures/deployment_testing_ab_peeking.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/deployment_testing_ab_peeking.png" width="800" /></a>
 </figure></p>
 </details>
 </li>
@@ -6552,7 +6552,7 @@ experimentation platforms at Microsoft, Google and LinkedIn.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="January 2, 2027 09:37:14">January 2, 2027</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="January 2, 2027 09:40:34">January 2, 2027</span>
   </span>
 
     

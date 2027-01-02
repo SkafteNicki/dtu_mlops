@@ -2605,7 +2605,7 @@ deep learning and machine learning tasks because they cannot be scaled locally.<
 offers. We are going to be working with around 10 of these services throughout the course. Therefore, if you finish
 the exercises early I highly recommend that you deep dive more into the Google Cloud Platform.</p>
 <figure>
-<p><a class="glightbox" href="../figures/gcp_services.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/gcp_services.png" width="1000" /></a></p>
+<p><a class="glightbox" href="../figures/cloud_setup_services.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/cloud_setup_services.png" width="1000" /></a></p>
 <figcaption> <a href="https://github.com/priyankavergadia/google-cloud-4-words"> Image credit </a> </figcaption>
 </figure>
 <h2 id="exercises">❔ Exercises</h2>
@@ -2624,13 +2624,13 @@ the exercises early I highly recommend that you deep dive more into the Google C
 <li>
 <p>Log in to the homepage of GCP. It should look like this:</p>
 <p><figure markdown>
-<a class="glightbox" href="../figures/gcp1.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/gcp1.png" width="800" /></a>
+<a class="glightbox" href="../figures/cloud_setup_home.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/cloud_setup_home.png" width="800" /></a>
 </figure></p>
 </li>
 <li>
 <p>Go to billing and make sure that your account is showing $50 of cloud credit.</p>
 <p><figure markdown>
-<a class="glightbox" href="../figures/gcp2.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/gcp2.png" width="800" /></a>
+<a class="glightbox" href="../figures/cloud_setup_billing.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/cloud_setup_billing.png" width="800" /></a>
 </figure></p>
 <p>Make sure to also check out the <code>Reports</code> throughout the course. When you are starting to use some of the cloud
 services these tabs will update with info about how much time you have before your cloud credit runs out.
@@ -2639,7 +2639,7 @@ Make sure that you monitor this page as you will not be given another coupon.</p
 <li>
 <p>One way to stay organized within GCP is to create projects.</p>
 <p><figure markdown>
-    <a class="glightbox" href="../figures/gcp3.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/gcp3.png" width="800" /></a>
+    <a class="glightbox" href="../figures/cloud_setup_new_project.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/cloud_setup_new_project.png" width="800" /></a>
 </figure></p>
 <p>Create a new project called <code>dtumlops</code>. When you click <code>Create</code> you should get a notification that the project
 is being created. The notification bell is a good way to keep track of the processes you are running throughout
@@ -2739,7 +2739,7 @@ the IAM (Identity and Access Management) page. Simply click the <code>Grant Acce
 person you want to share the project with and give them either <code>Viewer</code>, <code>Editor</code> or <code>Owner</code> access, depending on what
 you want them to be able to do. The figure below shows how to do this.</p>
 <figure>
-<p><a class="glightbox" href="../figures/gcp_iam_group.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/gcp_iam_group.png" width="1000" /></a></p>
+<p><a class="glightbox" href="../figures/cloud_setup_iam_group.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/cloud_setup_iam_group.png" width="1000" /></a></p>
 </figure>
 <p>What we are going to go through right now is how to increase the quotas for how many GPUs you have available for your
 project. You can read more about quota types and levels
@@ -2789,7 +2789,7 @@ take 5-10 minutes before you can request a quota increase for that service.</p>
 <li>
 <p>After sending your request you can try clicking the <code>Increase Requests</code> tab to see the status of your request.</p>
 <p><figure markdown>
-<a class="glightbox" href="../figures/quotas.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/quotas.png" width="1000" /></a>
+<a class="glightbox" href="../figures/cloud_setup_quotas_gpu.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/cloud_setup_quotas_gpu.png" width="1000" /></a>
 <figcaption>
 Note that the exact name of the quota in the screenshot may have changed since Google sometimes updates their
 naming convention.
@@ -2807,7 +2807,7 @@ see what you are allowed to use currently and try to increase it. For example, w
 machine learning models using Vertex AI in the <a href="../using_the_cloud/">next module</a>, you would most likely
 need to ask for a quota increase for that service as well.</p>
 <figure>
-<p><a class="glightbox" href="../figures/gcp_quotas.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/gcp_quotas.png" width="1000" /></a></p>
+<p><a class="glightbox" href="../figures/cloud_setup_quotas_vertex_ai.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/cloud_setup_quotas_vertex_ai.png" width="1000" /></a></p>
 </figure>
 <p>Finally, we want to note that a quota increase is sometimes not allowed within 24 hours of creating an account. If your
 request gets rejected, we recommend waiting a day and trying again. If this does still not work, you may need to use
@@ -2995,7 +2995,7 @@ different permissions. This setup is called the
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="January 2, 2027 09:37:14">January 2, 2027</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="January 2, 2027 09:40:34">January 2, 2027</span>
   </span>
 
     

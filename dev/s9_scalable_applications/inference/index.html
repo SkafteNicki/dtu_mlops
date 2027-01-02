@@ -2684,7 +2684,7 @@ general trend is that the number of images that can be processed by a model per 
 to the number of parameters (x-axis). However, we in general see that convolutional base architectures (conv) are more
 efficient than transformer (vit) for the same parameter budget.</p>
 <figure>
-<p><a class="glightbox" href="../figures/infer_param_count.jpg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/infer_param_count.jpg" width="800" /></a></p>
+<p><a class="glightbox" href="../figures/inference_param_count.jpg" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/inference_param_count.jpg" width="800" /></a></p>
 <figcaption> <a href="https://twitter.com/wightmanr/status/1453060491970953217"> Image credit </a> </figcaption>
 </figure>
 <h3 id="exercises">❔ Exercises</h3>
@@ -2779,7 +2779,7 @@ the swin v2 transformer tiny (28.4M parameters) models.</p>
 <p>Quantization is a technique where all computations are performed with integers instead of floats.
 We are essentially taking all continuous signals and converting them into discretized signals.</p>
 <figure>
-<p><a class="glightbox" href="../figures/quantization.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/quantization.png" width="300" /></a></p>
+<p><a class="glightbox" href="../figures/inference_quantization.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/inference_quantization.png" width="300" /></a></p>
 <figcaption> A continuous signal and its quantized version, which can only take a fixed set of values. </figcaption>
 </figure>
 <p>As discussed in this
@@ -2815,7 +2815,7 @@ network? The figure below shows all the conversions that we need to make to our 
 actually do computations in quantized format.</p>
 <!-- markdownlint-disable -->
 <figure>
-<p><a class="glightbox" href="../figures/quantization_overview.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/quantization_overview.png" width="600" /></a></p>
+<p><a class="glightbox" href="../figures/inference_quantization_overview.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/inference_quantization_overview.png" width="600" /></a></p>
 <figcaption>
 <a href="https://devblog.pytorchlightning.ai/how-to-train-edge-optimized-speech-recognition-models-with-pytorch-lightning-part-2-quantization-2eaa676b1512"> Image credit </a>
 </figcaption>
@@ -2869,7 +2869,7 @@ important but the general rule is that the importance of a weight is proportiona
 intuitively makes sense, since weights in all linear operations (fully connected or convolutional) are always
 multiplied by the incoming value, thus a small weight means a small outgoing activation.</p>
 <figure>
-<p><a class="glightbox" href="../figures/pruning.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/pruning.png" width="800" /></a></p>
+<p><a class="glightbox" href="../figures/inference_pruning.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/inference_pruning.png" width="800" /></a></p>
 <figcaption> <a href="https://arxiv.org/abs/1506.02626"> Image credit </a> </figcaption>
 </figure>
 <h3 id="exercises_2">❔ Exercises</h3>
@@ -3010,7 +3010,7 @@ smaller version of the large natural-language processing model BERT, which achie
 while containing 40% fewer weights and being 60% faster. You can see in the figure below how it is much smaller
 in size compared to other models developed at the same time.</p>
 <figure>
-<p><a class="glightbox" href="../figures/distill.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/distill.png" width="800" /></a></p>
+<p><a class="glightbox" href="../figures/inference_model_sizes.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/inference_model_sizes.png" width="800" /></a></p>
 <figcaption> <a href="https://arxiv.org/pdf/1910.01108.pdf"> Image credit </a> </figcaption>
 </figure>
 <p>Knowledge distillation works by assuming we have a big teacher that is already performing well that we want to compress.
@@ -3021,7 +3021,7 @@ learn the complex inter-class relationship from just (one-hot) labels. The stude
 with softmax distributions from the teacher that explicitly encodes this inter-class relationship and thus does not need
 the same capacity to learn as the teacher.</p>
 <figure>
-<p><a class="glightbox" href="../figures/knowledge_distillation.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/knowledge_distillation.png" width="800" /></a></p>
+<p><a class="glightbox" href="../figures/inference_knowledge_distillation.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/inference_knowledge_distillation.png" width="800" /></a></p>
 <figcaption> <a href="https://deeplearningsystems.ai/#ch06/"> Image credit </a> </figcaption>
 </figure>
 <h3 id="exercises_3">❔ Exercises</h3>
@@ -3107,7 +3107,7 @@ time to finish because they involve training multiple networks and therefore inv
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="January 2, 2027 09:37:14">January 2, 2027</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="January 2, 2027 09:40:34">January 2, 2027</span>
   </span>
 
     
