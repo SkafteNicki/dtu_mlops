@@ -79,7 +79,7 @@ requires two more methods implemented:
 Below these two methods are shown added to a standard image classifier
 
 <figure markdown>
-![Image](../figures/lightning.png){width="700" }
+![Image](figures/boilerplate_lightning.png){width="700" }
 </figure>
 
 Compared to a standard `nn.Module`, the additional methods in the `LightningModule` basically specify exactly how you

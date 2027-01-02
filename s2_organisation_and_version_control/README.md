@@ -52,7 +52,7 @@ The topics in this session will focus on:
 - Coding practices for staying organized in large projects
 
 <figure markdown>
-![Image](../figures/wtf.jpeg){ width="700" }
+![Image](figures/readme_code_quality_joke.jpg){ width="700" }
 <figcaption>
 <a href="https://the-tech-lead.com/2020/07/19/good-code-bad-code/"> Image credit </a>
 </figcaption>

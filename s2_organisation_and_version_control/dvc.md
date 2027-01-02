@@ -23,7 +23,7 @@ or in general storing any large *artifact* files, we instead store a pointer to 
 control the pointer instead of the artifact.
 
 <figure markdown>
-![Image](../figures/git_artifact.png){ width="700" }
+![Image](figures/dvc_git_artifact.png){ width="700" }
 <figcaption>
 <a href="https://madewithml.com/courses/mlops/versioning/"> Image credit </a>
 </figcaption>
@@ -42,7 +42,7 @@ essentially work as placeholders for your data files. Your large data files are 
 as a bucket in the cloud, a server or simply another folder.
 
 <figure markdown>
-![Image](../figures/dvc.png){ width="700" }
+![Image](figures/dvc_overview.png){ width="700" }
 <figcaption>
 <a href="https://www.analyticsvidhya.com/blog/2021/06/mlops-versioning-datasets-with-git-dvc/"> Image credit </a>
 </figcaption>
@@ -124,7 +124,7 @@ The exercises are done in your Rock-Paper-Scissors repository from the module on
             belonging to that folder as shown in the figure below, and use it to add the remote:
 
             <figure markdown>
-            ![Image](../figures/google_drive.PNG){ width="1000" }
+            ![Image](figures/dvc_google_drive.png){ width="1000" }
             </figure>
 
             ```bash

@@ -24,7 +24,11 @@ root of the repository. This means that:
 - For each session folder there is a subdir called `exercise_files/` which contains the relevant exercise files (e.g.
     Jupyter Notebooks, Python scripts, data files, etc.) for all modules in that session.
 
-- Figures for all pages are stored in the `figures/` folder.
+- Each session folder also has a subdir called `figures/` for the figures used only in that session. The `figures/` folder
+    in the root is only for figures shared between sessions, figures used in `pages/` and site-wide assets such as icons
+    and logos. Run `uv run tools/move_figures.py` to list figures in the root folder that should be moved.
+    Name session figures `<module>_<what>.png`, where `<module>` is the page that uses the figure, for example
+    `cloud_setup_billing.png`.
 
 - An additional folder `tools/` contains various utility scripts used for course management and should not be modified
     unless explicitly stated.

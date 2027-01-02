@@ -112,7 +112,7 @@ entirely different framework and hardware easily. Learning how to export your mo
 to increase the longevity of your models and not be locked into a specific framework for serving your models.
 
 <figure markdown>
-![Image](../figures/onnx.png){ width="1000" }
+![Image](figures/ml_deployment_onnx.png){ width="1000" }
 <figcaption>
 The ONNX format is designed to bridge the gap between development and deployment of machine learning models by making
 it easy to export models between different frameworks and hardware. For example, PyTorch is in general considered to be
@@ -331,7 +331,7 @@ a developer-friendly framework, though it has historically been slow to run infe
             model, before and after optimization.
 
             <figure markdown>
-            ![Image](../figures/onnx_optimization.png){ width="600" }
+            ![Image](figures/ml_deployment_onnx_optimization.png){ width="600" }
             </figure>
 
     4. Exporting a model to ONNX is not always perfect out of the box. For the conversion of your PyTorch model to work
@@ -584,7 +584,7 @@ but you will need to use a PyTorch model instead of an ONNX model.
     batching.
 
     <figure markdown>
-    ![Image](../figures/bentoml_adaptive_batching.png){ width="700" }
+    ![Image](figures/ml_deployment_bentoml_adaptive_batching.png){ width="700" }
     <figcaption>
     The overall architecture of the adaptive batching feature in BentoML. The feature is implemented on the server side
     and mainly consists of a dispatcher that is in charge of collecting requests and sending them to the model server when

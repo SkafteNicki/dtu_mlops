@@ -7,7 +7,7 @@
 !!! info "Core Module"
 
 <figure markdown>
-![Image](../figures/docker.png){ width="400" }
+![Image](figures/docker_joke.png){ width="400" }
 <figcaption>
 <a href="https://www.reddit.com/r/ProgrammerHumor/comments/cw58z7/it_works_on_my_machine/"> Image credit </a>
 </figcaption>
@@ -31,7 +31,7 @@ start our program on a single machine or on 1,000 machines at once.
 Docker has three main concepts: **Dockerfile**, **Docker image**, and **Docker container**:
 
 <figure markdown>
-![Image](../figures/docker_structure.png){ width="800" }
+![Image](figures/docker_structure.png){ width="800" }
 </figure>
 
 * A **Dockerfile** is a basic text document that contains all the commands a user could call on the command line to
@@ -60,7 +60,7 @@ The whole point of using Docker is that sharing applications becomes much easier
     to instantaneously run it as a container, as shown in the figure below:
 
 <figure markdown>
-![Image](../figures/docker_share.png){ width="1000" }
+![Image](figures/docker_share.png){ width="1000" }
 <figcaption> <a href="https://deep-learning-blogs.vercel.app/blog/mlops-docker"> Image credit </a> </figcaption>
 </figure>
 
@@ -281,7 +281,7 @@ beneficial for you to download.
     image below). Please note that building a Docker image can take a couple of minutes.
 
     <figure markdown>
-    ![Image](../figures/docker_output.PNG){width="800" }
+    ![Image](figures/docker_output.png){width="800" }
     </figure>
 
     ??? warning "Docker images and space"
@@ -424,7 +424,7 @@ beneficial for you to download.
             and should show an image like below:
 
             <figure markdown>
-            ![Image](../figures/nvidia_smi.PNG){ width="600" }
+            ![Image](figures/docker_nvidia_smi.png){ width="600" }
             </figure>
 
             If it does not work, try redoing the steps.
@@ -704,7 +704,7 @@ beneficial for you to download.
         either of these options.
 
         <figure markdown>
-        ![Image](../figures/dev_container.png){ width="600" }
+        ![Image](figures/docker_dev_container.png){ width="600" }
         </figure>
 
         This will start a new VS Code instance inside a Docker container. You should be able to see this in the bottom

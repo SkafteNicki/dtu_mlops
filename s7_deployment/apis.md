@@ -22,7 +22,7 @@ may send a request to get the class of a specific image, which our application w
 response in terms of a label.
 
 <figure markdown>
-![Image](../figures/http.png){ width="800" }
+![Image](figures/apis_http.png){ width="800" }
 <figcaption> <a href="https://dev.to/adidoshi/http-request-methods-16ik"> Image credit </a> </figcaption>
 </figure>
 
@@ -322,7 +322,7 @@ you can look through for help.
     will give info on when and how your application is being invoked.
 
     <figure markdown>
-    ![Image](../figures/fastapi_request.PNG){ width="1000" }
+    ![Image](figures/apis_fastapi_request.png){ width="1000" }
     </figure>
 
     1. What webpage should you open to get the server to return `1`?
@@ -336,7 +336,7 @@ you can look through for help.
         your endpoint, the corresponding URL and response of your application. Try it out.
 
         <figure markdown>
-        ![Image](../figures/fastapi.PNG){ width="800" }
+        ![Image](figures/apis_fastapi_docs.png){ width="800" }
         </figure>
 
     4. You can also checkout `http://localhost:8000/openapi.json` to check out the schema that is generated

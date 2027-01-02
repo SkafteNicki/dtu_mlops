@@ -9,7 +9,7 @@
 What often comes to mind for many developers when discussing continuous integration (CI) is code testing.
 Continuous integration should ensure that whenever a codebase is updated it is automatically tested such that if bugs
 have been introduced in the codebase they will be caught early on. If you look at the
-[MLOps cycle](../figures/mlops-loop-en.jpg), continuous integration is one of the cornerstones of the operations part.
+[MLOps cycle](figures/unittesting_mlops_loop.jpg), continuous integration is one of the cornerstones of the operations part.
 However, it should be noted that applying continuous integration does not magically ensure that your code does not
 crash. Continuous integration is only as strong as the tests that are automatically executed.
 Continuous integration simply structures and automates this.
@@ -20,7 +20,7 @@ Continuous integration simply structures and automates this.
     Martin Fowler, Chief Scientist, ThoughtWorks
 
 <figure markdown>
-![Image](../figures/ci.png){ width="600" }
+![Image](figures/unittesting_ci.png){ width="600" }
 <figcaption>
 <a href="https://devhumor.com/media/tests-won-t-fail-if-you-don-t-write-tests"> Image credit </a>
 </figcaption>
@@ -42,7 +42,7 @@ and more monitoring to check that we stay within the data distribution we are tr
 below.
 
 <figure markdown>
-![Image](../figures/system_difference.drawio.png){ width="1000" }
+![Image](figures/unittesting_system_difference.drawio.png){ width="1000" }
 </figure>
 
 ## Pytest

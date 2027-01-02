@@ -61,7 +61,7 @@ No single defence is enough, so we stack several layers. Each layer has holes, b
 hole in every layer at the same time. This is the plan for the rest of the module:
 
 <figure markdown>
-![Image](../figures/agent_safety_layers.png){ width="900" }
+![Image](figures/agent_safety_layers.png){ width="900" }
 <figcaption> The layers of defence covered in this module, and the leg of the lethal trifecta that each one cuts.
 </figcaption>
 </figure>

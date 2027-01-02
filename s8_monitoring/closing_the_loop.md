@@ -14,8 +14,8 @@ window, the labelled images become a new batch of training data, the pipeline re
 **candidate model** is trained and compared with the **live model**, and if it is better, it replaces it.
 
 <figure markdown>
-![The loop](../figures/closing_the_loop_light.svg#only-light){ width="1000" }
-![The loop](../figures/closing_the_loop_dark.svg#only-dark){ width="1000" }
+![The loop](figures/closing_the_loop_light.svg#only-light){ width="1000" }
+![The loop](figures/closing_the_loop_dark.svg#only-dark){ width="1000" }
 <figcaption>
 The API writes every request to the production window. <code>label_batch.py</code> lands part of it in
 <code>raw/</code> as a pending batch, a human labels it in Label Studio, and <code>export_labels.py</code> writes the

@@ -50,7 +50,7 @@ code easier for you to maintain but also for others to read and understand.
 Shown below is the default code structure of cookiecutter for data science projects.
 
 <figure markdown>
-![Image](../figures/cookie_cutter.png){ width="1000" }
+![Image](figures/code_structure_cookiecutter.png){ width="1000" }
 </figure>
 
 What is important to keep in mind when using a template is that it is precisely a template. By definition, a template is
