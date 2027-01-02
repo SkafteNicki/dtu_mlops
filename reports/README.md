@@ -85,7 +85,7 @@ will check the repositories and the code to verify your answers.
 * [ ] Deploy your model in GCP using either Functions or Run as the backend (M16)
 * [ ] Write API tests for your application and setup continues integration for these (M17)
 * [ ] Load test your application (M17)
-* [ ] Create a more specialized ML-deployment API using either ONNX or BentoML, or both (O8)
+* [ ] Create a more specialized ML-deployment API using either ONNX or Ray Serve, or both (O8)
 * [ ] Create a frontend for your API (O9)
 
 ### Week 3

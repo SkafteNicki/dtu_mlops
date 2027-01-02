@@ -72,23 +72,6 @@ correctly installed by typing `kubectl` in a terminal.
 
 ---
 
-## Yatai: Model Serving Platform for Kubernetes
-
-[Yatai](https://github.com/bentoml/Yatai) is a model serving platform, making it easier to deploy machine learning
-models in Kubernetes environments. Note that the Yatai repository has been archived and is no longer maintained, so it
-is kept here for reference only.
-
-### What is Yatai?
-
-Yatai simplifies the deployment, management, and scaling of machine learning models in Kubernetes.
-
-### Getting Started with Yatai
-
-1. **Installation**: Steps to install Yatai in your Kubernetes cluster.
-2. **Basic Usage**: How to deploy your first model using Yatai.
-
----
-
 ## Additional Resources
 
 - [Official Kubernetes Documentation](https://kubernetes.io/docs/)
