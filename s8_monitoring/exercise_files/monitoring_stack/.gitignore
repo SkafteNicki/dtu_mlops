@@ -1,0 +1,9 @@
+data/
+models/
+storage/
+artifacts/
+wandb/
+my_photos/
+photos/
+.venv/
+__pycache__/

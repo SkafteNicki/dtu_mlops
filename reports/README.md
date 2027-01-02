@@ -48,62 +48,64 @@ will check the repositories and the code to verify your answers.
 
 * [ ] Create a git repository (M5)
 * [ ] Make sure that all team members have write access to the GitHub repository (M5)
-* [ ] Create a dedicated environment for you project to keep track of your packages (M2)
 * [ ] Create the initial file structure using cookiecutter with an appropriate template (M6)
+* [ ] Create a dedicated environment for your project to keep track of your packages (M2)
 * [ ] Fill out the `data.py` file such that it downloads whatever data you need and preprocesses it (if necessary) (M6)
 * [ ] Add a model to `model.py` and a training procedure to `train.py` and get that running (M6)
 * [ ] Remember to keeping your `pyproject.toml` and `uv.lock` up-to-date with whatever dependencies that you are using (M2+M6)
-* [ ] Remember to comply with good coding practices (`pep8`) while doing the project (M7)
-* [ ] Do a bit of code typing and remember to document essential parts of your code (M7)
-* [ ] Setup version control for your data or part of your data (M8)
-* [ ] Add command line interfaces and project commands to your code where it makes sense (M9)
-* [ ] Construct one or multiple docker files for your code (M10)
-* [ ] Build the docker files locally and make sure they work as intended (M10)
-* [ ] Write one or multiple configurations files for your experiments (M11)
-* [ ] Used Hydra to load the configurations and manage your hyperparameters (M11)
-* [ ] Use profiling to optimize your code (M12)
-* [ ] Use logging to log important events in your code (M14)
-* [ ] Use Weights & Biases to log training progress and other important metrics/artifacts in your code (M14)
-* [ ] Consider running a hyperparameter optimization sweep (M14)
-* [ ] Use PyTorch-lightning (if applicable) to reduce the amount of boilerplate in your code (M15)
+* [ ] Remember to comply with good coding practices (`pep8`) while doing the project (O1)
+* [ ] Do a bit of code typing and remember to document essential parts of your code (O1)
+* [ ] Setup version control for your data or part of your data (M7)
+* [ ] Add command line interfaces and project commands to your code where it makes sense (O2)
+* [ ] Construct one or multiple docker files for your code (M8)
+* [ ] Build the docker files locally and make sure they work as intended (M8)
+* [ ] Write one or multiple configurations files for your experiments (O3)
+* [ ] Used Hydra to load the configurations and manage your hyperparameters (O3)
+* [ ] Use profiling to optimize your code (M9)
+* [ ] Use logging to log important events in your code (M10)
+* [ ] Use Weights & Biases to log training progress and other important metrics/artifacts in your code (M10)
+* [ ] Consider running a hyperparameter optimization sweep (M10)
+* [ ] Use PyTorch-lightning (if applicable) to reduce the amount of boilerplate in your code (O5)
 
 ### Week 2
 
-* [ ] Write unit tests related to the data part of your code (M16)
-* [ ] Write unit tests related to model construction and or model training (M16)
-* [ ] Calculate the code coverage (M16)
-* [ ] Get some continuous integration running on the GitHub repository (M17)
-* [ ] Add caching and multi-os/python/pytorch testing to your continuous integration (M17)
-* [ ] Add a linting step to your continuous integration (M17)
-* [ ] Add pre-commit hooks to your version control setup (M18)
-* [ ] Add a continues workflow that triggers when data changes (M19)
-* [ ] Add a continues workflow that triggers when changes to the model registry is made (M19)
-* [ ] Create a data storage in GCP Bucket for your data and link this with your data version control setup (M21)
-* [ ] Create a trigger workflow for automatically building your docker images (M21)
-* [ ] Get your model training in GCP using either the Engine or Vertex AI (M21)
-* [ ] Create a FastAPI application that can do inference using your model (M22)
-* [ ] Deploy your model in GCP using either Functions or Run as the backend (M23)
-* [ ] Write API tests for your application and setup continues integration for these (M24)
-* [ ] Load test your application (M24)
-* [ ] Create a more specialized ML-deployment API using either ONNX or Ray Serve, or both (M25)
-* [ ] Create a frontend for your API (M26)
+* [ ] Write unit tests related to the data part of your code (M11)
+* [ ] Write unit tests related to model construction and or model training (M11)
+* [ ] Calculate the code coverage (M11)
+* [ ] Get some continuous integration running on the GitHub repository (M12)
+* [ ] Add caching and multi-os/python/pytorch testing to your continuous integration (M12)
+* [ ] Add a linting step to your continuous integration (M12)
+* [ ] Add pre-commit hooks to your version control setup (O6)
+* [ ] Add a continues workflow that triggers when data changes (O7)
+* [ ] Add a continues workflow that triggers when changes to the model registry is made (O7)
+* [ ] Create a data storage in GCP Bucket for your data and link this with your data version control setup (M14)
+* [ ] Create a trigger workflow for automatically building your docker images (M14)
+* [ ] Get your model training in GCP using either the Engine or Vertex AI (M14)
+* [ ] Create a FastAPI application that can do inference using your model (M15)
+* [ ] Deploy your model in GCP using either Functions or Run as the backend (M16)
+* [ ] Write API tests for your application and setup continues integration for these (M17)
+* [ ] Load test your application (M17)
+* [ ] Create a more specialized ML-deployment API using either ONNX or Ray Serve, or both (O8)
+* [ ] Create a frontend for your API (O9)
 
 ### Week 3
 
-* [ ] Check how robust your model is towards data drifting (M27)
-* [ ] Setup collection of input-output data from your deployed application (M27)
-* [ ] Deploy to the cloud a drift detection API (M27)
-* [ ] Instrument your API with a couple of system metrics (M28)
-* [ ] Setup cloud monitoring of your instrumented application (M28)
-* [ ] Create one or more alert systems in GCP to alert you if your app is not behaving correctly (M28)
-* [ ] If applicable, optimize the performance of your data loading using distributed data loading (M29)
-* [ ] If applicable, optimize the performance of your training pipeline by using distributed training (M30)
-* [ ] Play around with quantization, compilation and pruning for you trained models to increase inference speed (M31)
+* [ ] Instrument your API with Prometheus metrics and run Prometheus + Grafana on an always-on VM sized to what it
+    needs (M18)
+* [ ] Add a Grafana alert on a service metric that notifies a channel (M18)
+* [ ] Store a production window and run a scheduled drift check that reports to your monitoring stack (M19)
+* [ ] Close the loop: newly labeled data becomes a new version in DVC, and the changed `.dvc` file starts a workflow
+    that reruns the pipeline, retrains, and redeploys behind a gate (M20)
+* [ ] (Optional) Add a human approval step before promotion to production (M20)
+* [ ] Roll out a retrained model with a shadow or canary deployment (O10)
+* [ ] If applicable, optimize the performance of your data loading using distributed data loading (M21)
+* [ ] If applicable, optimize the performance of your training pipeline by using distributed training (O11)
+* [ ] Play around with quantization, compilation and pruning for you trained models to increase inference speed (O12)
 
 ### Extra
 
-* [ ] Write some documentation for your application (M32)
-* [ ] Publish the documentation to GitHub Pages (M32)
+* [ ] Write some documentation for your application (O13)
+* [ ] Publish the documentation to GitHub Pages (O13)
 * [ ] Revisit your initial project description. Did the project turn out as you wanted?
 * [ ] Create an architectural diagram over your MLOps pipeline
 * [ ] Make sure all group members have an understanding about all parts of the project
@@ -245,14 +247,15 @@ will check the repositories and the code to verify your answers.
 
 ### Question 10
 
-> **Did you use DVC for managing data in your project? If yes, then how did it improve your project to have version**
-> **control of your data. If no, explain a case where it would be beneficial to have version control of your data.**
+> **How did you use DVC to version your data? Explain what you versioned, where the data is stored and how it helped**
+> **you in the project. If you did not use DVC, explain why, and what you did instead to know which data a model was**
+> **trained on.**
 >
 > Recommended answer length: 100-200 words.
 >
 > Example:
-> *We did make use of DVC in the following way: ... . In the end it helped us in ... for controlling ... part of our*
-> *pipeline*
+> *We used DVC to version ... , with the data stored in ... . We made a new version when ... . In the end it helped us*
+> *in ... for controlling ... part of our pipeline*
 >
 > Answer:
 
@@ -481,14 +484,17 @@ will check the repositories and the code to verify your answers.
 
 ### Question 26
 
-> **Did you manage to implement monitoring of your deployed model? If yes, explain how it works. If not, explain how**
-> **monitoring would help the longevity of your application.**
+> **Did you manage to implement monitoring of your deployed model and close the loop? Explain what you monitor at which**
+> **monitoring layer (system, service, data and model), what sends an alert and to whom, and how newly labelled data**
+> **gets back into production. If you did not implement some of it, explain how you would do it.**
 >
 > Recommended answer length: 100-200 words.
 >
 > Example:
-> *We did not manage to implement monitoring. We would like to have monitoring implemented such that over time we could*
-> *measure ... and ... that would inform us about this ... behaviour of our application.*
+> *We instrumented our API with ... and run Prometheus and Grafana on a ... VM. At the service layer we monitor ...,*
+> *and an alert on ... notifies our ... channel. A scheduled drift job compares our production window with the*
+> *reference data on ... . New labels are exported from ..., which triggers ... to rerun our pipeline, retrain and*
+> *deploy the new model if it beats the live model on our holdout set by ... .*
 >
 > Answer:
 
@@ -516,7 +522,7 @@ will check the repositories and the code to verify your answers.
 ### Question 28
 
 > **Did you implement anything extra in your project that is not covered by other questions? Maybe you implemented**
-> **a frontend for your API, use extra version control features, a drift detection service, a kubernetes cluster etc.**
+> **a frontend for your API, use extra version control features, a canary deployment, a kubernetes cluster etc.**
 > **If yes, explain what you did and why.**
 >
 > Recommended answer length: 0-200 words.
@@ -564,7 +570,9 @@ will check the repositories and the code to verify your answers.
 
 > **State the individual contributions of each team member. This is required information from DTU, because we need to**
 > **make sure all members contributed actively to the project. Additionally, state if/how you have used generative AI**
-> **tools in your project.**
+> **tools in your project. If anyone in the group used a coding agent, also state which skill pack you used, where its**
+> **configuration is in your repository, and how it affected the way you worked (see the rules for**
+> **[using coding agents](https://skaftenicki.github.io/dtu_mlops/latest/pages/projects/#using-coding-agents)).**
 >
 > Recommended answer length: 50-300 words.
 >
@@ -573,7 +581,9 @@ will check the repositories and the code to verify your answers.
 > *docker containers for training our applications.*
 > *Student sXXXXXX was in charge of training our models in the cloud and deploying them afterwards.*
 > *All members contributed to code by...*
-> *We have used ChatGPT to help debug our code. Additionally, we used GitHub Copilot to help write some of our code.*
+> *We have used ChatGPT to help debug our code. Additionally, we used Claude Code to help write some of our code,*
+> *together with the skill pack ... . Its configuration is in the folder ... . It changed how we worked by ...*
+>
 > Answer:
 
 --- question 31 fill here ---

@@ -1,10 +1,12 @@
 site_name: DTU-MLOps
+site_description: DTU course 02476 - Machine Learning Operations.
 docs_dir: .
 site_dir: ../site
 exclude_docs: |
   docs/agents/
   docs/adr/
   GLOSSARY.md
+  s3_reproducibility/exercise_files/agent_safety/
 repo_url: https://github.com/SkafteNicki/dtu_mlops
 edit_uri: edit/main/
 copyright: Copyright &copy; 2021 - 2026 Nicki Skafte Detlefsen
@@ -12,22 +14,28 @@ copyright: Copyright &copy; 2021 - 2026 Nicki Skafte Detlefsen
 theme:
   language: en
   name: material
-  favicon: figures/favicon.png
-  logo: figures/mlops_cycle.png
+  custom_dir: overrides
+  favicon: figures/mlops_favicon.svg
+  logo: figures/mlops_mark.svg
+  font: false
   icon:
     repo: fontawesome/brands/github
     edit: material/pencil
     view: material/eye
   palette:
     # Palette toggle for light mode
-    - scheme: default
-      primary: light blue
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
       toggle:
         icon: material/brightness-7
         name: Switch to dark mode
     # Palette toggle for dark mode
-    - scheme: slate
-      primary: indigo
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
       toggle:
         icon: material/brightness-4
         name: Switch to light mode
@@ -35,6 +43,8 @@ theme:
     - navigation.instant
     - navigation.indexes
     - navigation.footer
+    - navigation.top
+    - toc.follow
     - content.code.copy
     - content.code.annotate
     - content.action.edit
@@ -50,7 +60,11 @@ markdown_extensions:
       pygments_lang_class: true
   - pymdownx.inlinehilite
   - pymdownx.snippets
-  - pymdownx.superfences
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
   - attr_list
   - md_in_html
   - admonition
@@ -60,7 +74,6 @@ markdown_extensions:
   - def_list
   - pymdownx.tasklist:
       custom_checkbox: true
-  - pymdownx.superfences
   - pymdownx.emoji:
       emoji_index: !!python/name:material.extensions.emoji.twemoji
       emoji_generator: !!python/name:material.extensions.emoji.to_svg
@@ -77,7 +90,6 @@ plugins:
         - .venv/
         - tools/*
         - reports/README.md
-        - s10_extra/design.md
         - s10_extra/infrastructure_as_code.md
         - s10_extra/kubernetes.md
         - s10_extra/orchestration.md
@@ -85,6 +97,9 @@ plugins:
         - s10_extra/quantization.md
         - samples/README.md
         - tools/README.md
+
+extra_css:
+  - stylesheets/extra.css
 
 extra:
   version:
@@ -107,52 +122,60 @@ nav:
     - M2 - Package Manager: s1_development_environment/package_manager.md
     - M3 - Editor: s1_development_environment/editor.md
     - M4 - Deep Learning Software: s1_development_environment/deep_learning_software.md
+    - A1 - Set up a coding agent: s1_development_environment/coding_agent.md
   - S2 - Organisation and Version Control 📁:
     - s2_organisation_and_version_control/README.md
     - M5 - Git: s2_organisation_and_version_control/git.md
     - M6 - Code structure: s2_organisation_and_version_control/code_structure.md
+    - M7 - Data version control: s2_organisation_and_version_control/dvc.md
     - O1 - Good coding practice: s2_organisation_and_version_control/good_coding_practice.md
     - O2 - Command Line Interfaces: s2_organisation_and_version_control/cli.md
+    - A4 - Creating good, reproducible skills: s2_organisation_and_version_control/agent_skills.md
   - S3 - Reproducibility ♻️:
     - s3_reproducibility/README.md
-    - M7 - Docker: s3_reproducibility/docker.md
+    - M8 - Docker: s3_reproducibility/docker.md
     - O3 - Config Files: s3_reproducibility/config_files.md
-    - M8 - Logging: s3_reproducibility/logging.md
-  - S4 - Data foundations 🗄️:
-    - s4_data_foundations/README.md
+    - A2 - Agent safety: s3_reproducibility/agent_safety.md
+  - S4 - Debugging, Profiling and Logging ⏱️:
+    - s4_debugging_and_logging/README.md
+    - O4 - Debugging: s4_debugging_and_logging/debugging.md
+    - M9 - Profiling: s4_debugging_and_logging/profiling.md
+    - M10 - Logging: s4_debugging_and_logging/logging.md
+    - O5 - Boilerplate: s4_debugging_and_logging/boilerplate.md
   - S5 - Continuous Integration ✔️:
     - s5_continuous_integration/README.md
-    - M12 - Unit testing: s5_continuous_integration/unittesting.md
-    - M13 - GitHub Actions: s5_continuous_integration/github_actions.md
-    - O5 - Pre-commit: s5_continuous_integration/pre_commit.md
-    - O6 - Continuous Machine Learning: s5_continuous_integration/cml.md
+    - M11 - Unit testing: s5_continuous_integration/unittesting.md
+    - M12 - GitHub Actions: s5_continuous_integration/github_actions.md
+    - O6 - Pre-commit: s5_continuous_integration/pre_commit.md
+    - O7 - Continuous Machine Learning: s5_continuous_integration/cml.md
   - S6 - The cloud 🌐:
     - s6_the_cloud/README.md
-    - M14 - Cloud Setup: s6_the_cloud/cloud_setup.md
-    - M15 - Using the Cloud: s6_the_cloud/using_the_cloud.md
+    - M13 - Cloud Setup: s6_the_cloud/cloud_setup.md
+    - M14 - Using the Cloud: s6_the_cloud/using_the_cloud.md
   - S7 - Deployment 📦:
     - s7_deployment/README.md
-    - M16 - Requests and APIs: s7_deployment/apis.md
-    - M17 - Cloud Deployment: s7_deployment/cloud_deployment.md
-    - M18 - API Testing: s7_deployment/testing_apis.md
-    - O7 - ML deployment: s7_deployment/ml_deployment.md
-    - O8 - Frontend: s7_deployment/frontend.md
+    - M15 - Requests and APIs: s7_deployment/apis.md
+    - M16 - Cloud Deployment: s7_deployment/cloud_deployment.md
+    - M17 - API Testing: s7_deployment/testing_apis.md
+    - O8 - ML deployment: s7_deployment/ml_deployment.md
+    - O9 - Frontend: s7_deployment/frontend.md
   - S8 - Monitoring 📊:
     - s8_monitoring/README.md
-    - M19 - System Monitoring: s8_monitoring/monitoring.md
-    - M20 - Data Drifting: s8_monitoring/data_drifting.md
+    - M18 - System Monitoring: s8_monitoring/monitoring.md
+    - M19 - Data Drifting: s8_monitoring/data_drifting.md
+    - M20 - Closing the Loop: s8_monitoring/closing_the_loop.md
+    - O10 - Deployment testing: s8_monitoring/deployment_testing.md
   - S9 - Scalable applications ⚖️:
     - s9_scalable_applications/README.md
-    - O9 - Profiling: s9_scalable_applications/profiling.md
-    - M22 - Distributed Data Loading: s9_scalable_applications/data_loading.md
-    - O10 - Distributed Training: s9_scalable_applications/distributed_training.md
-    - O11 - Scalable Inference: s9_scalable_applications/inference.md
+    - M21 - Distributed Data Loading: s9_scalable_applications/data_loading.md
+    - O11 - Distributed Training: s9_scalable_applications/distributed_training.md
+    - O12 - Scalable Inference: s9_scalable_applications/inference.md
   - S10 - Extra 🔥:
     - s10_extra/README.md
-    - O12 - Debugging: s10_extra/debugging.md
     - O13 - Documentation: s10_extra/documentation.md
     - O14 - Hyperparameter optimization: s10_extra/hyperparameters.md
     - O15 - High Performance Clusters: s10_extra/high_performance_clusters.md
+    - O16 - Designing ML systems: s10_extra/design.md
   - Summary: pages/overview.md
   - Time plan: pages/timeplan.md
   - Projects: pages/projects.md

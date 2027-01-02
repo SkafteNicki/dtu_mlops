@@ -122,7 +122,7 @@ entirely different framework and hardware easily. Learning how to export your mo
 to increase the longevity of your models and not be locked into a specific framework for serving your models.
 
 <figure markdown>
-![Image](../figures/onnx.png){ width="1000" }
+![Image](figures/ml_deployment_onnx.png){ width="1000" }
 <figcaption>
 The ONNX format is designed to bridge the gap between development and deployment of machine learning models by making
 it easy to export models between different frameworks and hardware. For example, PyTorch is in general considered to be
@@ -341,7 +341,7 @@ a developer-friendly framework, though it has historically been slow to run infe
             model, before and after optimization.
 
             <figure markdown>
-            ![Image](../figures/onnx_optimization.png){ width="600" }
+            ![Image](figures/ml_deployment_onnx_optimization.png){ width="600" }
             </figure>
 
     4. Exporting a model to ONNX is not always perfect out of the box. For the conversion of your PyTorch model to work
@@ -615,7 +615,7 @@ along but you will need to use a PyTorch model instead of an ONNX model.
     batching.
 
     <figure markdown>
-    ![Image](../figures/dynamic_batching.svg){ width="700" }
+    ![Image](figures/ml_deployment_dynamic_batching.svg){ width="700" }
     <figcaption>
     The overall idea of dynamic batching. Incoming requests are collected into batches, and a batch is sent to the model
     when either it is full or a timeout is reached.
@@ -840,7 +840,7 @@ along but you will need to use a PyTorch model instead of an ONNX model.
 
 This completes the exercises on the `Ray Serve` framework. Two things we did not cover are task queues, for use cases
 that have a very long running time, and loading the served model from a model registry instead of a local file. For the
-latter, have a look at the W&B Registry from the [logging module](../s3_reproducibility/logging.md).
+latter, have a look at the W&B Registry from the [logging module](../s4_debugging_and_logging/logging.md).
 
 ## 🧠 Knowledge check
 

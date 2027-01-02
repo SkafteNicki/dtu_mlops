@@ -5,12 +5,6 @@ Some of them may still be under construction and may in the future be moved into
 
 <div class="grid cards" markdown>
 
-- ![](../figures/icons/debugger.png){align=right : style="height:100px;width:100px"}
-
-    Learn how to use the debugger in your editor to find bugs in your code.
-
-    [:octicons-arrow-right-24: O12: Debugging](debugging.md)
-
 - ![](../figures/icons/material.png){align=right : style="height:100px;width:100px"}
 
     Learn how to setup a simple documentation system for your application
@@ -28,5 +22,11 @@ Some of them may still be under construction and may in the future be moved into
     Learn how to use HPC systems that use PBS to do job scheduling
 
     [:octicons-arrow-right-24: O15: High Performance Clusters](high_performance_clusters.md)
+
+- ![](../figures/mlops_cycle.png){align=right : style="height:100px;width:100px"}
+
+    Learn how to design a machine learning system before you build it, using the MLOps canvas
+
+    [:octicons-arrow-right-24: O16: Designing ML systems](design.md)
 
 </div>

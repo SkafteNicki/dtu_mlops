@@ -24,10 +24,15 @@
 
 - ![PyTorch icon](../figures/icons/pytorch.png){align=right : style="height:100px;width:100px"}#
 
-    Refresh your PyTorch skills, implement a simple deep-learning model and (optionally) minimize boilerplate with
-    `pytorch-lightning`.
+    Refresh your PyTorch skills and implement a simple deep-learning model.
 
     [:octicons-arrow-right-24: M4: Deep Learning Software](deep_learning_software.md)
+
+- ![opencode icon](../figures/icons/opencode.png){align=right : style="height:100px;width:100px"}
+
+    Set up a coding agent and learn how models, sessions, the context window and `AGENTS.md` work.
+
+    [:octicons-arrow-right-24: A1: Set up a coding agent](coding_agent.md)
 
 </div>
 
@@ -48,4 +53,3 @@ fundamentals, we recommend [The Missing Semester of Your CS Education](https://m
     * Be able to create reproducible virtual environments
     * Be able to use a modern editor for code development
     * Write and run a Python program, implementing a simple deep-learning model
-    * Be able to use the `pytorch-lightning` framework to minimize boilerplate code and structure deep learning models

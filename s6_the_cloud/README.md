@@ -8,13 +8,13 @@
 
     Learn how to get started with Google Cloud Platform and how to interact with the SDK.
 
-    [:octicons-arrow-right-24: M14: Cloud Setup](cloud_setup.md)
+    [:octicons-arrow-right-24: M13: Cloud Setup](cloud_setup.md)
 
 - ![](../figures/icons/gcp.png){align=right : style="height:100px;width:100px"}
 
     Learn how to use different GCP services to support your machine learning pipeline.
 
-    [:octicons-arrow-right-24: M15: Cloud Services](using_the_cloud.md)
+    [:octicons-arrow-right-24: M14: Cloud Services](using_the_cloud.md)
 
 </div>
 
@@ -25,7 +25,7 @@ cloud computing.
 
 <!-- markdownlint-disable -->
 <figure markdown>
-![Image](../figures/cloud_computing.jpeg){ width="600" }
+![Image](figures/readme_cloud_computing.jpg){ width="600" }
 <figcaption>
 <a href="https://medium.com/data-science/how-to-start-a-data-science-project-using-google-cloud-platform-6618b7c6edd2"> Image credit </a>
 </figcaption>

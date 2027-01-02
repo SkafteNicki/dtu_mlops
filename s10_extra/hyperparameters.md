@@ -10,7 +10,7 @@
 
     This module has not been updated for a long time and therefore some functionality of Optuna, which is used in these
     exercises, may not be included. If you have completed the module on
-    [Weights & Biases](../s3_reproducibility/logging.md) then we highly recommend instead using their sweep
+    [Weights & Biases](../s4_debugging_and_logging/logging.md) then we highly recommend instead using their sweep
     functionality.
 
 Hyperparameter optimization is not a new idea within machine learning but have somewhat seen a renaissance with
@@ -28,7 +28,7 @@ In these exercises we are going to be integrating [optuna](https://optuna.readth
 our different models, that will provide the tools for speeding up our search.
 
 <figure markdown>
-![Image](../figures/hyperparameters.jpg){width="500"}
+![Image](figures/hyperparameters_meme.jpg){width="500"}
 </figure>
 
 It should be noted that a lot of deep learning models does not optimize every hyperparameter that is included
