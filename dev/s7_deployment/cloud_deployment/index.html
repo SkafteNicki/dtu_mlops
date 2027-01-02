@@ -2668,7 +2668,7 @@ wrapping it in the <code>@functions_framework.http</code> decorator.</p>
 </li>
 <li>
 <p>If you know what the application does, it should come as no surprise that it can run without any input. We
-    therefore just send an empty request by clicking the <code>Test</code> button. Does the function return
+    therefore just send an empty request by clicking the <code>Test in Cloud Shell</code> button. Does the function return
     the output you expected? Wait for the logs to show up. What do they show?</p>
 <ol>
 <li>
@@ -3066,29 +3066,28 @@ deploying containers.</p>
 </span></code></pre></div>
 </li>
 <li>
-<p>Click the <code>Deploy container</code> button which should bring up the <code>Create service</code> form, similar to the one below.</p>
+<p>Click the <code>Deploy container</code> button which should bring up a form similar to the one below.</p>
 <p><figure markdown>
 <a class="glightbox" href="../figures/cloud_deployment_run_create_service.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/cloud_deployment_run_create_service.png" width="1000" /></a>
 </figure></p>
 <p>Do the following:</p>
 <ul>
 <li>
-<p>For <em>Deploy one revision from an existing container image</em>, click the select button, which will bring up all
-    built containers, and pick the one you want to deploy. In the future, you probably want to choose the
-    <em>Continuously deploy new revisions from a source repository</em> such that a new version is always deployed when
-    a new container is built.</p>
+<p>For <em>Container image URL</em> (1 in the image), click the <code>Select</code> button, which will bring up all built containers,
+    and pick the one you want to deploy. In the future, you probably want to choose <code>Connect repository</code> on the
+    Cloud Run overview page instead, such that a new version is always deployed when a new container is built.</p>
 </li>
 <li>
-<p>Hereafter, give the service a name and select the region. We recommend choosing a region close to you.</p>
+<p>Hereafter, give the service a name and select the region (2). We recommend choosing a region close to you.</p>
 </li>
 <li>
-<p>Set the authentication method to <em>Allow public access</em> such that we can call it without
+<p>Set the authentication method to <em>Allow public access</em> (3) such that we can call it without
     providing credentials. In the future, you may only set that authenticated invocations are allowed.</p>
 </li>
 <li>
-<p>Expand the <em>Containers, Networking, Security</em> section and edit the port such that it matches the port your
-    chosen application is listening on. If your docker file uses the <code>$PORT</code> environment variable you can set the
-    port to anything.</p>
+<p>Click <code>Edit advanced configuration</code> (4), go to the <em>Containers</em> tab and edit the port such that it matches the
+    port your chosen application is listening on. If your docker file uses the <code>$PORT</code> environment variable you can
+    set the port to anything.</p>
 </li>
 </ul>
 <p>Finally, click the <code>Create</code> button and wait for the service to be deployed (may take some time).</p>
@@ -3460,7 +3459,7 @@ a managed service, and when you want full control of the infrastructure you can 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="January 2, 2027 09:40:34">January 2, 2027</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="January 2, 2027 13:11:53">January 2, 2027</span>
   </span>
 
     
