@@ -771,7 +771,7 @@
   <span class="md-ellipsis">
     
   
-    A4 - Creating good, reproducible skills
+    A2 - Creating good, reproducible skills
   
 
     
@@ -930,7 +930,7 @@
   <span class="md-ellipsis">
     
   
-    A2 - Agent safety
+    A3 - Agent safety
   
 
     
@@ -1991,7 +1991,7 @@
   <span class="md-ellipsis">
     
   
-    A9 - Agent observability
+    A4 - Agent observability
   
 
     
@@ -2610,7 +2610,7 @@ of deploying our model: <a href="https://cloud.google.com/functions/docs">Cloud 
 and <a href="https://cloud.google.com/run/docs">Cloud Run</a>. Both services are serverless, meaning that you do not have to
 manage the server that runs your code.</p>
 <figure>
-<p><a class="glightbox" href="../../figures/gcp_deployment_options.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../../figures/gcp_deployment_options.png" width="1000" /></a></p>
+<p><a class="glightbox" href="../figures/cloud_deployment_options.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/cloud_deployment_options.png" width="1000" /></a></p>
 <figcaption>
 GCP in general has 5 core deployment options. We are going to focus on Cloud Functions and Cloud Run, which are two
 of the serverless options. In contrast to these two, you have the option to deploy to Kubernetes Engine and Compute
@@ -2639,7 +2639,7 @@ and deploy it. The service is great for small applications that can be encapsula
     access it directly from a browser. Remember to note down the URL of the function, shown next to <code>URL:</code> once it has
     been deployed, as we are going to use it later.</p>
 <p><figure markdown>
-<a class="glightbox" href="../../figures/gcp_cloud_functions.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../../figures/gcp_cloud_functions.png" width="500" /></a>
+<a class="glightbox" href="../figures/cloud_deployment_functions.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/cloud_deployment_functions.png" width="500" /></a>
 </figure></p>
 </li>
 <li>
@@ -2649,7 +2649,7 @@ and deploy it. The service is great for small applications that can be encapsula
     look at the <a href="https://github.com/GoogleCloudPlatform/functions-framework-python">functions-framework</a> which is a
     needed requirement of any Cloud Run function.</p>
 <p><figure markdown>
-<a class="glightbox" href="../../figures/gcp_functions_code.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../../figures/gcp_functions_code.png" width="500" /></a>
+<a class="glightbox" href="../figures/cloud_deployment_functions_code.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/cloud_deployment_functions_code.png" width="500" /></a>
 </figure></p>
 <p>After you have looked over the files, click the <code>Save and redeploy</code> button.</p>
 <details class="success">
@@ -2663,7 +2663,7 @@ wrapping it in the <code>@functions_framework.http</code> decorator.</p>
 <p>Afterwards, the function should begin to deploy. When it is done, you should see ✅. Now let's test it by clicking
     the <code>Test</code> button.</p>
 <p><figure markdown>
-<a class="glightbox" href="../../figures/gcp_test_function.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../../figures/gcp_test_function.png" width="800" /></a>
+<a class="glightbox" href="../figures/cloud_deployment_test_function.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/cloud_deployment_test_function.png" width="800" /></a>
 </figure></p>
 </li>
 <li>
@@ -3068,7 +3068,7 @@ deploying containers.</p>
 <li>
 <p>Click the <code>Deploy container</code> button which should bring up the <code>Create service</code> form, similar to the one below.</p>
 <p><figure markdown>
-<a class="glightbox" href="../../figures/gcp_run.PNG" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../../figures/gcp_run.PNG" width="1000" /></a>
+<a class="glightbox" href="../figures/cloud_deployment_run_create_service.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/cloud_deployment_run_create_service.png" width="1000" /></a>
 </figure></p>
 <p>Do the following:</p>
 <ul>
@@ -3131,7 +3131,7 @@ note the <code>--host 0.0.0.0</code>, which makes the application listen on all 
 <li>
 <p>If you manage to deploy the service you should see an image like this:</p>
 <p><figure markdown>
-<a class="glightbox" href="../../figures/gcp_run2.PNG" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../../figures/gcp_run2.PNG" width="1000" /></a>
+<a class="glightbox" href="../figures/cloud_deployment_run_service_metrics.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/cloud_deployment_run_service_metrics.png" width="1000" /></a>
 </figure></p>
 <p>You can now access your application by clicking the URL. This will access the root of your application, so you may
 need to add <code>/</code> or <code>/&lt;path&gt;</code> to the URL depending on how the app works.</p>
@@ -3418,7 +3418,7 @@ application.</p>
 <p>In the cloud console, secrets can be set in the <em>Containers</em> tab under the
 <em>Variables and Secrets</em> section, see image below.</p>
 <p><figure markdown>
-<a class="glightbox" href="../../figures/gcp_run_secrets.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../../figures/gcp_run_secrets.png" width="500" /></a>
+<a class="glightbox" href="../figures/cloud_deployment_run_secrets.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/cloud_deployment_run_secrets.png" width="500" /></a>
 </figure></p>
 <p>In the <code>gcloud</code> command, you can set the secret by using the <code>--update-secrets</code> flag.</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-29-1"><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>gcloud<span class="w"> </span>run<span class="w"> </span>deploy<span class="w"> </span>&lt;service-name&gt;<span class="w"> </span><span class="se">\</span>
@@ -3460,7 +3460,7 @@ a managed service, and when you want full control of the infrastructure you can 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 12, 2026 20:53:30">December 12, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="January 2, 2027 09:40:34">January 2, 2027</span>
   </span>
 
     

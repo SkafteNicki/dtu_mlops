@@ -881,7 +881,7 @@
   <span class="md-ellipsis">
     
   
-    A4 - Creating good, reproducible skills
+    A2 - Creating good, reproducible skills
   
 
     
@@ -1040,7 +1040,7 @@
   <span class="md-ellipsis">
     
   
-    A2 - Agent safety
+    A3 - Agent safety
   
 
     
@@ -1985,7 +1985,7 @@
   <span class="md-ellipsis">
     
   
-    A9 - Agent observability
+    A4 - Agent observability
   
 
     
@@ -2601,9 +2601,9 @@ focuses on deep learning models.</p>
 <h2 id="software-landscape-for-deep-learning">Software Landscape for Deep Learning</h2>
 <p>Regarding software for Deep Learning, the landscape is currently dominated by three software frameworks (listed in order
 of when they were published):</p>
-<p><a class="glightbox" href="../../figures/tensorflow.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img align="right" alt="Logo" src="../../figures/tensorflow.png" width="120" /></a>
-<a class="glightbox" href="../../figures/pytorch.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img align="right" alt="Logo" src="../../figures/pytorch.png" width="130" /></a>
-<a class="glightbox" href="../../figures/jax.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img align="right" alt="Logo" src="../../figures/jax.png" width="200" /></a></p>
+<p><a class="glightbox" href="../figures/deep_learning_software_tensorflow_logo.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img align="right" alt="Logo" src="../figures/deep_learning_software_tensorflow_logo.png" width="120" /></a>
+<a class="glightbox" href="../figures/deep_learning_software_pytorch_logo.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img align="right" alt="Logo" src="../figures/deep_learning_software_pytorch_logo.png" width="130" /></a>
+<a class="glightbox" href="../figures/deep_learning_software_jax_logo.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img align="right" alt="Logo" src="../figures/deep_learning_software_jax_logo.png" width="200" /></a></p>
 <ul>
 <li>
 <p><a href="https://github.com/tensorflow/tensorflow">TensorFlow</a></p>
@@ -2622,7 +2622,7 @@ improvements over PyTorch and TensorFlow but is still evolving. Given their diff
 <p>This course uses PyTorch due to its intuitive nature and its prevalence in our research. Currently, PyTorch is the
 dominant framework for published models, research papers, and competition winners.</p>
 <figure>
-<p><a class="glightbox" href="../../figures/pytorch_dominates.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../../figures/pytorch_dominates.png" width="800" /></a></p>
+<p><a class="glightbox" href="../figures/deep_learning_software_pytorch_dominates.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/deep_learning_software_pytorch_dominates.png" width="800" /></a></p>
 <figcaption>
 Framework use for generative AI in 2024, from the
 <a href="https://www.linuxfoundation.org/hubfs/LF%20Research/lfr_genai24_111924.pdf?hsLang=en"> Linux Foundation
@@ -2638,7 +2638,7 @@ exercises, we are going to focus on writing code in Python scripts.</p>
 <p>The notebooks contain a lot of explanatory text. The exercises that you are supposed to complete are inlined in the text
 in small "exercise" blocks:</p>
 <figure>
-<p><a class="glightbox" href="../../figures/exercise.PNG" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../../figures/exercise.PNG" width="1000" /></a></p>
+<p><a class="glightbox" href="../figures/deep_learning_software_exercise_format.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/deep_learning_software_exercise_format.png" width="1000" /></a></p>
 </figure>
 <p>For a refresher on deep learning topics, consult the relevant chapters in the
 <a href="https://www.deeplearningbook.org/">deep learning</a> book by Goodfellow, Bengio, and Courville, which is free to read
@@ -2659,7 +2659,7 @@ the CPU only build of PyTorch is around 800 MB on disk. I always recommend going
 <a href="https://pytorch.org/get-started/locally/">homepage</a> and use their selector to get the correct installation command for
 your system.</p>
 <figure>
-<p><a class="glightbox" href="../../figures/install_pytorch.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../../figures/install_pytorch.png" width="800" /></a></p>
+<p><a class="glightbox" href="../figures/deep_learning_software_install_pytorch.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/deep_learning_software_install_pytorch.png" width="800" /></a></p>
 <figcaption>
 <a href="https://pytorch.org/get-started/locally/"> Image credit </a>
 </figcaption>
@@ -3177,7 +3177,7 @@ define a command line interface (CLI), which you can learn more about in
 <p>If you try to execute the above code in VS Code using the debugger (F5) or the build run functionality in the
 upper right corner:</p>
 <p><figure markdown>
-<a class="glightbox" href="../../figures/vs_code_run.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../../figures/vs_code_run.png" width="300" /></a>
+<a class="glightbox" href="../figures/deep_learning_software_vscode_run.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="Image" src="../figures/deep_learning_software_vscode_run.png" width="300" /></a>
 </figure></p>
 <p>you will get an error message saying that you need to select a command to run e.g. <code>main.py</code> either needs the
 <code>train</code> or <code>evaluate</code> command. This can be fixed by adding a <code>launch.json</code> to a specialized <code>.vscode</code> folder in
@@ -3446,7 +3446,7 @@ As the model is simple to run (for now), you should be able to complete the exer
 even if you are only training on CPU. That said, you are allowed to upload your scripts to your own "Google Drive" and
 then you can call your scripts from a Google Colab notebook, which is shown in the image below where all code is
 placed in the <code>fashion_trainer.py</code> script and the Colab notebook is just used to execute it.</p>
-<p><a class="glightbox" href="../../figures/colab.PNG" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="colab" src="../../figures/colab.PNG" /></a></p>
+<p><a class="glightbox" href="../figures/deep_learning_software_colab.png" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="colab" src="../figures/deep_learning_software_colab.png" /></a></p>
 <p>Be sure to have completed the final exercise before the next session, as we will be building on top of the model
 you have created.</p>
 
@@ -3471,7 +3471,7 @@ you have created.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="January 2, 2027 08:18:00">January 2, 2027</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="January 2, 2027 09:40:34">January 2, 2027</span>
   </span>
 
     
