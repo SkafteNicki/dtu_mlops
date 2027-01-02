@@ -714,6 +714,14 @@ beneficial for you to download.
         You are now ready to start developing inside the container. Try opening a terminal and run `python` and
         `import torch` to confirm that everything is working.
 
+!!! tip "Keep your data out of the image"
+
+    Don't copy your data, or the credentials to download it, into an image. The image becomes large and is out of date as
+    soon as the data changes, and everyone who can pull the image can read what is in it, even files that a later layer
+    deletes. Give the data to the container when it runs instead: mount it from your computer with `-v`, as you did
+    above, or let the container fetch it when it starts, for example with `dvc pull`. In the cloud, the container gets its
+    credentials from the service account it runs as, so they never have to be in the image.
+
 ## 🧠 Knowledge check
 
 1. What is the difference between a docker image and a docker container?

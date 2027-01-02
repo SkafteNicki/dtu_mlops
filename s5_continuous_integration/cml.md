@@ -81,6 +81,14 @@ that is continuously updating our data. The second case is connected to staging 
 are going to look at how we can automatically do further processing of our model whenever we push a new model to our
 repository.
 
+!!! note "You need a bucket with your data first"
+
+    The workflow in the first set of exercises runs on GitHub's machines and pulls your data with `dvc`. That only works
+    if your data is in a bucket, not in a folder on your laptop. Come back to these exercises after the module on
+    [using the cloud](../s6_the_cloud/using_the_cloud.md), where you move your data to a bucket. If you have done
+    exercise 9 in the module on [GitHub Actions](github_actions.md), you also already have the secret `GCP_SA_KEY` that
+    the workflow needs.
+
 1. For the first set of exercises, we are going to rely on the `cml` framework by [iterative.ai](https://iterative.ai/),
     which is a framework that is built on top of GitHub actions. The figure below describes the overall process using
     the `cml` framework. It should be clear that it is the very same process that we go through in the other
@@ -122,7 +130,7 @@ repository.
 
     3. Next, we are going to implement a GitHub actions workflow that only activates when we make changes to our data.
         Create a new workflow file (call it `cml_data.yaml`) and make sure it only activates on push/pull-request events
-        when `data/` changes. Relevant
+        when `data/` changes. Remember that git does not track the `data/` folder itself. Relevant
         [documentation](https://docs.github.com/en/actions/using-workflows/workflow-syntax-for-github-actions#onpushpull_requestpull_request_targetpathspaths-ignore)
 
         ??? success "Solution"
@@ -155,9 +163,9 @@ repository.
 
         ??? success "Solution"
 
-            This solution assumes that data is stored in a GCP bucket and that the credentials are stored in a secret
-            called `GCP_SA_KEY`. If this is not the case for you, you need to adjust the workflow accordingly with
-            the correct way to pull the data.
+            This solution assumes that data is stored in a GCP bucket and that the key of a service account that can
+            read the bucket is stored in a secret called `GCP_SA_KEY`. The statistics only need the processed data, so
+            that is all we pull.
 
             ```yaml
             jobs:
@@ -184,26 +192,39 @@ repository.
 
                 - name: Pull data
                   run: |
-                    dvc pull --no-run-cache
+                    uv run dvc pull --no-run-cache data/processed
 
                 - name: Check data statistics
                   run: |
                     uv run python dataset_statistics.py
             ```
 
-    5. Let's make sure that the workflow works as expected for now. Create a new branch and either add or remove a file
-        in the `data/` folder. Then run
+    5. Let's make sure that the workflow works as expected for now. Create a new branch and change the data. For
+        example, take `batch-001` out of the training data again by moving its labels out of `data/raw`, and rerun your
+        data pipeline:
 
         ```bash
-        dvc add data/
-        git add data.dvc
-        git commit -m "Update data"
-        git push
-        dvc push
+        git switch -c smaller-dataset
+        mv data/raw/labels/batch-001 ..
+        uv run invoke preprocess-data
         ```
 
-        to commit the changes to data. Open a pull request with the branch and make sure that the workflow activates
-        and runs as expected.
+        Then run
+
+        ```bash
+        uv run dvc add data/
+        uv run dvc push --no-run-cache
+        git add data.dvc
+        git commit -m "Update data"
+        git push -u origin smaller-dataset
+        ```
+
+        to commit the changes to data. The push takes a few minutes (6 for us), because `dvc` checks all the files in the
+        bucket, also those that did not change. The order matters: `dvc push` to a bucket writes the version of every
+        file it uploads into `data.dvc`, so it has to come before `git add`. The data is then also in the bucket before
+        the workflow looks for it. Open a pull request with the branch and make sure that the workflow activates and
+        runs as expected. The number of training images should have dropped from 2,520 to
+        2,370.
 
     6. Let's now add the `cml` framework such that we can comment the results of the `dataset_statistics` function in
         the pull request automatically. Look at the
@@ -211,20 +232,36 @@ repository.
         need to write the output of the `dataset_statistics` function to a file called `data_statistics.md` and then use
         the `cml comment create` command to create a comment in the pull request with the content of the file.
 
+        Many `cml` examples also show figures in the comment. That no longer works on GitHub, because the server that
+        `cml` uploaded the images to has been shut down (it answers `410 Gone`). Turn the upload off with
+        `--publish=false`, and store the figures as
+        [artifacts](https://docs.github.com/en/actions/tutorials/store-and-share-data) of the workflow run instead.
+
         ??? success "Solution"
 
             ```yaml
+            permissions: # (1)!
+              contents: read
+              pull-requests: write
+
             jobs:
               run_data_checker:
                 runs-on: ubuntu-latest
                 steps:
                 # ...all the previous steps
                 - name: Check data statistics & generate report
+                  env:
+                    RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
                   run: |
                     uv run python dataset_statistics.py > data_statistics.md
-                    echo '![](./rps_images.png "Rock-Paper-Scissors images")' >> data_statistics.md
-                    echo '![](./train_label_distribution.png "Train label distribution")' >> data_statistics.md
-                    echo '![](./test_label_distribution.png "Test label distribution")' >> data_statistics.md
+                    echo "" >> data_statistics.md
+                    echo "See the figures under Artifacts in [this run]($RUN_URL)." >> data_statistics.md
+
+                - name: Store the figures
+                  uses: actions/upload-artifact@v7
+                  with:
+                    name: figures
+                    path: "*.png"
 
                 - name: Setup cml
                   uses: iterative/setup-cml@v2
@@ -233,15 +270,19 @@ repository.
                   env:
                     REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
                   run: |
-                    cml comment create data_statistics.md --watermark-title="Data Checker" # (1)!
+                    cml comment create data_statistics.md --publish=false --watermark-title="Data Checker" # (2)!
             ```
 
-            1. :man_raising_hand: The `--watermark-title` flag is used to mark the comment created by `cml`. This
+            1. :man_raising_hand: In a new repository, the token that GitHub gives to a workflow can only read. These
+                lines give it what it needs here: read the code, and comment on pull requests.
+
+            2. :man_raising_hand: The `--watermark-title` flag is used to mark the comment created by `cml`. This
                 makes it possible to update the same comment in later runs of the workflow instead of creating a new
                 one, e.g. by using the `cml comment update` command.
 
     7. Make sure that the workflow works as expected. You should see a comment created by `github-actions (bot)` like
-        this if you have done everything correctly:
+        this if you have done everything correctly. The screenshot is from before the image server was shut down: your
+        comment has a link to the figures instead of the figures themselves.
 
         <figure markdown>
         ![Image](figures/cml_pr_comment.png){ width="600" }
@@ -251,9 +292,16 @@ repository.
         baseline model on the updated data and checks that the model converges. This is a very common sanity check that
         is done in machine learning pipelines.
 
+    9. When you are done, close the pull request without merging it, and go back to the full dataset:
+
+        ```bash
+        git switch main
+        uv run dvc checkout
+        ```
+
 2. For the second set of exercises, we are going to look at how to automatically run further testing of our models
     whenever we add them to our model registry. For that reason, do not continue with this set of exercises before you
-    have completed the exercises on the model registry in [this module](../s3_reproducibility/logging.md).
+    have completed the exercises on the model registry in [this module](../s4_debugging_and_logging/logging.md).
 
     <figure markdown>
     ![Image](../figures/model_registry.png){ width="600" }
