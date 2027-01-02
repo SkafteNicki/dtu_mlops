@@ -24,7 +24,7 @@ you create a public repository with your code and use git to upload any code cha
 this into your own projects depends, but you are at least expected to be familiar with git+GitHub.
 
 <figure markdown>
-![Image](figures/git.png){ width="400" }
+![Image](figures/git_joke.png){ width="400" }
 <figcaption> <a href="https://xkcd.com/1597/"> Image credit </a> </figcaption>
 </figure>
 
@@ -217,7 +217,7 @@ working together on the same project.
         [the repository belonging to the course](https://github.com/SkafteNicki/dtu_mlops). Now fork the project by
         clicking the *fork* button.
 
-        ![forking](figures/forking.png)
+        ![forking](figures/git_forking.png)
 
         This will create a copy of the repository under your own GitHub account, which you have full writing
         access to. Note that code updates to the original repository do not update the code in your fork.

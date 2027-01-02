@@ -246,7 +246,7 @@ that we may try.
 
 <!-- markdownlint-disable -->
 <figure markdown>
-  ![Image](figures/hydra_config.png){ width="1000" }
+  ![Image](figures/config_files_hydra.png){ width="1000" }
   <figcaption> <a href="https://medium.com/pytorch/hydra-a-fresh-look-at-configuration-for-machine-learning-projects-50583186b710"> Image credit </a> </figcaption>
 </figure>
 <!-- markdownlint-restore -->

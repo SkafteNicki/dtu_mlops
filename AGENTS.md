@@ -27,6 +27,8 @@ root of the repository. This means that:
 - Each session folder also has a subdir called `figures/` for the figures used only in that session. The `figures/` folder
     in the root is only for figures shared between sessions, figures used in `pages/` and site-wide assets such as icons
     and logos. Run `uv run tools/move_figures.py` to list figures in the root folder that should be moved.
+    Name session figures `<module>_<what>.png`, where `<module>` is the page that uses the figure, for example
+    `cloud_setup_billing.png`.
 
 - An additional folder `tools/` contains various utility scripts used for course management and should not be modified
     unless explicitly stated.

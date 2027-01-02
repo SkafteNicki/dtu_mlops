@@ -18,7 +18,7 @@ is the part that will be running our heavy machine learning model. In general di
 is the pattern that is used in [microservice architectures](https://martinfowler.com/articles/microservices.html).
 
 <figure markdown>
-![Image](figures/different_architechtures.png){ width="800" }
+![Image](figures/frontend_architectures.png){ width="800" }
 <figcaption>
 In monolithic applications everything the user may be requesting of our application is handled by a single process/
 container. In microservice architectures the application is split into smaller pieces that can be scaled independently.

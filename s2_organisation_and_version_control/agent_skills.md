@@ -340,7 +340,7 @@ later in the course and can be found on this [website](https://www.hpc.dtu.dk). 
 1. If you intend to use the HPC outside of DTU wifi and have not done so already, install the DTU VPN from this
     [website](https://net.ait.dtu.dk/vpn/)
 
-    ![image](figures/agent_skill_cisco_vpn.png){ align=right width="200"}
+    ![image](figures/agent_skills_cisco_vpn.png){ align=right width="200"}
 
     1. The download will require you to give access to the Cisco app in settings, do so.
 

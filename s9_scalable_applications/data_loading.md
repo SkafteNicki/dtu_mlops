@@ -15,7 +15,7 @@ performance seems to be ever-increasing or at least not reaching a plateau in th
 traditional machine learning.
 
 <figure markdown>
-![Image](figures/ml_data.png){ width="500" }
+![Image](figures/data_loading_performance_vs_data.png){ width="500" }
 <figcaption>
 <a href="https://www.codesofinterest.com/2017/04/how-deep-should-deep-learning-be.html"> Image credit </a>
 </figcaption>
@@ -39,7 +39,7 @@ Before we talk distributed applications it is important to understand the physic
 brain of your computer).
 
 <figure markdown>
-![Image](figures/cpu_layout.png){ width="500" }
+![Image](figures/data_loading_cpu_layout.png){ width="500" }
 </figure>
 
 Most modern CPUs are a single chip that consists of multiple *cores*. Each core can further be divided into *threads*.
@@ -83,7 +83,7 @@ example we request 4) are called *workers*. When the dataloader is created, we c
 all threads have a copy of our dataset definition so each can call the `__getitem__` method.
 
 <figure markdown>
-![Image](figures/cpu_data_loading1.png){ width="500" }
+![Image](figures/data_loading_workers_1.png){ width="500" }
 </figure>
 
 Then comes the actual part where we request a batch of data. Assume that we have a batch size of 8 and we do not do
@@ -91,14 +91,14 @@ any shuffling. In this step, the master thread then distributes the list of requ
 to the four worker threads. With 8 indices and 4 workers, each worker will receive 2 indices.
 
 <figure markdown>
-![Image](figures/cpu_data_loading2.png){ width="500" }
+![Image](figures/data_loading_workers_2.png){ width="500" }
 </figure>
 
 Each worker thread then calls the `__getitem__` method for all the indices it has received. When all processes are done,
 the loaded images get sent back to the master thread and collected into a single structure/tensor.
 
 <figure markdown>
-![Image](figures/cpu_data_loading3.png){ width="500" }
+![Image](figures/data_loading_workers_3.png){ width="500" }
 </figure>
 
 Each arrow corresponds to a communication between two threads, which is not a free operation. In total to get a

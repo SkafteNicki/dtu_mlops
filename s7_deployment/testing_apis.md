@@ -146,7 +146,7 @@ However, the end goal is to test an API you have deployed in the cloud. If you h
 your API then you can get the endpoint by going to the UI and looking at the service details:
 
 <figure markdown>
-![Image](figures/gcp_run_monitoring.png){ width="600" }
+![Image](figures/testing_apis_run_monitoring.png){ width="600" }
 <figcaption> The endpoint can be seen in the top center. It starts with `https://<my-service-name>` and looks either
 like `https://<my-service-name>-<random-string>.a.run.app` or like
 `https://<my-service-name>-<project-number>.<region>.run.app`</figcaption>
@@ -213,7 +213,7 @@ very easy to integrate into your CI/CD pipeline.
     top of this figure.
 
     <figure markdown>
-    ![Image](figures/locust_page.png){ width="600" }
+    ![Image](figures/testing_apis_locust.png){ width="600" }
     </figure>
 
     You can here define the number of users you want to simulate and how many users you want to spawn per second.
