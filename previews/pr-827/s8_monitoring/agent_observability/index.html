@@ -2014,15 +2014,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#an-always-on-agent-optional" class="md-nav__link">
+  <a href="#an-observer-for-a-whole-team-optional" class="md-nav__link">
     <span class="md-ellipsis">
       
-        An always-on agent (optional)
+        An observer for a whole team (optional)
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="An always-on agent (optional)">
+    <nav class="md-nav" aria-label="An observer for a whole team (optional)">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2038,6 +2038,45 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#an-always-on-agent-optional" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        An always-on agent (optional)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="An always-on agent (optional)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#exercises_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ❔ Exercises
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-others-use" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What others use
+      
+    </span>
+  </a>
   
 </li>
       
@@ -2635,15 +2674,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#an-always-on-agent-optional" class="md-nav__link">
+  <a href="#an-observer-for-a-whole-team-optional" class="md-nav__link">
     <span class="md-ellipsis">
       
-        An always-on agent (optional)
+        An observer for a whole team (optional)
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="An always-on agent (optional)">
+    <nav class="md-nav" aria-label="An observer for a whole team (optional)">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2659,6 +2698,45 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#an-always-on-agent-optional" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        An always-on agent (optional)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="An always-on agent (optional)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#exercises_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ❔ Exercises
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-others-use" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What others use
+      
+    </span>
+  </a>
   
 </li>
       
@@ -2718,8 +2796,9 @@ do in that session that took half an hour? In this module, you and your agent bu
 answers these questions from the history your agent already keeps on your machine.</p>
 <p>This module is more open than the others. We show you what our own observer looks like, tell you which questions yours
 has to answer, and give you a way to check its numbers. How you build it is up to you. You end with the observer in a
-repository of your own, with a README that answers the questions about your own usage. Plan about two hours, and another
-hour for the optional last part, where you put an always-on agent on top of it. The module builds on
+repository of your own, with a README that answers the questions about your own usage. Plan about two hours. There are
+two optional parts after that: designing an observer for a whole team, and an always-on agent that looks at the numbers
+for you. The module builds on
 <a href="../monitoring/">System monitoring</a>, and on what
 <a href="../../s1_development_environment/coding_agent/">Set up a coding agent</a> says about tokens and the context window.</p>
 <h2 id="what-your-agent-leaves-behind">What your agent leaves behind</h2>
@@ -2865,7 +2944,7 @@ right, the tokens, input and output of the selected call. </figcaption>
     an existing trace viewer.</p>
 <details class="note">
 <summary>Standards for agent traces</summary>
-<p>OpenTelemetry has <a href="https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-agent-spans/">conventions for generative AI</a>
+<p>OpenTelemetry has <a href="https://github.com/open-telemetry/semantic-conventions-genai">conventions for generative AI</a>
 with names for these spans, such as <code>invoke_agent</code> and <code>execute_tool</code>. They are still in development, but many
 trace viewers understand them. Some harnesses can send telemetry on their own, for example
 <a href="https://code.claude.com/docs/en/monitoring-usage">Claude Code</a>. That only covers sessions from the moment you
@@ -2997,7 +3076,7 @@ function that both use, and look at the code to see that you got it.</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>uv<span class="w"> </span>run<span class="w"> </span>streamlit<span class="w"> </span>run<span class="w"> </span>app.py<span class="w"> </span>--server.address<span class="w"> </span><span class="m">127</span>.0.0.1
 </span></code></pre></div>
 <p>Compare the totals with a tool somebody else wrote. For opencode that is <code>opencode stats --all --json</code>, and
-<a href="https://github.com/ryoppippi/ccusage">ccusage</a> reads the history of most harnesses (<code>npx ccusage@latest</code>). Do they
+<a href="https://github.com/ccusage/ccusage">ccusage</a> reads the history of most harnesses (<code>npx ccusage@latest</code>). Do they
 agree? If not, find out who is right.</p>
 <details class="success">
 <summary>Solution</summary>
@@ -3053,8 +3132,74 @@ yours.</p>
     databases, transcripts or exports of them.</p>
 </li>
 </ol>
+<h2 id="an-observer-for-a-whole-team-optional">An observer for a whole team (optional)</h2>
+<p>Your observer reads the files of one person on one machine. Now imagine a company with 50 developers. They use different
+harnesses, some of them work on several machines, and somebody has to pay the bill. This part is mostly a design
+exercise, so do it with your group, on paper or a whiteboard.</p>
+<h3 id="exercises_3">❔ Exercises</h3>
+<ol>
+<li>
+<p>Design the system that stores and shows the usage of everybody. Draw it from the laptop of a developer to the
+    dashboard, and decide:</p>
+<ul>
+<li><strong>Collecting.</strong> How do the calls get from 50 laptops to you? What happens if a laptop is offline, or if somebody
+    turns the collection off?</li>
+<li><strong>Identity.</strong> How do you know who made a call, on which machine and for which project?</li>
+<li><strong>Storing.</strong> What is one row? What if the same session is sent twice? Use your observer to find out how much
+    history you produce in a week, and calculate what 50 people produce in a year.</li>
+<li><strong>Showing.</strong> What does a developer need to see, and what does the person who pays need to see?</li>
+</ul>
+<details class="success">
+<summary>Solution</summary>
+<p>There is no single right answer, but collecting is the choice that decides most of the others:</p>
+<ul>
+<li><em>A job on each laptop uploads the history files.</em> You get everything, also from before you started. But it
+    has to be installed everywhere, and it breaks when a harness changes its format.</li>
+<li><em>The harness sends telemetry while it runs.</em> There is little to build. But you only get what the harness
+    chooses to send, from the day you turn it on, and a developer may be able to turn it off.</li>
+<li><em>All calls go through a gateway</em>, a server between the harness and the provider. It knows the user from
+    their key, and can stop somebody who spends too much. But it only sees the model calls and not what happens
+    on the laptop, some harnesses can't be sent through it, and if it is down, nobody can work.</li>
+</ul>
+<p>For the rest, a reasonable design is one row per model call and per tool call, with the user, machine, project
+and session on each row, and an id that makes it harmless to receive the same row twice. The totals are small
+and can be kept for years. The prompts and tool outputs are nearly all of the data and nearly all of the risk,
+so store them separately and delete them early, or don't collect them.</p>
+<p>Compare with <a href="https://langfuse.com/self-hosting">how Langfuse is built</a>: new events are first written to
+object storage and put in a queue, a worker moves them to ClickHouse, a database made for analytics, and
+Postgres has things like users and settings. They
+<a href="https://langfuse.com/blog/2026-03-10-simplify-langfuse-for-scale">kept the traces in Postgres as well</a> until
+the end of 2024, so that is a fine place for you to start.</p>
+</details>
+</li>
+<li>
+<p>Decide who can see what. Can your manager read your prompts? Can they see a list of who uses the most tokens? What
+    would you want to be told before the system is turned on, and what would you do differently once it is?</p>
+<details class="success">
+<summary>Solution</summary>
+<p>Usage per person is personal data, and collecting it at work can be a control measure. In Denmark, the
+<a href="https://www.datatilsynet.dk/Media/0/8/Vejledning%20om%20databeskyttelse%20i%20forbindelse%20med%20ans%C3%A6ttelsesforhold.pdf">guidance from Datatilsynet</a>
+(in Danish, section 5) says that employees must be told about a control measure and its purpose in clear
+language, normally no later than when it starts.</p>
+<p>One compromise is that you see your own traces, and everybody else sees totals per team. Claude Code has a
+similar default: its <a href="https://code.claude.com/docs/en/monitoring-usage">telemetry</a> has the tokens and the user,
+but leaves out the prompts unless somebody turns them on. Be careful with lists of who uses the most. Many
+tokens can mean a hard task, a bad habit or an agent that got stuck, and the number doesn't tell you which.</p>
+</details>
+</li>
+<li>
+<p>Try the smallest version of it: add a <code>user</code> to everything your observer stores, and load the made-up opencode
+    history as one user and the Claude Code history as another. Then load both of them once more. The numbers of each
+    user should still pass <code>check_observer.py</code>, also after the second time.</p>
+<details class="success">
+<summary>Solution</summary>
+<p>If the numbers doubled, your rows have no fixed identity. Both harnesses give each model call an id, so use the
+user and that id together as the primary key, and replace the row if it is already there.</p>
+</details>
+</li>
+</ol>
 <h2 id="an-always-on-agent-optional">An always-on agent (optional)</h2>
-<p>An observer only helps when you look at it. In this last part, you let an agent look at it for you: a job that runs on a
+<p>An observer only helps when you look at it. In this part, you let an agent look at it for you: a job that runs on a
 schedule, and opens a GitHub issue when something needs your attention. It reports, and it does not fix anything.</p>
 <div class="admonition warning">
 <p class="admonition-title">This agent runs without you</p>
@@ -3072,7 +3217,7 @@ is turning the numbers into something you understand in half a minute:</p>
     O --&gt;|yes| N
     O --&gt;|no| A[Agent writes the text&lt;br/&gt;no tools, time limit]
     A --&gt; I[Script opens the issue]</code></pre>
-<h3 id="exercises_3">❔ Exercises</h3>
+<h3 id="exercises_4">❔ Exercises</h3>
 <ol>
 <li>
 <p>Choose a signal and write a check for it that prints JSON. It can be the drift of your model, which Prometheus
@@ -3291,6 +3436,52 @@ at 8:00 does not run the job.</p>
 <p>Open your observer the next day, and find the sessions of the always-on agent. What does it cost you per month?</p>
 </li>
 </ol>
+<h2 id="what-others-use">What others use</h2>
+<p>You built an observer to learn what is in the data. At work, you would more likely use one of the packages that
+exist for it. In a <a href="https://www.langchain.com/2026-state-of-agent-engineering">survey by LangChain</a> from the end of
+2025, 89% of 1,340 respondents had some form of observability for the agents they build, and 62% could look at single
+steps and tool calls. LangChain sells such a tool and anybody could answer, so don't read too much into the exact
+numbers. These are good places to start:</p>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Examples</th>
+<th>What you get</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Trace platform</td>
+<td><a href="https://langfuse.com/resources/engineering/coding-agent-tracing">Langfuse</a>, <a href="https://mlflow.org/docs/latest/genai/tracing/">MLflow</a>, <a href="https://arize.com/docs/phoenix">Phoenix</a></td>
+<td>Stores traces and shows them with tokens, cost and users. All three can run on your own server and can trace coding agents, for example with the <a href="https://langfuse.com/integrations/developer-tools/opencode">Langfuse plugin for opencode</a></td>
+</tr>
+<tr>
+<td>Gateway</td>
+<td><a href="https://docs.litellm.ai/docs/proxy/cost_tracking">LiteLLM</a></td>
+<td>One address for many providers, with a key, a budget and the spending for each user or team</td>
+</tr>
+<tr>
+<td>The monitoring you already have</td>
+<td><a href="https://code.claude.com/docs/en/monitoring-usage">Claude Code telemetry</a>, <a href="https://grafana.com/docs/grafana-cloud/monitor-infrastructure/integrations/integration-reference/integration-claude-code/">Grafana Cloud</a></td>
+<td>The harness sends its usage with OpenTelemetry to Prometheus and Grafana, like any other service</td>
+</tr>
+<tr>
+<td>Local tool</td>
+<td><a href="https://github.com/ccusage/ccusage">ccusage</a></td>
+<td>Totals from the history on your own machine, without a server</td>
+</tr>
+</tbody>
+</table>
+<p>The same packages are used for the agents and LLM applications you build yourself, where the traces come from your own
+users. Before you connect one to your harness, check where it sends your prompts.</p>
+<p>If you want to read more:</p>
+<ul>
+<li><a href="https://www.langchain.com/blog/how-we-made-coding-agent-spend-predictable">How LangChain made coding agent spend predictable</a>
+    is about a company that did the exercise above for its own developers, including what did not work.</li>
+<li><a href="https://arxiv.org/abs/2411.05285">AgentOps: Enabling Observability of LLM Agents</a> goes through the existing tools and
+    lists what should be traced over the lifetime of an agent.</li>
+</ul>
 <h2 id="knowledge-check">🧠 Knowledge check</h2>
 <ol>
 <li>
@@ -3346,9 +3537,8 @@ looking up a session that you remember.</p>
 </li>
 </ol>
 <p>This ends the module on agent observability. You have treated your agent like any other system in production: you
-collected what it does, checked the numbers, and looked at single traces to understand them. The same approach works for
-an agent your whole team uses, with one difference: a trace then shows how a colleague works, so agree on what you
-collect and who can see it before you start.</p>
+collected what it does, checked the numbers, and looked at single traces to understand them. Whether you keep your own
+observer or move to one of the packages above, you now know what the numbers mean and how to check them.</p>
 
 
 
@@ -3371,7 +3561,7 @@ collect and who can see it before you start.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="January 2, 2027 09:48:04">January 2, 2027</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="January 2, 2027 09:56:53">January 2, 2027</span>
   </span>
 
     
