@@ -3962,10 +3962,8 @@ example assumes that two models called <code>model_a.onnx</code> and <code>model
 </li>
 <li>
 <p>Similar to deploying a FastAPI application to the cloud, deploying a <code>Ray Serve</code> application to the cloud
-    often requires you to first containerize the application.</p>
-<ol>
-<li>
-<p>Take any service from the previous exercises and try to containerize it by writing a <code>dockerfile</code>.</p>
+    often requires you to first containerize the application. Take any service from the previous exercises and try to
+    containerize it by writing a <code>dockerfile</code>.</p>
 <details class="success">
 <summary>Solution</summary>
 <p>The following <code>dockerfile</code> can be used to containerize the very first service we implemented in this set of
@@ -3993,30 +3991,92 @@ tested with the client from the previous exercises.</p>
 </details>
 </li>
 <li>
-<p>Deploy the container to Google Cloud Run and test that it works.</p>
+<p>Finally, let's deploy the container to the cloud. We use a virtual machine instead of Cloud Run, because Cloud Run
+    does its own scaling by starting more containers, whereas we want to see <code>Ray Serve</code> scale the number of replicas.</p>
+<ol>
+<li>
+<p>Add autoscaling with at most 2 replicas to your service, as in the exercise on replicas, and rebuild the
+    container. Then push it to the Artifact Registry, as you did in the
+    <a href="../../s6_the_cloud/using_the_cloud/">module on using the cloud</a>.</p>
 <details class="success">
 <summary>Solution</summary>
-<p>The following command can be used to deploy the container to Google Cloud Run. We assume that you have
-already built the container and called it <code>rayserve_service:latest</code></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-37-1"><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a>docker<span class="w"> </span>tag<span class="w"> </span>rayserve_service:latest<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-37-2"><a id="__codelineno-37-2" name="__codelineno-37-2" href="#__codelineno-37-2"></a><span class="w">    </span>&lt;region&gt;-docker.pkg.dev/&lt;project-id&gt;/&lt;repository-name&gt;/rayserve_service:latest
-</span><span id="__span-37-3"><a id="__codelineno-37-3" name="__codelineno-37-3" href="#__codelineno-37-3"></a>docker<span class="w"> </span>push<span class="w"> </span>&lt;region&gt;-docker.pkg.dev/&lt;project-id&gt;/&lt;repository-name&gt;/rayserve_service:latest
-</span><span id="__span-37-4"><a id="__codelineno-37-4" name="__codelineno-37-4" href="#__codelineno-37-4"></a>gcloud<span class="w"> </span>run<span class="w"> </span>deploy<span class="w"> </span>rayserve-service<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-37-5"><a id="__codelineno-37-5" name="__codelineno-37-5" href="#__codelineno-37-5"></a><span class="w">    </span>--image<span class="o">=</span>&lt;region&gt;-docker.pkg.dev/&lt;project-id&gt;/&lt;repository-name&gt;/rayserve_service:latest<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-37-6"><a id="__codelineno-37-6" name="__codelineno-37-6" href="#__codelineno-37-6"></a><span class="w">    </span>--platform<span class="w"> </span>managed<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-37-7"><a id="__codelineno-37-7" name="__codelineno-37-7" href="#__codelineno-37-7"></a><span class="w">    </span>--port<span class="w"> </span><span class="m">8010</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-37-8"><a id="__codelineno-37-8" name="__codelineno-37-8" href="#__codelineno-37-8"></a><span class="w">    </span>--memory<span class="w"> </span>4Gi<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-37-9"><a id="__codelineno-37-9" name="__codelineno-37-9" href="#__codelineno-37-9"></a><span class="w">    </span>--execution-environment<span class="w"> </span>gen2<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-37-10"><a id="__codelineno-37-10" name="__codelineno-37-10" href="#__codelineno-37-10"></a><span class="w">    </span>--no-cpu-throttling
+<p>Change the decorator in <code>rayserve_service.py</code> to</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-37-1"><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a><span class="nd">@serve</span><span class="o">.</span><span class="n">deployment</span><span class="p">(</span><span class="n">autoscaling_config</span><span class="o">=</span><span class="p">{</span><span class="s2">"min_replicas"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"max_replicas"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"upscale_delay_s"</span><span class="p">:</span> <span class="mi">5</span><span class="p">})</span>
 </span></code></pre></div>
-<p>where <code>&lt;project-id&gt;</code> should be replaced with the id of the project you are deploying to. The last three
-flags are there because of <code>Ray</code>: it needs more than the default 512 MiB of memory, it cannot start in the
-default execution environment, and it has background processes that stop working if the CPU is throttled
-between requests. The service should now be available at the URL that is printed in the terminal, but the
-first requests may return a 404 error for around 30 seconds while the application is starting.</p>
+<p>and then build and push the container:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-38-1"><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a>docker<span class="w"> </span>build<span class="w"> </span>.<span class="w"> </span>-t<span class="w"> </span>rayserve_service:latest<span class="w"> </span>-f<span class="w"> </span>rayserve_service.dockerfile
+</span><span id="__span-38-2"><a id="__codelineno-38-2" name="__codelineno-38-2" href="#__codelineno-38-2"></a>docker<span class="w"> </span>tag<span class="w"> </span>rayserve_service:latest<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-38-3"><a id="__codelineno-38-3" name="__codelineno-38-3" href="#__codelineno-38-3"></a><span class="w">    </span>&lt;region&gt;-docker.pkg.dev/&lt;project-id&gt;/&lt;registry-name&gt;/rayserve_service:latest
+</span><span id="__span-38-4"><a id="__codelineno-38-4" name="__codelineno-38-4" href="#__codelineno-38-4"></a>docker<span class="w"> </span>push<span class="w"> </span>&lt;region&gt;-docker.pkg.dev/&lt;project-id&gt;/&lt;registry-name&gt;/rayserve_service:latest
+</span></code></pre></div>
+</details>
+</li>
+<li>
+<p>Create a virtual machine that runs the container when it starts. Use the machine type <code>e2-medium</code>, because the
+    2 GB of memory in an <code>e2-small</code> is too tight for <code>Ray</code>. You also need a firewall rule that opens port 8010,
+    because only a few ports, such as the one for SSH, are open by default.</p>
+<details class="success">
+<summary>Solution</summary>
+<p>We use the Container-Optimized OS from Google, which comes with Docker installed. The following startup
+script gives Docker access to the Artifact Registry and starts the container:</p>
+<div class="language-bash highlight"><span class="filename">startup.sh</span><pre><span></span><code><span id="__span-39-1"><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a><span class="ch">#!/bin/bash</span>
+</span><span id="__span-39-2"><a id="__codelineno-39-2" name="__codelineno-39-2" href="#__codelineno-39-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">HOME</span><span class="o">=</span>/home/rayserve<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span><span class="nv">$HOME</span>
+</span><span id="__span-39-3"><a id="__codelineno-39-3" name="__codelineno-39-3" href="#__codelineno-39-3"></a>docker-credential-gcr<span class="w"> </span>configure-docker<span class="w"> </span>--registries<span class="o">=</span>&lt;region&gt;-docker.pkg.dev
+</span><span id="__span-39-4"><a id="__codelineno-39-4" name="__codelineno-39-4" href="#__codelineno-39-4"></a>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--name<span class="w"> </span>rayserve<span class="w"> </span>-p<span class="w"> </span><span class="m">8010</span>:8010<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-39-5"><a id="__codelineno-39-5" name="__codelineno-39-5" href="#__codelineno-39-5"></a><span class="w">    </span>&lt;region&gt;-docker.pkg.dev/&lt;project-id&gt;/&lt;registry-name&gt;/rayserve_service:latest
+</span></code></pre></div>
+<p>The firewall rule and the virtual machine are then created with:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-40-1"><a id="__codelineno-40-1" name="__codelineno-40-1" href="#__codelineno-40-1"></a>gcloud<span class="w"> </span>compute<span class="w"> </span>firewall-rules<span class="w"> </span>create<span class="w"> </span>rayserve-8010<span class="w"> </span>--allow<span class="w"> </span>tcp:8010<span class="w"> </span>--target-tags<span class="w"> </span>rayserve
+</span><span id="__span-40-2"><a id="__codelineno-40-2" name="__codelineno-40-2" href="#__codelineno-40-2"></a>gcloud<span class="w"> </span>compute<span class="w"> </span>instances<span class="w"> </span>create<span class="w"> </span>rayserve-demo<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-40-3"><a id="__codelineno-40-3" name="__codelineno-40-3" href="#__codelineno-40-3"></a><span class="w">    </span>--zone<span class="o">=</span>europe-west1-b<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-40-4"><a id="__codelineno-40-4" name="__codelineno-40-4" href="#__codelineno-40-4"></a><span class="w">    </span>--machine-type<span class="o">=</span>e2-medium<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-40-5"><a id="__codelineno-40-5" name="__codelineno-40-5" href="#__codelineno-40-5"></a><span class="w">    </span>--image-family<span class="o">=</span>cos-stable<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-40-6"><a id="__codelineno-40-6" name="__codelineno-40-6" href="#__codelineno-40-6"></a><span class="w">    </span>--image-project<span class="o">=</span>cos-cloud<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-40-7"><a id="__codelineno-40-7" name="__codelineno-40-7" href="#__codelineno-40-7"></a><span class="w">    </span>--tags<span class="o">=</span>rayserve<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-40-8"><a id="__codelineno-40-8" name="__codelineno-40-8" href="#__codelineno-40-8"></a><span class="w">    </span>--metadata-from-file<span class="o">=</span>startup-script<span class="o">=</span>startup.sh
+</span></code></pre></div>
+<p>If the virtual machine is not allowed to pull the container, its service account is missing the
+<code>roles/artifactregistry.reader</code> role.</p>
+</details>
+</li>
+<li>
+<p>Replace <code>localhost</code> in your client with the external IP of the virtual machine, which is printed when it is
+    created, and check that you get a prediction. It takes a minute or two before the service is ready.</p>
+</li>
+<li>
+<p>Use <code>locust</code> to send a burst of requests to the service. While it is running, log in to the virtual machine and
+    use <code>serve status</code> to check that a second replica is started.</p>
+<details class="success">
+<summary>Solution</summary>
+<p>Start the burst from your own computer:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-41-1"><a id="__codelineno-41-1" name="__codelineno-41-1" href="#__codelineno-41-1"></a>locust<span class="w"> </span>-f<span class="w"> </span>locustfile_rayserve.py<span class="w"> </span>--host<span class="w"> </span>http://&lt;external-ip&gt;:8010<span class="w"> </span>--headless<span class="w"> </span>-u<span class="w"> </span><span class="m">20</span><span class="w"> </span>-r<span class="w"> </span><span class="m">10</span><span class="w"> </span>-t<span class="w"> </span>60s
+</span></code></pre></div>
+<p>and run the following command in another terminal a few times while it is running:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-42-1"><a id="__codelineno-42-1" name="__codelineno-42-1" href="#__codelineno-42-1"></a>gcloud<span class="w"> </span>compute<span class="w"> </span>ssh<span class="w"> </span>rayserve-demo<span class="w"> </span>--zone<span class="o">=</span>europe-west1-b<span class="w"> </span>--command<span class="o">=</span><span class="s2">"docker exec rayserve serve status"</span>
+</span></code></pre></div>
+<p>Under <code>replica_states</code> you should see <code>RUNNING: 1</code> change to <code>RUNNING: 2</code> after 10-20 seconds. There is no
+room for more replicas, because each of them reserves one CPU core and the machine only has two.</p>
+</details>
+</li>
+<li>
+<p>Delete the virtual machine and the firewall rule again. The virtual machine costs around 0.04 USD per hour for
+    as long as it is running, and the firewall rule leaves the port open to the whole internet.</p>
+<details class="success">
+<summary>Solution</summary>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-43-1"><a id="__codelineno-43-1" name="__codelineno-43-1" href="#__codelineno-43-1"></a>gcloud<span class="w"> </span>compute<span class="w"> </span>instances<span class="w"> </span>delete<span class="w"> </span>rayserve-demo<span class="w"> </span>--zone<span class="o">=</span>europe-west1-b
+</span><span id="__span-43-2"><a id="__codelineno-43-2" name="__codelineno-43-2" href="#__codelineno-43-2"></a>gcloud<span class="w"> </span>compute<span class="w"> </span>firewall-rules<span class="w"> </span>delete<span class="w"> </span>rayserve-8010
+</span></code></pre></div>
 </details>
 </li>
 </ol>
+<div class="admonition info">
+<p class="admonition-title">Scaling beyond a single machine</p>
+<p>On a single virtual machine, the number of replicas is limited by the size of the machine. <code>Ray</code> can also run on
+multiple machines, either by using
+<a href="https://docs.ray.io/en/latest/cluster/vms/getting-started.html"><code>ray up</code></a> to start a cluster of virtual
+machines, or by using <a href="https://docs.ray.io/en/latest/cluster/kubernetes/index.html">KubeRay</a> to run on
+Kubernetes.</p>
+</div>
 </li>
 </ol>
 <p>This completes the exercises on the <code>Ray Serve</code> framework. Two things we did not cover are task queues, for use cases
@@ -4031,16 +4091,16 @@ latter, have a look at the W&amp;B Registry from the <a href="../../s4_debugging
 <summary>Solution</summary>
 <p>It is possible to export a <code>scikit-learn</code> model to ONNX using the <code>sklearn-onnx</code> package. The following code
 snippet shows how to export a <code>scikit-learn</code> model to ONNX.</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-38-1"><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-</span><span id="__span-38-2"><a id="__codelineno-38-2" name="__codelineno-38-2" href="#__codelineno-38-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.ensemble</span><span class="w"> </span><span class="kn">import</span> <span class="n">RandomForestClassifier</span>
-</span><span id="__span-38-3"><a id="__codelineno-38-3" name="__codelineno-38-3" href="#__codelineno-38-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">skl2onnx</span><span class="w"> </span><span class="kn">import</span> <span class="n">to_onnx</span>
-</span><span id="__span-38-4"><a id="__codelineno-38-4" name="__codelineno-38-4" href="#__codelineno-38-4"></a>
-</span><span id="__span-38-5"><a id="__codelineno-38-5" name="__codelineno-38-5" href="#__codelineno-38-5"></a><span class="n">model</span> <span class="o">=</span> <span class="n">RandomForestClassifier</span><span class="p">(</span><span class="n">n_estimators</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-</span><span id="__span-38-6"><a id="__codelineno-38-6" name="__codelineno-38-6" href="#__codelineno-38-6"></a><span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">20</span><span class="p">))</span>
-</span><span id="__span-38-7"><a id="__codelineno-38-7" name="__codelineno-38-7" href="#__codelineno-38-7"></a>
-</span><span id="__span-38-8"><a id="__codelineno-38-8" name="__codelineno-38-8" href="#__codelineno-38-8"></a><span class="n">onx</span> <span class="o">=</span> <span class="n">to_onnx</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">))</span>
-</span><span id="__span-38-9"><a id="__codelineno-38-9" name="__codelineno-38-9" href="#__codelineno-38-9"></a><span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"model.onnx"</span><span class="p">,</span> <span class="s2">"wb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-</span><span id="__span-38-10"><a id="__codelineno-38-10" name="__codelineno-38-10" href="#__codelineno-38-10"></a>    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">onx</span><span class="o">.</span><span class="n">SerializeToString</span><span class="p">())</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-44-1"><a id="__codelineno-44-1" name="__codelineno-44-1" href="#__codelineno-44-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+</span><span id="__span-44-2"><a id="__codelineno-44-2" name="__codelineno-44-2" href="#__codelineno-44-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.ensemble</span><span class="w"> </span><span class="kn">import</span> <span class="n">RandomForestClassifier</span>
+</span><span id="__span-44-3"><a id="__codelineno-44-3" name="__codelineno-44-3" href="#__codelineno-44-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">skl2onnx</span><span class="w"> </span><span class="kn">import</span> <span class="n">to_onnx</span>
+</span><span id="__span-44-4"><a id="__codelineno-44-4" name="__codelineno-44-4" href="#__codelineno-44-4"></a>
+</span><span id="__span-44-5"><a id="__codelineno-44-5" name="__codelineno-44-5" href="#__codelineno-44-5"></a><span class="n">model</span> <span class="o">=</span> <span class="n">RandomForestClassifier</span><span class="p">(</span><span class="n">n_estimators</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+</span><span id="__span-44-6"><a id="__codelineno-44-6" name="__codelineno-44-6" href="#__codelineno-44-6"></a><span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">20</span><span class="p">))</span>
+</span><span id="__span-44-7"><a id="__codelineno-44-7" name="__codelineno-44-7" href="#__codelineno-44-7"></a>
+</span><span id="__span-44-8"><a id="__codelineno-44-8" name="__codelineno-44-8" href="#__codelineno-44-8"></a><span class="n">onx</span> <span class="o">=</span> <span class="n">to_onnx</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">))</span>
+</span><span id="__span-44-9"><a id="__codelineno-44-9" name="__codelineno-44-9" href="#__codelineno-44-9"></a><span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"model.onnx"</span><span class="p">,</span> <span class="s2">"wb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+</span><span id="__span-44-10"><a id="__codelineno-44-10" name="__codelineno-44-10" href="#__codelineno-44-10"></a>    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">onx</span><span class="o">.</span><span class="n">SerializeToString</span><span class="p">())</span>
 </span></code></pre></div>
 <p>The method that is exported when you export a <code>scikit-learn</code> model to ONNX is the <code>predict</code> method.</p>
 </details>
@@ -4094,7 +4154,7 @@ model, you try out a few different frameworks and see which one fits your use ca
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="January 2, 2027 09:52:24">January 2, 2027</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="January 2, 2027 10:05:01">January 2, 2027</span>
   </span>
 
     
