@@ -130,12 +130,12 @@ nav:
     - M7 - Data version control: s2_organisation_and_version_control/dvc.md
     - O1 - Good coding practice: s2_organisation_and_version_control/good_coding_practice.md
     - O2 - Command Line Interfaces: s2_organisation_and_version_control/cli.md
-    - A4 - Creating good, reproducible skills: s2_organisation_and_version_control/agent_skills.md
+    - A2 - Creating good, reproducible skills: s2_organisation_and_version_control/agent_skills.md
   - S3 - Reproducibility ♻️:
     - s3_reproducibility/README.md
     - M8 - Docker: s3_reproducibility/docker.md
     - O3 - Config Files: s3_reproducibility/config_files.md
-    - A2 - Agent safety: s3_reproducibility/agent_safety.md
+    - A3 - Agent safety: s3_reproducibility/agent_safety.md
   - S4 - Debugging, Profiling and Logging ⏱️:
     - s4_debugging_and_logging/README.md
     - O4 - Debugging: s4_debugging_and_logging/debugging.md
@@ -165,6 +165,7 @@ nav:
     - M19 - Data Drifting: s8_monitoring/data_drifting.md
     - M20 - Closing the Loop: s8_monitoring/closing_the_loop.md
     - O10 - Deployment testing: s8_monitoring/deployment_testing.md
+    - A4 - Agent observability: s8_monitoring/agent_observability.md
   - S9 - Scalable applications ⚖️:
     - s9_scalable_applications/README.md
     - M21 - Distributed Data Loading: s9_scalable_applications/data_loading.md
