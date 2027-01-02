@@ -3172,7 +3172,9 @@ your course folder (see the <a href="../before/">recommended folder structure</a
 subfolders. Sessions started anywhere outside your course folder are never included, and with <code>--exclude dtu_mlops</code>
 neither are sessions started inside the course repository. Each session is tagged with the subfolder it was started in,
 so always start your coding agent from the folder of the task that you are working on, e.g.
-<code>cd &lt;02476_XXX&gt;/exercises/exercise_s2_m1</code> before running <code>claude</code> or <code>codex</code>.</p>
+<code>cd &lt;02476_XXX&gt;/exercises/exercise_s2_m1</code> before running <code>claude</code> or <code>codex</code>. If you use
+<a href="https://github.com/pingdotgg/t3code">T3 Code</a>, its threads are included as well. Sessions that ran in a git worktree
+outside your course folder count as sessions of the repository that the worktree belongs to.</p>
 <ol>
 <li>
 <p>Make sure that you have <a href="https://docs.astral.sh/uv/">uv</a> installed and either <a href="https://nodejs.org/">Node.js</a> (which
@@ -3215,12 +3217,43 @@ script refuses to run from your home folder, because that would include all your
 <p>Upload <code>agent-data.zip</code> to the coding agent traces assignment on DTU Learn before the deadline of the exam report.</p>
 </li>
 </ol>
+<p>As an alternative, for example if the script fails or does not support the coding agent you are using, you can ask your
+own coding agent to collect the traces. Replace everything in <code>&lt;...&gt;</code> before you send the prompt, and look through the
+zip file before you upload it, because your agent may make mistakes.</p>
+<details class="example">
+<summary>A prompt to start from</summary>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Create a zip file called agent-data.zip with the traces of my coding agents from the course folder
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>&lt;path to my course folder&gt;. I am using &lt;e.g. Claude Code and Mistral Vibe&gt; on &lt;Linux, macOS or Windows&gt;, and I run
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>them through &lt;the terminal, VS Code, T3 Code, ...&gt;.
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>The result should be similar to what this script produces. Read it first to learn the format:
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>https://github.com/SkafteNicki/dtu_mlops/blob/main/reports/export_agent_data.py
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>If the script works for some of my agents, run it and only collect the remaining agents yourself.
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>&lt;The script failed with this error: ...&gt;
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>Rules:
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>- Find out where each agent stores its sessions on this machine. Only read these files, never change or delete them.
+</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>- Only include sessions that were started in my course folder or its subfolders, or in a git worktree of a
+</span><span id="__span-3-13"><a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>  repository in there. Leave out sessions from the subfolder dtu_mlops and everything else on my machine.
+</span><span id="__span-3-14"><a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>- Include the full conversations: my prompts, the answers, the tool calls and their results, with timestamps and
+</span><span id="__span-3-15"><a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>  model names. Also include the token usage per session if the agent stores it.
+</span><span id="__span-3-16"><a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>- Use the same files as the script: manifest.json, sessions.jsonl, usage.jsonl and traces/messages.jsonl. Write in
+</span><span id="__span-3-17"><a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>  manifest.json that the export was made without the script, and which agents it covers.
+</span><span id="__span-3-18"><a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>- Before you create the zip file, replace API keys, tokens, passwords, emails, my name, my username and absolute
+</span><span id="__span-3-19"><a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>  paths with placeholders such as [SECRET] and [EMAIL]. Then search the files again to check that nothing is left.
+</span><span id="__span-3-20"><a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>- Do not make anything up. If something is missing or cannot be read, leave it out and tell me.
+</span><span id="__span-3-21"><a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>- Do not upload or send the files anywhere. I will check the zip file and hand it in myself.
+</span><span id="__span-3-22"><a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>
+</span><span id="__span-3-23"><a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>When you are done, show me the number of sessions per agent and folder, and what you could not include.
+</span></code></pre></div>
+</details>
 <div class="admonition info">
 <p class="admonition-title">What about my privacy?</p>
 <p>The zip file does not contain your name, username, email or git identity. We know who handed it in from DTU Learn.
 Before anything is written to the zip file, the conversations are run through the redaction of <code>coding-agent-traces</code>,
 which replaces secrets (API keys, tokens etc.), emails, usernames and absolute paths with placeholders. The redaction
-is best-effort, so please never paste passwords or other secrets into your coding agent.</p>
+is best-effort, so please never paste passwords or other secrets into your coding agent. If you let your
+own coding agent create the zip file, this redaction is not applied automatically, so check the files yourself.</p>
 </div>
 
 
@@ -3244,7 +3277,7 @@ is best-effort, so please never paste passwords or other secrets into your codin
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="January 2, 2027 10:14:42">January 2, 2027</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="January 2, 2027 11:34:52">January 2, 2027</span>
   </span>
 
     
