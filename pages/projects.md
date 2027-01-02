@@ -355,9 +355,42 @@ outside your course folder count as sessions of the repository that the worktree
 
 4. Upload `agent-data.zip` to the coding agent traces assignment on DTU Learn before the deadline of the exam report.
 
+As an alternative, for example if the script fails or does not support the coding agent you are using, you can ask your
+own coding agent to collect the traces. Replace everything in `<...>` before you send the prompt, and look through the
+zip file before you upload it, because your agent may make mistakes.
+
+??? example "A prompt to start from"
+
+    ```text
+    Create a zip file called agent-data.zip with the traces of my coding agents from the course folder
+    <path to my course folder>. I am using <e.g. Claude Code and Mistral Vibe> on <Linux, macOS or Windows>, and I run
+    them through <the terminal, VS Code, T3 Code, ...>.
+
+    The result should be similar to what this script produces. Read it first to learn the format:
+    https://github.com/SkafteNicki/dtu_mlops/blob/main/reports/export_agent_data.py
+    If the script works for some of my agents, run it and only collect the remaining agents yourself.
+    <The script failed with this error: ...>
+
+    Rules:
+    - Find out where each agent stores its sessions on this machine. Only read these files, never change or delete them.
+    - Only include sessions that were started in my course folder or its subfolders, or in a git worktree of a
+      repository in there. Leave out sessions from the subfolder dtu_mlops and everything else on my machine.
+    - Include the full conversations: my prompts, the answers, the tool calls and their results, with timestamps and
+      model names. Also include the token usage per session if the agent stores it.
+    - Use the same files as the script: manifest.json, sessions.jsonl, usage.jsonl and traces/messages.jsonl. Write in
+      manifest.json that the export was made without the script, and which agents it covers.
+    - Before you create the zip file, replace API keys, tokens, passwords, emails, my name, my username and absolute
+      paths with placeholders such as [SECRET] and [EMAIL]. Then search the files again to check that nothing is left.
+    - Do not make anything up. If something is missing or cannot be read, leave it out and tell me.
+    - Do not upload or send the files anywhere. I will check the zip file and hand it in myself.
+
+    When you are done, show me the number of sessions per agent and folder, and what you could not include.
+    ```
+
 !!! info "What about my privacy?"
 
     The zip file does not contain your name, username, email or git identity. We know who handed it in from DTU Learn.
     Before anything is written to the zip file, the conversations are run through the redaction of `coding-agent-traces`,
     which replaces secrets (API keys, tokens etc.), emails, usernames and absolute paths with placeholders. The redaction
-    is best-effort, so please never paste passwords or other secrets into your coding agent.
+    is best-effort, so please never paste passwords or other secrets into your coding agent. If you let your
+    own coding agent create the zip file, this redaction is not applied automatically, so check the files yourself.
