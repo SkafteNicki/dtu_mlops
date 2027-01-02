@@ -34,6 +34,7 @@ repos:
     hooks:
       - id: markdownlint
         args: ["-c", ".github/markdownlint.json"]
+        exclude: ^slides/.+/
 
   - repo: https://github.com/crate-ci/typos
     rev: v1.53.0
@@ -50,3 +51,11 @@ repos:
     rev: 'v0.27'
     hooks:
       - id: validate-pyproject
+
+  - repo: local
+    hooks:
+      - id: check-decks
+        name: check slide decks
+        entry: python slides/scripts/check_decks.py
+        language: python
+        files: ^slides/.+/.+\.(md|vue)$

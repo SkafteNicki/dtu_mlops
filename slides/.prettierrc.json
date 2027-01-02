@@ -1,0 +1,11 @@
+{
+  "printWidth": 120,
+  "proseWrap": "preserve",
+  "embeddedLanguageFormatting": "off",
+  "overrides": [
+    {
+      "files": ["*/slides.md"],
+      "options": { "parser": "slidev", "plugins": ["prettier-plugin-slidev"] }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Monitoring
 
-[Slides](../slides/day11_monitoring.pdf){ .md-button }
+[Slides](https://skaftenicki.github.io/dtu_mlops/slides/monitoring/){ .md-button }
 
 <div class="grid cards" markdown>
 

@@ -1,6 +1,6 @@
 # Cloud computing
 
-[Slides](../slides/day7_cloud.pdf){ .md-button }
+[Slides](https://skaftenicki.github.io/dtu_mlops/slides/cloud/){ .md-button }
 
 <div class="grid cards" markdown>
 

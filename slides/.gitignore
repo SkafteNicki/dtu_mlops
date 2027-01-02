@@ -1,0 +1,7 @@
+node_modules/
+dist/
+slides-export*
+.scaffold/
+.render/
+.vite/
+components.d.ts

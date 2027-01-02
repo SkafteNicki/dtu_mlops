@@ -1,6 +1,6 @@
 # Continuous Integration
 
-[Slides](../slides/day6_continuous_integration.pdf){ .md-button }
+[Slides](https://skaftenicki.github.io/dtu_mlops/slides/continuous_integration/){ .md-button }
 
 <div class="grid cards" markdown>
 
