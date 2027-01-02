@@ -3351,7 +3351,7 @@ returns the current Python interpreter, but it works for all operating systems. 
 <li>
 <p>Assuming you have completed the exercises on using <a href="../dvc/">dvc</a> for version control of data, let's also try to add
     a task that simplifies the process of adding new data. This is the list of commands that need to be run to add new
-    data to a dvc repository: <code>dvc add</code>, <code>git add</code>, <code>git commit</code>, <code>git push</code>, <code>dvc push</code>. Try to implement a task
+    data to a dvc repository: <code>dvc add</code>, <code>git add</code>, <code>git commit</code>, <code>dvc push</code>, <code>git push</code>. Try to implement a task
     that simplifies this process. It needs to take two arguments for defining the folder to add and the commit message.</p>
 <details class="success">
 <summary>Solution</summary>
@@ -3359,13 +3359,14 @@ returns the current Python interpreter, but it works for all operating systems. 
 </span><span id="__span-26-2"><a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a><span class="k">def</span><span class="w"> </span><span class="nf">dvc</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">folder</span><span class="o">=</span><span class="s2">"data"</span><span class="p">,</span> <span class="n">message</span><span class="o">=</span><span class="s2">"Add new data"</span><span class="p">):</span>
 </span><span id="__span-26-3"><a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a>    <span class="n">ctx</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="sa">f</span><span class="s2">"dvc add </span><span class="si">{</span><span class="n">folder</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </span><span id="__span-26-4"><a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a>    <span class="n">ctx</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="sa">f</span><span class="s2">"git add </span><span class="si">{</span><span class="n">folder</span><span class="si">}</span><span class="s2">.dvc .gitignore"</span><span class="p">)</span>
-</span><span id="__span-26-5"><a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a>    <span class="n">ctx</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="sa">f</span><span class="s2">"git commit -m '</span><span class="si">{</span><span class="n">message</span><span class="si">}</span><span class="s2">'"</span><span class="p">)</span>
-</span><span id="__span-26-6"><a id="__codelineno-26-6" name="__codelineno-26-6" href="#__codelineno-26-6"></a>    <span class="n">ctx</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="sa">f</span><span class="s2">"git push"</span><span class="p">)</span>
-</span><span id="__span-26-7"><a id="__codelineno-26-7" name="__codelineno-26-7" href="#__codelineno-26-7"></a>    <span class="n">ctx</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="sa">f</span><span class="s2">"dvc push"</span><span class="p">)</span>
+</span><span id="__span-26-5"><a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a>    <span class="n">ctx</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="sa">f</span><span class="s1">'git commit -m "</span><span class="si">{</span><span class="n">message</span><span class="si">}</span><span class="s1">"'</span><span class="p">)</span>
+</span><span id="__span-26-6"><a id="__codelineno-26-6" name="__codelineno-26-6" href="#__codelineno-26-6"></a>    <span class="n">ctx</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="s2">"dvc push"</span><span class="p">)</span>
+</span><span id="__span-26-7"><a id="__codelineno-26-7" name="__codelineno-26-7" href="#__codelineno-26-7"></a>    <span class="n">ctx</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="s2">"git push"</span><span class="p">)</span>
 </span></code></pre></div>
 <p>and try to run the following command</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-27-1"><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>uv<span class="w"> </span>run<span class="w"> </span>invoke<span class="w"> </span>dvc<span class="w"> </span>--folder<span class="w"> </span><span class="s1">'data'</span><span class="w"> </span>--message<span class="w"> </span><span class="s1">'Add new data'</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-27-1"><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>uv<span class="w"> </span>run<span class="w"> </span>invoke<span class="w"> </span>dvc<span class="w"> </span>--folder<span class="w"> </span><span class="s2">"data"</span><span class="w"> </span>--message<span class="w"> </span><span class="s2">"Add new data"</span>
 </span></code></pre></div>
+<p>The data is pushed before the code, so that whoever pulls the new <code>data.dvc</code> can also get the data it points to.</p>
 </details>
 </li>
 <li>
@@ -3426,7 +3427,7 @@ terminal. It allows you to interact with your code in a more advanced way than j
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="January 2, 2027 08:18:00">January 2, 2027</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="January 2, 2027 09:28:02">January 2, 2027</span>
   </span>
 
     

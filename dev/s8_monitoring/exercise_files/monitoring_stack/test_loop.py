@@ -1,4 +1,4 @@
-"""Tests for the loop by hand: landing a window, the label export, the pipeline stand-in and the trainer's pure parts.
+"""Tests for the loop by hand: landing a window, the label export, the pipeline and the trainer's pure parts.
 
     uv run pytest s8_monitoring/exercise_files/monitoring_stack/test_loop.py
 
@@ -25,7 +25,7 @@ from export_labels_solution import snapshot_rows, to_csv, write_snapshot
 from gate_solution import decide
 from label_batch import create_project, holdout_fingerprints, land, select, window_images
 from PIL import Image
-from pipeline import build, main, read_bronze, split_of  # imports Prefect, which sets up its logging once
+from pipeline import build, main, read_raw, split_of  # imports Prefect, which sets up its logging once
 from train_loop import batch_weights, holdout_metrics, load_holdout, store_reference, train_batches, write_evaluation
 from window import Reference, Storage, Window, read_reference
 
@@ -70,8 +70,8 @@ def test_landing_writes_a_new_pending_batch_and_skips_holdout_photos(tmp_path: P
     selected = select(images, holdout_fingerprints(data_root), landed=set())
     assert set(selected) == set(ids) - {ids[3]}
     names = land(data_root, BATCH, selected)
-    assert sorted(names) == sorted(f"bronze/images/{BATCH}/{i}.png" for i in selected)
-    assert data_root.names("bronze/labels/") == []  # pending: no label snapshot yet
+    assert sorted(names) == sorted(f"raw/images/{BATCH}/{i}.png" for i in selected)
+    assert data_root.names("raw/labels/") == []  # pending: no label snapshot yet
 
 
 def test_an_unreadable_holdout_file_stops_the_landing(tmp_path: Path) -> None:
@@ -98,7 +98,7 @@ def test_a_project_whose_import_falls_short_is_reported(monkeypatch: pytest.Monk
         create_project(ls, BATCH, BUCKET, n_images=5)
 
 
-def test_bronze_is_append_only(tmp_path: Path, window: tuple) -> None:
+def test_raw_is_append_only(tmp_path: Path, window: tuple) -> None:
     """A batch that exists is never written again, and an image that was landed is never landed a second time."""
     uri, ids = window
     data_root = Storage(str(tmp_path / "data"))
@@ -110,7 +110,7 @@ def test_bronze_is_append_only(tmp_path: Path, window: tuple) -> None:
 
 
 def test_the_same_image_is_landed_once(tmp_path: Path, window: tuple) -> None:
-    """A photo sent twice is stored twice as the same bytes; one copy lands. One that silver already has, none."""
+    """A photo sent twice is stored twice as the same bytes; one copy lands. One that is already labelled, none."""
     import hashlib
 
     uri, ids = window
@@ -121,12 +121,12 @@ def test_the_same_image_is_landed_once(tmp_path: Path, window: tuple) -> None:
     assert len(images) == len(ids) + 1
     selected = select(images, {}, landed=set())
     assert len(selected) == len(ids)
-    known = {hashlib.sha256(images[ids[1]]).hexdigest()}  # as if silver already held the image of ids[1]
+    known = {hashlib.sha256(images[ids[1]]).hexdigest()}  # as if the image table already held the image of ids[1]
     assert ids[1] not in select(images, {}, landed=set(), known=known)
 
 
 def test_a_window_record_with_a_strange_id_is_refused(tmp_path: Path) -> None:
-    """The id becomes an object name in bronze: only the API's uuid4().hex is accepted."""
+    """The id becomes an object name in raw/: only the API's uuid4().hex is accepted."""
     storage = Storage(str(tmp_path / "window"))
     record = {"time": "2026-12-22T10:00:00+00:00", "id": "../../batch-000/x", "model_version": "sha-1"}
     storage.write("production/2026-12-22/evil.json", json.dumps(record).encode())
@@ -148,16 +148,16 @@ def task(image_id: str, label: object = "rock", **changes: object) -> dict:
         "created_at": "2026-12-22T10:33:04.729014Z",
         "updated_at": "2026-12-22T10:33:04.729063Z",
     } | changes
-    return {"id": 7, "data": {"image": f"{BUCKET}/bronze/images/{BATCH}/{image_id}.png"}, "annotations": [annotation]}
+    return {"id": 7, "data": {"image": f"{BUCKET}/raw/images/{BATCH}/{image_id}.png"}, "annotations": [annotation]}
 
 
 def test_a_complete_export_becomes_sorted_snapshot_rows() -> None:
     """One row per image, sorted, with the image path relative to the data root."""
     tasks = [task(IDS[2], "paper"), task(IDS[0], "rock"), task(IDS[1], "scissors")]
     rows = snapshot_rows(tasks, BUCKET, BATCH, set(IDS))
-    assert [r["image"] for r in rows] == [f"bronze/images/{BATCH}/{i}.png" for i in IDS]
+    assert [r["image"] for r in rows] == [f"raw/images/{BATCH}/{i}.png" for i in IDS]
     assert rows[0] == {
-        "image": f"bronze/images/{BATCH}/{IDS[0]}.png",
+        "image": f"raw/images/{BATCH}/{IDS[0]}.png",
         "label": "rock",
         "annotator": "label-studio:1",
         "labeled_at": "2026-12-22T10:33:04Z",
@@ -180,10 +180,8 @@ def hostile(tasks: list) -> list:
     "tasks",
     [
         pytest.param({"tasks": []}, id="not a list"),
-        pytest.param(
-            hostile([{"id": 1, "data": {"image": f"gs://another-bucket/bronze/images/{BATCH}/{IDS[0]}.png"}}])
-        ),
-        pytest.param(hostile([{"id": 1, "data": {"image": f"{BUCKET}/bronze/images/batch-000/{IDS[0]}.png"}}])),
+        pytest.param(hostile([{"id": 1, "data": {"image": f"gs://another-bucket/raw/images/{BATCH}/{IDS[0]}.png"}}])),
+        pytest.param(hostile([{"id": 1, "data": {"image": f"{BUCKET}/raw/images/batch-000/{IDS[0]}.png"}}])),
         pytest.param(hostile([task(f"../batch-000/{IDS[0]}")]), id="path traversal"),
         pytest.param(hostile([task(IDS[0].upper())]), id="not lowercase hex"),
         pytest.param(hostile([{"id": 1, "data": {"image": ["a list"]}}]), id="image not a string"),
@@ -215,7 +213,7 @@ def test_the_label_snapshot_is_written_once(tmp_path: Path) -> None:
     storage = Storage(str(tmp_path))
     rows = snapshot_rows([task(i) for i in IDS], BUCKET, BATCH, set(IDS))
     name = write_snapshot(storage, BATCH, rows)
-    assert name == f"bronze/labels/{BATCH}/labels.csv"
+    assert name == f"raw/labels/{BATCH}/labels.csv"
     with (tmp_path / name).open() as f:
         written = list(csv.DictReader(f))
     assert list(written[0]) == ["image", "label", "annotator", "labeled_at"]
@@ -225,7 +223,7 @@ def test_the_label_snapshot_is_written_once(tmp_path: Path) -> None:
     assert (tmp_path / name).read_bytes() == to_csv(rows)
 
 
-# --- the pipeline stand-in: pipeline.py ------------------------------------------------------------------------------
+# --- the pipeline: pipeline.py ---------------------------------------------------------------------------------------
 @pytest.fixture(scope="module")
 def prefect_server() -> None:
     """A temporary Prefect server and database for the flow runs of this module (about 10 seconds to start)."""
@@ -236,93 +234,101 @@ def prefect_server() -> None:
 
 
 def labelled_batch(root: Path, batch: str, seeds: range, labels: list[str] | None = None) -> None:
-    """Images and a label snapshot for ``batch`` under ``root/bronze``."""
+    """Images and a label snapshot for ``batch`` under ``root/raw``."""
     rows = []
     for k, seed in enumerate(seeds):
-        name = f"bronze/images/{batch}/img-{seed:03d}.png"
+        name = f"raw/images/{batch}/img-{seed:03d}.png"
         (root / name).parent.mkdir(parents=True, exist_ok=True)
         (root / name).write_bytes(encode(photo(seed, (96, 80))))
         label = labels[k] if labels else CLASSES[seed % 3]
         rows.append({"image": name, "label": label, "annotator": "test", "labeled_at": "2026-12-22T10:00:00Z"})
-    (root / f"bronze/labels/{batch}").mkdir(parents=True, exist_ok=True)
-    (root / f"bronze/labels/{batch}/labels.csv").write_bytes(to_csv(rows))
+    (root / f"raw/labels/{batch}").mkdir(parents=True, exist_ok=True)
+    (root / f"raw/labels/{batch}/labels.csv").write_bytes(to_csv(rows))
 
 
 @pytest.fixture
-def bronze(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """A tiny bronze: batch-000 with 20 labelled images, and a pending batch of 3 images without labels."""
+def data_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """A tiny raw/: batch-000 with 20 labelled images, and a pending batch of 3 images without labels."""
     monkeypatch.setenv("WANDB_MODE", "disabled")
     labelled_batch(tmp_path, "batch-000", range(20))
     for seed in range(100, 103):
-        (tmp_path / "bronze/images/batch-001").mkdir(parents=True, exist_ok=True)
-        (tmp_path / f"bronze/images/batch-001/img-{seed}.png").write_bytes(encode(photo(seed)))
+        (tmp_path / "raw/images/batch-001").mkdir(parents=True, exist_ok=True)
+        (tmp_path / f"raw/images/batch-001/img-{seed}.png").write_bytes(encode(photo(seed)))
     return tmp_path
 
 
 def rules_file(tmp_path: Path, *rows: str) -> Path:
     """A rules file with a header and ``rows``."""
-    path = tmp_path / "silver_rules.csv"
+    path = tmp_path / "data_rules.csv"
     path.write_text("\n".join(["path,action,label,reason", *rows]) + "\n")
     return path
 
 
-def test_a_pending_batch_is_skipped(bronze: Path, capsys: pytest.CaptureFixture) -> None:
+def test_a_pending_batch_is_skipped(data_root: Path, capsys: pytest.CaptureFixture) -> None:
     """A batch without a label snapshot is not read, and the pipeline says so."""
-    images, labels, pixels = read_bronze.fn(str(bronze))  # .fn: the task's function itself, without Prefect
+    images, labels, pixels = read_raw.fn(str(data_root))  # .fn: the task's function itself, without Prefect
     assert "batch-001 pending: 3 images, no labels" in capsys.readouterr().out
     assert set(images["batch"]) == {"batch-000"}
     assert len(images) == len(labels) == len(pixels) == 20
 
 
-def test_the_pipeline_builds_silver_and_gold(bronze: Path, prefect_server: None) -> None:
-    """Silver has one row per labelled image, sorted, split by content; gold holds them in silver's order."""
-    build(str(bronze), rules_file(bronze))
-    silver = pd.read_parquet(bronze / "silver/images.parquet")
-    assert list(silver.columns) == ["path", "sha256", "batch", "label", "width", "height", "split"]
-    assert len(silver) == 20
-    assert silver["path"].tolist() == sorted(silver["path"])
-    assert (silver["split"] == silver["sha256"].map(split_of)).all()
+def test_published_label_files_are_read(data_root: Path) -> None:
+    """The label files of the published dataset call the raw folder bronze/: their labels must still find the images."""
+    snapshot = data_root / "raw/labels/batch-000/labels.csv"
+    snapshot.write_text(snapshot.read_text().replace("raw/images/", "bronze/images/"))
+    images, labels, _ = read_raw.fn(str(data_root))
+    assert set(labels["path"]) == set(images["path"])
+
+
+def test_the_pipeline_builds_processed(data_root: Path, prefect_server: None) -> None:
+    """The table has one row per labelled image, sorted, split by content; the tensors are in the table's order."""
+    build(str(data_root), rules_file(data_root))
+    table = pd.read_parquet(data_root / "processed/images.parquet")
+    assert list(table.columns) == ["path", "sha256", "batch", "label", "width", "height", "split"]
+    assert len(table) == 20
+    assert table["path"].tolist() == sorted(table["path"])
+    assert (table["split"] == table["sha256"].map(split_of)).all()
     for split in ("train", "val", "test"):
-        gold = torch.load(bronze / f"gold/{split}.pt", weights_only=True)
-        part = silver[silver["split"] == split]
-        assert gold["images"].dtype == torch.uint8
-        assert gold["images"].shape == (len(part), 3, 64, 64)
-        assert gold["labels"].tolist() == [CLASSES.index(label) for label in part["label"]]
+        tensors = torch.load(data_root / f"processed/{split}.pt", weights_only=True)
+        part = table[table["split"] == split]
+        assert tensors["images"].dtype == torch.uint8
+        assert tensors["images"].shape == (len(part), 3, 64, 64)
+        assert tensors["labels"].tolist() == [CLASSES.index(label) for label in part["label"]]
 
 
 def test_a_failing_batch_fails_the_run_until_a_rule_fixes_it(
-    bronze: Path, prefect_server: None, monkeypatch: pytest.MonkeyPatch
+    data_root: Path, prefect_server: None, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """A label that is not a class fails validation and the run exits with 1; a reviewed relabel rule fixes it."""
-    labelled_batch(bronze, "batch-002", range(20, 23), labels=["rock", "lizard", "paper"])
+    labelled_batch(data_root, "batch-002", range(20, 23), labels=["rock", "lizard", "paper"])
     with pytest.raises(pa.errors.SchemaErrors, match="lizard"):
-        build(str(bronze), rules_file(bronze))
+        build(str(data_root), rules_file(data_root))
     monkeypatch.setattr(
-        sys, "argv", ["pipeline.py", "build", "--data-root", str(bronze), "--rules", str(rules_file(bronze))]
+        sys, "argv", ["pipeline.py", "build", "--data-root", str(data_root), "--rules", str(rules_file(data_root))]
     )
     with pytest.raises(SystemExit) as exit_info:
         main()
     assert exit_info.value.code == 1
 
-    rule = "bronze/images/batch-002/img-021.png,relabel,scissors,annotator chose an unknown class (reviewed)"
-    build(str(bronze), rules_file(bronze, rule))
-    silver = pd.read_parquet(bronze / "silver/images.parquet").set_index("path")
-    assert silver.loc["bronze/images/batch-002/img-021.png", "label"] == "scissors"
+    rule = "raw/images/batch-002/img-021.png,relabel,scissors,annotator chose an unknown class (reviewed)"
+    build(str(data_root), rules_file(data_root, rule))
+    table = pd.read_parquet(data_root / "processed/images.parquet").set_index("path")
+    assert table.loc["raw/images/batch-002/img-021.png", "label"] == "scissors"
 
 
 @pytest.mark.parametrize("problem", ["same image twice", "image without a label", "unreadable image"])
-def test_other_broken_batches_fail_validation(bronze: Path, prefect_server: None, problem: str) -> None:
+def test_other_broken_batches_fail_validation(data_root: Path, prefect_server: None, problem: str) -> None:
     """The same image in two batches, a landed image without a label and a broken file all fail the run."""
-    labelled_batch(bronze, "batch-002", range(20, 23), labels=["rock", "rock", "paper"])
-    batch = bronze / "bronze/images/batch-002"
+    labelled_batch(data_root, "batch-002", range(20, 23), labels=["rock", "rock", "paper"])
+    batch = data_root / "raw/images/batch-002"
     if problem == "same image twice":
-        (batch / "img-020.png").write_bytes((bronze / "bronze/images/batch-000/img-000.png").read_bytes())
+        (batch / "img-020.png").write_bytes((data_root / "raw/images/batch-000/img-000.png").read_bytes())
     elif problem == "image without a label":
         (batch / "img-099.png").write_bytes(encode(photo(99)))
     else:
         (batch / "img-020.png").write_bytes(b"not an image")
     with pytest.raises(pa.errors.SchemaErrors):
-        build(str(bronze), rules_file(bronze))
+        build(str(data_root), rules_file(data_root))
 
 
 # --- the trainer: train_loop.py --------------------------------------------------------------------------------------
@@ -336,14 +342,14 @@ def test_every_batch_contributes_equally_to_an_epoch() -> None:
     assert (drawn >= 2000).float().mean() == pytest.approx(0.5, abs=0.03)
 
 
-def test_training_rows_get_their_batch_from_silver() -> None:
-    """Gold's train rows are silver's train rows in order; a silver table that doesn't match is refused."""
-    silver = pd.DataFrame(
+def test_training_rows_get_their_batch_from_the_table() -> None:
+    """train.pt's rows are the table's train rows in order; a table that doesn't match is refused."""
+    table = pd.DataFrame(
         {"split": ["train", "test", "train"], "label": ["rock", "paper", "paper"], "batch": ["b-0", "b-0", "b-1"]}
     )
-    assert train_batches(silver, torch.tensor([1, 0])) == ["b-0", "b-1"]
+    assert train_batches(table, torch.tensor([1, 0])) == ["b-0", "b-1"]
     with pytest.raises(SystemExit):
-        train_batches(silver, torch.tensor([0, 1]))
+        train_batches(table, torch.tensor([0, 1]))
 
 
 def test_the_holdout_set_is_identified_by_its_contents(tmp_path: Path) -> None:
@@ -376,7 +382,7 @@ def test_the_evaluation_is_what_the_gate_reads_and_is_written_once(tmp_path: Pat
         "candidate": {"model_version": "sha-00000001", "artifact": "r:v2", "accuracy": 0.9, "n": 6},
         "live": {"model_version": "sha-00000002", "artifact": "r:v1"} | metrics | {"accuracy": 0.3},
         "wandb_run": "https://wandb.ai/x",
-        "gold": "rps-gold:v1",
+        "training_data": "rps-processed:v1",
     }
     uri = str(tmp_path / "evaluations" / "run-1.json")
     write_evaluation(uri, evaluation)

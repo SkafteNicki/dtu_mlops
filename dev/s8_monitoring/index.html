@@ -2453,10 +2453,11 @@ specific to machine learning: a change in the data is invisible to the service l
 </figcaption>
 </figure>
 <p>The deployed model stores a <strong>production window</strong>, the requests it answered in a time span. Part of the window becomes
-a new batch in <code>bronze/</code>, and a human labels it. The Data foundations pipeline reruns unchanged, a candidate model is
-trained on its output and compared with the live model on a fixed holdout set, and a promotion gate decides whether the
-candidate replaces the live model. You run the loop by hand first, and then as a GitHub Actions workflow that waits for
-a human approval before it deploys. The optional
+a new batch in <code>raw/</code>, the raw data, and a human labels it. A data pipeline rebuilds the training data from all
+labelled batches, a candidate model is trained on its output and compared with the live model on a fixed holdout set,
+and a promotion gate decides whether the candidate replaces the live model. You run the loop by hand first. Then you
+track <code>raw/</code> with <a href="../s2_organisation_and_version_control/dvc/">DVC</a>, so that a changed <code>.dvc</code> file starts the same
+steps in a GitHub Actions workflow, which waits for a human approval before it deploys. The optional
 <a href="deployment_testing/">Deployment testing</a> module shows how to roll out the candidate more carefully than an outright
 swap.</p>
 <p>The three core modules take about 2.5, 1.5 and 3 hours. They run on Rock-Paper-Scissors from start to end, and each
@@ -2474,7 +2475,8 @@ do those in project time, not during the module.</p>
 <li>Be able to store a production window and detect data drift against the reference data with a scheduled drift job
     that reports to your monitoring stack, with thresholds you can explain</li>
 <li>Be able to close the loop: turn a production window into labelled data, rerun the data pipeline, retrain, and
-    redeploy behind a tested promotion gate, first by hand and then with GitHub Actions</li>
+    redeploy behind a tested promotion gate, first by hand and then with GitHub Actions, started by a changed <code>.dvc</code>
+    file</li>
 <li>Know why the holdout set must never enter the training data, and how to keep it out</li>
 <li>Understand what a human approval step before promotion adds and costs</li>
 <li>Be able to roll out a new model with shadow deployments, canary deployments and A/B tests</li>
@@ -2502,7 +2504,7 @@ do those in project time, not during the module.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="January 2, 2027 08:18:00">January 2, 2027</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="January 2, 2027 09:28:02">January 2, 2027</span>
   </span>
 
     
