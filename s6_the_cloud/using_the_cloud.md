@@ -260,14 +260,16 @@ data in the cloud including:
 * Data is stored in multiple locations, making sure that it is not lost in case of an emergency
 
 Cloud storage is luckily also very cheap. Google Cloud only takes around $0.026 per GB per month. This means that
-around 1 TB of data would cost you $26 which is more than what the same amount of data would cost on Google Drive, but
-the storage in Google Cloud is much more focused on enterprise usage such that you can access the data through code.
+around 1 TB of data would cost you $26 which is more than what the same amount of data would cost on a service like
+Google Drive, but the storage in Google Cloud is much more focused on enterprise usage such that you can access the data
+through code.
 
 ### ❔ Exercises
 
-When we did the exercise on data version control, we made `dvc` work together with our own Google Drive to store data.
-However, a big limitation of this is that we need to authenticate each time we try to either push or pull the data. The
-reason is that we need to use an API instead which is offered through GCP.
+When we did the exercises on [data version control](../s2_organisation_and_version_control/dvc.md), we made `dvc` store
+our data in a folder on our own laptop. A big limitation of this is that nothing else can get to the data: not the
+people you work with, not GitHub Actions and not the machines we use in the cloud. In these exercises we therefore move
+the data from the folder to a bucket that all of them can reach.
 
 We are going to follow the instructions from this
 [page](https://dvc.org/doc/user-guide/data-management/remote-storage/google-cloud-storage)
@@ -300,14 +302,27 @@ We are going to follow the instructions from this
     Do note that many older guides use the [`gsutil`](https://cloud.google.com/storage/docs/gsutil) tool, but this is
     considered legacy and is no longer the recommended CLI.
 
+    !!! warning "Don't let the bucket delete your old data"
+
+        When you turn on object versioning, the console offers to `Add recommended lifecycle rules to manage version
+        costs`. Leave that box unticked. Those rules delete old versions of your files automatically, and `dvc` needs
+        them to go back to an earlier version of your data. If you have already added the rules, this removes them:
+
+        ```bash
+        gcloud storage buckets update gs://<bucket-name> --clear-lifecycle
+        ```
+
 3. Next, we need the Google storage extension for `dvc`.
 
     ```bash
     uv add dvc-gs
     ```
 
+    This changes `pyproject.toml` and `uv.lock`. Commit both, because everyone who pulls the data needs the extension.
+
 4. Now in your Rock-Paper-Scissors repository where you have already configured `dvc`, we are going to change the
-    storage from our Google Drive to our newly created Google Cloud storage.
+    storage from the folder on our laptop to our newly created Google Cloud storage. The `-d` flag makes the bucket the
+    new default. The old remote called `storage` stays in the configuration.
 
     ```bash
     uv run dvc remote add -d remote_storage gs://<bucket-name>
@@ -319,10 +334,38 @@ We are going to follow the instructions from this
     uv run dvc remote modify remote_storage version_aware true
     ```
 
-    This will change the default way that `dvc` handles data. Instead of just storing the latest version of the data as
-    [content-addressable storage](https://dvc.org/doc/user-guide/project-structure/internal-files#structure-of-the-cache-directory),
-    it will now store the data as it looks in our local repository, which allows us to not only use `dvc` to download
-    our data.
+    The box below explains what this does, and why you want it.
+
+    !!! info "What does `version_aware` do?"
+
+        By default, `dvc` stores your data as
+        [content-addressable storage](https://dvc.org/doc/user-guide/project-structure/internal-files#structure-of-the-cache-directory),
+        like in the `dvc_storage` folder: every file is named after a hash of its content, and only `dvc` can tell which
+        file is which. With `version_aware`, the files in the bucket have the same names and folders as on your laptop,
+        and the bucket's own object versioning keeps the old versions:
+
+        ```txt
+        default:        gs://<bucket-name>/files/md5/5b/bf5a52328e7439ae6e719dfe712200
+        version_aware:  gs://<bucket-name>/data/processed/train_images.pt
+        ```
+
+        The advantage is that you can also get the data without `dvc`. A training job in the cloud then needs neither
+        `dvc` nor your git repository, only access to the bucket:
+
+        ```bash
+        gcloud storage cp -r gs://<bucket-name>/data/processed .
+        ```
+
+        Later in this module, you will see that Vertex AI can even read the files directly, as if the bucket was a local
+        folder.
+
+        Two things to be aware of:
+
+        * Without `dvc`, you get the newest version of every file, whatever version of your code you have checked out.
+            Files that you have deleted from your data are also still there. Use `dvc pull` when you need exactly the
+            version that belongs to a commit.
+        * It is slow when you have many small files, because `dvc` looks up the version of each file, one at a time. If
+            you only use the data through `dvc`, you are better off without it.
 
 5. The above command will change the `.dvc/config` file. `git add` and `git commit` the changes to that file.
     Finally, push data to the cloud.
@@ -334,12 +377,56 @@ We are going to follow the instructions from this
     1. :man_raising_hand: The `--no-run-cache` flag is used to avoid pushing the cache file to the cloud, which is
         not supported by the Google Cloud storage.
 
-6. Finally, make sure that you can pull without having to give your credentials. The easiest way to see this
-    is to delete the `.dvc/cache` folder that should be on your laptop and afterward do a
+    This first push takes a while. For the Rock-Paper-Scissors dataset, with around 2,900 files, it took us
+    13 minutes, and most of that is after the upload itself, when `dvc` looks up which version each file got in the
+    bucket. Let it run in its own terminal and continue reading. Later pushes also check every file, which took us about
+    6 minutes for a small change.
+
+6. Run `git status` after the push. Which file has changed, and why?
+
+    ??? success "Solution"
+
+        `data.dvc` has changed. With `version_aware`, `dvc push` writes the version that every file got in the bucket
+        into `data.dvc`, which you can see with `git diff data.dvc`. This is how `dvc` finds the right version of a file
+        later, because the files in the bucket have the same names as on your laptop and not a hash. The `data.dvc` that
+        you committed before the push does not have this information, so someone who clones your repository cannot pull
+        the data from the bucket yet.
+
+    Commit the file again and push it to GitHub:
 
     ```bash
-    uv run dvc pull --no-run-cache
+    git add data.dvc
+    git commit -m "Move data to the bucket"
+    git push
     ```
+
+    From now on, the order when your data changes is `dvc add`, `dvc push`, `git add data.dvc`, `git commit` and
+    `git push`.
+
+7. Finally, make sure that you can pull the data from the bucket. The easiest way to see this is to act as someone new
+    on the project: clone your repository from GitHub into another folder, and pull the data there.
+
+    ```bash
+    cd ..
+    git clone <my-git-repo> bucket-test
+    cd bucket-test
+    uv sync
+    uv run dvc pull --no-run-cache data/processed
+    ```
+
+    Check that the four files in `data/processed` are there, and delete the `bucket-test` folder afterward. We only pull
+    the processed data because that takes seconds. A `dvc pull` of everything took us 20 minutes, again because of the
+    many small images. Only pulling what you need is a good habit in general.
+
+8. The tags `v1.0` and `v2.0` are from before the bucket existed. Where does `dvc pull` get the data from if you go back
+    to one of them, and what does that mean for the people you work with?
+
+    ??? success "Solution"
+
+        From the folder on your laptop. The `.dvc/config` file is part of the git history, so with `v1.0` checked out
+        the default remote is still `storage`. That works on your laptop as long as you keep the `dvc_storage` folder,
+        but nobody else can get that data. Only the versions that you push to the bucket from now on are available for
+        everyone. In a real project you would therefore set up shared storage before you make the first version.
 
 This setup should work when trying to access the data from your laptop, which we authenticated in the previous
 module. However, how can you access the data from a virtual machine, inside a docker container or from a different
@@ -980,6 +1067,9 @@ models, and then use other services for other parts of our pipeline.
         # writing to a bucket using mounted file system
         torch.save(data, '/gcs/<my-bucket-name>/data.pt')
         ```
+
+        If you pushed your data with `version_aware`, your processed data is in
+        `/gcs/<my-bucket-name>/data/processed/`.
 
         should speed up the training process a bit.
 

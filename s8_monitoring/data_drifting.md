@@ -268,8 +268,8 @@ fast, and when you change the features next month, you can compute them again fr
     **lineage**: in W&B, the training run *uses* a dataset artifact and *logs* a model artifact, and the
     [registry](../s4_debugging_and_logging/logging.md) points the alias `production` at the model that is live. From the
     alias you can follow the graph back: the model, the run that logged it, and the dataset that run used. In your
-    project, that dataset is the versioned output of your Data foundations pipeline. Here, `train.py --wandb` records
-    the same chain for the model you serve.
+    project, that dataset is the versioned output of your data pipeline. Here, `train.py --wandb` records the same
+    chain for the model you serve.
 
     Train again, this time with the lineage recorded in W&B. If you set up your own environment in System monitoring,
     add W&B first (`uv add wandb`). You need to be logged in (`uv run wandb login`). The run goes to your default
@@ -296,7 +296,7 @@ fast, and when you change the features next month, you can compute them again fr
         produced it. The checkpoint only holds weights.
 
         The training data is stored the way the model sees it: 2,370 images of 64 x 64 pixels in `train.pt`, the same
-        form as the training split of the Data foundations pipeline.
+        form as the training split that the pipeline in [Closing the loop](closing_the_loop.md) builds.
 
 9. Find the reference data of the live model, and store what the drift job needs to know about it next to the window
     (about 30 seconds):
@@ -788,7 +788,7 @@ To apply this to your project, do these in project time, not during the module:
 1. Store a production window from your project's API in a bucket, written with a service account that can only create
    objects.
 2. Find your live model's reference data through its lineage: the `production` alias, the run that logged the model,
-    and the versioned output of your Data foundations pipeline that the run used.
+    and the versioned output of your data pipeline that the run used.
 3. Run a scheduled drift check that reports to your monitoring stack, with thresholds you can explain, and show it on
     your dashboard next to the service panels.
 

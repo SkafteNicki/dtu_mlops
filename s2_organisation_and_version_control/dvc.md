@@ -6,27 +6,6 @@
 
 !!! info "Core Module"
 
-!!! warning
-
-    Since August 2024, Google has changed their policy for the Google Drive API. This means that the procedure for
-    setting up DVC with Google Drive has changed. The following exercises therefore need extra authentication to work.
-    You therefore have three options:
-
-    1. Skip these exercises for now. We are going to revisit DVC later in the course when we get access to a more
-        permanent storage solution in this [module](../s6_the_cloud/using_the_cloud.md).
-
-    2. Follow the instructions below to authenticate DVC with Google Drive. As a starting point read the following
-        [GitHub issue](https://github.com/treeverse/dvc/issues/10516#issuecomment-2289652067) and then follow the
-        instructions
-        [here](https://dvc.org/doc/user-guide/data-management/remote-storage/google-drive#using-a-custom-google-cloud-project-recommended)
-        for setting up a custom Google Cloud project.
-
-    3. Another alternative is that you can use a local remote storage instead of Google Drive. If you are a DTU student,
-        this could be the DTU HPC system. Assuming you have access to
-        [DTU HPC via SSH](https://www.hpc.dtu.dk/?page_id=2501), you can more or less follow the steps below but instead
-        of adding Google Drive as remote storage, you can add a
-        [local remote via SSH](https://doc.dvc.org/user-guide/data-management/remote-storage/ssh).
-
 In this module, we are going to return to version control. However, this time we are going to focus on version control
 of data. The reason we need to separate between standard version control and data version control comes down to one
 problem: size.
@@ -60,7 +39,7 @@ DVC (Data Version Control) is simply an extension of `git` to not only version d
 general. But how does it deal with these large data files? Essentially, `DVC` will just keep track of a
 small *metafile* that will then point to some remote location where your original data is stored. Metafiles
 essentially work as placeholders for your data files. Your large data files are then stored in some remote location such
-as Google Drive or an `S3` bucket from Amazon.
+as a bucket in the cloud, a server or simply another folder.
 
 <figure markdown>
 ![Image](../figures/dvc.png){ width="700" }
@@ -79,94 +58,158 @@ remote and the metafile is stored in the code remote.
 If in doubt about some exercises, we recommend checking out the [documentation for DVC](https://dvc.org/doc) as
 it contains excellent tutorials.
 
-1. For these exercises, we are going to use [Google Drive](https://www.google.com/intl/da/drive/) as a remote storage
-    solution for our data. If you do not already have a Google account, please create one (we are going to use it again
-    in later exercises). Please make sure that you at least have 1 GB of free space.
+The exercises are done in your Rock-Paper-Scissors repository from the module on
+[code structure](code_structure.md). You should have the data in `data/raw` and the processed tensors in
+`data/processed`.
 
-2. Next, install DVC and the Google Drive extension
-
-    ```bash
-    uv add dvc dvc-gdrive
-    ```
-
-    If you encounter that the installation fails, we recommend that you try to upgrade the packages:
+1. Install DVC:
 
     ```bash
-    uv add --upgrade dvc dvc-gdrive
+    uv add "dvc>=3.68"
     ```
 
-    If this does not work for you, it is most likely due to a problem with `pygit2` and in that case we recommend that
-    you follow the instructions [in the pygit2 installation guide](https://github.com/libgit2/pygit2/blob/master/docs/install.rst#advanced).
+    Older versions can crash with `cannot import name '_DIR_MARK'`, so check that `uv run dvc --version` prints at least
+    `3.68.0`.
 
-3. In your Rock-Paper-Scissors repository run the following command from the terminal:
+2. In your Rock-Paper-Scissors repository run the following command from the terminal:
 
     ```bash
     uv run dvc init
     ```
 
     This will set up `dvc` for this repository (similar to how `git init` will initialize a git repository).
-    These files should be committed using standard `git` to your repository.
-
-4. Go to your Google Drive and create a new folder called `dtu_mlops_data`. Then copy the unique identifier
-    belonging to that folder as shown in the figure below
-
-    <figure markdown>
-    ![Image](../figures/google_drive.PNG){ width="1000" }
-    </figure>
-
-    Using this identifier, add it as remote storage.
+    These files should be committed using standard `git` to your repository, together with your new dependency.
+    Otherwise, nobody who clones your repository has `dvc` installed:
 
     ```bash
-    uv run dvc remote add -d storage gdrive://<your_identifier>
+    git add .dvc .dvcignore pyproject.toml uv.lock
+    git commit -m "Set up DVC"
     ```
 
-5. Check the content of the file `.dvc/config`. Does it contain a pointer to your remote storage? Afterwards, make sure
-    to add this file to the next commit we are going to make:
+3. Next, DVC needs a **remote**: the place where it stores the data. A remote can be a bucket in the cloud, but also a
+    folder on your own computer, and that is what we start with. The folder has to be *outside* your repository. We put
+    it right next to it:
+
+    ```bash
+    uv run dvc remote add -d storage ../dvc_storage
+    ```
+
+    The `-d` flag makes it the default remote, and `storage` is the name we give it. DVC creates the folder the first
+    time you push to it.
+
+    A folder on your own laptop is enough to learn how DVC works, but nobody else can reach it, and it is no backup if
+    the laptop breaks. In the module on [using the cloud](../s6_the_cloud/using_the_cloud.md) you move the data to a
+    bucket, which solves both.
+
+    ??? note "Optional: use Google Drive or a server as the remote instead"
+
+        === "Google Drive"
+
+            !!! warning
+
+                Since August 2024, Google blocks the app that DVC uses by default to access Google Drive. It only works
+                if you create your own Google Cloud project first. This takes a while, and you don't need it for the
+                rest of the course.
+
+            Start by reading this
+            [GitHub issue](https://github.com/treeverse/dvc/issues/10516#issuecomment-2289652067) and follow the
+            [instructions for setting up a custom Google Cloud project](https://dvc.org/doc/user-guide/data-management/remote-storage/google-drive#using-a-custom-google-cloud-project-recommended).
+            Then install the Google Drive extension:
+
+            ```bash
+            uv add dvc-gdrive
+            ```
+
+            Go to your Google Drive and create a new folder called `dtu_mlops_data`. Then copy the unique identifier
+            belonging to that folder as shown in the figure below, and use it to add the remote:
+
+            <figure markdown>
+            ![Image](../figures/google_drive.PNG){ width="1000" }
+            </figure>
+
+            ```bash
+            uv run dvc remote add -d storage gdrive://<your_identifier>
+            ```
+
+            The first `dvc push` asks you to authenticate in your browser. If that fails later on, delete the folder
+            `$CACHE_HOME/pydrive2fs/{gdrive_client_id}` and try again. `$CACHE_HOME` is `~/Library/Caches` on macOS,
+            usually `~/.cache` on Linux and `{user}/AppData/Local` on Windows.
+
+        === "A server over SSH"
+
+            If you have access to a server, for example
+            [DTU HPC via SSH](https://www.hpc.dtu.dk/?page_id=2501), you can add a
+            [remote over SSH](https://doc.dvc.org/user-guide/data-management/remote-storage/ssh). Install the
+            extension with `uv add dvc-ssh`.
+
+4. Check the content of the file `.dvc/config`. Does it contain a pointer to your remote storage? The path is written
+    relative to the `.dvc` folder, so it has one `../` more than the one you typed. Afterwards, make sure to add this
+    file to the next commit we are going to make:
 
     ```bash
     git add .dvc/config
     ```
 
+5. The first version of our data is `batch-000`: 2,370 training images, together with the 372 test images. Before you
+    add it, check three things:
+
+    * *Is the processed data up to date?* This should print 2370:
+
+        ```bash
+        uv run python -c "import torch; print(len(torch.load('data/processed/train_images.pt')))"
+        ```
+
+    * *Is the data tracked by git?* Run `git ls-files data`. If it lists any files, you have committed your data to git
+        at some point, and `dvc add` will refuse to take it over. Stop tracking it (the files stay on your disk):
+
+        ```bash
+        git rm -r --cached data
+        git commit -m "Stop tracking data in git"
+        ```
+
+    * *Are there files that are not data?* The `hf download` command keeps its own bookkeeping in a hidden `.cache`
+        folder next to the images, with two small files per image. Tell DVC to ignore it by adding this line to the file
+        `.dvcignore`, which works just like `.gitignore`:
+
+        ```txt
+        .cache/
+        ```
+
 6. Call the `dvc add` command on your data files exactly like you would add a file with `git` (you do not need to
-    add every file by itself as you can directly add the `data/` folder). Doing this should create a human-readable
-    file with the extension `.dvc`. This is the *metafile* as explained earlier that will serve as a placeholder for
-    your data. If you are on Windows and this step fails you may need to install `pywin32`. At the same time, the `data`
-    folder should have been added to the `.gitignore` file that marks which files should not be tracked by git. Confirm
-    that this is correct.
+    add every file by itself as you can directly add the `data/` folder):
+
+    ```bash
+    uv run dvc add data/
+    ```
+
+    Doing this should create a human-readable file with the extension `.dvc`. This is the *metafile* as explained
+    earlier that will serve as a placeholder for your data. If you are on Windows and this step fails you may need to
+    install `pywin32`. At the same time, the `data` folder should have been added to the `.gitignore` file that marks
+    which files should not be tracked by git. Confirm that this is correct.
 
 7. Now we are going to add, commit and tag the *metafiles*, so we can restore to this stage later on. Commit and tag
     the files, which should look something like this:
 
     ```bash
-    git add data.dvc .gitignore
-    git commit -m "First datasets, containing 25000 images"
+    git add data.dvc .gitignore .dvcignore
+    git commit -m "First version of the data, containing 2,370 training images"
     git tag -a "v1.0" -m "data v1.0"
     ```
 
-8. Finally, push your data to the remote storage using `dvc push`. You will be asked to authenticate, which involves
-    copy-pasting the code from the prompted link. Check out your Google Drive folder. You will see that the data is not
-    in a recognizable format anymore due to the way that `dvc` packs and tracks the data. The boring detail is that
-    `dvc` converts the data into [content-addressable storage](https://en.wikipedia.org/wiki/Content-addressable_storage)
-    which makes data much faster to get. Finally, make sure that your data is not stored in your GitHub repository.
+8. Finally, push your data to the remote storage using `dvc push`, and your code, with the tag, to GitHub:
 
-    After authenticating the first time, DVC should be set up without having to authenticate again. If you for some
-    reason encounter that DVC fails to authenticate, you can try to reset the authentication. Locate the file
-    `$CACHE_HOME/pydrive2fs/{gdrive_client_id}/default.json`, where `$CACHE_HOME` depends on your operating system:
+    ```bash
+    uv run dvc push
+    git push --follow-tags
+    ```
 
-    === "macOS"
-        ```~/Library/Caches```
+    Look inside the `dvc_storage` folder. You will see that the data is not in a recognizable format anymore due to the
+    way that `dvc` packs and tracks the data. The boring detail is that `dvc` converts the data into
+    [content-addressable storage](https://en.wikipedia.org/wiki/Content-addressable_storage), where every file is named
+    after a hash of its content. A file that is part of ten versions of your data is therefore only stored once.
+    Finally, make sure that your data is not stored in your GitHub repository.
 
-    === "Linux"
-        ```~/.cache``` <br>
-        This is the typical location, but it may vary depending on what distro you are running
-
-    === "Windows"
-        ```{user}/AppData/Local```
-
-    Delete the complete `{gdrive_client_id}` folder and retry authenticating with `dvc push`.
-
-9. After completing the above steps, it is very easy for others (or yourself) to get set up with both
-    code and data by simply running
+9. After completing the above steps, it is very easy to get set up with both code and data by simply running
 
     ```bash
     git clone <my_repository>
@@ -174,27 +217,66 @@ it contains excellent tutorials.
     uv run dvc pull
     ```
 
-    (assuming that you give them access rights to the folder in your drive). Try doing this (in some other location
-    than your standard code) to make sure that the two commands indeed download both your code and data.
+    Try doing this to make sure that the commands indeed download both your code and data. Clone into the folder that
+    holds both your repository and `dvc_storage`, under another name (`git clone <my_repository> <another_name>`). Why
+    does `dvc pull` fail if you clone somewhere else?
 
-10. Let's now look at the process of creating a new version of our data. We are going to add some new data to our
-    dataset and version control this as well. The new data can be downloaded from this
-    [Google Drive folder](https://drive.google.com/drive/folders/1JTjbom7IrB41Chx6uxLCN16ZwIxHHVw1?usp=sharing)
-    or by running these two commands:
+    ??? success "Solution"
+
+        The remote is the relative path `../dvc_storage`, so DVC looks for a `dvc_storage` folder next to the *clone*.
+        Somewhere else there is no such folder, and `dvc pull` reports missing cache files. A remote in the cloud has
+        the same address from everywhere and doesn't have this problem.
+
+10. Let's now look at the process of creating a new version of our data. The dataset comes with 150 more training
+    images, `batch-001`, which we have left out until now. The labels of this batch are kept apart from the others, in a
+    folder called `reference`. Download both into your `data/raw` folder (less than a minute):
 
     ```bash
-    uv add gdown
-    uv run gdown --folder 'https://drive.google.com/drive/folders/1JTjbom7IrB41Chx6uxLCN16ZwIxHHVw1?usp=sharing'
+    uvx --from huggingface_hub hf download skaftenicki/rock-paper-scissors --repo-type dataset --revision v1 \
+        --local-dir data/raw --include "images/batch-001/*" --include "reference/batch-001/*"
     ```
 
-    Copy the data to your `data/raw` folder and then rerun your data pipeline to incorporate the new data into the
-    files in your `processed` folder. The new data should be 4 files with train images and 4 files with train targets,
-    a total of 20,000 additional observations.
+    Then move the labels to where the labels of `batch-000` are:
 
-11. Redo the above steps, adding the new data using `dvc`, committing and tagging the metafiles e.g. the following
-    commands should be executed (with appropriate input):
+    ```bash
+    mv data/raw/reference/batch-001 data/raw/labels/
+    rm -r data/raw/reference
+    ```
+
+    Rerun your data pipeline to incorporate the new data into the files in your `processed` folder. How many training
+    images do you have now?
+
+    ??? success "Solution"
+
+        ```bash
+        uv run invoke preprocess-data
+        uv run python -c "import torch; print(len(torch.load('data/processed/train_images.pt')))"
+        ```
+
+        There should be 2,520 training images: 2,370 from `batch-000` and 150 from `batch-001`. If you still have 2,370,
+        your `data.py` only reads `batch-000`. Change it to read every batch that has a `labels.csv`, as the solution in
+        [code structure](code_structure.md) does.
+
+11. Redo the above steps, adding the new data using `dvc`, committing and tagging the metafiles as `v2.0`, e.g. the
+    following commands should be executed (with appropriate input):
 
     `dvc add -> git add -> git commit -> git tag -> dvc push -> git push`.
+
+    How many files does `dvc push` upload this time, and why not all of them?
+
+    ??? success "Solution"
+
+        ```bash
+        uv run dvc add data/
+        git add data.dvc
+        git commit -m "Second version of the data, containing 2,520 training images"
+        git tag -a "v2.0" -m "data v2.0"
+        uv run dvc push
+        git push --follow-tags
+        ```
+
+        Around 154 files: the 150 new images, their label file, the two processed files with the training data, and a
+        list of all files in the new version. The files that did not change are already in the remote.
 
 12. Let's say that you wanted to go back to the state of your data in v1.0. If the above steps have been done correctly,
     you should be able to do this using:
@@ -204,7 +286,13 @@ it contains excellent tutorials.
     uv run dvc checkout
     ```
 
-    Confirm that you have reverted to the original data.
+    Confirm that you have reverted to the original data: the training data has 2,370 images again, and `batch-001` is
+    gone from `data/raw`. Then return to the newest version, which we use in the rest of the course:
+
+    ```bash
+    git switch main
+    uv run dvc checkout
+    ```
 
 13. (Optional) Finally, it is important to note that `dvc` is not only intended to be used to store data files but also
     any other large files such as trained model weights (with billions of parameters these can be quite large). For
@@ -245,9 +333,17 @@ working with a dataset that consists of many small files, it can be a
         uv run dvc push
         ```
 
-That's all for today. With the combined power of `git` and `dvc` we should be able to version control everything in
+That's all for this module. With the combined power of `git` and `dvc` we should be able to version control everything in
 our development pipeline such that no changes are lost (assuming we commit regularly). It should be noted that `dvc`
 offers more than just data version control, so if you want to deep dive into `dvc` we recommend their
 [pipeline](https://dvc.org/doc/user-guide/pipelines/defining-pipelines) feature and how this can be used to set up
-version-controlled [experiments](https://dvc.org/doc/command-reference/exp). Note that we are going to revisit `dvc`
-later for a more permanent (and large-scale) storage solution.
+version-controlled [experiments](https://dvc.org/doc/command-reference/exp).
+
+You will meet `dvc` again several times in the course:
+
+* In [Using the cloud](../s6_the_cloud/using_the_cloud.md) you move your data from the local folder to a bucket.
+* In [GitHub Actions](../s5_continuous_integration/github_actions.md) and
+    [Continuous machine learning](../s5_continuous_integration/cml.md) a workflow pulls your data and reacts when it
+    changes. Both need the bucket, so you return to those exercises after Using the cloud.
+* In [Closing the loop](../s8_monitoring/closing_the_loop.md) a changed `.dvc` file starts the retraining of a deployed
+    model.

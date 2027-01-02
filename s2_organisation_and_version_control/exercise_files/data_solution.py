@@ -58,10 +58,15 @@ def preprocess_data(raw_dir: str, processed_dir: str) -> None:
     raw, processed = Path(raw_dir), Path(processed_dir)
     processed.mkdir(parents=True, exist_ok=True)
 
-    with open(raw / "labels" / "batch-000" / "labels.csv") as f:
-        rows = list(csv.DictReader(f))
-    train_paths = [raw / "images" / "batch-000" / Path(row["image"]).name for row in rows]
-    train_target = torch.tensor([CLASSES.index(row["label"]) for row in rows])
+    # The training data is every batch that has labels: batch-000 at first, more batches as the dataset grows
+    train_paths, train_target = [], []
+    for labels_file in sorted((raw / "labels").glob("*/labels.csv")):
+        with open(labels_file) as f:
+            rows = list(csv.DictReader(f))
+        batch = labels_file.parent.name
+        train_paths += [raw / "images" / batch / Path(row["image"]).name for row in rows]
+        train_target += [CLASSES.index(row["label"]) for row in rows]
+    train_target = torch.tensor(train_target)
 
     test_paths, test_target = [], []
     for label, name in enumerate(CLASSES):

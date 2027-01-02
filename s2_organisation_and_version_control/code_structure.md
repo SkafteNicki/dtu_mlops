@@ -265,7 +265,8 @@ your head around where files are located.
 
         The processed tensors are stored as integers in `[0, 255]`, because the data augmentation of the training images
         has to happen when an image is loaded, and it works best on the original pixel values. The `RockPaperScissors`
-        dataset scales the pixel values to `[0, 1]` after augmenting.
+        dataset scales the pixel values to `[0, 1]` after augmenting. The script reads every batch that has a label file,
+        not only `batch-000`, because we add a second batch in the module on [data version control](dvc.md).
 
         ```python linenums="1" title="data.py"
         --8<-- "s2_organisation_and_version_control/exercise_files/data_solution.py"

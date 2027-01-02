@@ -354,7 +354,7 @@ easier.
 
 6. Assuming you have completed the exercises on using [dvc](dvc.md) for version control of data, let's also try to add
     a task that simplifies the process of adding new data. This is the list of commands that need to be run to add new
-    data to a dvc repository: `dvc add`, `git add`, `git commit`, `git push`, `dvc push`. Try to implement a task
+    data to a dvc repository: `dvc add`, `git add`, `git commit`, `dvc push`, `git push`. Try to implement a task
     that simplifies this process. It needs to take two arguments for defining the folder to add and the commit message.
 
     ??? success "Solution"
@@ -364,16 +364,18 @@ easier.
         def dvc(ctx, folder="data", message="Add new data"):
             ctx.run(f"dvc add {folder}")
             ctx.run(f"git add {folder}.dvc .gitignore")
-            ctx.run(f"git commit -m '{message}'")
-            ctx.run(f"git push")
-            ctx.run(f"dvc push")
+            ctx.run(f'git commit -m "{message}"')
+            ctx.run("dvc push")
+            ctx.run("git push")
         ```
 
         and try to run the following command
 
         ```bash
-        uv run invoke dvc --folder 'data' --message 'Add new data'
+        uv run invoke dvc --folder "data" --message "Add new data"
         ```
+
+        The data is pushed before the code, so that whoever pulls the new `data.dvc` can also get the data it points to.
 
 7. As the final exercise, let's try to combine every way of defining CLIs we have learned about in this module. Define
     a task that does the following

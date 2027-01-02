@@ -1,14 +1,14 @@
-"""Train a candidate model on the latest gold data, and evaluate it and the live model on the holdout set.
+"""Train a candidate model on the latest processed data, and evaluate it and the live model on the holdout set.
 
     python train_loop.py --holdout $DATA_ROOT/holdout --evaluation $DATA_ROOT/evaluations/<id>.json \
         --storage gs://$BUCKET [--epochs 10]
 
 This is what the Vertex AI custom job runs (trainer.dockerfile, train_on_vertex.sh). Step by step:
 
-1. Training data: rps-gold:latest from W&B, the versioned output of the pipeline. Gold has no batch column, so the
-   batch of every training row comes from its lineage: the run that logged gold used rps-silver, whose rows are in the
-   same order.
-2. Training: train.py's recipe, from scratch, but every bronze batch contributes equally to an epoch. The candidate is
+1. Training data: rps-processed:latest from W&B, the versioned output of the pipeline. The tensors have no batch
+   column, so the batch of every training row comes from images.parquet, the image table in the same artifact, whose
+   rows are in the same order.
+2. Training: train.py's recipe, from scratch, but every batch contributes equally to an epoch. The candidate is
    logged as rps-classifier and linked to the registry, without the alias production: it is not live yet.
 3. Evaluation, in a separate W&B run: the candidate and the live model (alias production) on the holdout set.
 4. The candidate's reference features go next to the production window (--storage), so the drift job has them the
@@ -50,12 +50,12 @@ def batch_weights(batches: list[str]) -> torch.Tensor:
     return torch.tensor([1.0 / counts[batch] for batch in batches], dtype=torch.double)
 
 
-def train_batches(silver: pd.DataFrame, train_labels: torch.Tensor) -> list[str]:
-    """The batch of every row of gold's train split, from the silver table gold was built from."""
-    part = silver[silver["split"] == "train"]
+def train_batches(table: pd.DataFrame, train_labels: torch.Tensor) -> list[str]:
+    """The batch of every row of the train split, from the image table it was built from."""
+    part = table[table["split"] == "train"]
     labels = torch.tensor([CLASSES.index(label) for label in part["label"]])
     if len(part) != len(train_labels) or not torch.equal(labels, train_labels):
-        msg = "silver's train rows don't match gold's train split: is this the silver table gold was built from?"
+        msg = "the image table's train rows don't match train.pt: was train.pt built from this table?"
         raise SystemExit(msg)
     return part["batch"].tolist()
 
@@ -121,7 +121,7 @@ def store_reference(uri: str, model_version: str, reference: Reference) -> str:
     """Store the reference features of ``model_version`` next to the window, create-only.
 
     The model version is a hash of the checkpoint, so features already stored under it belong to this very model:
-    retraining on unchanged gold gives the same model, and a rerun of the job finds the features of its first attempt.
+    retraining on unchanged data gives the same model, and a rerun of the job finds the features of its first attempt.
     Both keep what is there. The job's service account may only create objects next to the window, not replace them.
     """
     from google.api_core.exceptions import PreconditionFailed  # what a bucket answers when the object exists
@@ -175,20 +175,15 @@ def main() -> None:  # noqa: PLR0915
     import wandb
 
     project = os.environ.get("WANDB_PROJECT", "s8-monitoring")
-    gold = wandb.Api(overrides={"project": project}).artifact("rps-gold:latest", type="dataset")
-    silver_artifacts = [a for a in gold.logged_by().used_artifacts() if a.name.split(":")[0] == "rps-silver"]
-    if len(silver_artifacts) != 1:
-        msg = f"the run that logged {gold.source_name} used {len(silver_artifacts)} rps-silver artifacts, not one"
-        raise SystemExit(msg)
+    data = wandb.Api(overrides={"project": project}).artifact("rps-processed:latest", type="dataset")
 
     with tempfile.TemporaryDirectory() as tmp, wandb.init(project=project, job_type="train") as run:
-        run.use_artifact(gold)  # the only dataset this run uses: reference.py finds it as the reference data
-        gold_dir = Path(gold.download(root=f"{tmp}/gold"))
-        train = torch.load(gold_dir / "train.pt", weights_only=True)
-        test = torch.load(gold_dir / "test.pt", weights_only=True)
-        silver = pd.read_parquet(Path(silver_artifacts[0].download(root=f"{tmp}/silver")) / "images.parquet")
-        batches = train_batches(silver, train["labels"])
-        print(f"training on {gold.source_name}: {len(batches)} images, per batch {dict(Counter(batches))}", flush=True)
+        run.use_artifact(data)  # the only dataset this run uses: reference.py finds it as the reference data
+        data_dir = Path(data.download(root=f"{tmp}/data"))
+        train = torch.load(data_dir / "train.pt", weights_only=True)
+        test = torch.load(data_dir / "test.pt", weights_only=True)
+        batches = train_batches(pd.read_parquet(data_dir / "images.parquet"), train["labels"])
+        print(f"training on {data.source_name}: {len(batches)} images, per batch {dict(Counter(batches))}", flush=True)
 
         model = train_candidate(train["images"], train["labels"], batches, args.epochs)
         test_accuracy = evaluate(model, test["images"].float() / 255, test["labels"])
@@ -215,7 +210,7 @@ def main() -> None:  # noqa: PLR0915
             "candidate": {"model_version": version, "artifact": candidate_name} | candidate_metrics,
             "live": {"model_version": live_version, "artifact": live_name} | live_metrics,
             "wandb_run": run.url,
-            "gold": gold.source_name,
+            "training_data": data.source_name,
         }
         run.summary.update(
             {"candidate_accuracy": evaluation["candidate"]["accuracy"], "live_accuracy": evaluation["live"]["accuracy"]}
