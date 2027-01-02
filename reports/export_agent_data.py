@@ -25,7 +25,7 @@ What happens:
 2. Only conversations that ran inside the root folder are written to a temporary folder (everything else is dropped).
    The temporary folder is deleted at the end.
 3. The kept conversations are redacted (your username, home path, secrets, e-mails, ...), verified and exported.
-4. Token usage from `ccusage` is filtered down to the kept conversations.
+4. Token usage from `ccusage` (for Mistral Vibe: from its own logs) is filtered down to the kept conversations.
 5. Everything is zipped. No username, git author, e-mail or hostname is written to the zip. Use --keep-dir to also
    write the unzipped files somewhere so you can inspect exactly what you are about to upload.
 """
@@ -57,12 +57,13 @@ from importlib import metadata as importlib_metadata
 from pathlib import Path
 from typing import Any
 
-SCRIPT_VERSION = "2.1.0"
+SCRIPT_VERSION = "2.2.0"
 SCHEMA_VERSION = 2
 CCUSAGE_VERSION = "20.1.8"
 CCUSAGE_TIMEOUT = 300  # seconds
 INDEX_KEY = "course_idx"  # field injected into raw conversations to track them through redaction
 
+USAGE_KEY = "course_usage"  # usage row of agents that ccusage does not support, removed before writing
 USAGE_FIELDS = ("inputTokens", "outputTokens", "cacheCreationTokens", "cacheReadTokens", "totalTokens", "totalCost")
 WINDOWS_PATH_RE = re.compile(r"^[A-Za-z]:[\\/]")
 JOBS = min(4, os.cpu_count() or 1)  # worker processes for redaction and verification
@@ -337,6 +338,80 @@ def extract_opencode_v2() -> Iterator[dict[str, Any]]:
                 }
 
 
+def vibe_messages(entry: dict[str, Any], model: str | None) -> list[dict[str, Any]]:
+    """Convert one history entry of Mistral Vibe to the format of coding-agent-traces."""
+    kind, start = entry.get("type"), entry.get("createdAt")
+    if kind == "message":
+        text = "\n".join(part["text"] for part in entry.get("content") or [] if part.get("text"))
+        message = {"role": entry.get("role"), "content": text, "timestamp": start}
+    elif kind == "reasoning":
+        message = {"role": "assistant", "content": entry.get("text"), "timestamp": start, "phase": "reasoning"}
+    elif kind == "effect":
+        detail, state = entry.get("detail") or {}, entry.get("state") or {}
+        output = state.get("output")
+        if isinstance(output, dict):
+            output = output.get("structured_content") or output.get("content")
+        status = {"completed": "completed", "failed": "error"}.get(state.get("status", ""), "")
+        output = output or state.get("error") or state.get("outputText")
+        name = detail.get("toolName") or entry.get("title") or "tool"
+        call = {"id": entry.get("toolCallId") or entry.get("id"), "name": name, "input": detail.get("input") or {}}
+        messages = tool_messages(call, output, status, start, entry.get("updatedAt"))
+        messages[0]["model"] = model
+        return messages
+    else:
+        return []
+    if message["role"] == "assistant":
+        message["model"] = model
+    return [message] if message["content"] else []
+
+
+def vibe_usage(session_id: str, model: str | None, updated_at: Any, tokens: dict[str, Any]) -> dict[str, Any]:
+    """Token usage of a Mistral Vibe session as a ccusage row (ccusage does not support Vibe; the cost is unknown)."""
+    cached = tokens.get("cachedInputTokens") or 0
+    day = datetime.fromtimestamp(updated_at / 1000, UTC).date().isoformat() if updated_at else None
+    return {
+        "agent": "vibe",
+        "period": session_id,
+        "metadata": {"lastActivity": day},
+        "modelsUsed": [model] if model else [],
+        "inputTokens": (tokens.get("inputTokens") or 0)
+        - cached,  # Vibe counts cached tokens as input, ccusage does not
+        "outputTokens": tokens.get("outputTokens") or 0,
+        "cacheReadTokens": cached,
+        "totalTokens": tokens.get("totalTokens") or 0,
+    }
+
+
+def extract_vibe() -> Iterator[dict[str, Any]]:
+    """Sessions of Mistral Vibe 3, which stores the history in chunks that are listed in the newest generation."""
+    home = Path(os.environ.get("VIBE_HOME") or Path.home() / ".vibe").expanduser()
+    for folder in sorted((home / "logs" / "session" / "unified").glob("*")):
+        try:
+            generation = json.loads((folder / "CURRENT").read_text(encoding="utf-8"))["generation"]
+            manifest = json.loads((folder / "generations" / generation / "manifest.json").read_text(encoding="utf-8"))
+            listing = json.loads((folder / "listing-summary.json").read_text(encoding="utf-8"))["entry"]
+            session, meta = listing["session"], listing["metadata"]
+            messages: list[dict[str, Any]] = []
+            for chunk in manifest["projection_state"]["chunks"] or []:
+                for entry in json.loads((folder / "chunks" / f"{chunk}.json").read_text(encoding="utf-8")):
+                    messages += vibe_messages(entry, meta.get("active_model"))
+        except (OSError, ValueError, KeyError, TypeError):  # empty or unfinished session
+            continue
+        if not messages:
+            continue
+        model, updated_at = meta.get("active_model"), session.get("updatedAt")
+        yield {
+            "messages": messages,
+            "source": "mistral-vibe",
+            "session_id": session["id"],
+            "parent_session_id": session.get("parentSessionId"),
+            "project_path": meta.get("cwd"),
+            "created_at": session.get("createdAt"),
+            "updated_at": updated_at,
+            USAGE_KEY: vibe_usage(session["id"], model, updated_at, session.get("tokenUsage") or {}),
+        }
+
+
 def t3code_database() -> Path | None:
     """Locate the database of T3 Code."""
     home = Path(os.environ.get("T3CODE_HOME") or Path.home() / ".t3").expanduser()
@@ -389,7 +464,7 @@ def t3code_messages(item: dict[str, Any], model: str | None) -> list[dict[str, A
 
 
 def extract_t3code(known_ids: set[str]) -> Iterator[dict[str, Any]]:
-    """Conversations in T3 Code that were not found in the logs of the agent itself (e.g. Mistral Vibe)."""
+    """Conversations in T3 Code that were not found in the logs of the agent itself."""
     path = t3code_database()
     if path is None:
         return
@@ -441,6 +516,7 @@ def iter_conversations(failed: list[str]) -> Iterator[tuple[str, dict[str, Any]]
     sources = {name: [extract(name)] for name in sorted(EXTRACTORS)}
     sources["codex"].append(extract_codex_archived())
     sources["opencode"].append(extract_opencode_v2())
+    sources["vibe"] = [extract_vibe()]
     sources["t3code"] = [extract_t3code(seen)]  # last, because it only adds what the others did not find
     for name, iterators in sources.items():
         for iterator in iterators:
@@ -520,6 +596,7 @@ class Kept:
     folder: str
     session_id: str | None
     parent_session_id: str | None
+    usage: dict[str, Any] | None = None
 
 
 def collect(out_dir: Path, layout: Layout) -> tuple[list[Kept], Counter[str], list[str]]:
@@ -544,10 +621,11 @@ def collect(out_dir: Path, layout: Layout) -> tuple[list[Kept], Counter[str], li
         if folder is None:
             dropped[reason] += 1
             continue
+        usage = conv.pop(USAGE_KEY, None)
         conv[INDEX_KEY] = len(kept)
         for key in ("created_at", "updated_at"):
             conv[key] = timestamp_to_ms(conv.get(key))
-        kept.append(Kept(folder, conv.get("session_id"), conv.get("parent_session_id")))
+        kept.append(Kept(folder, conv.get("session_id"), conv.get("parent_session_id"), usage))
         with (out_dir / f"{source}.jsonl").open("a", encoding="utf-8") as out:
             out.write(json.dumps(conv, ensure_ascii=False) + "\n")
     return kept, dropped, failed
@@ -889,10 +967,9 @@ def run(args: argparse.Namespace) -> None:
         if usage_rows is None:
             warn(f"ccusage unavailable, token usage will be missing: {usage_error}")
         sessions, index_to_trace = build_sessions(final, kept, metadata_key, [], {})
-        matched: list[dict[str, Any]] = []
-        if usage_rows is not None:
-            matched, per_conv = match_usage(usage_rows, kept, index_to_trace)
-            sessions, index_to_trace = build_sessions(final, kept, metadata_key, matched, per_conv)
+        all_usage = [*(usage_rows or []), *(item.usage for item in kept if item.usage)]
+        matched, per_conv = match_usage(all_usage, kept, index_to_trace)
+        sessions, index_to_trace = build_sessions(final, kept, metadata_key, matched, per_conv)
         for session in sessions:
             session["exported_rows"] = dict(rows_per_trace.get(session["trace_id"], {}))
         known = {s["trace_id"] for s in sessions}
@@ -926,8 +1003,9 @@ def run(args: argparse.Namespace) -> None:
             "usage": {
                 "available": usage_rows is not None,
                 "error": usage_error,
+                "agents_without_cost": ["vibe"],
                 "matched_rows": len(matched),
-                "unmatched_rows_discarded": (len(usage_rows) - len(matched)) if usage_rows is not None else None,
+                "unmatched_rows_discarded": len(all_usage) - len(matched),
             },
             "redaction": {"counts": redaction["counts"]},
             "verify": {"redacted": redaction["verify"], "export": export_check, "orphan_trace_ids": len(orphans)},
