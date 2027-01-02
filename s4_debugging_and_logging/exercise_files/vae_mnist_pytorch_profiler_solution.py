@@ -7,7 +7,7 @@ import torch
 import torch.nn as nn
 import torchvision.transforms as transforms
 from torch.optim import Adam
-from torch.profiler import record_function
+from torch.profiler import ProfilerActivity, profile, record_function, schedule
 from torch.utils.data import DataLoader
 from torchvision.datasets import MNIST
 from torchvision.utils import save_image
@@ -61,7 +61,7 @@ class Encoder(nn.Module):
         var,
     ):
         """Reparameterization trick."""
-        epsilon = torch.rand_like(var)
+        epsilon = torch.randn_like(var)
 
         return mean + var * epsilon
 
@@ -112,14 +112,15 @@ def loss_function(x, x_hat, mean, log_var):
 
 optimizer = Adam(model.parameters(), lr=lr)
 
+activities = [ProfilerActivity.CPU]
+if torch.cuda.is_available():
+    activities.append(ProfilerActivity.CUDA)
+
 print("Start training VAE...")
 model.train()
 for epoch in range(epochs):
-    with torch.profiler.profile(
-        schedule=torch.profiler.schedule(wait=2, warmup=2, active=6, repeat=1),
-        on_trace_ready=torch.profiler.tensorboard_trace_handler("profiler"),
-        with_stack=True,
-    ) as profiler:
+    # Skip 5 steps, warm up the profiler for 5 steps and then record 10 steps
+    with profile(activities=activities, schedule=schedule(wait=5, warmup=5, active=10, repeat=1)) as profiler:
         overall_loss = 0
         for batch_idx, (x, _) in enumerate(train_loader):
             if batch_idx % 100 == 0:
@@ -129,7 +130,8 @@ for epoch in range(epochs):
 
             optimizer.zero_grad()
 
-            x_hat, mean, log_var = model(x)
+            with record_function("forward"):
+                x_hat, mean, log_var = model(x)
             with record_function("model_loss"):
                 loss = loss_function(x, x_hat, mean, log_var)
 
@@ -137,6 +139,7 @@ for epoch in range(epochs):
 
             with record_function("backward"):
                 loss.backward()
+            with record_function("optimizer"):
                 optimizer.step()
             profiler.step()
 
@@ -147,6 +150,8 @@ for epoch in range(epochs):
             "\tAverage Loss: ",
             overall_loss / (batch_idx * batch_size),
         )
+    print(profiler.key_averages().table(sort_by="cpu_time_total", row_limit=15))
+    profiler.export_chrome_trace(f"trace_epoch_{epoch + 1}.json")
 print("Finish!!")
 
 # Generate reconstructions
