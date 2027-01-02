@@ -312,7 +312,9 @@ your course folder (see the [recommended folder structure](before.md)), or any o
 subfolders. Sessions started anywhere outside your course folder are never included, and with `--exclude dtu_mlops`
 neither are sessions started inside the course repository. Each session is tagged with the subfolder it was started in,
 so always start your coding agent from the folder of the task that you are working on, e.g.
-`cd <02476_XXX>/exercises/exercise_s2_m1` before running `claude` or `codex`.
+`cd <02476_XXX>/exercises/exercise_s2_m1` before running `claude` or `codex`. If you use
+[T3 Code](https://github.com/pingdotgg/t3code), its threads are included as well. Sessions that ran in a git worktree
+outside your course folder count as sessions of the repository that the worktree belongs to.
 
 1. Make sure that you have [uv](https://docs.astral.sh/uv/) installed and either [Node.js](https://nodejs.org/) (which
     comes with `npx`) or [bun](https://bun.sh/) (which comes with `bunx`). The script uses one of these to run `ccusage`,

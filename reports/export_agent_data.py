@@ -2,7 +2,7 @@
 # /// script
 # requires-python = ">=3.11"
 # dependencies = [
-#     "coding-agent-traces @ git+https://github.com/Infatoshi/traces@3e3b2cb05809f7e5d533ad53f422b476c4442bbf",
+#     "coding-agent-traces @ git+https://github.com/Infatoshi/traces@e0c2815f8a9690920906b85138cda83936216f24",
 # ]
 # ///
 """Export coding-agent usage and traces from one folder (e.g. the folder you used for a course).
@@ -15,11 +15,15 @@ Every agent session that was started inside this folder, or any of its subfolder
 with the folder it was started in (relative to the root folder), so start your coding agents from the folder of the task
 you are working on. Use --exclude to leave out subfolders.
 
+Sessions that ran in a git worktree somewhere else (this is what T3 Code does by default for new worktrees) count as
+sessions of the repository that the worktree belongs to.
+
 What happens:
 
-1. Conversations of all coding agents on this machine are extracted into a temporary folder.
-2. Only conversations that ran inside the root folder are kept (everything else is dropped). The temporary folder is
-   deleted at the end.
+1. Conversations of all coding agents on this machine are read. Agents that run inside T3 Code are read from their own
+   logs, or from the database of T3 Code if the agent is not supported by `coding-agent-traces`.
+2. Only conversations that ran inside the root folder are written to a temporary folder (everything else is dropped).
+   The temporary folder is deleted at the end.
 3. The kept conversations are redacted (your username, home path, secrets, e-mails, ...), verified and exported.
 4. Token usage from `ccusage` is filtered down to the kept conversations.
 5. Everything is zipped. No username, git author, e-mail or hostname is written to the zip. Use --keep-dir to also
@@ -29,6 +33,7 @@ What happens:
 from __future__ import annotations
 
 import argparse
+import errno
 import getpass
 import json
 import os
@@ -37,26 +42,30 @@ import posixpath
 import re
 import secrets
 import shutil
+import sqlite3
 import subprocess
 import sys
 import tempfile
 import urllib.parse
 import zipfile
 from collections import Counter
+from collections.abc import Iterator
+from contextlib import closing
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from importlib import metadata as importlib_metadata
 from pathlib import Path
 from typing import Any
 
-SCRIPT_VERSION = "2.0.0"
+SCRIPT_VERSION = "2.1.0"
 SCHEMA_VERSION = 2
-CCUSAGE_VERSION = "20.0.31"
+CCUSAGE_VERSION = "20.1.8"
 CCUSAGE_TIMEOUT = 300  # seconds
 INDEX_KEY = "course_idx"  # field injected into raw conversations to track them through redaction
 
 USAGE_FIELDS = ("inputTokens", "outputTokens", "cacheCreationTokens", "cacheReadTokens", "totalTokens", "totalCost")
 WINDOWS_PATH_RE = re.compile(r"^[A-Za-z]:[\\/]")
+JOBS = min(4, os.cpu_count() or 1)  # worker processes for redaction and verification
 MIN_ID_LENGTH = 8  # shorter session ids are never matched by substring
 
 
@@ -190,6 +199,262 @@ def conversation_path(conv: dict[str, Any], installations: list[Path]) -> str | 
 
 
 # ----------------------------------------------------------------------------------------------------------------------
+# Git worktrees
+# ----------------------------------------------------------------------------------------------------------------------
+
+
+def git_main_repo(path: Path) -> tuple[Path, Path] | None:
+    """Return (worktree, main repository) if path is inside a linked git worktree that still exists."""
+    for folder in (path, *path.parents):
+        marker = folder / ".git"
+        if marker.is_dir():
+            return None
+        if not marker.is_file():
+            continue
+        try:
+            git_dir = folder / marker.read_text(encoding="utf-8").strip().removeprefix("gitdir: ")
+            common = (git_dir / (git_dir / "commondir").read_text(encoding="utf-8").strip()).resolve()
+        except OSError:  # e.g. a submodule, which has no commondir
+            return None
+        return (folder, common.parent) if common.name == ".git" else None
+    return None
+
+
+def original_path(path: str | None, layout: Layout, t3_worktrees: dict[str, str]) -> str | None:
+    """Translate a path in a worktree outside the root to the same path in the repository it was created from."""
+    if not path or is_inside(make_key(path), layout.root_key):
+        return path
+    for folder in (Path(path), *Path(path).parents):
+        if project := t3_worktrees.get(str(folder)):
+            return str(Path(project) / Path(path).relative_to(folder))
+    found = git_main_repo(Path(path))
+    return str(found[1] / Path(path).relative_to(found[0])) if found else path
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Sources that coding-agent-traces does not read
+# ----------------------------------------------------------------------------------------------------------------------
+
+
+def open_readonly(path: Path) -> sqlite3.Connection:
+    """Open a SQLite database without modifying it."""
+    connection = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)
+    connection.row_factory = sqlite3.Row
+    return connection
+
+
+def has_tables(connection: sqlite3.Connection, *names: str) -> bool:
+    """Check that all tables exist."""
+    return set(names) <= {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+
+
+def tool_messages(call: dict[str, Any], output: Any, status: str, start: Any, end: Any) -> list[dict[str, Any]]:
+    """A tool call and, if the tool finished, its result."""
+    messages = [{"role": "assistant", "content": "", "timestamp": start, "tool_calls": [{**call, "kind": "function"}]}]
+    if status in ("completed", "error"):
+        result = {"tool_call_id": call["id"], "tool": call["name"], "status": status, "output": output}
+        messages.append({"role": "tool", "content": "", "timestamp": end, "tool_result": result})
+    return messages
+
+
+def extract_codex_archived() -> Iterator[dict[str, Any]]:
+    """Codex sessions that were archived (T3 Code does this when a thread is archived)."""
+    from traces.extract.codex import extract_codex_session, find_codex_installations
+
+    for install in find_codex_installations(Path.home()):
+        archive = install / "archived_sessions"
+        for file in sorted([*archive.rglob("rollout-*.jsonl"), *archive.rglob("rollout-*.jsonl.zst")]):
+            if conv := extract_codex_session(file):
+                yield dict(conv)
+
+
+def opencode_v2_messages(kind: str, data: dict[str, Any], parts: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Convert one OpenCode 2 message to the format of coding-agent-traces."""
+    created = (data.get("time") or {}).get("created")
+    if kind in ("user", "synthetic", "system"):
+        # synthetic messages (e.g. results of background jobs) are not written by the user
+        role = "user" if kind == "user" else "system"
+        return [{"role": role, "content": data["text"], "timestamp": created}] if data.get("text") else []
+    if kind != "assistant":
+        return []
+    messages: list[dict[str, Any]] = []
+    for part in data.get("content") or parts:
+        time = part.get("time") or {}
+        start = time.get("created", created)
+        if part.get("type") == "tool":
+            state = part.get("state") or {}
+            output = state.get("content") if state.get("status") == "completed" else state.get("error")
+            call = {"id": part.get("id"), "name": part.get("name"), "input": state.get("input", {})}
+            messages += tool_messages(call, output, state.get("status", ""), start, time.get("completed", start))
+        elif part.get("text"):
+            message = {"role": "assistant", "content": part["text"], "timestamp": start}
+            if part.get("type") == "reasoning":
+                message["phase"] = "reasoning"
+            messages.append(message)
+    model = data.get("model") or {}
+    for message in messages:
+        if message["role"] == "assistant":
+            message.update({"model": model.get("id"), "provider": model.get("providerID"), "agent": data.get("agent")})
+    if messages and data.get("finish"):
+        messages[-1]["finish_reason"] = data["finish"]
+    return messages
+
+
+def extract_opencode_v2() -> Iterator[dict[str, Any]]:
+    """Sessions of OpenCode 2, which stores them in other tables than OpenCode 1."""
+    from traces.extract.opencode import find_opencode_installations
+
+    for install in find_opencode_installations(Path.home()):
+        if not (install / "opencode.db").is_file():
+            continue
+        with closing(open_readonly(install / "opencode.db")) as db:
+            if not has_tables(db, "session_v2", "session_message"):
+                continue
+            separate_parts = has_tables(db, "session_part")
+            for session in db.execute("SELECT * FROM session_v2 ORDER BY time_created, id"):
+                parts: dict[str, list[dict[str, Any]]] = {}
+                if separate_parts:
+                    query = (
+                        "SELECT message_id, data FROM session_part WHERE session_id = ? ORDER BY message_id, ordinal"
+                    )
+                    for row in db.execute(query, (session["id"],)):
+                        parts.setdefault(row["message_id"], []).append(json.loads(row["data"]))
+                messages: list[dict[str, Any]] = []
+                query = "SELECT id, type, data FROM session_message WHERE session_id = ? ORDER BY seq"
+                for row in db.execute(query, (session["id"],)):
+                    messages += opencode_v2_messages(row["type"], json.loads(row["data"]), parts.get(row["id"], []))
+                if not messages:
+                    continue
+                yield {
+                    "messages": messages,
+                    "source": "opencode-cli",
+                    "session_id": session["id"],
+                    "parent_session_id": session["parent_id"],
+                    "project_path": session["directory"],
+                    "created_at": session["time_created"],
+                    "updated_at": session["time_updated"],
+                    "version": session["version"],
+                }
+
+
+def t3code_database() -> Path | None:
+    """Locate the database of T3 Code."""
+    home = Path(os.environ.get("T3CODE_HOME") or Path.home() / ".t3").expanduser()
+    path = home / "userdata" / "statev2.sqlite"
+    return path if path.is_file() else None
+
+
+def t3code_worktrees() -> dict[str, str]:
+    """Map the worktrees created by T3 Code to their project folder (also if the worktree is deleted by now)."""
+    path = t3code_database()
+    if path is None:
+        return {}
+    query = """
+        SELECT DISTINCT json_extract(t.payload_json, '$.worktreePath') AS worktree, p.workspace_root AS project
+        FROM orchestration_v2_projection_threads t JOIN projection_projects p USING (project_id)
+        WHERE worktree IS NOT NULL
+    """
+    with closing(open_readonly(path)) as db:
+        return {row["worktree"]: row["project"] for row in db.execute(query)}
+
+
+def t3code_messages(item: dict[str, Any], model: str | None) -> list[dict[str, Any]]:
+    """Convert one item of a T3 Code thread to the format of coding-agent-traces."""
+    kind, start = item["type"], timestamp_to_ms(item.get("startedAt"))
+    if kind in ("user_message", "assistant_message", "reasoning"):
+        if not item.get("text"):
+            return []
+        message = {"role": "user", "content": item["text"], "timestamp": start}
+        if kind != "user_message":
+            message.update({"role": "assistant", "model": model})
+        if kind == "reasoning":
+            message["phase"] = "reasoning"
+        return [message]
+    tools = {  # item type -> (tool name, input, output)
+        "command_execution": ("bash", {"command": item.get("input")}, item.get("output")),
+        "dynamic_tool": (item.get("toolName"), item.get("input"), item.get("output")),
+        "file_change": ("edit", {"path": item.get("fileName")}, item.get("diffStr")),
+        "file_search": ("search", {"pattern": item.get("pattern")}, item.get("results")),
+        "web_search": ("web_search", {"patterns": item.get("patterns")}, item.get("results")),
+        "subagent": ("subagent", {"prompt": item.get("prompt")}, item.get("result")),
+    }
+    if kind not in tools:
+        return []
+    name, tool_input, output = tools[kind]
+    status = {"completed": "completed", "failed": "error"}.get(item.get("status", ""), "")
+    call = {"id": item["id"], "name": name or "tool", "input": tool_input or {}}
+    messages = tool_messages(call, output, status, start, timestamp_to_ms(item.get("completedAt")))
+    messages[0]["model"] = model
+    return messages
+
+
+def extract_t3code(known_ids: set[str]) -> Iterator[dict[str, Any]]:
+    """Conversations in T3 Code that were not found in the logs of the agent itself (e.g. Mistral Vibe)."""
+    path = t3code_database()
+    if path is None:
+        return
+    threads = """
+        SELECT pt.provider_thread_id AS id, pt.thread_id, pt.provider_instance_id AS agent, pt.updated_at,
+            json_extract(pt.payload_json, '$.createdAt') AS created_at,
+            json_extract(pt.payload_json, '$.nativeThreadRef.nativeId') AS native_id,
+            json_extract(t.payload_json, '$.modelSelection.model') AS model,
+            coalesce(json_extract(t.payload_json, '$.worktreePath'), p.workspace_root) AS folder
+        FROM orchestration_v2_projection_provider_threads pt
+        JOIN orchestration_v2_projection_threads t USING (thread_id)
+        JOIN projection_projects p USING (project_id)
+        ORDER BY created_at
+    """
+    items = """
+        SELECT i.payload_json, json_extract(r.payload_json, '$.modelSelection.model') AS model
+        FROM orchestration_v2_projection_turn_items i LEFT JOIN orchestration_v2_projection_runs r USING (run_id)
+        WHERE i.thread_id = ? AND coalesce(i.provider_thread_id, r.provider_thread_id) = ? ORDER BY i.ordinal
+    """
+    with closing(open_readonly(path)) as db:
+        for thread in db.execute(threads).fetchall():
+            if thread["native_id"] in known_ids:
+                continue
+            messages: list[dict[str, Any]] = []
+            for row in db.execute(items, (thread["thread_id"], thread["id"])):
+                messages += t3code_messages(json.loads(row["payload_json"]), row["model"] or thread["model"])
+            if not messages:
+                continue
+            yield {
+                "messages": messages,
+                "source": f"t3code-{thread['agent'].removeprefix('acpRegistry_')}",
+                "session_id": thread["native_id"] or thread["id"],
+                "project_path": thread["folder"],
+                "created_at": thread["created_at"],
+                "updated_at": thread["updated_at"],
+            }
+
+
+def iter_conversations(failed: list[str]) -> Iterator[tuple[str, dict[str, Any]]]:
+    """Yield (source, conversation) for all coding agents; a source that cannot be read is reported and skipped."""
+    from traces.extract.discovery import EXTRACTORS
+
+    def extract(name: str) -> Iterator[dict[str, Any]]:
+        extractor = EXTRACTORS[name](Path.home())
+        for install in extractor.find_installations():
+            yield from extractor.extract(install)
+
+    seen: set[str] = set()
+    sources = {name: [extract(name)] for name in sorted(EXTRACTORS)}
+    sources["codex"].append(extract_codex_archived())
+    sources["opencode"].append(extract_opencode_v2())
+    sources["t3code"] = [extract_t3code(seen)]  # last, because it only adds what the others did not find
+    for name, iterators in sources.items():
+        for iterator in iterators:
+            try:
+                for conv in iterator:
+                    if conv.get("session_id"):
+                        seen.add(conv["session_id"])
+                    yield name, conv
+            except Exception as exc:  # noqa: BLE001
+                failed.append(name)
+                warn(f"could not read all conversations of {name}, some may be missing: {exc!r}")
+
+
+# ----------------------------------------------------------------------------------------------------------------------
 # Root folder
 # ----------------------------------------------------------------------------------------------------------------------
 
@@ -257,25 +522,35 @@ class Kept:
     parent_session_id: str | None
 
 
-def filter_raw(raw_dir: Path, out_dir: Path, layout: Layout) -> tuple[list[Kept], Counter[str]]:
-    """Classify raw conversations and write only the kept ones (tagged with an index) to out_dir."""
+def collect(out_dir: Path, layout: Layout) -> tuple[list[Kept], Counter[str], list[str]]:
+    """Write the conversations that belong to the root folder (tagged with an index) to out_dir.
+
+    Conversations from other folders are never written to disk. Returns the kept conversations, the number of dropped
+    conversations per reason and the sources that could not be read.
+    """
     installations = find_installations()
+    try:
+        t3_worktrees = t3code_worktrees()
+    except sqlite3.Error as exc:
+        warn(f"could not read the worktrees of T3 Code: {exc!r}")
+        t3_worktrees = {}
     kept: list[Kept] = []
     dropped: Counter[str] = Counter()
+    failed: list[str] = []
     out_dir.mkdir(parents=True, exist_ok=True)
-    for src in sorted(raw_dir.glob("*.jsonl")):
-        with (out_dir / src.name).open("w", encoding="utf-8") as out:
-            for conv in iter_jsonl(src):
-                folder, reason = classify(conversation_path(conv, installations), layout)
-                if folder is None:
-                    dropped[reason] += 1
-                    continue
-                conv[INDEX_KEY] = len(kept)
-                for key in ("created_at", "updated_at"):
-                    conv[key] = timestamp_to_ms(conv.get(key))
-                kept.append(Kept(folder, conv.get("session_id"), conv.get("parent_session_id")))
-                out.write(json.dumps(conv, ensure_ascii=False) + "\n")
-    return kept, dropped
+    for source, conv in iter_conversations(failed):
+        path = original_path(conversation_path(conv, installations), layout, t3_worktrees)
+        folder, reason = classify(path, layout)
+        if folder is None:
+            dropped[reason] += 1
+            continue
+        conv[INDEX_KEY] = len(kept)
+        for key in ("created_at", "updated_at"):
+            conv[key] = timestamp_to_ms(conv.get(key))
+        kept.append(Kept(folder, conv.get("session_id"), conv.get("parent_session_id")))
+        with (out_dir / f"{source}.jsonl").open("a", encoding="utf-8") as out:
+            out.write(json.dumps(conv, ensure_ascii=False) + "\n")
+    return kept, dropped, failed
 
 
 def redact_and_verify(filtered: Path, work: Path, root: Path) -> tuple[Path, dict[str, Any]]:
@@ -288,18 +563,18 @@ def redact_and_verify(filtered: Path, work: Path, root: Path) -> tuple[Path, dic
     terms = [] if root.is_relative_to(home) else [str(root)]
     config = RedactorConfig(user_name=getpass.getuser(), home_dir=str(home), private_terms=terms)
     redacted = work / "redacted"
-    report = run_redact(filtered, redacted, config)
+    report = run_redact(filtered, redacted, config, jobs=JOBS)
     verify: dict[str, Any] = {"leftovers_before_clean": 0, "rows_dropped": 0, "ok": True}
-    scanned = scan(redacted)
+    scanned = scan(redacted, jobs=JOBS)
     final = redacted
     if not scanned.ok:
         verify["leftovers_before_clean"] = len(scanned.leftovers)
         warn(f"{len(scanned.leftovers)} leftover(s) found after redaction; those rows are dropped.")
         final = work / "redacted_clean"
-        cleaned = clean_tree(redacted, final)
+        cleaned = clean_tree(redacted, final, jobs=JOBS)
         verify["rows_dropped"] = cleaned["rows_dropped"]
         verify["dropped_by_category"] = cleaned["dropped_by_category"]
-        verify["ok"] = scan(final).ok
+        verify["ok"] = scan(final, jobs=JOBS).ok
     return final, {"counts": dict(report["counts"]), "verify": verify}
 
 
@@ -324,17 +599,17 @@ def verify_export(export_dir: Path, work: Path) -> dict[str, Any]:
     """Scan the exported files; replace them by a cleaned copy if anything is found."""
     from traces.verify.scanner import clean_tree, scan
 
-    report = scan(export_dir)
+    report = scan(export_dir, jobs=JOBS)
     result: dict[str, Any] = {"leftovers": len(report.leftovers), "rows_dropped": 0, "ok": True}
     if report.ok:
         return result
     warn(f"{len(report.leftovers)} leftover(s) found in the export; those rows are dropped.")
     cleaned_dir = work / "export_clean"
-    cleaned = clean_tree(export_dir, cleaned_dir)
+    cleaned = clean_tree(export_dir, cleaned_dir, jobs=JOBS)
     result["rows_dropped"] = cleaned["rows_dropped"]
     shutil.rmtree(export_dir)
     shutil.copytree(cleaned_dir, export_dir)
-    result["ok"] = scan(export_dir).ok
+    result["ok"] = scan(export_dir, jobs=JOBS).ok
     return result
 
 
@@ -585,8 +860,6 @@ def print_summary(summary: dict[str, Any], zip_path: Path) -> None:
 
 def run(args: argparse.Namespace) -> None:
     """Run the full export."""
-    from traces.extract.discovery import run_extract
-
     root = find_root(args.root)
     exclude = [name.strip("/\\") for name in args.exclude]
     layout = Layout(str(root), exclude)
@@ -601,10 +874,9 @@ def run(args: argparse.Namespace) -> None:
 
     with tempfile.TemporaryDirectory(prefix="agent-export-") as tmp:
         work = Path(tmp)
-        info("Extracting agent conversations (temporary, deleted afterwards)...")
-        counts = run_extract(None, Path.home(), work / "raw")
-        info(f"  found {sum(counts.values())} conversations on this machine; keeping those from {root.name}/")
-        kept, dropped = filter_raw(work / "raw" / "raw_extracted", work / "filtered", layout)
+        info(f"Reading agent conversations and keeping those from {root.name}/...")
+        kept, dropped, failed = collect(work / "filtered", layout)
+        info(f"  found {len(kept) + sum(dropped.values())} conversations on this machine; keeping {len(kept)}")
         info("Redacting...")
         final, redaction = redact_and_verify(work / "filtered", work, root)
         info("Exporting traces...")
@@ -642,6 +914,7 @@ def run(args: argparse.Namespace) -> None:
                 "os": platform.system(),
             },
             "excluded_folders": exclude,
+            "failed_sources": failed,
             "folders": summary,
             "exported_rows": exported,
             "dropped": {
@@ -703,6 +976,15 @@ def main() -> int:
         run(args)
     except ExportError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
+    except OSError as exc:
+        if exc.errno != errno.ENOSPC:
+            raise
+        print(
+            f"ERROR: no space left on the disk. The temporary files are written to {tempfile.gettempdir()}; set the "
+            "environment variable TMPDIR to a folder on a disk with more space and run the script again.",
+            file=sys.stderr,
+        )
         return 1
     except KeyboardInterrupt:
         print("Interrupted; temporary files were deleted.", file=sys.stderr)
