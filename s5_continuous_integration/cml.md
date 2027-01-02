@@ -232,20 +232,36 @@ repository.
         need to write the output of the `dataset_statistics` function to a file called `data_statistics.md` and then use
         the `cml comment create` command to create a comment in the pull request with the content of the file.
 
+        Many `cml` examples also show figures in the comment. That no longer works on GitHub, because the server that
+        `cml` uploaded the images to has been shut down (it answers `410 Gone`). Turn the upload off with
+        `--publish=false`, and store the figures as
+        [artifacts](https://docs.github.com/en/actions/tutorials/store-and-share-data) of the workflow run instead.
+
         ??? success "Solution"
 
             ```yaml
+            permissions: # (1)!
+              contents: read
+              pull-requests: write
+
             jobs:
               run_data_checker:
                 runs-on: ubuntu-latest
                 steps:
                 # ...all the previous steps
                 - name: Check data statistics & generate report
+                  env:
+                    RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
                   run: |
                     uv run python dataset_statistics.py > data_statistics.md
-                    echo '![](./rps_images.png "Rock-Paper-Scissors images")' >> data_statistics.md
-                    echo '![](./train_label_distribution.png "Train label distribution")' >> data_statistics.md
-                    echo '![](./test_label_distribution.png "Test label distribution")' >> data_statistics.md
+                    echo "" >> data_statistics.md
+                    echo "See the figures under Artifacts in [this run]($RUN_URL)." >> data_statistics.md
+
+                - name: Store the figures
+                  uses: actions/upload-artifact@v7
+                  with:
+                    name: figures
+                    path: "*.png"
 
                 - name: Setup cml
                   uses: iterative/setup-cml@v2
@@ -254,15 +270,19 @@ repository.
                   env:
                     REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
                   run: |
-                    cml comment create data_statistics.md --watermark-title="Data Checker" # (1)!
+                    cml comment create data_statistics.md --publish=false --watermark-title="Data Checker" # (2)!
             ```
 
-            1. :man_raising_hand: The `--watermark-title` flag is used to mark the comment created by `cml`. This
+            1. :man_raising_hand: In a new repository, the token that GitHub gives to a workflow can only read. These
+                lines give it what it needs here: read the code, and comment on pull requests.
+
+            2. :man_raising_hand: The `--watermark-title` flag is used to mark the comment created by `cml`. This
                 makes it possible to update the same comment in later runs of the workflow instead of creating a new
                 one, e.g. by using the `cml comment update` command.
 
     7. Make sure that the workflow works as expected. You should see a comment created by `github-actions (bot)` like
-        this if you have done everything correctly:
+        this if you have done everything correctly. The screenshot is from before the image server was shut down: your
+        comment has a link to the figures instead of the figures themselves.
 
         <figure markdown>
         ![Image](../figures/cml_pr_comment.png){ width="600" }
